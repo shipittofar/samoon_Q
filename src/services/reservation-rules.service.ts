@@ -12,6 +12,7 @@ export const RULE_FIELDS = [
   'lead_minutes',
   'max_days_ahead',
   'max_concurrent',
+  'reminder_minutes',
 ] as const
 export type RuleField = (typeof RULE_FIELDS)[number]
 export type RuleValues = Partial<Record<RuleField, number | null>>

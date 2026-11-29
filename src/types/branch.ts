@@ -136,6 +136,10 @@ export interface Branch {
   marketplaceVisible: boolean
   reservationsEnabled: boolean
   maxCapacity?: number
+  /** Minutes until the staff are warned about an order nobody accepted (0 = off). */
+  orderWarnMinutes?: number
+  /** Minutes until such an order is cancelled and refunded (0 = off). */
+  orderAutoCancelMinutes?: number
   /** Branch brand logo URL. Not cover or hero. */
   image?: string
   /** Branch page cover and branch page avatar. Independent of logo and hero. */
@@ -212,6 +216,10 @@ export interface CreateBranchPayload {
   marketplaceVisible?: boolean
   reservationsEnabled?: boolean
   maxCapacity?: number
+  /** Minutes until the staff are warned about an order nobody accepted (0 = off). */
+  orderWarnMinutes?: number
+  /** Minutes until such an order is cancelled and refunded (0 = off). */
+  orderAutoCancelMinutes?: number
   image?: File
   coverImage?: File
   heroImage?: File
@@ -231,6 +239,10 @@ export interface UpdateBranchPayload {
   marketplaceVisible?: boolean
   reservationsEnabled?: boolean
   maxCapacity?: number
+  /** Minutes until the staff are warned about an order nobody accepted (0 = off). */
+  orderWarnMinutes?: number
+  /** Minutes until such an order is cancelled and refunded (0 = off). */
+  orderAutoCancelMinutes?: number
   image?: string
   coverImage?: string
   heroImage?: string

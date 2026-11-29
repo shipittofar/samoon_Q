@@ -1027,7 +1027,8 @@
         "last_before_close_minutes": "آخر حجز قبل الإغلاق (دقيقة)",
         "lead_minutes": "الحجز قبل الموعد بـ (دقيقة)",
         "max_days_ahead": "الحجز حتى (أيام قادمة)",
-        "max_concurrent": "حجوزات في الوقت نفسه"
+        "max_concurrent": "حجوزات في الوقت نفسه",
+        "reminder_minutes": "تذكير العميل قبل الحجز (دقائق)"
       },
       "hints": {
         "slot_minutes": "60 تعني 12:00 و13:00 و14:00…",
@@ -1035,7 +1036,8 @@
         "last_before_close_minutes": "اجعلها بطول المدة إن وجب الانتهاء قبل الإغلاق.",
         "lead_minutes": "0 يسمح بالحجز الفوري.",
         "max_days_ahead": "تُحسب من اليوم.",
-        "max_concurrent": "كراسٍ أو غرف أو مختصون."
+        "max_concurrent": "كراسٍ أو غرف أو مختصون.",
+        "reminder_minutes": "0 = بلا تذكير. يُرسل مرة واحدة كإشعار في التطبيق وإشعار فوري."
       }
     },
     "reservationDuration": {
@@ -3197,6 +3199,9 @@
     "reservationsEnabledLabel": "الحجوزات مُفعّلة",
     "marketplaceVisibleLabel": "مرئي في السوق",
     "maxCapacityLabel": "السعة القصوى",
+    "orderWarnMinutesLabel": "تنبيه الموظفين بعد (دقائق)",
+    "orderAutoCancelMinutesLabel": "إلغاء تلقائي بعد (دقائق)",
+    "unacceptedOrdersHint": "طلب لا يقبله أحد: يُنبَّه الموظفون ثم يُلغى وتُعاد مدفوعات المحفظة. القيمة 0 توقف أيًّا منهما.",
     "workingHoursLabel": "ساعات العمل",
     "openTimeAria": "وقت فتح {day}",
     "closeTimeAria": "وقت إغلاق {day}",

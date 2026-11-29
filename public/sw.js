@@ -120,19 +120,41 @@ self.addEventListener('message', (e) => {
 
 // ── Push Notifications ────────────────────────────────────────────────────────
 
+// Firebase (FCM) sends data-only messages: {data: {title, body, url, type, id}}.
+function readPush(e) {
+  let json = {}
+  try { json = e.data ? e.data.json() : {} } catch { json = { body: e.data ? e.data.text() : '' } }
+  const d = json.data || json.notification || json
+  return { title: d.title || 'Samoon', body: d.body || '', url: d.url || '', tag: d.id || undefined }
+}
+
 self.addEventListener('push', (e) => {
-  const data = e.data?.json() || { title: 'Samoon', body: 'You have a new notification' }
+  const msg = readPush(e)
   e.waitUntil(
-    self.registration.showNotification(data.title, {
-      body: data.body,
-      icon: '/icons/icon-192.png',
-      badge: '/icons/icon-72.png',
-      data: data.url ? { url: data.url } : undefined,
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+      // A visible tab already shows it live (websocket); no second alert.
+      if (windows.some((w) => w.visibilityState === 'visible')) return undefined
+      return self.registration.showNotification(msg.title, {
+        body: msg.body,
+        icon: '/icons/icon-192.png',
+        badge: '/icons/icon-72.png',
+        tag: msg.tag,
+        data: msg.url ? { url: msg.url } : undefined,
+      })
     }),
   )
 })
 
 self.addEventListener('notificationclick', (e) => {
   e.notification.close()
-  if (e.notification.data?.url) e.waitUntil(clients.openWindow(e.notification.data.url))
+  const url = e.notification.data?.url
+  if (!url) return
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+      // Reuse an open tab of the site when there is one.
+      const same = windows.find((w) => new URL(w.url).origin === new URL(url).origin)
+      if (same) return same.navigate(url).then((w) => (w || same).focus())
+      return self.clients.openWindow(url)
+    }),
+  )
 })

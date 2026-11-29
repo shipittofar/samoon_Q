@@ -312,6 +312,31 @@ export function BranchFormFields({
           {t('orderingEnabledLabel')}
         </label>
 
+        {/* Orders nobody accepts: warn the staff, then cancel and refund. */}
+        <div className="grid gap-3 sm:grid-cols-2">
+          {([
+            ['orderWarnMinutes', 10, 'orderWarnMinutesLabel'],
+            ['orderAutoCancelMinutes', 30, 'orderAutoCancelMinutesLabel'],
+          ] as const).map(([field, fallback, label]) => (
+            <div key={field}>
+              <label className="block text-sm font-medium mb-1" htmlFor={`branch-${field}`}>{t(label)}</label>
+              <input
+                id={`branch-${field}`}
+                type="number"
+                inputMode="numeric"
+                dir="ltr"
+                min={0}
+                max={1440}
+                placeholder={String(fallback)}
+                value={form[field] ?? ''}
+                onChange={(e) => set(field, e.target.value === '' ? undefined : Math.max(0, parseInt(e.target.value, 10) || 0))}
+                className={`${inputClass} max-w-[10rem]`}
+              />
+            </div>
+          ))}
+        </div>
+        <p className="text-xs text-[var(--fg-muted)]">{t('unacceptedOrdersHint')}</p>
+
         <div className="pt-2 space-y-2">
           <p className="text-sm font-medium text-[var(--fg-secondary)]">{tCheckout('orderType')}</p>
           {Object.entries(form.checkout.orderTypes)

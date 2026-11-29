@@ -396,7 +396,16 @@ export const authService = {
 
   async logout(): Promise<void> {
     try {
-      if (!mockActive()) await api.post(ENDPOINTS.AUTH.LOGOUT)
+      if (!mockActive()) {
+        // Stop pushes to this browser for this account (best effort).
+        let pushToken: string | null = null
+        try { pushToken = localStorage.getItem('samoon-push-token') } catch { /* private mode */ }
+        if (pushToken) {
+          await api.delete(ENDPOINTS.NOTIFICATIONS.REGISTER_DEVICE, { data: { token: pushToken } }).catch(() => {})
+          try { localStorage.removeItem('samoon-push-token') } catch { /* ignore */ }
+        }
+        await api.post(ENDPOINTS.AUTH.LOGOUT)
+      }
     } finally {
       clearTokens()
       if (typeof localStorage !== 'undefined') {

@@ -1382,6 +1382,8 @@ export function useUpdateBranch() {
           ...(payload.marketplaceVisible !== undefined && { marketplaceVisible: payload.marketplaceVisible }),
           ...(payload.reservationsEnabled !== undefined && { reservationsEnabled: payload.reservationsEnabled }),
           ...(payload.maxCapacity !== undefined && { maxCapacity: payload.maxCapacity }),
+          ...(payload.orderWarnMinutes !== undefined && { orderWarnMinutes: payload.orderWarnMinutes }),
+          ...(payload.orderAutoCancelMinutes !== undefined && { orderAutoCancelMinutes: payload.orderAutoCancelMinutes }),
           ...(payload.timeZone !== undefined && { timeZone: payload.timeZone }),
           ...(payload.currency !== undefined && { currency: payload.currency }),
           ...(payload.language !== undefined && { language: payload.language }),

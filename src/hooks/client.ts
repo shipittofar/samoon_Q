@@ -302,6 +302,9 @@ export function useLoginTransition() {
  * Gracefully handles: unsupported browser, denied permission, missing Firebase
  * config, token fetch failure, backend registration failure.
  */
+/** localStorage key holding this browser's push token (removed at sign-out). */
+export const PUSH_TOKEN_KEY = 'samoon-push-token'
+
 export function useFcmRegistration() {
   const { isAuthenticated } = useAuthStore()
   const { addNotification } = useNotificationStore()
@@ -318,12 +321,16 @@ export function useFcmRegistration() {
 
       registered.current = true
 
-      // Register token with backend — fire-and-forget; failure is non-fatal
+      // Register token with backend — fire-and-forget; failure is non-fatal.
+      // Kept so sign-out can stop pushes to this browser.
       notificationService.registerDevice(token, 'web').catch(() => {})
+      try { localStorage.setItem(PUSH_TOKEN_KEY, token) } catch { /* private mode */ }
 
       // Handle foreground messages (app is open and focused)
       unsubForeground = onForegroundMessage((payload) => {
-        const { title = process.env.NEXT_PUBLIC_APP_NAME || 'Samoon', body = '' } = payload.notification ?? {}
+        // Our pushes are data-only ({title, body, url}); older ones used `notification`.
+        const source = (payload.notification ?? payload.data ?? {}) as { title?: string; body?: string }
+        const { title = process.env.NEXT_PUBLIC_APP_NAME || 'Samoon', body = '' } = source
         const notification: Notification = {
           id: `fcm-${Date.now()}`,
           type: (payload.data?.type as Notification['type']) ?? 'system',

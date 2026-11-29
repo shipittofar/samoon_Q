@@ -85,6 +85,23 @@ set_env CORS_ALLOWED_ORIGINS "${ORIGIN}"
 set_env PUBLIC_API_URL "${ORIGIN}/api"
 set_env PUBLIC_SITE_URL "${ORIGIN}"
 
+# Optional delivery settings, documented once (values are filled in by hand).
+if ! grep -q "^# --- Push and email notifications" "${ENV_FILE}"; then
+  cat >> "${ENV_FILE}" <<'NOTIFYDOC'
+
+# --- Push and email notifications (optional; empty = not sent) ---
+# Firebase service-account key, the whole JSON on ONE line:
+# FCM_SERVICE_ACCOUNT_JSON={"type":"service_account","project_id":"...",...}
+# SMTP for email notifications:
+# EMAIL_HOST=smtp.example.com
+# EMAIL_PORT=587
+# EMAIL_HOST_USER=
+# EMAIL_HOST_PASSWORD=
+# EMAIL_USE_TLS=true
+# DEFAULT_FROM_EMAIL=Samoon <no-reply@example.com>
+NOTIFYDOC
+fi
+
 # IP-to-country database (DB-IP "IP to Country Lite", CC BY 4.0, ~5 MB):
 # preselects the phone country code on sign-in. Looked up locally by the
 # backend (GET /api/core/geo/country/), so visitor IPs never leave the server.

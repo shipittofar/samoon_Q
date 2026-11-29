@@ -1027,7 +1027,8 @@
         "last_before_close_minutes": "Last booking before closing (minutes)",
         "lead_minutes": "Book at least this long before (minutes)",
         "max_days_ahead": "Book up to (days ahead)",
-        "max_concurrent": "Reservations at the same time"
+        "max_concurrent": "Reservations at the same time",
+        "reminder_minutes": "Remind the customer before (minutes)"
       },
       "hints": {
         "slot_minutes": "60 means 12:00, 13:00, 14:00…",
@@ -1035,7 +1036,8 @@
         "last_before_close_minutes": "Set it to the length if it must end before closing.",
         "lead_minutes": "0 allows last-minute bookings.",
         "max_days_ahead": "Counted from today.",
-        "max_concurrent": "Chairs, rooms or specialists."
+        "max_concurrent": "Chairs, rooms or specialists.",
+        "reminder_minutes": "0 = no reminder. Sent once, as an app and push notification."
       }
     },
     "reservationDuration": {
@@ -3207,6 +3209,9 @@
     "reservationsEnabledLabel": "Reservations enabled",
     "marketplaceVisibleLabel": "Visible on marketplace",
     "maxCapacityLabel": "Max Capacity",
+    "orderWarnMinutesLabel": "Warn staff after (minutes)",
+    "orderAutoCancelMinutesLabel": "Cancel automatically after (minutes)",
+    "unacceptedOrdersHint": "An order nobody accepts: the staff are warned, then it is cancelled and wallet payments refunded. 0 turns either off.",
     "workingHoursLabel": "Working Hours",
     "openTimeAria": "{day} opening time",
     "closeTimeAria": "{day} closing time",

@@ -66,6 +66,10 @@ export type RichNotificationType =
   | 'settlement_account_rejected'
   | 'settlement_payout_paid'
   | 'settlement_payout_rejected'
+  | 'order_pending_warning'
+  | 'order_auto_cancelled'
+  | 'order_auto_cancelled_customer'
+  | 'reservation_reminder'
 
 export interface NotificationScope {
   tenantId: string

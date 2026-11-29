@@ -38,6 +38,10 @@ export interface BranchFormState {
   marketplaceVisible: boolean
   reservationsEnabled: boolean
   maxCapacity?: number
+  /** Minutes until the staff are warned about an order nobody accepted (0 = off). */
+  orderWarnMinutes?: number
+  /** Minutes until such an order is cancelled and refunded (0 = off). */
+  orderAutoCancelMinutes?: number
   cuisines: string[]
   amenities: string[]
   /**
@@ -192,6 +196,10 @@ export interface BranchWriteRequest {
   marketplaceVisible?: boolean
   reservationsEnabled?: boolean
   maxCapacity?: number
+  /** Minutes until the staff are warned about an order nobody accepted (0 = off). */
+  orderWarnMinutes?: number
+  /** Minutes until such an order is cancelled and refunded (0 = off). */
+  orderAutoCancelMinutes?: number
   image_asset_id?: import('@/types/upload').AssetId | null
   cover_image_asset_id?: import('@/types/upload').AssetId | null
   hero_image_asset_id?: import('@/types/upload').AssetId | null
@@ -235,6 +243,10 @@ export interface BranchCreateRequest {
   marketplaceVisible: boolean
   reservationsEnabled: boolean
   maxCapacity?: number
+  /** Minutes until the staff are warned about an order nobody accepted (0 = off). */
+  orderWarnMinutes?: number
+  /** Minutes until such an order is cancelled and refunded (0 = off). */
+  orderAutoCancelMinutes?: number
   cuisines?: string[]
   amenities?: string[]
   /** Phase L1 — custom service area (omitted → backend default). */
@@ -341,6 +353,8 @@ export function branchFormToWriteRequest(form: BranchFormState): BranchWriteRequ
     marketplaceVisible: form.marketplaceVisible,
     reservationsEnabled: form.reservationsEnabled,
     maxCapacity: form.maxCapacity,
+    orderWarnMinutes: form.orderWarnMinutes,
+    orderAutoCancelMinutes: form.orderAutoCancelMinutes,
     isDefault: form.isDefault,
     timeZone: form.timeZone.trim() || undefined,
     currency: form.currency.trim() || undefined,
@@ -369,6 +383,8 @@ export function branchFormToCreateRequest(form: BranchFormState): BranchCreateRe
     marketplaceVisible: form.marketplaceVisible,
     reservationsEnabled: form.reservationsEnabled,
     maxCapacity: form.maxCapacity,
+    orderWarnMinutes: form.orderWarnMinutes,
+    orderAutoCancelMinutes: form.orderAutoCancelMinutes,
     cuisines: form.cuisines,
     amenities: form.amenities,
   }
@@ -486,6 +502,8 @@ export function branchToFormInput(branch: Branch): BranchFormState {
     marketplaceVisible: branch.marketplaceVisible,
     reservationsEnabled: branch.reservationsEnabled,
     maxCapacity: branch.maxCapacity,
+    orderWarnMinutes: branch.orderWarnMinutes,
+    orderAutoCancelMinutes: branch.orderAutoCancelMinutes,
     cuisines: branch.cuisines ?? [],
     amenities: branch.amenities ?? [],
     serviceArea: branch.serviceArea ?? null,
