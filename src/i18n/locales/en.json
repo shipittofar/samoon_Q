@@ -1325,6 +1325,15 @@
     "noPreviewConfigured": "No preview is configured for this field.",
     "auditEntriesLabel": "Audit entries",
     "lifecycleLabel": "Lifecycle",
+    "providerNotice": {
+      "serverStatus": "On this server:",
+      "oauth": "Sign-in with Google, Apple or Facebook is not built yet, so these switches change nothing for now.",
+      "delivery": {
+        "email": "These choices are not used yet. Email is sent through the SMTP settings in the server .env (EMAIL_HOST and the other EMAIL_* values).",
+        "push": "These choices are not used yet. Push notifications go through Firebase with the key in the server .env (FCM_SERVICE_ACCOUNT_JSON).",
+        "sms": "These choices are not used yet. No SMS provider is connected; sign-in codes are not sent by SMS until one is set up."
+      }
+    },
     "moduleLifecycle": {
       "draft": "Draft",
       "testing": "Testing",
@@ -3253,6 +3262,15 @@
     "selectBranchToManageMenu": "Select a branch to manage its menu"
   },
   "configFields": {
+    "delivery_status": {
+      "title": "Notification Delivery"
+    },
+    "new_businesses": {
+      "title": "New Businesses (7 days)"
+    },
+    "pending_business_requests": {
+      "title": "Business Requests Waiting"
+    },
     "maps": {
       "nearby_radius_km": {
         "title": "Nearby Radius (km)"
@@ -5199,10 +5217,10 @@
       "title": "ARR"
     },
     "failed_payments": {
-      "title": "Failed Payments"
+      "title": "Failed Top-ups Today"
     },
     "new_signups": {
-      "title": "New Signups"
+      "title": "New Users (7 days)"
     },
     "server_health": {
       "title": "Server Health"
@@ -5232,7 +5250,7 @@
       "title": "Top Countries"
     },
     "top_businesses": {
-      "title": "Top Businesses"
+      "title": "Top Businesses (7 days)"
     },
     "storage_usage": {
       "title": "Storage Usage"
@@ -6741,6 +6759,19 @@
       "saveLimits": "Save limits",
       "limitsHint": "Per currency; empty = no limit.",
       "nav": "User wallets"
+    }
+  },
+  "platformWidgets": {
+    "loading": "Loading…",
+    "unavailable": "Could not load",
+    "nothingYet": "Nothing yet",
+    "ordersCount": "{count} orders",
+    "configured": "Set up",
+    "notConfigured": "Not set up",
+    "channel": {
+      "push": "Push (Firebase)",
+      "email": "Email (SMTP)",
+      "sms": "SMS"
     }
   }
 }

@@ -1325,6 +1325,15 @@
     "noPreviewConfigured": "پیش‌نمایشی برای این فیلد پیکربندی نشده است.",
     "auditEntriesLabel": "سوابق حسابرسی",
     "lifecycleLabel": "چرخه عمر",
+    "providerNotice": {
+      "serverStatus": "وضعیت روی این سرور:",
+      "oauth": "ورود با گوگل، اپل یا فیسبوک هنوز ساخته نشده است؛ این کلیدها فعلاً تأثیری ندارند.",
+      "delivery": {
+        "email": "این انتخاب‌ها هنوز استفاده نمی‌شوند. ایمیل با تنظیمات SMTP در فایل ‎.env سرور فرستاده می‌شود (EMAIL_HOST و بقیه‌ی مقدارهای EMAIL_*).",
+        "push": "این انتخاب‌ها هنوز استفاده نمی‌شوند. اعلان پوش با کلید Firebase در فایل ‎.env سرور فرستاده می‌شود (FCM_SERVICE_ACCOUNT_JSON).",
+        "sms": "این انتخاب‌ها هنوز استفاده نمی‌شوند. هیچ سرویس پیامکی وصل نیست و تا وقتی وصل نشود کد ورود پیامک نمی‌شود."
+      }
+    },
     "moduleLifecycle": {
       "draft": "پیش‌نویس",
       "testing": "در حال آزمایش",
@@ -3243,6 +3252,15 @@
     "selectBranchToManageMenu": "برای مدیریت منو، شعبه‌ای انتخاب کنید"
   },
   "configFields": {
+    "delivery_status": {
+      "title": "ارسال اعلان‌ها"
+    },
+    "new_businesses": {
+      "title": "کسب‌وکارهای جدید (۷ روز)"
+    },
+    "pending_business_requests": {
+      "title": "درخواست‌های کسب‌وکار در انتظار"
+    },
     "maps": {
       "nearby_radius_km": {
         "title": "شعاع «نزدیک من» (کیلومتر)"
@@ -5189,10 +5207,10 @@
       "title": "درآمد سالانه تکرارشونده"
     },
     "failed_payments": {
-      "title": "پرداخت‌های ناموفق"
+      "title": "شارژهای ناموفق امروز"
     },
     "new_signups": {
-      "title": "ثبت‌نام‌های جدید"
+      "title": "کاربران جدید (۷ روز)"
     },
     "server_health": {
       "title": "سلامت سرور"
@@ -5222,7 +5240,7 @@
       "title": "برترین کشورها"
     },
     "top_businesses": {
-      "title": "برترین کسب‌وکارها"
+      "title": "کسب‌وکارهای برتر (۷ روز)"
     },
     "storage_usage": {
       "title": "مصرف فضای ذخیره‌سازی"
@@ -6731,6 +6749,19 @@
       "saveLimits": "ذخیره‌ی سقف‌ها",
       "limitsHint": "برای هر ارز؛ خالی = بدون سقف.",
       "nav": "کیف پول کاربران"
+    }
+  },
+  "platformWidgets": {
+    "loading": "در حال بارگذاری…",
+    "unavailable": "بارگذاری نشد",
+    "nothingYet": "هنوز موردی نیست",
+    "ordersCount": "{count} سفارش",
+    "configured": "تنظیم شده",
+    "notConfigured": "تنظیم نشده",
+    "channel": {
+      "push": "پوش (Firebase)",
+      "email": "ایمیل (SMTP)",
+      "sms": "پیامک"
     }
   }
 }

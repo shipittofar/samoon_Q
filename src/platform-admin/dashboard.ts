@@ -38,6 +38,12 @@ export interface PlatformStatusValue {
 
 export type PlatformWidgetValue = PlatformStatValue | PlatformListValue | PlatformStatusValue
 
+/** Passed to compute() by the dashboard: a translator scoped to the
+ * `platformWidgets` messages. Optional so plain compute() calls still work. */
+export interface PlatformWidgetContext {
+  t: (key: string, values?: Record<string, string | number>) => string
+}
+
 export interface PlatformWidgetDefinition {
   id: string
   title: string
@@ -46,8 +52,8 @@ export interface PlatformWidgetDefinition {
   group: PlatformAdminGroup
   kind: PlatformWidgetKind
   platformPermission?: string
-  /** Synchronous by design (mock-data derived, like every other illustrative default in this codebase) — swap for an async data hook when a real backend exists, per docs/P9.4_PLATFORM_ADMIN_CENTER.md's extension guide. */
-  compute: () => PlatformWidgetValue
+  /** Synchronous: live numbers come from the snapshot in ./live-stats (loaded by the dashboard). */
+  compute: (ctx?: PlatformWidgetContext) => PlatformWidgetValue
 }
 
 class PlatformDashboardRegistry {

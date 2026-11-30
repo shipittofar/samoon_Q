@@ -146,7 +146,7 @@ describe('Platform Dashboard (Phase D, framework, generic)', () => {
   it('renders the dashboard when passed as emptyWorkspace', () => {
     render(<ConfigurationStudioLayout permissionContext="platform" onNavigate={vi.fn()} emptyWorkspace={<PlatformDashboard />} />)
     expect(screen.getByText('Active Businesses')).toBeInTheDocument()
-    expect(screen.getByText('Server Health')).toBeInTheDocument()
+    expect(screen.getByText('Notification Delivery')).toBeInTheDocument()
   })
 
   it('a scoped role only sees widgets its permissions actually grant', () => {
@@ -154,9 +154,9 @@ describe('Platform Dashboard (Phase D, framework, generic)', () => {
     // A scoped platform role, not a Django superuser (superusers see every widget).
     useAuthStore.getState().setUser({ ...useAuthStore.getState().user!, is_superuser: false })
     render(<ConfigurationStudioLayout permissionContext="platform" onNavigate={vi.fn()} emptyWorkspace={<PlatformDashboard />} />)
-    // platform_finance has platform.subscriptions.view (MRR) but not platform.monitoring.view (Server Health)
-    expect(screen.getByText('MRR')).toBeInTheDocument()
-    expect(screen.queryByText('Server Health')).not.toBeInTheDocument()
+    // platform_finance has platform.subscriptions.view (Failed Top-ups) but not platform.automation.view (Notification Delivery)
+    expect(screen.getByText('Failed Top-ups Today')).toBeInTheDocument()
+    expect(screen.queryByText('Notification Delivery')).not.toBeInTheDocument()
   })
 })
 
@@ -220,5 +220,42 @@ describe('Authentication/Countries regression (no framework change should affect
     for (const mod of platformConfigurationRegistry.getModules()) {
       expect(screen.getByRole('button', { name: mod.name })).toBeInTheDocument()
     }
+  })
+})
+
+describe('Platform Dashboard live numbers', () => {
+  it('shows backend numbers, never invented ones', async () => {
+    const { __setLiveStatsForTests } = await import('@/platform-admin/live-stats')
+    const { platformDashboardRegistry: registry } = await import('@/platform-admin/dashboard')
+    const ids = registry.getWidgets().map((w) => w.id)
+    for (const gone of ['online_users', 'mrr', 'arr', 'error_rate', 'server_health', 'top_countries', 'api_usage']) {
+      expect(ids).not.toContain(gone)
+    }
+    const widget = (id: string) => registry.getWidgets().find((w) => w.id === id)!
+    __setLiveStatsForTests({ status: 'loading' })
+    expect(widget('orders_today').compute()).toMatchObject({ kind: 'stat', value: '…' })
+    __setLiveStatsForTests({
+      status: 'ready',
+      data: {
+        today_starts_at: '', active_businesses: 4, pending_business_requests: 1, new_users_7d: 9, new_businesses_7d: 2,
+        orders_today: 7, revenue_today: [{ currency: 'IRT', amount: '150000.00' }], reservations_today: 3,
+        failed_topups_today: 0, top_businesses_7d: [{ name: 'Cafe Sara', orders: 5 }],
+        delivery: { push: true, email: false, sms: false },
+      },
+    })
+    const t = (key: string, values?: Record<string, string | number>) => (values ? `${key}:${Object.values(values).join(',')}` : key)
+    expect(widget('orders_today').compute()).toMatchObject({ value: 7 })
+    expect(widget('revenue_today').compute({ t })).toEqual({ kind: 'list', items: [{ label: 'IRT', value: (150000).toLocaleString() }] })
+    expect(widget('top_businesses').compute({ t })).toEqual({ kind: 'list', items: [{ label: 'Cafe Sara', value: 'ordersCount:5' }] })
+    expect(widget('delivery_status').compute({ t })).toEqual({
+      kind: 'list',
+      items: [
+        { label: 'channel.push', value: 'configured' },
+        { label: 'channel.email', value: 'notConfigured' },
+        { label: 'channel.sms', value: 'notConfigured' },
+      ],
+    })
+    __setLiveStatsForTests({ status: 'error' })
+    expect(widget('active_businesses').compute()).toMatchObject({ value: '—' })
   })
 })

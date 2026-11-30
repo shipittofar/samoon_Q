@@ -35,7 +35,8 @@ function formatStatValue(value: PlatformWidgetValue & { kind: 'stat' }): string 
 
 export function PlatformDashboardWidgetCard({ widget }: { widget: PlatformWidgetDefinition }) {
   const tFields = useTranslations('configFields')
-  const value = widget.compute()
+  const tWidgets = useTranslations('platformWidgets')
+  const value = widget.compute({ t: (key, values) => tWidgets(key as never, values as never) })
   const Icon = resolvePlatformAdminIcon(widget.icon)
   const title = resolveConfigText(tFields, widget.id, 'title', widget.title)
 

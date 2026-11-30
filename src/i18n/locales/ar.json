@@ -1325,6 +1325,15 @@
     "noPreviewConfigured": "لا توجد معاينة مهيأة لهذا الحقل.",
     "auditEntriesLabel": "سجلات التدقيق",
     "lifecycleLabel": "دورة الحياة",
+    "providerNotice": {
+      "serverStatus": "على هذا الخادم:",
+      "oauth": "تسجيل الدخول عبر Google أو Apple أو Facebook غير مبني بعد، لذا لا تغيّر هذه المفاتيح شيئًا حاليًا.",
+      "delivery": {
+        "email": "هذه الخيارات غير مستخدمة بعد. يُرسل البريد عبر إعدادات SMTP في ملف ‎.env على الخادم (EMAIL_HOST وبقية قيم EMAIL_*).",
+        "push": "هذه الخيارات غير مستخدمة بعد. تُرسل الإشعارات الفورية عبر Firebase بالمفتاح الموجود في ‎.env على الخادم (FCM_SERVICE_ACCOUNT_JSON).",
+        "sms": "هذه الخيارات غير مستخدمة بعد. لا يوجد مزوّد رسائل نصية متصل، ولن تُرسل رموز الدخول برسالة حتى يُعدّ أحدها."
+      }
+    },
     "moduleLifecycle": {
       "draft": "مسودة",
       "testing": "قيد الاختبار",
@@ -3243,6 +3252,15 @@
     "selectBranchToManageMenu": "اختر فرعًا لإدارة القائمة الخاصة به"
   },
   "configFields": {
+    "delivery_status": {
+      "title": "إرسال الإشعارات"
+    },
+    "new_businesses": {
+      "title": "أعمال جديدة (7 أيام)"
+    },
+    "pending_business_requests": {
+      "title": "طلبات الأعمال المعلّقة"
+    },
     "maps": {
       "nearby_radius_km": {
         "title": "نطاق «بالقرب مني» (كم)"
@@ -5189,10 +5207,10 @@
       "title": "الإيرادات السنوية المتكررة"
     },
     "failed_payments": {
-      "title": "المدفوعات الفاشلة"
+      "title": "عمليات شحن فاشلة اليوم"
     },
     "new_signups": {
-      "title": "التسجيلات الجديدة"
+      "title": "مستخدمون جدد (7 أيام)"
     },
     "server_health": {
       "title": "صحة الخادم"
@@ -5222,7 +5240,7 @@
       "title": "أفضل الدول"
     },
     "top_businesses": {
-      "title": "أفضل الأعمال"
+      "title": "أفضل الأعمال (7 أيام)"
     },
     "storage_usage": {
       "title": "استخدام التخزين"
@@ -6731,6 +6749,19 @@
       "saveLimits": "حفظ الحدود",
       "limitsHint": "لكل عملة؛ فارغ = بلا حد.",
       "nav": "محافظ المستخدمين"
+    }
+  },
+  "platformWidgets": {
+    "loading": "جارٍ التحميل…",
+    "unavailable": "تعذّر التحميل",
+    "nothingYet": "لا شيء بعد",
+    "ordersCount": "{count} طلبات",
+    "configured": "مُعدّ",
+    "notConfigured": "غير مُعدّ",
+    "channel": {
+      "push": "إشعار فوري (Firebase)",
+      "email": "بريد (SMTP)",
+      "sms": "رسالة نصية"
     }
   }
 }

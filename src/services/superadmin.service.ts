@@ -45,6 +45,22 @@ export interface PlatformOverview {
   menu_templates: number
 }
 
+/** GET /superadmin/stats/ — live numbers for the platform dashboard. */
+export interface PlatformStats {
+  today_starts_at: string
+  active_businesses: number
+  pending_business_requests: number
+  new_users_7d: number
+  new_businesses_7d: number
+  orders_today: number
+  revenue_today: { currency: string; amount: string }[]
+  reservations_today: number
+  failed_topups_today: number
+  top_businesses_7d: { name: string; orders: number }[]
+  /** What the server is actually set up to send (keys in its .env). */
+  delivery: { push: boolean; email: boolean; sms: boolean }
+}
+
 export interface PlatformTenantRow {
   id: string
   name: string
@@ -216,6 +232,11 @@ export function apiErrorMessage(err: unknown, fallback: string): string {
 export const superadminService = {
   async overview(): Promise<PlatformOverview> {
     const { data } = await api.get<PlatformOverview>('/superadmin/overview/')
+    return data
+  },
+
+  async platformStats(): Promise<PlatformStats> {
+    const { data } = await api.get<PlatformStats>('/superadmin/stats/')
     return data
   },
 

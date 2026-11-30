@@ -28,6 +28,7 @@ import {
 } from '@/lib/configuration-studio-permissions'
 import { ConfigurationFieldRow } from './ConfigurationFieldRow'
 import { ConfigurationSaveBar } from './ConfigurationSaveBar'
+import { ProviderNotice } from '@/components/admin/platform-admin/ProviderNotice'
 import { isFieldEnabled, isFieldVisible, matchesSearch } from './configUiHelpers'
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true'
@@ -224,6 +225,8 @@ export function ConfigurationModulePage({
               )}
             </div>
           </div>
+
+          <ProviderNotice moduleId={moduleId} />
 
           {/* ── Search (Phase G) ── */}
           <div className="relative mt-4">

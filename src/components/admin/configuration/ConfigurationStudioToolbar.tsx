@@ -99,7 +99,7 @@ export function ConfigurationStudioToolbar({
             <span className="truncate font-medium text-[var(--fg)]">{activeModule.name}</span>
           </>
         )}
-        {lifecycle && <Badge variant={LIFECYCLE_BADGE_VARIANT[lifecycle]}>{lifecycle}</Badge>}
+        {lifecycle && <Badge variant={LIFECYCLE_BADGE_VARIANT[lifecycle]}>{t(`moduleLifecycle.${lifecycle}`)}</Badge>}
         <Badge variant={USE_MOCK ? 'warning' : 'success'}>{USE_MOCK ? t('mock') : t('live')}</Badge>
       </div>
 
