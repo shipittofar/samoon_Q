@@ -41,7 +41,7 @@ export function SuperuserNavSection({ onNavigate }: { onNavigate?: () => void })
 
   return (
     <div className="px-2 mb-3">
-      <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--fg-muted)] opacity-60 select-none">
+      <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-[var(--fg-muted)] select-none">
         {t('nav.group')}
       </p>
       <div className="space-y-0.5">

@@ -111,7 +111,7 @@ function QuickActions({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="shrink-0 border-t border-[var(--border)] px-2 pt-2 pb-1">
-      <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--fg-muted)] opacity-60 select-none flex items-center gap-1">
+      <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-[var(--fg-muted)] select-none flex items-center gap-1">
         <Zap className="h-3 w-3"/>
         {t('quickActions')}
       </p>
@@ -186,7 +186,7 @@ function RoleChip() {
   if (roles.length === 0) return null
   const label = roles.map((r) => r.charAt(0).toUpperCase() + r.slice(1)).join(' · ')
   return (
-    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--accent-subtle)] text-[var(--accent-text)] truncate max-w-[140px]">
+    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--accent-subtle)] text-[var(--accent-text)] truncate max-w-[140px]">
       {label}
     </span>
   )
@@ -318,7 +318,7 @@ export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
           {/* Grouped nav items */}
           {hideConsoleNav ? null : groups.map(({ group, items }) => (
             <div key={group} className="px-2 mb-3">
-              <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--fg-muted)] opacity-60 select-none">
+              <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-[var(--fg-muted)] select-none">
                 {t.has(`adminNavGroups.${group}`) ? t(`adminNavGroups.${group}`) : group}
               </p>
               <div className="space-y-0.5">

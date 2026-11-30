@@ -102,7 +102,7 @@ export function AdminHeader() {
 
             {IS_MOCK && (
               <span
-                className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--warning-subtle)] text-[var(--warning-text)] border border-[var(--warning-border)]"
+                className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--warning-subtle)] text-[var(--warning-text)] border border-[var(--warning-border)]"
                 title={t('mockModeTitle')}
               >
                 {t('mockBadge')}
