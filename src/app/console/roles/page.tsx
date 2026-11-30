@@ -102,13 +102,13 @@ export default function RolesPage() {
           </div>
 
           <div className="relative max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--fg-subtle)]"/>
+            <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--fg-subtle)]"/>
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('searchRolesEllipsisPlaceholder')}
-              className="w-full pl-9 pr-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]"
+              className="w-full ps-9 pe-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]"
             />
           </div>
 
@@ -121,7 +121,7 @@ export default function RolesPage() {
                 <div key={template.id} className={`rounded-xl border overflow-hidden ring-1 ${colors.ring}`}>
                   <button
                     onClick={() => toggleRole(template.id)}
-                    className={`w-full flex items-center justify-between px-5 py-4 text-left border-b ${colors.header} transition-colors`}
+                    className={`w-full flex items-center justify-between px-5 py-4 text-start border-b ${colors.header} transition-colors`}
                   >
                     <div className="flex items-center gap-3">
                       <Shield className="h-5 w-5 text-[var(--fg-muted)] flex-shrink-0"/>
@@ -138,7 +138,7 @@ export default function RolesPage() {
                           )}
                         </div>
                         {template.description && (
-                          <p className="text-xs text-[var(--fg-muted)] mt-0.5 text-left">{template.description}</p>
+                          <p className="text-xs text-[var(--fg-muted)] mt-0.5 text-start">{template.description}</p>
                         )}
                       </div>
                     </div>
@@ -154,7 +154,7 @@ export default function RolesPage() {
                       ) : template.isSystemRole ? (
                         <span className="text-xs text-[var(--fg-subtle)]">{t('readOnlyLabel')}</span>
                       ) : null}
-                      <div className="text-right">
+                      <div className="text-end">
                         <div className="text-sm font-semibold text-[var(--fg)]">{template.permissions.length}</div>
                         <div className="text-[10px] text-[var(--fg-subtle)]">{t('permissionsLowercaseLabel')}</div>
                       </div>

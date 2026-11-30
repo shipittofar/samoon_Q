@@ -117,7 +117,7 @@ export default function TablePage({ params }: { params: Promise<{ tableId: strin
               <div>
                 <p className="font-semibold text-lg">
                   {t('tableNumberLabel', { number: tableInfo?.number ?? tableNumber })}
-                  {tableInfo?.section && <span className="font-normal text-white/80 text-sm ml-2">· {tableInfo.section}</span>}
+                  {tableInfo?.section && <span className="font-normal text-white/80 text-sm ms-2">· {tableInfo.section}</span>}
                 </p>
                 <p className="text-white/80 text-sm">{t('dineInNoLoginRequired')}</p>
               </div>

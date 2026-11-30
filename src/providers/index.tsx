@@ -383,7 +383,9 @@ function TenantThemeProvider({ children }: { children: ReactNode }) {
       fontsByLocale: branding?.fontsByLocale,
     })
     if (fontCss) {
-      root.style.setProperty('--font-body', fontCss)
+      // A brand font without Persian/Arabic (or Latin) glyphs falls back to
+      // the site's own faces, never to a random system font.
+      root.style.setProperty('--font-body', `${fontCss}, var(--font-vazirmatn), var(--font-dmsans), sans-serif`)
     }
     return () => {
       for (const cssVar of TENANT_INJECTED_VARS) {

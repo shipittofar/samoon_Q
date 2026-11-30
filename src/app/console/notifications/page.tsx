@@ -325,7 +325,7 @@ function StatisticsTab({ tenantId }: StatisticsTabProps) {
                   <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
                     <div className="h-full bg-primary rounded-full"style={{ width: `${pct}%` }} />
                   </div>
-                  <span className="text-sm font-medium w-10 text-right">{count}</span>
+                  <span className="text-sm font-medium w-10 text-end">{count}</span>
                 </div>
               )
             })}

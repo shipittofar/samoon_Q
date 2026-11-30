@@ -1325,6 +1325,13 @@
     "noPreviewConfigured": "پیش‌نمایشی برای این فیلد پیکربندی نشده است.",
     "auditEntriesLabel": "سوابق حسابرسی",
     "lifecycleLabel": "چرخه عمر",
+    "moduleLifecycle": {
+      "draft": "پیش‌نویس",
+      "testing": "در حال آزمایش",
+      "published": "منتشرشده",
+      "deprecated": "منسوخ",
+      "archived": "بایگانی‌شده"
+    },
     "versionLabel": "نسخه",
     "sensitiveLabel": "حساس",
     "openDocumentation": "باز کردن مستندات",
@@ -1641,7 +1648,7 @@
       "time": "زمان",
       "actions": "اقدامات"
     },
-    "advanceToStatus": "→ {status}",
+    "advanceToStatus": "← {status}",
     "loadingAdminPage": "در حال بارگذاری صفحه مدیریت…",
     "loadingOrder": "در حال بارگذاری سفارش…",
     "orderNotFoundOrFailedToLoad": "سفارش یافت نشد یا بارگذاری آن ناموفق بود.",
@@ -1793,7 +1800,7 @@
     "currentTier": "سطح فعلی",
     "redeemablePoints": "امتیازهای قابل استفاده",
     "lifetimePtsCount": "{count} امتیاز کل دوره",
-    "nextTierAtThreshold": "→ {tier} در {threshold}",
+    "nextTierAtThreshold": "← {tier} در {threshold}",
     "lifetimeValue": "ارزش کل دوره عضویت",
     "loyaltyTier": "سطح وفاداری",
     "totalSpent": "کل هزینه",
@@ -6214,6 +6221,7 @@
       "reservations": "زمان‌بندی رزرو",
       "settlement": "تسویه با کسب‌وکارها",
       "platformPanel": "پنل پلتفرم",
+      "platformSettings": "تنظیمات پلتفرم",
       "registerBusiness": "ثبت کسب‌وکار"
     },
     "mode": {

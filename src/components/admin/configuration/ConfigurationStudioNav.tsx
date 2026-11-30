@@ -139,14 +139,14 @@ export function ConfigurationStudioNav({ activeModuleId, onSelect }: Configurati
           onClick={() => onSelect(mod.id)}
           onFocus={() => setFocusedIndex(index)}
           aria-current={isActive ? 'page' : undefined}
-          className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-colors ${
+          className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm transition-colors ${
             isActive ? 'bg-[var(--accent)]/10 text-[var(--accent-text)]' : 'text-[var(--fg)] hover:bg-[var(--card-hover)]'
           }`}
         >
           <Icon className="h-4 w-4 shrink-0"aria-hidden="true"/>
           <span className="truncate">{moduleName(mod)}</span>
           {lifecycle !== 'published' && (
-            <Badge variant={LIFECYCLE_BADGE_VARIANT[lifecycle]} className="ms-auto shrink-0 text-[10px]">{lifecycle}</Badge>
+            <Badge variant={LIFECYCLE_BADGE_VARIANT[lifecycle]} className="ms-auto shrink-0 text-xs">{t(`moduleLifecycle.${lifecycle}`)}</Badge>
           )}
         </button>
         <button
@@ -165,14 +165,14 @@ export function ConfigurationStudioNav({ activeModuleId, onSelect }: Configurati
     <nav className="flex h-full flex-col"aria-label={t('navAria')} onKeyDown={onNavKeyDown}>
       <div className="border-b border-[var(--border)] p-3">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--fg-muted)]"aria-hidden="true"/>
+          <Search className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--fg-muted)]"aria-hidden="true"/>
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('searchModulesPlaceholder')}
             aria-label={t('searchModulesAria')}
-            className="w-full rounded-lg border border-[var(--border)] bg-[var(--input-bg)] py-1.5 pl-8 pr-3 text-xs text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]/40"
+            className="w-full rounded-lg border border-[var(--border)] bg-[var(--input-bg)] py-1.5 ps-8 pe-3 text-xs text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]/40"
           />
         </div>
       </div>
@@ -184,7 +184,7 @@ export function ConfigurationStudioNav({ activeModuleId, onSelect }: Configurati
           <>
             {pinnedModules.length > 0 && (
               <div>
-                <p className="mb-1 flex items-center gap-1 px-2 text-[10px] font-semibold uppercase tracking-wide text-[var(--fg-muted)]">
+                <p className="mb-1 flex items-center gap-1 px-2 text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]">
                   <Pin className="h-3 w-3"/> {t('pinned')}
                 </p>
                 <div className="space-y-0.5">{pinnedModules.map((m) => renderModuleButton(m, flatOrder.indexOf(m)))}</div>
@@ -192,7 +192,7 @@ export function ConfigurationStudioNav({ activeModuleId, onSelect }: Configurati
             )}
             {recentModules.length > 0 && (
               <div>
-                <p className="mb-1 flex items-center gap-1 px-2 text-[10px] font-semibold uppercase tracking-wide text-[var(--fg-muted)]">
+                <p className="mb-1 flex items-center gap-1 px-2 text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]">
                   <Clock className="h-3 w-3"/> {t('recent')}
                 </p>
                 <div className="space-y-0.5">{recentModules.map((m) => renderModuleButton(m, flatOrder.indexOf(m)))}</div>
@@ -200,7 +200,7 @@ export function ConfigurationStudioNav({ activeModuleId, onSelect }: Configurati
             )}
             {grouped.map(([category, mods]) => (
               <div key={category}>
-                <p className="mb-1 px-2 text-[10px] font-semibold uppercase tracking-wide text-[var(--fg-muted)]">{NAV_GROUP_KEY[category] ? t(NAV_GROUP_KEY[category]) : category}</p>
+                <p className="mb-1 px-2 text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]">{NAV_GROUP_KEY[category] ? t(NAV_GROUP_KEY[category]) : category}</p>
                 <div className="space-y-0.5">{mods.map((m) => renderModuleButton(m, flatOrder.indexOf(m)))}</div>
               </div>
             ))}

@@ -22,8 +22,11 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 @theme {
-  --font-display: "Playfair Display", serif;
-  --font-body: "DM Sans", sans-serif;
+  /* Latin defaults; html[dir="rtl"] below switches both to Vazirmatn. The
+     --font-playfair / --font-dmsans / --font-vazirmatn faces come from
+     next/font in app/layout.tsx. */
+  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-body: var(--font-dmsans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 
   /* ── Layer 1: palette ────────────────────────────────────────────────────
@@ -341,8 +344,11 @@
     --rating-fg: #1c1917;
   }
 
-  [dir="rtl"] {
-    font-family: var(--font-body-rtl, "Vazirmatn"), var(--font-body);
+  /* Persian / Arabic: Vazirmatn for the script, DM Sans for Latin words and
+     digits inside it. Headings use it too: Playfair has no Persian glyphs. */
+  html[dir="rtl"] {
+    --font-body: var(--font-vazirmatn), var(--font-dmsans), ui-sans-serif, system-ui, sans-serif;
+    --font-display: var(--font-vazirmatn), var(--font-playfair), serif;
   }
 
   * {
@@ -488,4 +494,55 @@
   textarea {
     font-size: 16px !important;
   }
+}
+
+/* ── Persian / Arabic typography ──────────────────────────────────────────
+   Unlayered on purpose: it must win over Tailwind's utilities layer.
+   * Letter-spacing pulls the joined letters of Arabic script apart, so the
+     tracking-* utilities (used for Latin small caps) are neutralised.
+   * The script has tall ascenders, dots and marks: body text gets more line
+     height, and tight headings/labels get enough room not to clip them. */
+html[dir="rtl"] body {
+  line-height: 1.8;
+}
+html[dir="rtl"] [class*="tracking-"] {
+  letter-spacing: normal;
+}
+html[dir="rtl"] :is(.leading-none, .leading-tight, .leading-snug) {
+  line-height: 1.45;
+}
+
+/* Direction-bearing icons and arrows point the other way in RTL. lucide adds
+   a class per icon; `scale` composes with rotate utilities (e.g. an open
+   accordion chevron) instead of replacing them. Text arrows use .flip-rtl. */
+html[dir="rtl"] :is(
+  .lucide-arrow-left, .lucide-arrow-right,
+  .lucide-chevron-left, .lucide-chevron-right,
+  .lucide-chevrons-left, .lucide-chevrons-right,
+  .lucide-arrow-up-right, .lucide-arrow-down-right,
+  .lucide-log-in, .lucide-log-out, .lucide-undo-2, .lucide-redo-2,
+  .lucide-list-start, .lucide-reply,
+  .lucide-panel-left-open, .lucide-panel-left-close,
+  .lucide-panel-right-open, .lucide-panel-right-close
+) {
+  scale: -1 1;
+}
+.flip-rtl {
+  display: inline-block;
+}
+html[dir="rtl"] .flip-rtl {
+  scale: -1 1;
+}
+
+/* Left-to-right islands inside RTL text: phone numbers, emails and codes
+   (order numbers, IDs — the font-mono spans) keep their own order, so
+   "+98 912…" or "#ORD-…" never get their "+" / "#" moved to the far end. */
+html[dir="rtl"] :is(a[href^="tel:"], a[href^="mailto:"], span.font-mono, code, bdi[dir="ltr"]) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+/* Typed values are LTR; the field still lines up with the RTL form. */
+html[dir="rtl"] input:is([type="tel"], [type="email"], [type="url"]) {
+  direction: ltr;
+  text-align: right;
 }

@@ -106,7 +106,7 @@ export function ReviewsSection({
           {/* Quick filters */}
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs font-semibold text-[var(--fg-muted)] uppercase tracking-widest">
-              <Filter className="w-3 h-3 inline mr-1"aria-hidden="true"/>
+              <Filter className="w-3 h-3 inline me-1"aria-hidden="true"/>
               Filter:
             </span>
             <button

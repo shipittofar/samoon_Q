@@ -146,7 +146,7 @@ export function ConfigurationCommandPalette({
                 aria-selected={i === activeIndex}
                 onClick={cmd.run}
                 onMouseEnter={() => setActiveIndex(i)}
-                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm ${
+                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-start text-sm ${
                   i === activeIndex ? 'bg-[var(--accent)]/10 text-[var(--accent-text)]' : 'text-[var(--fg)]'
                 }`}
               >

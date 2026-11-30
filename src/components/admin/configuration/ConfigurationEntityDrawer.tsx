@@ -150,7 +150,7 @@ export function ConfigurationEntityDrawer({ field, entry, canEdit, onClose, onCh
                   <p className="font-medium text-[var(--fg)]">{propTitle(prop)}</p>
                   <p className="text-xs text-[var(--fg-muted)]">
                     {t('defaultLabel')}: <span className="font-mono">{JSON.stringify(defaults[prop.id])}</span>
-                    {' → '}
+                    {' '}<span className="flip-rtl" aria-hidden="true">→</span>{' '}
                     {t('currentLabel')}: <span className="font-mono">{JSON.stringify(entry.values[prop.id])}</span>
                   </p>
                 </div>

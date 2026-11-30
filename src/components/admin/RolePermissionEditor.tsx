@@ -137,13 +137,13 @@ export function RolePermissionEditor({
 
       <div className="flex flex-wrap gap-2 items-center justify-between">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--fg-subtle)]"/>
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--fg-subtle)]"/>
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('searchPermissionsEllipsisPlaceholder')}
-            className="w-full pl-9 pr-3 py-2 text-sm border rounded-lg"
+            className="w-full ps-9 pe-3 py-2 text-sm border rounded-lg"
           />
         </div>
         <div className="flex gap-2">
@@ -180,7 +180,7 @@ export function RolePermissionEditor({
         {t('permissionsSelectedCount', { selected: selectedIds.size, total: catalog.length })}
       </p>
 
-      <div className="space-y-2 max-h-[560px] overflow-y-auto pr-1">
+      <div className="space-y-2 max-h-[560px] overflow-y-auto pe-1">
         {Object.entries(filteredCategories).map(([key, cat]) => {
           const ids = cat.items.map((p) => p.id ?? p.key)
           const selectedCount = ids.filter((id) => selectedIds.has(id)).length

@@ -116,7 +116,7 @@ export default function TopUpSettingsPage() {
         actions={
           <Link href="/console/platform/topups">
             <Button size="sm" variant="ghost">
-              <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               {t('back')}
             </Button>
           </Link>

@@ -27,7 +27,10 @@ function Content() {
   const manageBranches = usePermission('branches.manage')
   const canEdit = manageSettings || manageBranches
   const [picked, setPicked] = useState('')
-  const branchId = picked || currentBranch || branches[0]?.id || ''
+  // Never silently edit "the first" branch: only a single-branch business
+  // gets its branch picked for it; otherwise the console branch or a choice.
+  const [onlyBranch] = branches.length === 1 ? branches : []
+  const branchId = picked || currentBranch || onlyBranch?.id || ''
   const queryKey = ['reservation-rules', tenantId, branchId]
   const { data, isError, refetch } = useQuery({
     queryKey,
@@ -53,8 +56,8 @@ function Content() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-4 p-4 sm:p-6">
-      <Link href="/console/reservations" className="inline-flex items-center gap-1 text-sm text-[var(--fg-muted)] hover:text-[var(--fg)]">
-        <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+      <Link href="/console/reservations" className="inline-flex items-center gap-1 min-h-[24px] py-0.5 text-sm text-[var(--fg-muted)] hover:text-[var(--fg)]">
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         {t('back')}
       </Link>
       <div>
@@ -66,6 +69,7 @@ function Content() {
           <label className="flex max-w-xs flex-col gap-1.5 text-sm">
             <span className="font-medium text-[var(--fg)]">{t('branch')}</span>
             <select className={selectClass} value={branchId} onChange={(e) => setPicked(e.target.value)}>
+              {!branchId && <option value="" disabled>{t('branch')}…</option>}
               {branches.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.name}

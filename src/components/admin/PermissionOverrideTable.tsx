@@ -60,10 +60,10 @@ export function PermissionOverrideTable({
           <table className="w-full text-sm">
             <thead className="bg-[var(--card-hover)] border-b border-[var(--border)]">
               <tr>
-                <th className="text-left px-4 py-2 font-medium text-[var(--fg-muted)]">{t('permissionColumnLabel')}</th>
-                <th className="text-left px-4 py-2 font-medium text-[var(--fg-muted)]">{t('effectColumnLabel')}</th>
-                <th className="text-left px-4 py-2 font-medium text-[var(--fg-muted)]">{t('createdAtLabel')}</th>
-                <th className="text-left px-4 py-2 font-medium text-[var(--fg-muted)]">{t('createdByLabel')}</th>
+                <th className="text-start px-4 py-2 font-medium text-[var(--fg-muted)]">{t('permissionColumnLabel')}</th>
+                <th className="text-start px-4 py-2 font-medium text-[var(--fg-muted)]">{t('effectColumnLabel')}</th>
+                <th className="text-start px-4 py-2 font-medium text-[var(--fg-muted)]">{t('createdAtLabel')}</th>
+                <th className="text-start px-4 py-2 font-medium text-[var(--fg-muted)]">{t('createdByLabel')}</th>
                 {canManage && <th className="px-4 py-2"/>}
               </tr>
             </thead>
@@ -85,7 +85,7 @@ export function PermissionOverrideTable({
                   <td className="px-4 py-2 text-[var(--fg-muted)] text-xs">{formatWhen(o.createdAt)}</td>
                   <td className="px-4 py-2 text-[var(--fg-muted)] text-xs">{o.createdBy || '—'}</td>
                   {canManage && (
-                    <td className="px-4 py-2 text-right">
+                    <td className="px-4 py-2 text-end">
                       <div className="flex justify-end gap-2">
                         {onEdit && (
                           <button

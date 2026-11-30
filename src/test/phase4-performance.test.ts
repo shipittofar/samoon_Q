@@ -206,10 +206,11 @@ describe('P4.7.3 — FoodDetailModal lazy chunk', () => {
 // ── P4.7.4 — Resource Hints ───────────────────────────────────────────────────
 
 describe('P4.7.4 — Resource hints in app/layout.tsx', () => {
-  it('layout.tsx includes preconnect to fonts.googleapis.com', () => {
+  it('layout.tsx self-hosts its fonts (no Google Fonts request)', () => {
     const content = src('app/layout.tsx')
-    expect(content).toContain('rel="preconnect"')
-    expect(content).toContain('fonts.googleapis.com')
+    // Google Fonts is slow or blocked for many visitors; all faces are local.
+    expect(content).not.toContain('fonts.googleapis.com')
+    expect(content).toContain("src: '../fonts/Vazirmatn-arabic-variable.woff2'")
   })
 
   it('layout.tsx includes preconnect to images.unsplash.com', () => {
@@ -453,9 +454,8 @@ describe('P4.7.8 — Regression checks', () => {
     expect(content).toContain('status === 401')
   })
 
-  it('layout.tsx preexisting font preconnect is preserved', () => {
+  it('layout.tsx keeps the Persian/Arabic font', () => {
     const content = src('app/layout.tsx')
-    expect(content).toContain('fonts.googleapis.com')
     // Font stylesheet still present
     expect(content).toContain('Vazirmatn')
   })

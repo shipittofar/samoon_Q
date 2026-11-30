@@ -61,7 +61,7 @@ function FeatureFlagsContent() {
           <button
             onClick={() => updateFlag({ key: flag.key, value: !flag.value })}
             disabled={isPending}
-            className={`ml-4 shrink-0 transition-colors ${isPending ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+            className={`ms-4 shrink-0 transition-colors ${isPending ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
             aria-label={t('toggleFlagAria', { key: flag.key })}
           >
             {flag.value ? (

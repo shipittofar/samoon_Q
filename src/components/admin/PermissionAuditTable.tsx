@@ -40,16 +40,16 @@ export function PermissionAuditTable({ entries, loading = false, compact = false
       <table className="w-full text-sm min-w-[640px]">
         <thead className="bg-[var(--card-hover)] border-b border-[var(--border)]">
           <tr>
-            <th className="text-left px-4 py-2 font-medium text-[var(--fg-muted)]">{t('timeColumnLabel')}</th>
-            <th className="text-left px-4 py-2 font-medium text-[var(--fg-muted)]">{t('actorColumnLabel')}</th>
-            <th className="text-left px-4 py-2 font-medium text-[var(--fg-muted)]">{t('actionColumnLabel')}</th>
+            <th className="text-start px-4 py-2 font-medium text-[var(--fg-muted)]">{t('timeColumnLabel')}</th>
+            <th className="text-start px-4 py-2 font-medium text-[var(--fg-muted)]">{t('actorColumnLabel')}</th>
+            <th className="text-start px-4 py-2 font-medium text-[var(--fg-muted)]">{t('actionColumnLabel')}</th>
             {!compact && (
-              <th className="text-left px-4 py-2 font-medium text-[var(--fg-muted)]">{t('membershipColumnLabel')}</th>
+              <th className="text-start px-4 py-2 font-medium text-[var(--fg-muted)]">{t('membershipColumnLabel')}</th>
             )}
-            <th className="text-left px-4 py-2 font-medium text-[var(--fg-muted)]">{t('permissionColumnLabel')}</th>
-            <th className="text-left px-4 py-2 font-medium text-[var(--fg-muted)]">{t('roleColumnLabel')}</th>
+            <th className="text-start px-4 py-2 font-medium text-[var(--fg-muted)]">{t('permissionColumnLabel')}</th>
+            <th className="text-start px-4 py-2 font-medium text-[var(--fg-muted)]">{t('roleColumnLabel')}</th>
             {!compact && (
-              <th className="text-left px-4 py-2 font-medium text-[var(--fg-muted)]">{t('metadataColumnLabel')}</th>
+              <th className="text-start px-4 py-2 font-medium text-[var(--fg-muted)]">{t('metadataColumnLabel')}</th>
             )}
           </tr>
         </thead>

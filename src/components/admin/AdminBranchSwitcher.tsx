@@ -165,7 +165,7 @@ export function AdminBranchSwitcher() {
           role="listbox"
           aria-label={t('breadcrumbs.branches')}
           className={cn(
-            'absolute top-full left-0 z-50 mt-1 min-w-[220px] rounded-xl border border-[var(--border)]',
+            'absolute top-full start-0 z-50 mt-1 min-w-[220px] rounded-xl border border-[var(--border)]',
             'bg-[var(--card)] shadow-lg py-1',
           )}
         >
@@ -187,7 +187,7 @@ export function AdminBranchSwitcher() {
                   disabled={pending}
                   onClick={() => void select(branch)}
                   className={cn(
-                    'w-full flex items-center justify-between gap-2 px-3 py-2 text-sm text-left transition-colors disabled:opacity-50 disabled:cursor-not-allowed',
+                    'w-full flex items-center justify-between gap-2 px-3 py-2 text-sm text-start transition-colors disabled:opacity-50 disabled:cursor-not-allowed',
                     isActive
                       ? 'bg-[var(--accent-subtle)] text-[var(--accent-text)]'
                       : 'text-[var(--fg)] hover:bg-[var(--card-hover)]',

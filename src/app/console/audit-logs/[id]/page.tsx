@@ -61,7 +61,7 @@ function AuditLogDetailContent({ id }: { id: string }) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-48 text-[var(--fg-muted)]">
-        <Loader2 className="w-5 h-5 animate-spin mr-2"/>
+        <Loader2 className="w-5 h-5 animate-spin me-2"/>
         {t('loadingAuditLogEllipsis')}
       </div>
     )

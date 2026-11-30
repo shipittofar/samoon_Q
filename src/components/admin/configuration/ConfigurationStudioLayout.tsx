@@ -157,11 +157,11 @@ export function ConfigurationStudioLayout({
         {isDesktop ? (
           <>
             {!nav.collapsed && (
-              <div style={{ width: nav.width }} className="relative shrink-0 border-r border-[var(--border)] motion-safe:animate-[fade-in_150ms_ease-out]">
+              <div style={{ width: nav.width }} className="relative shrink-0 border-e border-[var(--border)] motion-safe:animate-[fade-in_150ms_ease-out]">
                 <ConfigurationStudioNav activeModuleId={activeModuleId} onSelect={onNavigate} />
                 <div
                   onPointerDown={nav.onDragStart}
-                  className="absolute right-0 top-0 h-full w-1 cursor-col-resize hover:bg-[var(--accent-subtle)]"
+                  className="absolute end-0 top-0 h-full w-1 cursor-col-resize hover:bg-[var(--accent-subtle)]"
                   role="separator"
                   aria-orientation="vertical"
                   aria-label={t('resizeModulesPanelAria')}
@@ -172,13 +172,13 @@ export function ConfigurationStudioLayout({
               type="button"
               onClick={nav.toggleCollapsed}
               aria-label={nav.collapsed ? t('showModulesPanelAria') : t('hideModulesPanelAria')}
-              className="shrink-0 border-r border-[var(--border)] px-1 text-[var(--fg-muted)] hover:bg-[var(--card-hover)] hover:text-[var(--fg)]"
+              className="shrink-0 border-e border-[var(--border)] px-1 text-[var(--fg-muted)] hover:bg-[var(--card-hover)] hover:text-[var(--fg)]"
             >
               {nav.collapsed ? <PanelLeftOpen className="h-4 w-4"/> : <PanelLeftClose className="h-4 w-4"/>}
             </button>
           </>
         ) : (
-          <Drawer open={mobileNavOpen} onClose={() => setMobileNavOpen(false)} title={t('modulesDrawerTitle')} side="left">
+          <Drawer open={mobileNavOpen} onClose={() => setMobileNavOpen(false)} title={t('modulesDrawerTitle')} side="start">
             <div className="min-h-0 flex-1 overflow-hidden flex flex-col">
             <ConfigurationStudioNav
               activeModuleId={activeModuleId}
@@ -191,10 +191,10 @@ export function ConfigurationStudioLayout({
         <div className="min-w-0 flex-1 overflow-y-auto">
           {!isDesktop && (
             <div className="flex items-center gap-2 border-b border-[var(--border)] p-2">
-              <button type="button"onClick={() => setMobileNavOpen(true)} className="rounded-lg px-2 py-1 text-xs text-[var(--fg-muted)] hover:bg-[var(--card-hover)]">
+              <button type="button" onClick={() => setMobileNavOpen(true)} aria-label={t('showModulesPanelAria')} className="rounded-lg p-2 text-xs text-[var(--fg-muted)] hover:bg-[var(--card-hover)]">
                 <PanelLeftOpen className="h-4 w-4"/>
               </button>
-              <button type="button" onClick={() => setMobileInspectorOpen(true)} className="ms-auto rounded-lg px-2 py-1 text-xs text-[var(--fg-muted)] hover:bg-[var(--card-hover)]">
+              <button type="button" onClick={() => setMobileInspectorOpen(true)} aria-label={t('showInspectorPanelAria')} className="ms-auto rounded-lg p-2 text-xs text-[var(--fg-muted)] hover:bg-[var(--card-hover)]">
                 <PanelRightOpen className="h-4 w-4"/>
               </button>
             </div>
@@ -208,15 +208,15 @@ export function ConfigurationStudioLayout({
               type="button"
               onClick={inspector.toggleCollapsed}
               aria-label={inspector.collapsed ? t('showInspectorPanelAria') : t('hideInspectorPanelAria')}
-              className="shrink-0 border-l border-[var(--border)] px-1 text-[var(--fg-muted)] hover:bg-[var(--card-hover)] hover:text-[var(--fg)]"
+              className="shrink-0 border-s border-[var(--border)] px-1 text-[var(--fg-muted)] hover:bg-[var(--card-hover)] hover:text-[var(--fg)]"
             >
               {inspector.collapsed ? <PanelRightOpen className="h-4 w-4"/> : <PanelRightClose className="h-4 w-4"/>}
             </button>
             {!inspector.collapsed && (
-              <div style={{ width: inspector.width }} className="relative shrink-0 border-l border-[var(--border)] motion-safe:animate-[fade-in_150ms_ease-out]">
+              <div style={{ width: inspector.width }} className="relative shrink-0 border-s border-[var(--border)] motion-safe:animate-[fade-in_150ms_ease-out]">
                 <div
                   onPointerDown={inspector.onDragStart}
-                  className="absolute left-0 top-0 h-full w-1 cursor-col-resize hover:bg-[var(--accent-subtle)]"
+                  className="absolute start-0 top-0 h-full w-1 cursor-col-resize hover:bg-[var(--accent-subtle)]"
                   role="separator"
                   aria-orientation="vertical"
                   aria-label={t('resizeInspectorPanelAria')}
@@ -226,7 +226,7 @@ export function ConfigurationStudioLayout({
             )}
           </>
         ) : (
-          <Drawer open={mobileInspectorOpen} onClose={() => setMobileInspectorOpen(false)} title={t('inspectorDrawerTitle')} side="right">
+          <Drawer open={mobileInspectorOpen} onClose={() => setMobileInspectorOpen(false)} title={t('inspectorDrawerTitle')} side="end">
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             {inspectorPanel}
             </div>

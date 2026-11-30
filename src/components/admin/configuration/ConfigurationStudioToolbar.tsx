@@ -150,14 +150,14 @@ export function ConfigurationStudioToolbar({
           {moduleAuditEntries.length === 0 ? (
             <EmptyState icon={<History className="h-6 w-6"/>} title={t('noHistoryYetTitle')} description={t('noHistoryYetDesc')} />
           ) : (
-            <ol className="space-y-2 border-l border-[var(--border)] pl-4">
+            <ol className="space-y-2 border-s border-[var(--border)] ps-4">
               {moduleAuditEntries.map(({ entry, fieldTitle }) => (
                 <li key={entry.id} className="relative text-xs">
-                  <span className="absolute -left-[19px] top-1.5 h-2 w-2 rounded-full bg-[var(--accent)]"aria-hidden="true"/>
+                  <span className="absolute -start-[19px] top-1.5 h-2 w-2 rounded-full bg-[var(--accent)]"aria-hidden="true"/>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-[var(--fg)]"><span className="font-medium">{fieldTitle}</span> — {entry.actorName}</p>
-                      <p className="mt-0.5 font-mono text-[var(--fg-muted)]">{JSON.stringify(entry.previousValue)} → {JSON.stringify(entry.newValue)}</p>
+                      <p className="mt-0.5 font-mono text-[var(--fg-muted)]">{JSON.stringify(entry.previousValue)} <span className="flip-rtl" aria-hidden="true">→</span> {JSON.stringify(entry.newValue)}</p>
                       {entry.reason && <p className="mt-0.5 italic text-[var(--fg-muted)]">“{entry.reason}”</p>}
                       <p className="mt-0.5 text-[10px] text-[var(--fg-muted)] opacity-70">{formatTimestamp(entry.timestamp)}</p>
                     </div>

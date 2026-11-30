@@ -149,11 +149,11 @@ export default function DashboardNotificationsPage() {
         {totalPages > 1 && (
           <div className="flex items-center justify-center gap-3 border-t border-[var(--border)] p-3 text-sm text-[var(--fg-muted)]">
             <button type="button" className={cn(ICON_BUTTON, 'disabled:opacity-40')} disabled={page <= 1} aria-label={t('previous')} onClick={() => setPage((p) => p - 1)}>
-              <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
             {t('pageOfTotal', { page, total: totalPages })}
             <button type="button" className={cn(ICON_BUTTON, 'disabled:opacity-40')} disabled={page >= totalPages} aria-label={t('next')} onClick={() => setPage((p) => p + 1)}>
-              <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         )}

@@ -429,7 +429,7 @@ export default function NewTenantPage() {
                     clearFieldError('businessType')
                   }}
                   data-selected={selected ? 'true' : 'false'}
-                  className={`relative border rounded-lg p-3 text-sm text-left transition-colors ${
+                  className={`relative border rounded-lg p-3 text-sm text-start transition-colors ${
                     selected
                       ? 'border-accent bg-accent/5 font-semibold ring-2 ring-accent'
                       : 'border-[var(--border)]'
@@ -442,7 +442,7 @@ export default function NewTenantPage() {
                       {t('fontSelectedLabel')}
                     </span>
                   ) : null}
-                  <span className="block pr-16">{t(BUSINESS_TYPE_LABEL_KEYS[bt])}</span>
+                  <span className="block pe-16">{t(BUSINESS_TYPE_LABEL_KEYS[bt])}</span>
                   <span className="block text-xs text-[var(--fg-muted)] mt-1 font-normal">
                     {tenantProvisioningService.getTemplate(bt).enabledCapabilities.join(', ')}
                   </span>

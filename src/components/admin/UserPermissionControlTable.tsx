@@ -55,10 +55,10 @@ export function UserPermissionControlTable({
       <table className="w-full text-sm">
         <thead className="bg-[var(--card-hover)] border-b border-[var(--border)]">
           <tr>
-            <th className="text-left px-4 py-2 font-medium text-[var(--fg-muted)]">{t('permissionColumnLabel')}</th>
-            <th className="text-left px-4 py-2 font-medium text-[var(--fg-muted)]">{t('sourceColumnLabel')}</th>
-            <th className="text-left px-4 py-2 font-medium text-[var(--fg-muted)]">{t('statusColumnLabel')}</th>
-            <th className="text-left px-4 py-2 font-medium text-[var(--fg-muted)]">{t('actionColumnLabel')}</th>
+            <th className="text-start px-4 py-2 font-medium text-[var(--fg-muted)]">{t('permissionColumnLabel')}</th>
+            <th className="text-start px-4 py-2 font-medium text-[var(--fg-muted)]">{t('sourceColumnLabel')}</th>
+            <th className="text-start px-4 py-2 font-medium text-[var(--fg-muted)]">{t('statusColumnLabel')}</th>
+            <th className="text-start px-4 py-2 font-medium text-[var(--fg-muted)]">{t('actionColumnLabel')}</th>
             {canManage && <th className="px-4 py-2"/>}
           </tr>
         </thead>
@@ -104,7 +104,7 @@ export function UserPermissionControlTable({
                   )}
                 </td>
                 {canManage && (
-                  <td className="px-4 py-2 text-right">
+                  <td className="px-4 py-2 text-end">
                     <div className="flex justify-end gap-2">
                       {existingOverride ? (
                         <>

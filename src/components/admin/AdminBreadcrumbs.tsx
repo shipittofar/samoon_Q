@@ -114,7 +114,7 @@ export function AdminBreadcrumbs({ className, overrides }: AdminBreadcrumbsProps
                 {crumb.label}
               </span>
             ) : (
-              <Link href={crumb.href} className="hover:text-[var(--fg)] transition-colors truncate max-w-[140px]">
+              <Link href={crumb.href} className="inline-flex items-center min-h-[24px] py-0.5 hover:text-[var(--fg)] transition-colors truncate max-w-[140px]">
                 {crumb.label}
               </Link>
             )}

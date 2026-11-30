@@ -143,11 +143,11 @@ export default function ReservationsPage() {
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-3 text-sm text-[var(--fg-muted)]">
           <Button variant="ghost" size="sm" disabled={page <= 1} aria-label={tn('previous')} onClick={() => setPage((p) => p - 1)}>
-            <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </Button>
           {tn('pageOfTotal', { page, total: totalPages })}
           <Button variant="ghost" size="sm" disabled={page >= totalPages} aria-label={tn('next')} onClick={() => setPage((p) => p + 1)}>
-            <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </Button>
         </div>
       )}

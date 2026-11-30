@@ -104,7 +104,7 @@ function VendorProfile({ vendor, onBack }: { vendor: Vendor; onBack: () => void 
         className="mb-4 text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] flex items-center gap-1"
         aria-label={t('backToVendorListAria')}
       >
-        ← {t('backToVendors')}
+        <span className="flip-rtl" aria-hidden="true">←</span> {t('backToVendors')}
       </button>
 
       <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 space-y-4">

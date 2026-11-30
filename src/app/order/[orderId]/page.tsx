@@ -104,7 +104,7 @@ export default function OrderPage({ params }: { params: Promise<{ orderId: strin
                           <p className="text-sm text-[var(--fg-muted)]">
                             ×{item.quantity}
                             {item.quantity > 1 && item.unit_price && (
-                              <span className="ml-2">
+                              <span className="ms-2">
                                 {t('unitPriceEach', { price: money.formatIn(item.unit_price, order?.currency) })}
                               </span>
                             )}

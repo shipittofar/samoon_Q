@@ -178,8 +178,8 @@ function VendorStatsPanel({ vendorId, onClose }: { vendorId: string; onClose: ()
                 <li key={s.id} className="flex items-center justify-between text-sm border-b border-[var(--border)] pb-2">
                   <div>
                     <span className="text-[var(--fg)]">${s.amount.toLocaleString()}</span>
-                    <span className="text-[var(--fg-muted)] ml-2">{new Date(s.settlementDate).toLocaleDateString()}</span>
-                    {s.payoutReference && <span className="text-xs text-[var(--fg-muted)] ml-2">{s.payoutReference}</span>}
+                    <span className="text-[var(--fg-muted)] ms-2">{new Date(s.settlementDate).toLocaleDateString()}</span>
+                    {s.payoutReference && <span className="text-xs text-[var(--fg-muted)] ms-2">{s.payoutReference}</span>}
                   </div>
                   <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
                     s.status === 'paid' ? 'bg-[var(--success-subtle)] text-[var(--success-text)]' :

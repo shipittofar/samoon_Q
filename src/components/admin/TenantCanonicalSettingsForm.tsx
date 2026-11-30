@@ -510,7 +510,7 @@ export function TenantCanonicalSettingsForm({
           <table className="min-w-full text-sm">
             <thead>
               <tr>
-                <th className="text-left font-medium text-[var(--fg-muted)] pb-3 w-48">{t('eventLabel')}</th>
+                <th className="text-start font-medium text-[var(--fg-muted)] pb-3 w-48">{t('eventLabel')}</th>
                 {NOTIF_CHANNELS.map((c) => (
                   <th key={c} className="text-center font-medium text-[var(--fg-muted)] pb-3 px-4">{t(NOTIF_CHANNEL_KEYS[c])}</th>
                 ))}

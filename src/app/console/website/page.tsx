@@ -161,7 +161,7 @@ function ThemeTab({
               type="button"
               onClick={() => onChange(theme.name)}
               className={cn(
-                'text-left p-4 rounded-xl border-2 transition-all',
+                'text-start p-4 rounded-xl border-2 transition-all',
                 selected
                   ? 'border-[var(--accent)] ring-2 ring-[var(--accent)] ring-offset-2'
                   : 'border-[var(--border)] hover:border-[var(--accent)]',
@@ -265,7 +265,7 @@ function SectionsTab({
           >
             <span
               className={cn(
-                'absolute top-1 left-1 w-4 h-4 rounded-full bg-[var(--card)] transition-transform',
+                'absolute top-1 start-1 w-4 h-4 rounded-full bg-[var(--card)] transition-transform',
                 section.enabled ? 'translate-x-4' : 'translate-x-0',
               )}
             />
@@ -384,7 +384,7 @@ function HeroTab({
               type="button"
               onClick={() => setConfig('layout', key)}
               className={cn(
-                'text-left p-3 rounded-xl border-2 transition-all',
+                'text-start p-3 rounded-xl border-2 transition-all',
                 heroConfig.layout === key
                   ? 'border-[var(--accent)] bg-[var(--card)]'
                   : 'border-[var(--border)] hover:border-[var(--accent)]',
@@ -629,7 +629,7 @@ function PreviewTab({ tenantSlug, layout }: { tenantSlug: string; layout: Homepa
             <div className="w-3 h-3 rounded-full bg-yellow-400"/>
             <div className="w-3 h-3 rounded-full bg-green-400"/>
           </div>
-          <span className="text-xs text-[var(--fg-muted)] ml-2 font-mono">/{tenantSlug}</span>
+          <span className="text-xs text-[var(--fg-muted)] ms-2 font-mono">/{tenantSlug}</span>
         </div>
         <div className="p-6 space-y-3 min-h-64">
           {activeBrandTheme && (

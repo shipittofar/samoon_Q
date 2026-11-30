@@ -16,9 +16,9 @@ const BRANCH_STATUS_KEY: Record<string, string> = {
 function BranchAnalyticsRow({ id, name, city, status, t }: { id: string; name: string; city: string; status: string; t: ReturnType<typeof useTranslations> }) {
   return (
     <tr className="border-b last:border-0">
-      <td className="py-2 pr-4 font-medium">{name}</td>
-      <td className="py-2 pr-4 text-[var(--fg-muted)]">{city}</td>
-      <td className="py-2 pr-4">
+      <td className="py-2 pe-4 font-medium">{name}</td>
+      <td className="py-2 pe-4 text-[var(--fg-muted)]">{city}</td>
+      <td className="py-2 pe-4">
         <span className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${
           status === 'active' ? 'bg-[var(--success-subtle)] text-[var(--success-text)]' :
           status === 'maintenance' ? 'bg-[var(--warning-subtle)] text-[var(--warning-text)]' :
@@ -85,10 +85,10 @@ function BranchAnalyticsOverviewContent() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b text-left text-[var(--fg-muted)]">
-                  <th className="pb-2 pr-4">{t('nameLabel')}</th>
-                  <th className="pb-2 pr-4">{t('cityLabel')}</th>
-                  <th className="pb-2 pr-4">{t('tableHeaders.status')}</th>
+                <tr className="border-b text-start text-[var(--fg-muted)]">
+                  <th className="pb-2 pe-4">{t('nameLabel')}</th>
+                  <th className="pb-2 pe-4">{t('cityLabel')}</th>
+                  <th className="pb-2 pe-4">{t('tableHeaders.status')}</th>
                   <th className="pb-2">{t('breadcrumbs.analytics')}</th>
                 </tr>
               </thead>

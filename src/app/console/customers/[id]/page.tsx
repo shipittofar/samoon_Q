@@ -277,10 +277,10 @@ function OverviewPanel({ id }: { id: string }) {
                     {brc.favoriteBranch && <Star className="h-3 w-3 text-[var(--rating)] shrink-0"/>}
                   </div>
                   {brc.lastVisit && (
-                    <p className="text-xs text-[var(--fg-muted)] mt-0.5 pl-5">{t('lastVisitLabel', { date: formatDate(brc.lastVisit) })}</p>
+                    <p className="text-xs text-[var(--fg-muted)] mt-0.5 ps-5">{t('lastVisitLabel', { date: formatDate(brc.lastVisit) })}</p>
                   )}
                 </div>
-                <div className="text-right shrink-0">
+                <div className="text-end shrink-0">
                   <p className="font-medium text-[var(--fg)]">{t('visitsCount', { count: brc.visits })}</p>
                   <p className="text-xs text-[var(--fg-muted)]">{t('ordersCount', { count: brc.ordersCount })}</p>
                 </div>
@@ -370,7 +370,7 @@ function TimelinePanel({ id }: { id: string }) {
               {formatDate(day)}
             </p>
             <div className="space-y-0 relative">
-              <div className="absolute left-4 top-2 bottom-2 w-px bg-[var(--border)]"/>
+              <div className="absolute start-4 top-2 bottom-2 w-px bg-[var(--border)]"/>
               {dayEvents.map((event) => {
                 const Icon = TIMELINE_ICONS[event.type] ?? Clock
                 const color = TIMELINE_COLORS[event.type] ?? 'text-[var(--fg-muted)]'
@@ -390,7 +390,7 @@ function TimelinePanel({ id }: { id: string }) {
                             <p className="text-xs text-[var(--fg-muted)] mt-0.5">{tNotifications('byActor', { name: event.actorName })}</p>
                           )}
                         </div>
-                        <div className="text-right shrink-0">
+                        <div className="text-end shrink-0">
                           <p className="text-xs text-[var(--fg-muted)]">
                             {new Date(event.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </p>
@@ -463,7 +463,7 @@ function OrdersPanel({ id }: { id: string }) {
                 <p className="text-xs text-[var(--fg-muted)] mt-1">{formatDate(order.created_at)}</p>
               )}
             </div>
-            <div className="text-right shrink-0">
+            <div className="text-end shrink-0">
               <p className="text-sm font-bold text-[var(--fg)]">{formatCurrency(order.total ?? 0)}</p>
               <p className="text-xs text-[var(--fg-muted)] capitalize">{order.payment_method ? tCheckout(PAYMENT_METHOD_KEY[order.payment_method as PaymentMethod] ?? order.payment_method) : ''}</p>
             </div>
@@ -555,7 +555,7 @@ function LoyaltyPanel({ id }: { id: string }) {
               {tLoyalty(`tiers.${loyalty.tier}`)}
             </span>
           </div>
-          <div className="text-right">
+          <div className="text-end">
             <p className="text-3xl font-bold text-[var(--fg)]">{loyalty.points.toLocaleString()}</p>
             <p className="text-xs text-[var(--fg-muted)]">{t('redeemablePoints')}</p>
           </div>
@@ -907,7 +907,7 @@ function MarketingPanel({ id }: { id: string }) {
                   <p className="text-xs text-[var(--fg-muted)] mt-1">{coup.description}</p>
                   {coup.expiresAt && <p className="text-xs text-[var(--fg-muted)]">{t('expiresLabel', { date: formatDate(coup.expiresAt) })}</p>}
                 </div>
-                <div className="text-right shrink-0">
+                <div className="text-end shrink-0">
                   <p className="font-semibold text-[var(--fg)]">
                     {t('discountOff', { amount: coup.discountType === 'percent' ? `${coup.discountValue}%` : formatCurrency(coup.discountValue) })}
                   </p>
@@ -1140,7 +1140,7 @@ function CustomerDetailContent({ id }: { id: string }) {
           </div>
 
           {/* Compact KPIs */}
-          <div className="flex flex-col gap-2 text-right">
+          <div className="flex flex-col gap-2 text-end">
             <div>
               <p className="text-lg font-bold text-[var(--fg)]">{formatCurrency(customer.total_spent)}</p>
               <p className="text-xs text-[var(--fg-muted)]">{t('lifetimeSpend')}</p>

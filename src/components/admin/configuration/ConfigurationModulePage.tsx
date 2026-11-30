@@ -214,7 +214,7 @@ export function ConfigurationModulePage({
               <p className="mt-0.5 text-sm text-[var(--fg-muted)]">{moduleDescription}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <Badge variant={LIFECYCLE_BADGE_VARIANT[lifecycle]}>{lifecycle}</Badge>
+              <Badge variant={LIFECYCLE_BADGE_VARIANT[lifecycle]}>{t(`moduleLifecycle.${lifecycle}`)}</Badge>
               <Badge variant={USE_MOCK ? 'warning' : 'success'}>{USE_MOCK ? t('mockEnvironment') : t('liveEnvironment')}</Badge>
               <Badge variant="secondary">v{configModule.version}</Badge>
               {lastModified && (
@@ -227,14 +227,14 @@ export function ConfigurationModulePage({
 
           {/* ── Search (Phase G) ── */}
           <div className="relative mt-4">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--fg-muted)]"aria-hidden="true"/>
+            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--fg-muted)]"aria-hidden="true"/>
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('searchSettingsPlaceholder', { module: moduleName.toLowerCase() })}
               aria-label={t('searchSettingsAria', { module: moduleName })}
-              className="w-full rounded-lg border border-[var(--border)] bg-[var(--input-bg)] py-2 pl-9 pr-3 text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]/40"
+              className="w-full rounded-lg border border-[var(--border)] bg-[var(--input-bg)] py-2 ps-9 pe-3 text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]/40"
             />
           </div>
         </div>
@@ -259,7 +259,7 @@ export function ConfigurationModulePage({
                   type="button"
                   onClick={() => toggleSection(section.id)}
                   aria-expanded={!isCollapsed}
-                  className="flex flex-1 items-center gap-2 text-left"
+                  className="flex flex-1 items-center gap-2 text-start"
                 >
                   <ChevronDown className={`h-4 w-4 shrink-0 text-[var(--fg-muted)] transition-transform ${isCollapsed ? '-rotate-90' : ''}`} aria-hidden="true"/>
                   <span className="text-sm font-semibold text-[var(--fg)]">{sectionTitle}</span>

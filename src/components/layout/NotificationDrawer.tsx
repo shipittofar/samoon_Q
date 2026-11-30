@@ -15,7 +15,7 @@ import {
   useArchiveNotification,
   useDeleteNotification,
 } from '@/hooks'
-import { useLocalizedNumber } from '@/i18n/hooks'
+import { useDirection, useLocalizedNumber } from '@/i18n/hooks'
 import type { RichNotification, NotificationFilter, NotificationStatus, NotificationPriority, NotificationCategory } from '@/types/notification'
 
 const PRIORITY_ICON: Record<NotificationPriority, React.ReactNode> = {
@@ -135,6 +135,8 @@ interface NotificationDrawerProps {
 
 export function NotificationDrawer({ open, onClose, tenantId, branchId }: NotificationDrawerProps) {
   const t = useTranslations('notifications')
+  // The drawer sits on the inline-end edge, so it slides in from that side.
+  const offscreen = useDirection().isRTL ? '-100%' : '100%'
   const [tab, setTab] = useState<NotificationStatus | 'all'>('unread')
   const [category, setCategory] = useState<NotificationCategory | 'all'>('all')
   const [search, setSearch] = useState('')
@@ -181,11 +183,11 @@ export function NotificationDrawer({ open, onClose, tenantId, branchId }: Notifi
             onClick={onClose}
           />
           <motion.div
-            initial={{ x: '100%' }}
+            initial={{ x: offscreen }}
             animate={{ x: 0 }}
-            exit={{ x: '100%' }}
+            exit={{ x: offscreen }}
             transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-            className="fixed right-0 top-0 bottom-0 w-full max-w-lg bg-card border-l border-border shadow-2xl z-50 flex flex-col"
+            className="fixed end-0 top-0 bottom-0 w-full max-w-lg bg-card border-s border-border shadow-2xl z-50 flex flex-col"
           >
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-border">
@@ -234,13 +236,13 @@ export function NotificationDrawer({ open, onClose, tenantId, branchId }: Notifi
             {/* Filters */}
             <div className="px-6 py-3 border-b border-border space-y-2">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"/>
+                <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"/>
                 <input
                   type="text"
                   placeholder={t('searchNotificationsPlaceholder')}
                   value={search}
                   onChange={(e) => { setSearch(e.target.value); setPage(1) }}
-                  className="w-full pl-9 pr-4 py-2 text-sm bg-muted/50 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full ps-9 pe-4 py-2 text-sm bg-muted/50 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                 />
               </div>
               <div className="flex gap-2 overflow-x-auto pb-1">

@@ -41,7 +41,7 @@ function StaffCard({ member }: StaffCardProps) {
           {member.name.charAt(0).toUpperCase()}
         </div>
         <span
-          className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white ${STATUS_DOT[member.status]}`}
+          className={`absolute bottom-0 end-0 w-3 h-3 rounded-full border-2 border-white ${STATUS_DOT[member.status]}`}
           title={t(STATUS_KEY[member.status])}
         />
       </div>

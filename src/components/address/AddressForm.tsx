@@ -163,7 +163,7 @@ export function AddressForm({ initial, onSubmit, onCancel, loading, submitLabel 
       <FormSection title={t('sections.required')} description={t('sections.requiredDesc')}>
         <div>
           <p className="text-sm font-medium text-[var(--fg)] mb-2">
-            {t('addressType')}<span className="text-[var(--accent-text)] ml-1">*</span>
+            {t('addressType')}<span className="text-[var(--accent-text)] ms-1">*</span>
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {typeOptions.map((opt) => (

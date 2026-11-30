@@ -161,7 +161,7 @@ export function ConfigurationFieldControl({ field, value, onChange, disabled, op
             onChange={(e) => onChange(Number(e.target.value))}
             className="w-full accent-[var(--accent)] disabled:opacity-50"
           />
-          <span className="w-14 shrink-0 text-right font-mono text-sm text-[var(--fg)]">{numValue}</span>
+          <span className="w-14 shrink-0 text-end font-mono text-sm text-[var(--fg)]">{numValue}</span>
         </div>
       )
     }
@@ -194,14 +194,14 @@ export function ConfigurationFieldControl({ field, value, onChange, disabled, op
             disabled={disabled}
             onChange={(e) => onChange(e.target.value)}
             placeholder={field.placeholder ?? '••••••••••••'}
-            className={`${inputClass} pr-10 font-mono`}
+            className={`${inputClass} pe-10 font-mono`}
             autoComplete="off"
           />
           <button
             type="button"
             onClick={() => setSecretVisible((v) => !v)}
             aria-label={secretVisible ? t('hideValueAria') : t('revealValueAria')}
-            className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--fg-muted)] hover:text-[var(--fg)]"
+            className="absolute end-2 top-1/2 -translate-y-1/2 text-[var(--fg-muted)] hover:text-[var(--fg)]"
           >
             {secretVisible ? <EyeOff className="h-4 w-4"/> : <Eye className="h-4 w-4"/>}
           </button>

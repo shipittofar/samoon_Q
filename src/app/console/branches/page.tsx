@@ -24,24 +24,24 @@ function BranchTable({ branches, t }: { branches: Branch[]; t: ReturnType<typeof
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b text-left text-[var(--fg-muted)]">
-            <th className="pb-2 pr-4">{t('nameLabel')}</th>
-            <th className="pb-2 pr-4">{t('tableHeaders.type')}</th>
-            <th className="pb-2 pr-4">{t('cityLabel')}</th>
+          <tr className="border-b text-start text-[var(--fg-muted)]">
+            <th className="pb-2 pe-4">{t('nameLabel')}</th>
+            <th className="pb-2 pe-4">{t('tableHeaders.type')}</th>
+            <th className="pb-2 pe-4">{t('cityLabel')}</th>
             <th className="pb-2">{t('tableHeaders.actions')}</th>
           </tr>
         </thead>
         <tbody>
           {branches.map((b) => (
             <tr key={b.id} className="border-b last:border-0">
-              <td className="py-2 pr-4 font-medium">
+              <td className="py-2 pe-4 font-medium">
                 {b.name}
                 {b.isDefault && (
                   <span className="ms-2 rounded-full bg-[var(--info-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--info-text)]">{t('defaultBadge')}</span>
                 )}
               </td>
-              <td className="py-2 pr-4 capitalize">{b.type}</td>
-              <td className="py-2 pr-4">{b.location.city}</td>
+              <td className="py-2 pe-4 capitalize">{b.type}</td>
+              <td className="py-2 pe-4">{b.location.city}</td>
               <td className="py-2 flex gap-3">
                 <Link href={`/console/branches/${b.id}`} className="text-[var(--info-text)] hover:underline">
                   {t('viewLabel')}

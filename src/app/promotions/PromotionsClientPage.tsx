@@ -60,7 +60,7 @@ function PromotionCard({ promo }: { promo: PromotionRule }) {
           <p className="text-sm text-[var(--fg-muted)] mt-0.5">{promo.description}</p>
           <p className="text-xs text-[var(--fg-muted)] mt-2">{formatScheduleSummary(promo, t)}</p>
         </div>
-        <div className="shrink-0 text-right">
+        <div className="shrink-0 text-end">
           <p className="text-lg font-bold text-[var(--accent-text)]">{formatDiscount(promo, t)}</p>
         </div>
       </div>

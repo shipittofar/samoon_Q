@@ -89,7 +89,7 @@ function SimulatorContent() {
                       className="accent-[var(--accent)]"
                     />
                     <span className="text-sm text-[var(--fg-secondary)] group-hover:text-[var(--fg)]">{rt.name}</span>
-                    <span className="text-xs text-[var(--fg-subtle)] ml-auto">
+                    <span className="text-xs text-[var(--fg-subtle)] ms-auto">
                       {t('permsCount', { count: rt.permissions.length })}
                     </span>
                   </label>

@@ -220,7 +220,7 @@ function UserPanel({ userId, currencies }: { userId: string; currencies: string[
                 {parseFloat(line.amount) > 0 ? '+' : '−'}
                 {money(Math.abs(parseFloat(line.amount)), line.currency)}
               </span>
-              {' → '}
+              {' '}<span className="flip-rtl" aria-hidden="true">→</span>{' '}
               {money(line.balanceAfter, line.currency)} · {new Date(line.createdAt).toLocaleString(locale)}
             </span>
           </li>

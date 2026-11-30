@@ -65,7 +65,7 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex justify-between py-1.5 text-sm border-b last:border-0">
       <span className="text-[var(--fg-muted)]">{label}</span>
-      <span className="font-medium text-right">{value}</span>
+      <span className="font-medium text-end">{value}</span>
     </div>
   )
 }
@@ -135,7 +135,7 @@ function OrderDetailContent({ id }: { id: string }) {
               <div key={i} className="flex justify-between text-sm py-1.5 border-b last:border-0">
                 <div>
                   <span className="font-medium">{item.menu_item?.name ?? t('item')}</span>
-                  <span className="text-[var(--fg-subtle)] ml-2">× {item.quantity}</span>
+                  <span className="text-[var(--fg-subtle)] ms-2">× {item.quantity}</span>
                   {item.notes && (
                     <div className="text-xs text-[var(--fg-muted)] mt-0.5">{item.notes}</div>
                   )}

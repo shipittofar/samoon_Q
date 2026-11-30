@@ -208,7 +208,7 @@ export default function PlatformCurrenciesPage() {
               <li key={i} className="flex flex-wrap gap-x-3 text-[var(--fg-muted)]">
                 <span className="font-mono text-[var(--fg)]">{h.code}</span>
                 <span dir="ltr">
-                  {h.previousRate ?? '—'} → {h.newRate ?? '—'}
+                  {h.previousRate ?? '—'} <span className="flip-rtl" aria-hidden="true">→</span> {h.newRate ?? '—'}
                 </span>
                 {h.reason && <span>“{h.reason}”</span>}
                 <span>{h.changedBy}</span>

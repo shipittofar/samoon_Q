@@ -248,7 +248,7 @@ export function BrandingDefaultsStep({
                           </span>
                         ) : null}
                         <span
-                          className="block text-base font-medium pr-16"
+                          className="block text-base font-medium pe-16"
                           style={{ fontFamily: font.cssFamily }}
                         >
                           {font.name}

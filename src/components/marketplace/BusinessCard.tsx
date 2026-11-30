@@ -35,9 +35,9 @@ interface BusinessCardProps {
 
 function StatusBadge({ meta }: { meta: MarketplaceMeta }) {
   const t = useTranslations('marketplace')
-  if (meta.featured) return <span className="absolute top-3 right-3 text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--accent)] text-[var(--accent-fg)]">{t('featured')}</span>
-  if (meta.isNew)    return <span className="absolute top-3 right-3 text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--success)] text-[var(--success-fg)]">{t('new')}</span>
-  if (meta.popular)  return <span className="absolute top-3 right-3 text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--info)] text-[var(--info-fg)]">{t('popular')}</span>
+  if (meta.featured) return <span className="absolute top-3 end-3 text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--accent)] text-[var(--accent-fg)]">{t('featured')}</span>
+  if (meta.isNew)    return <span className="absolute top-3 end-3 text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--success)] text-[var(--success-fg)]">{t('new')}</span>
+  if (meta.popular)  return <span className="absolute top-3 end-3 text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--info)] text-[var(--info-fg)]">{t('popular')}</span>
   return null
 }
 
@@ -144,7 +144,7 @@ export function BusinessCard({
         {meta.openNow !== undefined && (
           <span
             className={cn(
-              'absolute top-3 left-3 text-xs font-semibold px-2 py-0.5 rounded-full',
+              'absolute top-3 start-3 text-xs font-semibold px-2 py-0.5 rounded-full',
               meta.openNow ? 'bg-[var(--success)]/90 text-[var(--success-fg)]' : 'bg-[var(--card)]/80 text-[var(--fg-disabled)]',
             )}
           >

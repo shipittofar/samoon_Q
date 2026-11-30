@@ -110,31 +110,31 @@ export function ConfigurationHistoryTimeline({ fieldId, actor, canEdit, onRolled
   return (
     <div className="space-y-3">
       <div className="relative">
-        <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--fg-muted)]"aria-hidden="true"/>
+        <Search className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--fg-muted)]"aria-hidden="true"/>
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('filterHistoryPlaceholder')}
           aria-label={t('filterHistoryAria')}
-          className="w-full rounded-lg border border-[var(--border)] bg-[var(--input-bg)] py-1.5 pl-8 pr-3 text-xs text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]/40"
+          className="w-full rounded-lg border border-[var(--border)] bg-[var(--input-bg)] py-1.5 ps-8 pe-3 text-xs text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]/40"
         />
       </div>
 
       {entries.length === 0 ? (
         <EmptyState title={t('noMatchingHistoryTitle')} description={t('nothingMatchesQuery', { query })} />
       ) : (
-        <ol className="space-y-2 border-l border-[var(--border)] pl-4">
+        <ol className="space-y-2 border-s border-[var(--border)] ps-4">
           {entries.map((entry) => (
             <li key={entry.id} className="relative text-xs">
-              <span className="absolute -left-[19px] top-1.5 h-2 w-2 rounded-full bg-[var(--accent)]"aria-hidden="true"/>
+              <span className="absolute -start-[19px] top-1.5 h-2 w-2 rounded-full bg-[var(--accent)]"aria-hidden="true"/>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-[var(--fg)]">
                     <span className="font-medium">{entry.actorName}</span> {t('changedThisAt')} <span className="capitalize">{entry.level}</span> {t('levelSuffix')}
                   </p>
                   <p className="mt-0.5 font-mono text-[var(--fg-muted)]">
-                    {JSON.stringify(entry.previousValue)} → {JSON.stringify(entry.newValue)}
+                    {JSON.stringify(entry.previousValue)} <span className="flip-rtl" aria-hidden="true">→</span> {JSON.stringify(entry.newValue)}
                   </p>
                   {entry.reason && <p className="mt-0.5 italic text-[var(--fg-muted)]">“{entry.reason}”</p>}
                   <p className="mt-0.5 text-[10px] text-[var(--fg-muted)] opacity-70">{formatTimestamp(entry.timestamp)}</p>

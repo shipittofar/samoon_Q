@@ -42,7 +42,7 @@ function BranchCard({ branch }: BranchCardProps) {
           <div className="flex items-center gap-1.5 mt-1">
             <span className={`w-2.5 h-2.5 rounded-full ${HEALTH_DOT[branch.health]}`} />
             <span className="text-xs capitalize">{t(HEALTH_KEY[branch.health])}</span>
-            {!branch.isOpen && <span className="text-xs bg-[var(--card)] text-white rounded px-1.5 ml-1">{t('closed')}</span>}
+            {!branch.isOpen && <span className="text-xs bg-[var(--card)] text-white rounded px-1.5 ms-1">{t('closed')}</span>}
           </div>
         </div>
         {branch.notificationCount > 0 && (
@@ -77,7 +77,7 @@ function BranchCard({ branch }: BranchCardProps) {
         </div>
       )}
 
-      <div className="mt-2 text-xs text-[var(--fg-muted)] text-right">
+      <div className="mt-2 text-xs text-[var(--fg-muted)] text-end">
         {minutesAgo < 1 ? t('updatedJustNow') : t('updatedMinutesAgo', { minutes: minutesAgo })}
       </div>
     </div>

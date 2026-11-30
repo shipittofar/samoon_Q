@@ -189,7 +189,7 @@ export default function AdminOrdersPage() {
               >
                 <cfg.icon className={cn('h-4 w-4', cfg.color)} />
                 <span className="text-xl font-semibold text-[var(--fg)]">{statusCounts[status] ?? 0}</span>
-                <span className="text-[10px] text-[var(--fg-muted)]">{translateOrderStatusLabel(tOrder, cfg.labelKey)}</span>
+                <span className="text-xs text-[var(--fg-muted)]">{translateOrderStatusLabel(tOrder, cfg.labelKey)}</span>
               </button>
             ))}
           </div>

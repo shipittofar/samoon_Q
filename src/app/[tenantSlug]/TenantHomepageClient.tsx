@@ -117,7 +117,7 @@ function HeroSection({
       />
 
       {/* Badges */}
-      <div className="absolute top-4 right-4 z-10 flex flex-col items-end gap-2">
+      <div className="absolute top-4 end-4 z-10 flex flex-col items-end gap-2">
         {meta.openNow !== undefined && (
           <span
             className={cn(
@@ -398,7 +398,7 @@ function BranchCard({ branch, tenantSlug }: { branch: PublicBranchInfo; tenantSl
           />
           <span
             className={cn(
-              'absolute top-2 left-2 text-xs font-semibold px-2 py-0.5 rounded-full',
+              'absolute top-2 start-2 text-xs font-semibold px-2 py-0.5 rounded-full',
               branch.openNow ? 'bg-[var(--success)]/90 text-[var(--success-fg)]' : 'bg-[var(--card)]/80 text-[var(--fg-disabled)]',
             )}
           >

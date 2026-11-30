@@ -181,14 +181,14 @@ export function ConfigurationCollectionTable({ field, value, onChange, disabled 
       {/* ── Search + filter + group + sort (Phase E/F/G) ── */}
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-[200px] flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--fg-muted)]"aria-hidden="true"/>
+          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--fg-muted)]"aria-hidden="true"/>
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('searchEntityPlaceholder', { entity: (field.collection?.entityLabel ?? t('defaultEntityLabel')).toLowerCase() })}
             aria-label={t('searchEntityAria', { entity: field.collection?.entityLabel ?? t('defaultEntityLabel') })}
-            className="w-full rounded-lg border border-[var(--border)] bg-[var(--input-bg)] py-2 pl-9 pr-3 text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]/40"
+            className="w-full rounded-lg border border-[var(--border)] bg-[var(--input-bg)] py-2 ps-9 pe-3 text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]/40"
           />
         </div>
 
@@ -284,7 +284,7 @@ export function ConfigurationCollectionTable({ field, value, onChange, disabled 
 
       {/* ── Table ── */}
       <div className="overflow-x-auto rounded-lg border border-[var(--border)]">
-        <table className="w-full min-w-[560px] text-left text-sm">
+        <table className="w-full min-w-[560px] text-start text-sm">
           <thead className="bg-[var(--bg)] text-xs text-[var(--fg-muted)]">
             <tr>
               <th className="w-8 px-3 py-2">

@@ -225,7 +225,7 @@ function Row({ label, value, mono }: { label: string; value: string; mono?: bool
   return (
     <div className="flex items-start justify-between gap-3 text-xs">
       <span className="text-[var(--fg-muted)]">{label}</span>
-      <span className={`text-right text-[var(--fg)] ${mono ? 'font-mono' : ''}`}>{value}</span>
+      <span className={`text-end text-[var(--fg)] ${mono ? 'font-mono' : ''}`}>{value}</span>
     </div>
   )
 }

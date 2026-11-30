@@ -206,7 +206,7 @@ export default function AdminTenantsPage() {
             </div>
             <div className="overflow-x-auto">
             <table className="w-full border rounded-lg overflow-hidden text-sm">
-              <thead className="bg-[var(--card-hover)] text-left">
+              <thead className="bg-[var(--card-hover)] text-start">
                 <tr>
                   <th className="px-4 py-3 font-medium">{t('nameSlashSlugLabel')}</th>
                   <th className="px-4 py-3 font-medium">{t('businessTypeLabel')}</th>

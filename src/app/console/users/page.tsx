@@ -106,18 +106,18 @@ function UsersContent() {
         </div>
       </div>
 
-      <div className="flex gap-3">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--fg-subtle)]"/>
+      <div className="flex flex-wrap gap-3">
+        <div className="relative flex-1 min-w-[12rem]">
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--fg-subtle)]"/>
           <input
             type="text"
             placeholder={t('searchUsersEllipsisPlaceholder')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 border border-[var(--border)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]"
+            className="w-full ps-9 pe-4 py-2 border border-[var(--border)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]"
           />
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Filter className="w-4 h-4 text-[var(--fg-subtle)]"/>
           <select
             value={roleFilter}
@@ -155,10 +155,10 @@ function UsersContent() {
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-[var(--card-hover)] border-b border-[var(--border)]">
-                <th className="text-left px-4 py-3 font-medium text-[var(--fg-muted)]">{t('userColumnLabel')}</th>
-                <th className="text-left px-4 py-3 font-medium text-[var(--fg-muted)]">{t('rolesTabLabel')}</th>
-                <th className="text-left px-4 py-3 font-medium text-[var(--fg-muted)]">{t('tableHeaders.status')}</th>
-                <th className="text-left px-4 py-3 font-medium text-[var(--fg-muted)]">{t('lastSeenLabel')}</th>
+                <th className="text-start px-4 py-3 font-medium text-[var(--fg-muted)]">{t('userColumnLabel')}</th>
+                <th className="text-start px-4 py-3 font-medium text-[var(--fg-muted)]">{t('rolesTabLabel')}</th>
+                <th className="text-start px-4 py-3 font-medium text-[var(--fg-muted)]">{t('tableHeaders.status')}</th>
+                <th className="text-start px-4 py-3 font-medium text-[var(--fg-muted)]">{t('lastSeenLabel')}</th>
                 <th className="px-4 py-3"/>
               </tr>
             </thead>

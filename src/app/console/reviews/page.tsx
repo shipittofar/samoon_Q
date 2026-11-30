@@ -136,7 +136,7 @@ function AnalyticsPanel({ tenantId }: { tenantId: string }) {
               key={word}
               className="px-3 py-1 rounded-full bg-[var(--bg-secondary)] border border-[var(--border)] text-sm text-[var(--fg-muted)]"
             >
-              {word} <span className="text-[var(--fg)] font-semibold ml-1">{count}</span>
+              {word} <span className="text-[var(--fg)] font-semibold ms-1">{count}</span>
             </span>
           ))}
         </div>
@@ -198,7 +198,7 @@ export default function AdminReviewsPage() {
               >
                 {t(labelKey)}
                 {count !== undefined && (
-                  <span className="ml-1.5 text-xs bg-[var(--bg-secondary)] rounded-full px-1.5 py-0.5">
+                  <span className="ms-1.5 text-xs bg-[var(--bg-secondary)] rounded-full px-1.5 py-0.5">
                     {count}
                   </span>
                 )}
@@ -271,7 +271,7 @@ export default function AdminReviewsPage() {
                   <button
                     type="button"
                     onClick={() => setReplyTarget(review)}
-                    className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[var(--info-subtle)] text-[var(--info-text)] text-xs font-medium hover:bg-[var(--info-subtle)] transition-colors ml-auto"
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[var(--info-subtle)] text-[var(--info-text)] text-xs font-medium hover:bg-[var(--info-subtle)] transition-colors ms-auto"
                   >
                     <MessageSquare className="w-3.5 h-3.5"aria-hidden="true"/>
                     {review.ownerReply ? t('editReply') : t('reply')}

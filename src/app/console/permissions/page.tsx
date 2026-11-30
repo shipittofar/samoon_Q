@@ -106,13 +106,13 @@ export default function PermissionsPage() {
           </div>
 
           <div className="relative max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--fg-subtle)]"/>
+            <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--fg-subtle)]"/>
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('searchPermissionsEllipsisPlaceholder')}
-              className="w-full pl-9 pr-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]"
+              className="w-full ps-9 pe-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]"
             />
           </div>
 
@@ -130,9 +130,9 @@ export default function PermissionsPage() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-[var(--card-hover)] border-b border-[var(--border)]">
-                      <th className="text-left px-4 py-3 font-medium text-[var(--fg-muted)]">{t('userColumnLabel')}</th>
-                      <th className="text-left px-4 py-3 font-medium text-[var(--fg-muted)]">{t('rolesTabLabel')}</th>
-                      <th className="text-right px-4 py-3 font-medium text-[var(--fg-muted)]">
+                      <th className="text-start px-4 py-3 font-medium text-[var(--fg-muted)]">{t('userColumnLabel')}</th>
+                      <th className="text-start px-4 py-3 font-medium text-[var(--fg-muted)]">{t('rolesTabLabel')}</th>
+                      <th className="text-end px-4 py-3 font-medium text-[var(--fg-muted)]">
                         {t('managePermissionsLabel')}
                       </th>
                     </tr>
@@ -149,7 +149,7 @@ export default function PermissionsPage() {
                         <td className="px-4 py-3">
                           <StaffRoleBadges assignments={assignmentsByUser.get(member.userId) ?? []} />
                         </td>
-                        <td className="px-4 py-3 text-right">
+                        <td className="px-4 py-3 text-end">
                           <Link
                             href={`/console/permissions/${member.userId}`}
                             className="inline-flex items-center gap-1.5 rounded-md bg-[var(--info)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--info-hover)]"

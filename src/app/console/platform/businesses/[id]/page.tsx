@@ -60,7 +60,7 @@ export default function PlatformBusinessDetailPage() {
       href="/console/platform/businesses"
       className="inline-flex items-center gap-1 text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] mb-3"
     >
-      <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
       {t('nav.businesses')}
     </Link>
   )

@@ -359,7 +359,7 @@ function BranchSwitcher({
                 <p className="text-xs text-[var(--fg-subtle)] truncate mt-0.5">{b.todayHours}</p>
               )}
             </div>
-            <div className="flex items-center gap-2 shrink-0 ml-3">
+            <div className="flex items-center gap-2 shrink-0 ms-3">
               <span
                 className={cn(
                   'text-xs px-2 py-0.5 rounded-full font-medium',
@@ -559,7 +559,7 @@ function RatingSummary({ rating, reviewCount }: { rating?: number; reviewCount?:
       <div>
         <span className="font-bold text-[var(--fg)] text-lg">{rating.toFixed(1)}</span>
         {reviewCount != null && (
-          <span className="text-sm text-[var(--fg-muted)] ml-1.5">{t('reviewsCount', { count: reviewCount })}</span>
+          <span className="text-sm text-[var(--fg-muted)] ms-1.5">{t('reviewsCount', { count: reviewCount })}</span>
         )}
       </div>
     </div>

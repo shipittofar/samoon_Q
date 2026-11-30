@@ -380,7 +380,7 @@ export function LoginClientPage() {
                             type="button"
                             onClick={() => loginAs(email)}
                             disabled={isPending}
-                            className={`flex flex-col items-start gap-0.5 px-3 py-2 rounded-xl border text-left transition-colors ${border} ${bg} disabled:opacity-50`}
+                            className={`flex flex-col items-start gap-0.5 px-3 py-2 rounded-xl border text-start transition-colors ${border} ${bg} disabled:opacity-50`}
                           >
                             <span className={`flex items-center gap-1.5 text-sm font-semibold ${color}`}>
                               <Icon className="h-3.5 w-3.5"aria-hidden="true"/>{t(`demoAccounts.${key}.label`)}

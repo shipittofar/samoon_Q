@@ -98,7 +98,7 @@ export function AuditTimeline({ items, isLoading = false, emptyMessage }: AuditT
         {[1, 2, 3].map((i) => (
           <div key={i} className="animate-pulse space-y-2">
             <div className="h-4 w-24 bg-[var(--card-hover)] rounded"/>
-            <div className="space-y-2 pl-5">
+            <div className="space-y-2 ps-5">
               <div className="h-3 w-full bg-[var(--card-hover)] rounded"/>
               <div className="h-3 w-2/3 bg-[var(--card-hover)] rounded"/>
             </div>
@@ -122,7 +122,7 @@ export function AuditTimeline({ items, isLoading = false, emptyMessage }: AuditT
         <div key={group.date}>
           <h3 className="text-xs font-semibold text-[var(--fg-muted)] uppercase tracking-wider mb-3">
             {new Date(group.date).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-            <span className="ml-2 normal-case font-normal">{t('eventsCountParen', { count: group.events.length })}</span>
+            <span className="ms-2 normal-case font-normal">{t('eventsCountParen', { count: group.events.length })}</span>
           </h3>
           <div>
             {group.events.map((log) => (

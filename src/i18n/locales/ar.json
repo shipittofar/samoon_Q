@@ -1325,6 +1325,13 @@
     "noPreviewConfigured": "لا توجد معاينة مهيأة لهذا الحقل.",
     "auditEntriesLabel": "سجلات التدقيق",
     "lifecycleLabel": "دورة الحياة",
+    "moduleLifecycle": {
+      "draft": "مسودة",
+      "testing": "قيد الاختبار",
+      "published": "منشور",
+      "deprecated": "متقادم",
+      "archived": "مؤرشف"
+    },
     "versionLabel": "الإصدار",
     "sensitiveLabel": "حساس",
     "openDocumentation": "فتح التوثيق",
@@ -1641,7 +1648,7 @@
       "time": "الوقت",
       "actions": "الإجراءات"
     },
-    "advanceToStatus": "→ {status}",
+    "advanceToStatus": "← {status}",
     "loadingAdminPage": "جارٍ تحميل صفحة الإدارة…",
     "loadingOrder": "جارٍ تحميل الطلب…",
     "orderNotFoundOrFailedToLoad": "لم يتم العثور على الطلب أو فشل تحميله.",
@@ -1793,7 +1800,7 @@
     "currentTier": "المستوى الحالي",
     "redeemablePoints": "نقاط قابلة للاستبدال",
     "lifetimePtsCount": "{count} نقطة مدى الحياة",
-    "nextTierAtThreshold": "→ {tier} عند {threshold}",
+    "nextTierAtThreshold": "← {tier} عند {threshold}",
     "lifetimeValue": "القيمة مدى الحياة",
     "loyaltyTier": "مستوى الولاء",
     "totalSpent": "إجمالي الإنفاق",
@@ -6214,6 +6221,7 @@
       "reservations": "أوقات الحجز",
       "settlement": "التسوية مع الأنشطة",
       "platformPanel": "لوحة المنصة",
+      "platformSettings": "إعدادات المنصة",
       "registerBusiness": "تسجيل نشاط تجاري"
     },
     "mode": {

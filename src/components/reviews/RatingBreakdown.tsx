@@ -37,7 +37,7 @@ export function RatingBreakdown({ breakdown, className }: RatingBreakdownProps) 
       <div className="space-y-1.5"role="list"aria-label={t('ratingDistributionAria')}>
         {breakdown.distribution.map(({ star, count, percentage }) => (
           <div key={star} className="flex items-center gap-2"role="listitem">
-            <span className="text-xs text-[var(--fg-muted)] w-8 shrink-0 text-right">{star}★</span>
+            <span className="text-xs text-[var(--fg-muted)] w-8 shrink-0 text-end">{star}★</span>
             <div
               className="flex-1 bg-[var(--bg-secondary)] rounded-full h-2 overflow-hidden"
               role="progressbar"

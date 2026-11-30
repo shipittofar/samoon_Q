@@ -7,6 +7,33 @@ const __dirname = dirname(__filename)
 
 const compat = new FlatCompat({ baseDirectory: __dirname })
 
+// Physical left/right Tailwind classes do not flip for Persian/Arabic (RTL).
+// Use the logical ones: ms/me, ps/pe, start/end, text-start/end,
+// border-s/e, rounded-s/e. left-1/2 / right-1/2 stay allowed (centring).
+const PHYSICAL = /^(?:-?m[lr]-.+|p[lr]-.+|-?(?:left|right)-.+|text-(?:left|right)|border-[lr](?:-.+)?|rounded-[lr](?:-.+)?)$/
+const ALLOWED = /^-?(?:left|right)-(?:1\/2|side$|to-)/
+const physicalClassIn = (text) => {
+  if (typeof text !== 'string') return null
+  for (const token of text.split(/\s+/)) {
+    const core = token.split(':').pop() // drop variants such as sm: / hover:
+    if (PHYSICAL.test(core) && !ALLOWED.test(core)) return core
+  }
+  return null
+}
+const logicalClasses = {
+  meta: { type: 'problem', messages: { physical: '"{{cls}}" does not flip in RTL; use the logical class (ms/me, ps/pe, start/end, text-start/end, border-s/e).' } },
+  create(context) {
+    const check = (node, text) => {
+      const cls = physicalClassIn(text)
+      if (cls) context.report({ node, messageId: 'physical', data: { cls } })
+    }
+    return {
+      Literal: (node) => check(node, node.value),
+      TemplateElement: (node) => check(node, node.value.cooked),
+    }
+  },
+}
+
 const eslintConfig = [
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
   {
@@ -42,5 +69,13 @@ const eslintConfig = [
     },
   },
 ]
+
+eslintConfig.push({
+  files: ['src/**/*.{ts,tsx}'],
+  // Modal picks physical sides on purpose (side="left"/"right"); tests may assert class names.
+  ignores: ['src/components/ui/Modal.tsx', 'src/test/**'],
+  plugins: { samoon: { rules: { 'logical-classes': logicalClasses } } },
+  rules: { 'samoon/logical-classes': 'error' },
+})
 
 export default eslintConfig

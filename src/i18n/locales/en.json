@@ -1325,6 +1325,13 @@
     "noPreviewConfigured": "No preview is configured for this field.",
     "auditEntriesLabel": "Audit entries",
     "lifecycleLabel": "Lifecycle",
+    "moduleLifecycle": {
+      "draft": "Draft",
+      "testing": "Testing",
+      "published": "Published",
+      "deprecated": "Deprecated",
+      "archived": "Archived"
+    },
     "versionLabel": "Version",
     "sensitiveLabel": "Sensitive",
     "openDocumentation": "Open documentation",
@@ -6224,6 +6231,7 @@
       "reservations": "Reservation times",
       "settlement": "Settlement",
       "platformPanel": "Platform panel",
+      "platformSettings": "Platform settings",
       "registerBusiness": "Register a business"
     },
     "mode": {

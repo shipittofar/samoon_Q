@@ -150,7 +150,7 @@ export function NotificationBell({ tenantId, branchId, className }: Notification
         {unreadCount > 0 && (
           <span
             className={cn(
-              'absolute -top-0.5 -right-0.5 flex items-center justify-center text-[10px] font-bold text-white rounded-full min-w-[16px] h-4 px-0.5',
+              'absolute -top-0.5 -end-0.5 flex items-center justify-center text-[10px] font-bold text-white rounded-full min-w-[16px] h-4 px-0.5',
               urgentCount > 0 ? 'bg-[var(--danger)]' : 'bg-[var(--info)]',
             )}
           >
@@ -166,7 +166,7 @@ export function NotificationBell({ tenantId, branchId, className }: Notification
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.97 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 top-full mt-2 w-96 max-h-[480px] flex flex-col bg-card border border-border rounded-xl shadow-xl z-50 overflow-hidden"
+            className="absolute end-0 top-full mt-2 w-96 max-h-[480px] flex flex-col bg-card border border-border rounded-xl shadow-xl z-50 overflow-hidden"
           >
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-border">

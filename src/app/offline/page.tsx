@@ -11,7 +11,7 @@ export default function OfflinePage() {
           <div className="h-24 w-24 rounded-full bg-[var(--card)] border-4 border-[var(--border)] flex items-center justify-center mx-auto">
             <span className="text-4xl">📡</span>
           </div>
-          <div className="absolute -bottom-1 -right-1 h-8 w-8 rounded-full bg-[var(--danger)] flex items-center justify-center mx-auto shadow-lg">
+          <div className="absolute -bottom-1 -end-1 h-8 w-8 rounded-full bg-[var(--danger)] flex items-center justify-center mx-auto shadow-lg">
             <span className="text-white text-sm font-bold">!</span>
           </div>
         </div>

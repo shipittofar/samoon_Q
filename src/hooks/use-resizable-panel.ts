@@ -16,7 +16,8 @@ export interface UseResizablePanelOptions {
   defaultWidth: number
   minWidth: number
   maxWidth: number
-  /** 'left' panels grow when the pointer moves right; 'right' panels grow when it moves left. */
+  /** 'left' = the inline-start panel (left in LTR, right in RTL): it grows when
+   * the pointer moves away from that edge; 'right' (inline-end) the other way. */
   side: 'left' | 'right'
 }
 
@@ -60,7 +61,9 @@ export function useResizablePanel({ storageKey, defaultWidth, minWidth, maxWidth
     const onMove = (moveEvent: PointerEvent) => {
       if (!dragState.current) return
       const delta = moveEvent.clientX - dragState.current.startX
-      const signedDelta = side === 'left' ? delta : -delta
+      // In RTL the start panel sits on the right, so the drag direction flips.
+      const rtl = document.documentElement.dir === 'rtl'
+      const signedDelta = (side === 'left') !== rtl ? delta : -delta
       const nextWidth = Math.min(maxWidth, Math.max(minWidth, dragState.current.startWidth + signedDelta))
       setWidth(nextWidth)
     }

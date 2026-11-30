@@ -21,7 +21,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label htmlFor={inputId} className="text-sm font-medium text-[var(--fg)]">
             {label}
-            {props.required && <span className="text-[var(--danger)] ml-1"aria-hidden="true">*</span>}
+            {props.required && <span className="text-[var(--danger)] ms-1"aria-hidden="true">*</span>}
           </label>
         )}
         <div className="relative">
@@ -73,7 +73,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         {label && (
           <label htmlFor={inputId} className="text-sm font-medium text-[var(--fg)]">
             {label}
-            {props.required && <span className="text-[var(--danger)] ml-1"aria-hidden="true">*</span>}
+            {props.required && <span className="text-[var(--danger)] ms-1"aria-hidden="true">*</span>}
           </label>
         )}
         <textarea
@@ -109,7 +109,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         {label && (
           <label htmlFor={inputId} className="text-sm font-medium text-[var(--fg)]">
             {label}
-            {props.required && <span className="text-[var(--danger)] ml-1"aria-hidden="true">*</span>}
+            {props.required && <span className="text-[var(--danger)] ms-1"aria-hidden="true">*</span>}
           </label>
         )}
         <select

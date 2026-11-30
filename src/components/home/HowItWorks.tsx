@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { Search, Store, ShoppingBag } from 'lucide-react'
+import { ArrowRight, Search, Store, ShoppingBag } from 'lucide-react'
 
 const STEPS = [
   {
@@ -70,7 +70,7 @@ export function HowItWorks() {
                   href={step.href}
                   className="inline-flex items-center min-h-[24px] py-1 text-sm font-medium text-[var(--accent-text)] hover:text-[var(--accent-text)] hover:underline transition-colors"
                 >
-                  {t(`howItWorks.steps.${step.key}.cta`)} →
+                  {t(`howItWorks.steps.${step.key}.cta`)} <ArrowRight className="ms-1 h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
             )

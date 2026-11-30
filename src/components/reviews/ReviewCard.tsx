@@ -154,7 +154,7 @@ export function ReviewCard({ review, onMarkHelpful, onReply, showModActions = fa
 
       {/* Owner reply */}
       {review.ownerReply && (
-        <div className="bg-[var(--bg-secondary)] rounded-xl p-3 border-l-2 border-[var(--accent)]">
+        <div className="bg-[var(--bg-secondary)] rounded-xl p-3 border-s-2 border-[var(--accent)]">
           <div className="flex items-center gap-1.5 mb-1">
             <MessageSquare className="w-3.5 h-3.5 text-[var(--accent)]"aria-hidden="true"/>
             <span className="text-xs font-semibold text-[var(--fg)]">{review.ownerReply.authorName}</span>
@@ -201,7 +201,7 @@ export function ReviewCard({ review, onMarkHelpful, onReply, showModActions = fa
           <button
             type="button"
             onClick={() => onReply(review.id)}
-            className="ml-auto inline-flex items-center gap-1 text-xs text-[var(--accent)] hover:underline focus:outline-none focus:ring-2 focus:ring-[var(--accent)] rounded"
+            className="ms-auto inline-flex items-center gap-1 text-xs text-[var(--accent)] hover:underline focus:outline-none focus:ring-2 focus:ring-[var(--accent)] rounded"
           >
             <MessageSquare className="w-3.5 h-3.5"aria-hidden="true"/>
             {t('reply')}

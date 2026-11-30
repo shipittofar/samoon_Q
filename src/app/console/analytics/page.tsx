@@ -67,7 +67,7 @@ function KpiCard({
     </div>
   )
   if (!expandable) return inner
-  return <button className="text-left w-full"onClick={onToggle}>{inner}</button>
+  return <button className="text-start w-full"onClick={onToggle}>{inner}</button>
 }
 
 function SectionHeader({ title }: { title: string }) {
@@ -326,21 +326,21 @@ function VendorsSection() {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-[var(--border)] bg-[var(--bg)]">
-              <th className="text-left px-4 py-2 text-[var(--fg-muted)] font-medium">{t('vendorLabel')}</th>
-              <th className="text-right px-4 py-2 text-[var(--fg-muted)] font-medium">{t('customerTableHeaders.orders')}</th>
-              <th className="text-right px-4 py-2 text-[var(--fg-muted)] font-medium">{t('revenueLabel')}</th>
-              <th className="text-right px-4 py-2 text-[var(--fg-muted)] font-medium">{t('commissionLabel')}</th>
-              <th className="text-right px-4 py-2 text-[var(--fg-muted)] font-medium">{t('avgRatingStarLabel')}</th>
+              <th className="text-start px-4 py-2 text-[var(--fg-muted)] font-medium">{t('vendorLabel')}</th>
+              <th className="text-end px-4 py-2 text-[var(--fg-muted)] font-medium">{t('customerTableHeaders.orders')}</th>
+              <th className="text-end px-4 py-2 text-[var(--fg-muted)] font-medium">{t('revenueLabel')}</th>
+              <th className="text-end px-4 py-2 text-[var(--fg-muted)] font-medium">{t('commissionLabel')}</th>
+              <th className="text-end px-4 py-2 text-[var(--fg-muted)] font-medium">{t('avgRatingStarLabel')}</th>
             </tr>
           </thead>
           <tbody>
             {data.vendors.map((v) => (
               <tr key={v.vendorId} className="border-b border-[var(--border)] last:border-0">
                 <td className="px-4 py-2 text-[var(--fg)]">{v.name}</td>
-                <td className="px-4 py-2 text-right text-[var(--fg)]">{v.ordersCount.toLocaleString()}</td>
-                <td className="px-4 py-2 text-right text-[var(--fg)]">${v.revenue.toLocaleString()}</td>
-                <td className="px-4 py-2 text-right text-[var(--fg)]">${v.commissionPaid.toLocaleString()}</td>
-                <td className="px-4 py-2 text-right text-[var(--fg)]">{v.avgRating.toFixed(1)}</td>
+                <td className="px-4 py-2 text-end text-[var(--fg)]">{v.ordersCount.toLocaleString()}</td>
+                <td className="px-4 py-2 text-end text-[var(--fg)]">${v.revenue.toLocaleString()}</td>
+                <td className="px-4 py-2 text-end text-[var(--fg)]">${v.commissionPaid.toLocaleString()}</td>
+                <td className="px-4 py-2 text-end text-[var(--fg)]">{v.avgRating.toFixed(1)}</td>
               </tr>
             ))}
           </tbody>
@@ -395,7 +395,7 @@ function MenuSection() {
                 <li key={item.itemId} className="flex items-center justify-between text-sm">
                   <div>
                     <span className="text-[var(--fg)] font-medium">{item.name}</span>
-                    <span className="ml-2 text-xs text-[var(--fg-muted)]">{item.category}</span>
+                    <span className="ms-2 text-xs text-[var(--fg-muted)]">{item.category}</span>
                   </div>
                   <div className="flex items-center gap-4">
                     <span className="text-[var(--fg-muted)]">{t('ordersCount', { count: item.orderCount })}</span>
@@ -413,7 +413,7 @@ function MenuSection() {
                 <li key={item.itemId} className="flex items-center justify-between text-sm">
                   <div>
                     <span className="text-[var(--fg)] font-medium">{item.name}</span>
-                    <span className="ml-2 text-xs text-[var(--fg-muted)]">{item.category}</span>
+                    <span className="ms-2 text-xs text-[var(--fg-muted)]">{item.category}</span>
                   </div>
                   <div className="flex items-center gap-4">
                     <span className="text-[var(--fg-muted)]">{t('ordersCount', { count: item.orderCount })}</span>
@@ -430,19 +430,19 @@ function MenuSection() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-[var(--border)]">
-                  <th className="text-left py-2 text-[var(--fg-muted)] font-medium">{t('category')}</th>
-                  <th className="text-right py-2 text-[var(--fg-muted)] font-medium">{t('itemsLabel')}</th>
-                  <th className="text-right py-2 text-[var(--fg-muted)] font-medium">{t('customerTableHeaders.orders')}</th>
-                  <th className="text-right py-2 text-[var(--fg-muted)] font-medium">{t('revenueLabel')}</th>
+                  <th className="text-start py-2 text-[var(--fg-muted)] font-medium">{t('category')}</th>
+                  <th className="text-end py-2 text-[var(--fg-muted)] font-medium">{t('itemsLabel')}</th>
+                  <th className="text-end py-2 text-[var(--fg-muted)] font-medium">{t('customerTableHeaders.orders')}</th>
+                  <th className="text-end py-2 text-[var(--fg-muted)] font-medium">{t('revenueLabel')}</th>
                 </tr>
               </thead>
               <tbody>
                 {data.categoryPerformance.map((cat) => (
                   <tr key={cat.category} className="border-b border-[var(--border)] last:border-0">
                     <td className="py-2 text-[var(--fg)]">{cat.category}</td>
-                    <td className="py-2 text-right text-[var(--fg)]">{cat.itemCount}</td>
-                    <td className="py-2 text-right text-[var(--fg)]">{cat.orderCount.toLocaleString()}</td>
-                    <td className="py-2 text-right font-medium text-[var(--fg)]">${cat.revenue.toLocaleString()}</td>
+                    <td className="py-2 text-end text-[var(--fg)]">{cat.itemCount}</td>
+                    <td className="py-2 text-end text-[var(--fg)]">{cat.orderCount.toLocaleString()}</td>
+                    <td className="py-2 text-end font-medium text-[var(--fg)]">${cat.revenue.toLocaleString()}</td>
                   </tr>
                 ))}
               </tbody>

@@ -49,7 +49,7 @@ function KitchenCard({ order }: KitchenCardProps) {
     <article
       role="article"
       aria-label={order.slaBreached ? t('orderSlaBreachedAria', { number: order.orderNumber }) : t('orderNumberAria', { number: order.orderNumber })}
-      className={`bg-[var(--card)] rounded shadow p-3 mb-2 text-sm ${order.slaBreached ? 'border-l-4 border-[var(--danger)]' : ''}`}
+      className={`bg-[var(--card)] rounded shadow p-3 mb-2 text-sm ${order.slaBreached ? 'border-s-4 border-[var(--danger)]' : ''}`}
     >
       <div className="flex justify-between font-bold text-base">
         <span>#{order.orderNumber}</span>
