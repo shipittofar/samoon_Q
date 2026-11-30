@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import { formatCurrency, formatRelativeTime } from '@/utils'
 import { cn } from '@/utils'
-import { useAdminOrders, useUpdateOrderStatus, useAdminBranches, useBulkUpdateOrderStatus, useBulkCancelOrders } from '@/hooks'
+import { useAdminOrders, useUpdateOrderStatus, useAdminBranches, useBulkUpdateOrderStatus, useBulkCancelOrders, usePermission } from '@/hooks'
 import { ADMIN_ORDERS_PAGE_SIZE } from '@/services/admin.service'
 import { useConsoleWorkspace } from '@/hooks/console-workspace'
 import { getNextOrderStatus, getOrderStatusMeta, ORDER_STATUS_CONFIG, resolveOrderStatus, translateOrderStatusLabel } from '@/lib/order-status'
@@ -75,6 +75,10 @@ export default function AdminOrdersPage() {
   const updateStatus = useUpdateOrderStatus()
   const bulkUpdateStatus = useBulkUpdateOrderStatus()
   const bulkCancel = useBulkCancelOrders()
+  // Same rule as the backend: orders.manage moves an order along,
+  // orders.cancel cancels it (owners and superusers have both).
+  const canManage = usePermission('orders.manage')
+  const canCancel = usePermission('orders.cancel')
 
   const orders: Order[] = data?.results ?? []
   const totalPages = Math.max(1, Math.ceil((data?.count ?? 0) / ADMIN_ORDERS_PAGE_SIZE))
@@ -301,7 +305,7 @@ export default function AdminOrdersPage() {
                             {formatRelativeTime(order.created_at)}
                           </td>
                           <td className="px-4 py-3.5">
-                            {nextStatus && (
+                            {nextStatus && canManage && (
                               <Button
                                 size="sm"
                                 variant="secondary"
@@ -360,21 +364,21 @@ export default function AdminOrdersPage() {
       </div>
     </div>
       <BulkActionBar
-        selectedCount={selectedIds.size}
+        selectedCount={canManage || canCancel ? selectedIds.size : 0}
         onClearSelection={() => setSelectedIds(new Set())}
         actions={[
-          {
+          ...(canManage ? [{
             label: t('acceptSelected'),
             onClick: () => { bulkUpdateStatus.mutate({ ids: selectedArr, status: 'accepted' }); setSelectedIds(new Set()) },
-            variant: 'primary',
+            variant: 'primary' as const,
             disabled: bulkUpdateStatus.isPending,
-          },
-          {
+          }] : []),
+          ...(canCancel ? [{
             label: t('cancelSelected'),
             onClick: () => { bulkCancel.mutate(selectedArr); setSelectedIds(new Set()) },
-            variant: 'danger',
+            variant: 'danger' as const,
             disabled: bulkCancel.isPending,
-          },
+          }] : []),
         ]}
       />
     </ErrorBoundary>
