@@ -43,15 +43,14 @@ describe('P4.8.1 — Service worker audit', () => {
     expect(file('public/sw.js')).toContain("'activate'")
   })
 
-  it('sw.js only intercepts same-origin /api/ GET requests', () => {
+  it('sw.js only handles same-origin GET requests', () => {
     const content = file('public/sw.js')
-    expect(content).toContain('url.origin === self.location.origin')
-    expect(content).toContain("url.pathname.startsWith('/api/')")
+    expect(content).toContain('url.origin !== self.location.origin')
+    expect(content).toContain("request.method !== 'GET'")
   })
 
-  it('sw.js has API cache strategy (network-first)', () => {
-    expect(file('public/sw.js')).toContain('/api/')
-    expect(file('public/sw.js')).toContain('fetch(e.request)')
+  it('sw.js never intercepts /api/ (Django, user data) or /admin/', () => {
+    expect(file('public/sw.js')).toContain("NEVER_INTERCEPT = ['/admin', '/api/'")
   })
 
   it('sw.js serves /offline route in static assets', () => {
@@ -96,7 +95,7 @@ describe('P4.8.2 — SW version injection', () => {
   it('public/sw.js contains a real version string after build', () => {
     const content = file('public/sw.js')
     // Should contain 1.0.0 or a git SHA or "unknown" — not the placeholder
-    expect(content).toMatch(/samoon-cache-v([\d.]+|[0-9a-f]{7,8}|unknown)/)
+    expect(content).toMatch(/const SW_VERSION = '([\d.]+|[0-9a-f]{7,8}|unknown)'/)
   })
 
   it('package.json has build:sw script', () => {
@@ -121,12 +120,12 @@ describe('P4.8.2 — SW version injection', () => {
 // ── P4.8.3 — Cache versioning ────────────────────────────────────────────────
 
 describe('P4.8.3 — Versioned cache names', () => {
-  it('sw-source.js uses SW_VERSION in CACHE_NAME', () => {
-    expect(file('scripts/sw-source.js')).toContain('samoon-cache-v${SW_VERSION}')
+  it('sw-source.js uses SW_VERSION in the static cache name', () => {
+    expect(file('scripts/sw-source.js')).toContain('samoon-static-v2-${SW_VERSION}')
   })
 
-  it('sw-source.js uses SW_VERSION in API_CACHE', () => {
-    expect(file('scripts/sw-source.js')).toContain('samoon-api-v${SW_VERSION}')
+  it('sw-source.js has no API cache (Django responses carry user data)', () => {
+    expect(file('scripts/sw-source.js')).not.toContain('API_CACHE')
   })
 
   it('sw-source.js defines KNOWN_CACHES array', () => {
@@ -140,12 +139,13 @@ describe('P4.8.3 — Versioned cache names', () => {
     expect(content).toContain("'activate'")
   })
 
-  it('public/sw.js has versioned CACHE_NAME after build', () => {
-    expect(file('public/sw.js')).toContain('samoon-cache-v')
+  it('public/sw.js has a versioned static cache after build', () => {
+    expect(file('public/sw.js')).toContain('samoon-static-v2-')
   })
 
-  it('public/sw.js has versioned API_CACHE after build', () => {
-    expect(file('public/sw.js')).toContain('samoon-api-v')
+  it('public/sw.js keeps none of the old caching worker cache names', () => {
+    expect(file('public/sw.js')).not.toContain('samoon-cache-v')
+    expect(file('public/sw.js')).not.toContain('samoon-api-v')
   })
 
   it('both old hardcoded "samoon-v1" names are gone', () => {
@@ -516,10 +516,10 @@ describe('P4.8.8 — Registration safety & regression checks', () => {
     expect(content).toContain('OfflineIndicator')
   })
 
-  it('sw-source.js removes skipWaiting from install (update flow controlled by app)', () => {
+  it('sw-source.js activates a new worker at once (an old one must not linger)', () => {
     const content = file('scripts/sw-source.js')
-    // skipWaiting should only appear in the message handler, not in install
+    // A stale caching worker broke admin sign-in (CSRF); new versions take over immediately.
     const installSection = content.split("'install'")[1]?.split("'activate'")[0] ?? ''
-    expect(installSection).not.toContain('skipWaiting()')
+    expect(installSection).toContain('skipWaiting()')
   })
 })

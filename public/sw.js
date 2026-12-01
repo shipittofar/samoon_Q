@@ -1,117 +1,118 @@
 /**
- * Service Worker source template — Phase 4.8 (P4.8.2 / P4.8.3)
+ * Service Worker source template.
  *
  * This file is the BUILD INPUT. Do not edit public/sw.js directly.
  * Run `node scripts/build-sw.mjs` (or `npm run build`) to regenerate
  * public/sw.js with 1.0.0 replaced by the actual build version.
  *
- * Cache strategy:
- *   Static assets — cache-first with network fallback (offline resilience)
- *   API responses  — network-first with cache fallback (freshness by default)
- *   All caches include the build version so stale caches are pruned on activate.
+ * What it does (and, as importantly, what it never does):
+ *   - Pages (navigations): always from the network; the /offline page only
+ *     when the network is down. Pages are never stored: they carry the
+ *     signed-in user's data and, for Django pages, a CSRF token.
+ *   - Fingerprinted static files (/_next/static, icons, fonts, images):
+ *     cache-first, they never change under the same URL.
+ *   - Never touched (the browser handles them as if there were no worker):
+ *     Django — /admin/, /api/, /static/, /media/, /ws/ — and anything that is
+ *     not a same-origin GET. An earlier worker served /admin/login/ from its
+ *     cache forever, so the page's CSRF token no longer matched the cookie and
+ *     every admin sign-in failed with "CSRF token from POST incorrect".
+ *   - Push notifications (Firebase data messages) and notification clicks.
+ *
+ * A new version takes over immediately (skipWaiting) and deletes every cache
+ * an older version left behind, so a broken worker cannot linger.
  */
 
-// ── Version ───────────────────────────────────────────────────────────────────
 // 1.0.0 is replaced at build time by scripts/build-sw.mjs
 const SW_VERSION = '1.0.0'
 
-// ── Cache names (version-stamped so old caches are pruned on activate) ────────
-const CACHE_NAME = 'samoon-cache-v1.0.0'
-const API_CACHE  = 'samoon-api-v1.0.0'
+// v2: new cache names so every cache of the old caching worker is removed.
+const STATIC_CACHE = `samoon-static-v2-${SW_VERSION}`
+const KNOWN_CACHES = [STATIC_CACHE]
 
-const KNOWN_CACHES = [CACHE_NAME, API_CACHE]
+const OFFLINE_URL = '/offline'
+const PRECACHE = [OFFLINE_URL, '/manifest.json']
 
-const STATIC_ASSETS = ['/', '/menu', '/manifest.json', '/offline']
+// Served by Django (or carry user data): the worker must stay out of the way.
+const NEVER_INTERCEPT = ['/admin', '/api/', '/static/', '/media/', '/ws/', '/sw.js', '/firebase-messaging-sw.js']
+
+const STATIC_FILE = /\.(?:js|css|woff2?|ttf|otf|png|jpe?g|gif|webp|avif|svg|ico)$/i
+
+function isNeverIntercepted(url) {
+  return NEVER_INTERCEPT.some((prefix) => url.pathname === prefix.replace(/\/$/, '') || url.pathname.startsWith(prefix))
+}
+
+function isStaticAsset(url) {
+  return (
+    url.pathname.startsWith('/_next/static/') ||
+    url.pathname.startsWith('/icons/') ||
+    url.pathname === '/manifest.json' ||
+    STATIC_FILE.test(url.pathname)
+  )
+}
 
 // ── Install ───────────────────────────────────────────────────────────────────
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE_NAME).then((c) =>
-      c.addAll(STATIC_ASSETS).catch((err) => {
-        console.warn('[SW] Failed to pre-cache some assets:', err)
-      }),
-    ),
+    caches.open(STATIC_CACHE)
+      .then((c) => c.addAll(PRECACHE))
+      .catch((err) => console.warn('[SW] Failed to pre-cache:', err)),
   )
-  // Do NOT skip waiting here — update activation is controlled by the app
-  // so users see the "New version available" banner before switching.
-  // P4.8.4: The new SW waits until the user confirms the update.
+  // Take over at once: an older worker must never keep serving stale content.
+  self.skipWaiting()
 })
 
 // ── Activate ──────────────────────────────────────────────────────────────────
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          // P4.8.3: delete any cache whose name is NOT in KNOWN_CACHES for this version
-          .filter((k) => !KNOWN_CACHES.includes(k))
-          .map((k) => {
-            console.log('[SW] Deleting stale cache:', k)
-            return caches.delete(k)
-          }),
-      ),
-    ),
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => !KNOWN_CACHES.includes(k)).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
   )
-  self.clients.claim()
 })
 
 // ── Fetch ─────────────────────────────────────────────────────────────────────
 
 self.addEventListener('fetch', (e) => {
-  const url = new URL(e.request.url)
+  const request = e.request
+  if (request.method !== 'GET') return // POSTs (admin sign-in, API writes) go straight to the network
 
-  // Only intercept GET requests; let mutations through to the network unchanged.
-  if (e.request.method !== 'GET') return
+  const url = new URL(request.url)
+  // Cross-origin (map tiles, CDNs, the API host) and Django paths: hands off.
+  if (url.origin !== self.location.origin) return
+  if (isNeverIntercepted(url)) return
 
-  // API routes — network-first, cache fallback for offline reads.
-  // Only same-origin /api/* (Next.js routes). Cross-origin backend calls
-  // (NEXT_PUBLIC_API_BASE_URL) must bypass the SW — intercepting them causes
-  // CORS/credential failures that surface as synthetic 503 responses.
-  if (url.pathname.startsWith('/api/') && url.origin === self.location.origin) {
+  // Pages: network only; the offline page when there is no network.
+  if (request.mode === 'navigate') {
     e.respondWith(
-      fetch(e.request)
-        .then((r) => {
-          if (r.ok) {
-            const clone = r.clone()
-            caches.open(API_CACHE).then((cache) => cache.put(e.request, clone))
-          }
-          return r
-        })
-        .catch(async () => {
-          const cached = await caches.match(e.request)
-          if (cached) return cached
-          return new Response(JSON.stringify({ error: 'Network unavailable' }), {
-            status: 503,
-            headers: { 'Content-Type': 'application/json' },
-          })
-        }),
+      fetch(request).catch(async () => (await caches.match(OFFLINE_URL)) || Response.error()),
     )
     return
   }
 
-  // Cross-origin GETs (static map tiles, CDNs, the API host) must not be
-  // intercepted — caching them causes opaque failures and CORS issues.
-  if (url.origin !== self.location.origin) return
-
-  // Static assets — cache-first, network fallback.
-  e.respondWith(
-    caches.match(e.request).then((cached) => {
-      if (cached) return cached
-      return fetch(e.request).then((r) => {
-        const clone = r.clone()
-        caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone))
-        return r
-      })
-    }),
-  )
+  // Fingerprinted static files: cache-first.
+  if (isStaticAsset(url)) {
+    e.respondWith(
+      caches.match(request).then((cached) => {
+        if (cached) return cached
+        return fetch(request).then((response) => {
+          const cacheable = response.ok && !/no-store/i.test(response.headers.get('Cache-Control') || '')
+          if (cacheable) {
+            const copy = response.clone()
+            caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy))
+          }
+          return response
+        })
+      }),
+    )
+  }
+  // Anything else: no respondWith — the browser fetches it normally.
 })
 
 // ── Message ───────────────────────────────────────────────────────────────────
 
-// P4.8.4: Allow the app to trigger skipWaiting via postMessage.
-// This is called by the update banner's "Refresh" action.
+// Kept for the app's update banner (a no-op now that new versions activate at once).
 self.addEventListener('message', (e) => {
   if (e.data?.type === 'SKIP_WAITING') {
     self.skipWaiting()

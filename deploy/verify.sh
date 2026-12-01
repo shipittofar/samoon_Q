@@ -95,8 +95,8 @@ if [ -n "$token" ]; then
     --data-urlencode "password=verify-$(date +%s)-not-a-password" \
     --data-urlencode "next=/admin/" \
     "https://${ADDR}/admin/login/?next=/admin/" || echo 000)"
-  if grep -q 'CSRF verification failed' "$WORK/post" 2>/dev/null; then
-    reason="$(grep -oE 'CSRF [a-z ]*(incorrect|missing|failed|match)[a-z ]*' "$WORK/post" | head -1)"
+  if [ "$pstatus" = 403 ] || grep -qE 'CSRF verification failed|CSRF, 403' "$WORK/post" 2>/dev/null; then
+    reason="$(docker logs --since 2m "$WEB" 2>&1 | grep -oE 'Forbidden \(CSRF[^)]*\)' | tail -1)"
     fail "CSRF rejected the POST (${pstatus}): ${reason:-see samoon logs web}"
   elif [ "$pstatus" = 200 ]; then
     pass "CSRF accepted the POST; sign-in refused as expected (200, invalid credentials)"
@@ -108,6 +108,17 @@ if [ -n "$token" ]; then
 else
   fail "skipped: no CSRF form token to post"
 fi
+
+section "Service worker (https://${ADDR}/sw.js)"
+sw="$("${CURL[@]}" "https://${ADDR}/sw.js" 2>/dev/null || true)"
+if [ -z "$sw" ]; then
+  fail "sw.js could not be downloaded"
+elif printf '%s' "$sw" | grep -qF "NEVER_INTERCEPT = ['/admin'"; then
+  pass "sw.js leaves /admin, /api and Django paths to the network"
+else
+  fail "sw.js may intercept /admin/ (an old caching worker breaks CSRF in browsers)"
+fi
+printf '%s' "$sw" | grep -qF 'self.skipWaiting()' && pass "a new sw.js replaces an old one at once" || fail "sw.js does not take over at once (skipWaiting)"
 
 printf '\n'
 if [ "$FAILS" -eq 0 ]; then
