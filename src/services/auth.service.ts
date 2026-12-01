@@ -277,6 +277,12 @@ function extractAndPersistTokens(data: unknown): AuthTokens {
   throw new Error('Invalid token response')
 }
 
+/** How an email verification code went out (POST /auth/verify-email/request/). */
+export interface EmailCodeDelivery {
+  delivery: 'email' | 'admin'
+  expires_in_minutes?: number
+}
+
 export const authService = {
   async login(
     credentials: LoginCredentials,
@@ -676,13 +682,18 @@ export const authService = {
    * email verification state. Authenticated via the standard axios
    * instance (bearer token attached by the request interceptor).
    */
-  async requestEmailVerification({ email }: RequestEmailVerificationPayload): Promise<{ message: string }> {
+  /**
+   * delivery: "email" = the code was emailed; "admin" = the server has no
+   * email service yet, so an administrator reads the code in Django admin
+   * (Accounts -> OTP codes).
+   */
+  async requestEmailVerification({ email }: RequestEmailVerificationPayload): Promise<EmailCodeDelivery> {
     if (mockActive()) {
       await delay(MOCK_DELAY)
-      return { message: 'Verification code sent successfully.' }
+      return { delivery: 'email', expires_in_minutes: 10 }
     }
-    const { data } = await api.post<{ message: string }>(ENDPOINTS.AUTH.VERIFY_EMAIL_REQUEST, { email })
-    return data
+    const { data } = await api.post<EmailCodeDelivery>(ENDPOINTS.AUTH.VERIFY_EMAIL_REQUEST, { email })
+    return data ?? { delivery: 'email' }
   },
 
   /** Confirms the code sent by requestEmailVerification() and returns the updated user. */

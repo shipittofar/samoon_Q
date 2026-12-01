@@ -842,6 +842,8 @@
     "sendVerificationCode": "Send Verification Code",
     "verifyEmail": "Verify Email",
     "verificationCodeSent": "Verification code sent successfully.",
+    "verificationCodeEmailed": "Code sent to your email. It is valid for {minutes} minutes.",
+    "verificationCodeWaitingForAdmin": "Email sending is not set up on this server yet, so no email was sent. The code is in the admin panel (Accounts → OTP codes) and is valid for {minutes} minutes.",
     "failedToSendVerificationCode": "Failed to send verification code.",
     "emailVerifiedSuccessfully": "Email verified successfully!",
     "invalidVerificationCode": "Invalid or expired verification code.",

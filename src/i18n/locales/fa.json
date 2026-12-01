@@ -842,6 +842,8 @@
     "sendVerificationCode": "ارسال کد تأیید",
     "verifyEmail": "تأیید ایمیل",
     "verificationCodeSent": "کد تأیید با موفقیت ارسال شد.",
+    "verificationCodeEmailed": "کد به ایمیل شما فرستاده شد و تا {minutes} دقیقه معتبر است.",
+    "verificationCodeWaitingForAdmin": "سرویس ارسال ایمیل روی این سرور هنوز تنظیم نشده و ایمیلی فرستاده نشد. کد در پنل مدیریت (Accounts ← OTP codes) است و تا {minutes} دقیقه معتبر است.",
     "failedToSendVerificationCode": "ارسال کد تأیید ناموفق بود.",
     "emailVerifiedSuccessfully": "ایمیل با موفقیت تأیید شد!",
     "invalidVerificationCode": "کد تأیید نامعتبر یا منقضی شده است.",

@@ -842,6 +842,8 @@
     "sendVerificationCode": "إرسال رمز التحقق",
     "verifyEmail": "توثيق البريد الإلكتروني",
     "verificationCodeSent": "تم إرسال رمز التحقق بنجاح.",
+    "verificationCodeEmailed": "أُرسل الرمز إلى بريدك وهو صالح لمدة {minutes} دقيقة.",
+    "verificationCodeWaitingForAdmin": "لم يُعدّ إرسال البريد على هذا الخادم بعد، فلم يُرسل أي بريد. الرمز موجود في لوحة الإدارة (Accounts ← OTP codes) وصالح لمدة {minutes} دقيقة.",
     "failedToSendVerificationCode": "فشل إرسال رمز التحقق.",
     "emailVerifiedSuccessfully": "تم توثيق البريد الإلكتروني بنجاح!",
     "invalidVerificationCode": "رمز التحقق غير صالح أو منتهي الصلاحية.",

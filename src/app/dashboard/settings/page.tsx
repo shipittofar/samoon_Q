@@ -189,9 +189,14 @@ export default function SettingsPage() {
 
   const handleSendVerificationCode = async () => {
     try {
-      await requestEmailVerification.mutateAsync(verifyEmail)
+      const result = await requestEmailVerification.mutateAsync(verifyEmail)
       setCodeSent(true)
-      toast.success(t('verificationCodeSent'))
+      if (result.delivery === 'admin') {
+        // No email service on the server yet: the code waits in the admin panel.
+        toast(t('verificationCodeWaitingForAdmin', { minutes: result.expires_in_minutes ?? 10 }), { icon: 'ℹ️', duration: 8000 })
+      } else {
+        toast.success(t('verificationCodeEmailed', { minutes: result.expires_in_minutes ?? 10 }))
+      }
     } catch {
       toast.error(t('failedToSendVerificationCode'))
     }
