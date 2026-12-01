@@ -18,6 +18,8 @@
 #   samoon ssl status                  which HTTPS certificate is in use and when it expires
 #   samoon ssl ensure <domain>         get or renew the trusted Let's Encrypt certificate
 #   samoon ssl renew                   renew now if it is close to expiry (cron does this too)
+#   samoon verify [domain]             check HTTPS, secure cookies and CSRF on the live site
+#                                      (runs after every install and update too)
 set -euo pipefail
 
 INSTALL_DIR="${INSTALL_DIR:-/opt/samoon}"
@@ -47,12 +49,29 @@ health_of() { docker inspect -f '{{.State.Health.Status}}' "$1" 2>/dev/null || e
 # FILE CONTENT was changed locally. Untracked files (.env, .deploy-branch) and
 # permission-only changes (chmod +x on a script) are not "local changes" and never
 # block an update.
+# Tracked files edited by hand on the server (e.g. settings.py) would block the
+# pull. Keep a copy of the edits under /var/backups/samoon and set them aside,
+# so the update can proceed; nothing is lost and it is all reported.
+set_aside_local_changes() {
+  local dir="$1" label="$2" stamp keep
+  local g=(git -C "${dir}" -c core.fileMode=false)
+  [ -n "$("${g[@]}" status --porcelain --untracked-files=no)" ] || return 0
+  stamp="$(date -u +%Y%m%d-%H%M%S)"
+  keep="${SAMOON_BACKUP_DIR:-/var/backups/samoon}/local-changes/${label,,}-${stamp}"
+  mkdir -p "${keep}"
+  "${g[@]}" diff > "${keep}/changes.patch"
+  "${g[@]}" diff --name-only | while read -r f; do
+    mkdir -p "${keep}/files/$(dirname "$f")"; cp -p "${dir}/$f" "${keep}/files/$f"
+  done
+  "${g[@]}" stash push -q -m "samoon: hand edits set aside ${stamp}"
+  echo "!! ${label}: hand edits on the server were set aside (git stash) and saved in ${keep}:"
+  sed 's/^/      /' < <("${g[@]}" stash show --name-only stash@{0})
+}
+
 pull_checkout() {
   local dir="$1" label="$2" branch before after
   local g=(git -C "${dir}" -c core.fileMode=false)
-  if [ -n "$("${g[@]}" status --porcelain --untracked-files=no)" ]; then
-    die "${label}: the checkout has local changes — refusing to update. Run 'git -C ${dir} status'."
-  fi
+  set_aside_local_changes "${dir}" "${label}"
   branch="${3:-$("${g[@]}" rev-parse --abbrev-ref HEAD)}"
   [ "${branch}" != "HEAD" ] || die "${label}: the checkout is on a detached HEAD."
   say "${label}: fetching ${branch} from GitHub"
@@ -115,8 +134,12 @@ update_backend() {
 update_frontend() {
   pull_checkout "${INSTALL_DIR}" "Frontend" "${BRANCH}"
   say "Frontend: rebuilding and restarting (NEXT_PUBLIC_* values are compiled in, so a rebuild is required)"
+  # Test the new nginx.conf in a throw-away container with the same mounts and
+  # networks before restarting the live one: a bad config must not take the
+  # site down (the running nginx keeps the old one).
+  compose run --rm --no-deps --entrypoint nginx nginx -t >/dev/null 2>&1     || die "Frontend: the new nginx.conf does not pass 'nginx -t' — nginx was NOT restarted. Check: cd ${INSTALL_DIR} && docker compose run --rm --no-deps --entrypoint nginx nginx -t"
   compose up -d --build
-  # nginx reads nginx.conf and the certificate only at start.
+  # nginx reads nginx.conf (a single-file bind mount) and the certificate only at start.
   docker restart samoon-nginx >/dev/null 2>&1 || true
   wait_healthy samoon-app 60 || die "Frontend is not healthy after the update. Check: samoon logs app"
   say "Frontend: healthy."
@@ -129,6 +152,12 @@ cmd_update() {
     frontend)  update_frontend ;;
     *) die "Unknown target: $1 (use: samoon update [backend|frontend])" ;;
   esac
+  say "Verifying HTTPS, cookies and CSRF on the live site"
+  cmd_verify || die "The update is deployed, but the checks above FAILED — the site may not work correctly. Fix them, then run: samoon verify"
+}
+
+cmd_verify() {
+  bash "${INSTALL_DIR}/deploy/verify.sh" "$@"
 }
 
 cmd_logs() {
@@ -372,6 +401,7 @@ case "${1:-status}" in
   update)     shift || true; cmd_update "${1:-all}" ;;
   logs)       shift || true; cmd_logs "${1:-}" ;;
   restart)    cmd_restart ;;
+  verify)     shift || true; cmd_verify "$@" ;;
   admin-add)  shift || true; cmd_admin_add "$@" ;;
   set-address) shift || true; cmd_set_address "${1:-}" ;;
   -h|--help|help)

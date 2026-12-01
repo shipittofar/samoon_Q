@@ -27,8 +27,28 @@ die() { printf '\033[1;31mxx\033[0m %s\n' "$*" >&2; exit 1; }
 [ -n "${ADDR}" ] || die "Set ADDR (or SERVER_IP / DOMAIN) to the address the site is served on."
 command -v openssl >/dev/null 2>&1 || die "openssl is required."
 
+# Tracked files edited by hand on the server (e.g. settings.py) would block the
+# pull. Keep a copy of the edits under /var/backups/samoon and set them aside,
+# so the update can proceed; nothing is lost and it is all reported.
+set_aside_local_changes() {
+  local dir="$1" label="$2" stamp keep
+  local g=(git -C "${dir}" -c core.fileMode=false)
+  [ -n "$("${g[@]}" status --porcelain --untracked-files=no)" ] || return 0
+  stamp="$(date -u +%Y%m%d-%H%M%S)"
+  keep="${SAMOON_BACKUP_DIR:-/var/backups/samoon}/local-changes/${label,,}-${stamp}"
+  mkdir -p "${keep}"
+  "${g[@]}" diff > "${keep}/changes.patch"
+  "${g[@]}" diff --name-only | while read -r f; do
+    mkdir -p "${keep}/files/$(dirname "$f")"; cp -p "${dir}/$f" "${keep}/files/$f"
+  done
+  "${g[@]}" stash push -q -m "samoon: hand edits set aside ${stamp}"
+  echo "!! ${label}: hand edits on the server were set aside (git stash) and saved in ${keep}:"
+  sed 's/^/      /' < <("${g[@]}" stash show --name-only stash@{0})
+}
+
 if [ -d "${BACKEND_DIR}/.git" ]; then
   say "Updating backend checkout in ${BACKEND_DIR}"
+  set_aside_local_changes "${BACKEND_DIR}" "Backend"
   git -C "${BACKEND_DIR}" -c core.fileMode=false fetch origin "${BACKEND_BRANCH}"
   git -C "${BACKEND_DIR}" -c core.fileMode=false checkout -q "${BACKEND_BRANCH}"
   git -C "${BACKEND_DIR}" -c core.fileMode=false pull --ff-only origin "${BACKEND_BRANCH}"
@@ -84,6 +104,13 @@ set_env CSRF_TRUSTED_ORIGINS "${ORIGIN}"
 set_env CORS_ALLOWED_ORIGINS "${ORIGIN}"
 set_env PUBLIC_API_URL "${ORIGIN}/api"
 set_env PUBLIC_SITE_URL "${ORIGIN}"
+# Production security, applied on every run (settings.py reads these):
+#   the site is always HTTPS (a domain: Let's Encrypt; a bare IP: self-signed),
+#   TLS ends in samoon-nginx, which overwrites X-Forwarded-Proto on every
+#   Django route — so Django trusts that header and sets Secure cookies.
+set_env DJANGO_DEBUG "False"
+set_env DJANGO_SECURE_COOKIES "True"
+set_env DJANGO_TRUST_PROXY_HTTPS "True"
 
 # Optional delivery settings, documented once (values are filled in by hand).
 if ! grep -q "^# --- Push and email notifications" "${ENV_FILE}"; then

@@ -26,7 +26,9 @@
 #   - an IP address (no domain) keeps a self-signed certificate: it cannot be
 #     trusted by browsers, and the install says so;
 #   - builds and starts the stack, waits for the app to be healthy;
-#   - installs the `samoon` command (update / status / logs / admin-add / set-address).
+#   - installs the `samoon` command (update / status / verify / logs / admin-add / set-address);
+#   - finally checks HTTPS, secure cookies and a CSRF-protected POST on the live
+#     site (deploy/verify.sh) and fails if they do not work.
 # It never changes SSH or any other listening port. It only opens 80 and 443 in
 # ufw when ufw is already active, and it refuses to start if 80/443 are taken
 # by something other than this site's own nginx.
@@ -261,5 +263,9 @@ else
   warn "SERVER_IP given: no trusted certificate is possible for an IP address. Use DOMAIN=<domain> for HTTPS that browsers trust."
 fi
 
-say "Installed. Commands:  samoon status | samoon update | samoon logs [service] | samoon admin-add | samoon set-address <ip-or-domain> | samoon ssl status | samoon backup | samoon restore <file> | samoon help"
+# ── 11. verify HTTPS, secure cookies and CSRF on the live site ───────────────
+say "Verifying HTTPS, cookies and CSRF on https://${ADDR}"
+bash "${INSTALL_DIR}/deploy/verify.sh" "${ADDR}"   || die "The site is up, but the checks above FAILED (sign-in to /admin/ may not work). Fix them, then run: samoon verify"
+
+say "Installed. Commands:  samoon status | samoon update | samoon verify | samoon logs [service] | samoon admin-add | samoon set-address <ip-or-domain> | samoon ssl status | samoon backup | samoon restore <file> | samoon help"
 say "Site: https://${ADDR}"
