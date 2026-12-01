@@ -59,33 +59,83 @@ function getPosition(options: PositionOptions): Promise<LocateResult> {
   })
 }
 
-/** Stage timeouts (ms): precise first, then the quicker network estimate. */
-export const LOCATE_PRECISE_TIMEOUT_MS = 8_000
-export const LOCATE_COARSE_TIMEOUT_MS = 12_000
-/** A cached position up to this old is fine for the second stage. */
-export const LOCATE_COARSE_MAX_AGE_MS = 5 * 60_000
+/** Longest wait for a precise (GPS) reading. */
+export const LOCATE_PRECISE_TIMEOUT_MS = 10_000
+/** Longest wait for the quick network estimate. */
+export const LOCATE_COARSE_TIMEOUT_MS = 6_000
+/** A cached position up to this old is fine for the quick estimate. */
+export const LOCATE_COARSE_MAX_AGE_MS = 2 * 60_000
+/** A precise reading cached this recently is still "fresh". */
+export const LOCATE_PRECISE_MAX_AGE_MS = 15_000
+/** After a rough estimate arrives, how long a precise one may still win. */
+export const LOCATE_UPGRADE_WAIT_MS = 2_500
 
 /**
  * A fresh reading on demand ("Use my location"); works while a watch is
  * already running and is how the customer retries.
  *
- * 1. precise (GPS / high-accuracy) with no cache;
- * 2. if that times out or is unavailable — common on computers, which have
- *    no GPS and rely on the browser's network location service — a normal-
- *    accuracy reading that may use a position cached in the last 5 minutes.
+ * Both readings are asked for at the same time: precise (GPS) and the quick
+ * network estimate (what computers have; also near-instant on phones from a
+ * recent cache). A precise reading that is accurate enough answers at once;
+ * otherwise the rough one answers after a short grace period for GPS to catch
+ * up. So the wait is seconds, never precise-timeout + coarse-timeout in a row.
  * A denial is final (asking again can't succeed until the customer allows it).
  */
-export async function locateOnce(): Promise<LocateResult> {
-  if (!readMapsSettings().geolocationEnabled) return { ok: false, reason: 'disabled' }
-  if (!geolocationSupported()) return { ok: false, reason: 'unsupported' }
-  const precise = await getPosition({ enableHighAccuracy: true, maximumAge: 0, timeout: LOCATE_PRECISE_TIMEOUT_MS })
-  if (precise.ok || precise.reason === 'denied') return precise
-  const coarse = await getPosition({ enableHighAccuracy: false, maximumAge: LOCATE_COARSE_MAX_AGE_MS, timeout: LOCATE_COARSE_TIMEOUT_MS })
-  return coarse.ok || coarse.reason === 'denied' ? coarse : precise.reason === 'unavailable' ? precise : coarse
+export function locateOnce(): Promise<LocateResult> {
+  const settings = readMapsSettings()
+  if (!settings.geolocationEnabled) return Promise.resolve({ ok: false, reason: 'disabled' })
+  if (!geolocationSupported()) return Promise.resolve({ ok: false, reason: 'unsupported' })
+
+  return new Promise((resolve) => {
+    let done = false
+    let precise: LocateResult | null = null
+    let coarse: LocateResult | null = null
+    let graceTimer: ReturnType<typeof setTimeout> | null = null
+    const finish = (r: LocateResult) => {
+      if (done) return
+      done = true
+      if (graceTimer) clearTimeout(graceTimer)
+      resolve(r)
+    }
+    const accurate = (r: LocateResult) =>
+      r.ok && r.fix.accuracyM !== null && r.fix.accuracyM <= settings.minLocationAccuracyM
+    const better = (a: LocationFix, b: LocationFix) => ((a.accuracyM ?? Infinity) <= (b.accuracyM ?? Infinity) ? a : b)
+    const settle = () => {
+      if (done) return
+      if (precise?.ok === false && precise.reason === 'denied') return finish(precise)
+      if (coarse?.ok === false && coarse.reason === 'denied') return finish(coarse)
+      if (precise && accurate(precise)) return finish(precise)
+      if (precise && coarse) {
+        if (precise.ok && coarse.ok) return finish({ ok: true, fix: better(precise.fix, coarse.fix) })
+        if (precise.ok) return finish(precise)
+        if (coarse.ok) return finish(coarse)
+        // Both failed: "unavailable" says more than "timeout".
+        return finish(precise.reason === 'unavailable' || coarse.reason !== 'unavailable' ? precise : coarse)
+      }
+      // Rough estimate first: give GPS a moment, then answer with what we have.
+      const rough = coarse?.ok ? coarse : precise?.ok ? precise : null
+      if (rough && !graceTimer) {
+        graceTimer = setTimeout(() => {
+          const best = precise?.ok && coarse?.ok ? { ok: true as const, fix: better(precise.fix, coarse.fix) } : rough
+          finish(best)
+        }, LOCATE_UPGRADE_WAIT_MS)
+      }
+    }
+    void getPosition({ enableHighAccuracy: true, maximumAge: LOCATE_PRECISE_MAX_AGE_MS, timeout: LOCATE_PRECISE_TIMEOUT_MS }).then((r) => {
+      precise = r
+      settle()
+    })
+    void getPosition({ enableHighAccuracy: false, maximumAge: LOCATE_COARSE_MAX_AGE_MS, timeout: LOCATE_COARSE_TIMEOUT_MS }).then((r) => {
+      coarse = r
+      settle()
+    })
+  })
 }
 
 /** Readings the page already received this long ago still beat "not found". */
 const RECENT_READING_MS = 10 * 60_000
+/** A watcher reading this recent is answered instantly by locate(). */
+const FRESH_LIVE_MS = 30_000
 
 export interface UseUserLocationResult {
   /** Best location to use right now (live → manual → address → default). */
@@ -238,6 +288,16 @@ export function useUserLocation({ watch = false }: { watch?: boolean } = {}): Us
   const setManual = useCallback((point: GeoPoint) => storeSetManual(point), [storeSetManual])
 
   const locate = useCallback(async (): Promise<LocateResult> => {
+    // The watcher just delivered a good reading: answer at once.
+    const current = useLocationStore.getState().live
+    if (
+      current?.source === 'gps' &&
+      Date.now() - current.timestamp < FRESH_LIVE_MS &&
+      current.accuracyM !== null &&
+      current.accuracyM <= settings.minLocationAccuracyM
+    ) {
+      return { ok: true, fix: { point: current.point, accuracyM: current.accuracyM, timestamp: current.timestamp } }
+    }
     const result = await locateOnce()
     if (!result.ok && result.reason !== 'denied') {
       // Last resort: a reading the watcher received recently (even a rough one).
@@ -249,7 +309,7 @@ export function useUserLocation({ watch = false }: { watch?: boolean } = {}): Us
     }
     if (!result.ok) setStatus(result.reason === 'denied' ? 'denied' : result.reason === 'disabled' ? 'disabled' : result.reason === 'unsupported' ? 'unsupported' : 'unavailable')
     return result
-  }, [setStatus])
+  }, [setStatus, settings.minLocationAccuracyM])
 
   const storeAcceptDeviceFix = useLocationStore((s) => s.acceptDeviceFix)
   const acceptDeviceFix = useCallback(

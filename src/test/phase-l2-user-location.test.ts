@@ -2,7 +2,7 @@
  * Phase L2 — accurate live customer location: fix evaluation, fallbacks,
  * the location store, mock reverse geocoding, and branch pin verification.
  */
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import {
   evaluateFix,
   resolveFallbackLocation,
@@ -204,18 +204,69 @@ describe('fresh device location ("Use my location")', () => {
   }
   const geoError = (code: number) => ({ code, PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3, message: '' }) as GeolocationPositionError
 
-  it('returns a fresh fix, asking the device every time (maximumAge 0)', async () => {
-    const { locateOnce } = await import('@/hooks/location')
-    let opts: PositionOptions | undefined
+  it('asks for a precise and a quick reading at the same time; an accurate precise one answers at once', async () => {
+    const { locateOnce, LOCATE_PRECISE_MAX_AGE_MS } = await import('@/hooks/location')
+    const opts: PositionOptions[] = []
     stubGeo((ok, _err) => {
       ok({ coords: { latitude: 35.75, longitude: 51.41, accuracy: 25 }, timestamp: 5 } as GeolocationPosition)
     })
     const spy = navigator.geolocation.getCurrentPosition
     Object.defineProperty(navigator.geolocation, 'getCurrentPosition', {
-      value: (ok: PositionCallback, err: PositionErrorCallback, o?: PositionOptions) => { opts = o; spy(ok, err) },
+      value: (ok: PositionCallback, err: PositionErrorCallback, o?: PositionOptions) => { opts.push(o!); spy(ok, err) },
     })
     expect(await locateOnce()).toEqual({ ok: true, fix: { point: { lat: 35.75, lng: 51.41 }, accuracyM: 25, timestamp: 5 } })
-    expect(opts).toMatchObject({ maximumAge: 0, enableHighAccuracy: true })
+    expect(opts).toHaveLength(2)
+    expect(opts[0]).toMatchObject({ enableHighAccuracy: true, maximumAge: LOCATE_PRECISE_MAX_AGE_MS })
+    expect(opts[1]).toMatchObject({ enableHighAccuracy: false })
+  })
+
+  it('a rough reading answers after a short grace period when GPS is slow (no 20 s wait)', async () => {
+    vi.useFakeTimers()
+    try {
+      const { locateOnce, LOCATE_UPGRADE_WAIT_MS } = await import('@/hooks/location')
+      Object.defineProperty(navigator, 'geolocation', {
+        configurable: true,
+        value: {
+          // Precise never answers (indoors, no GPS); the network estimate is instant.
+          getCurrentPosition: (ok: PositionCallback, _err: PositionErrorCallback, o: PositionOptions) => {
+            if (!o.enableHighAccuracy) ok({ coords: { latitude: 35.7, longitude: 51.4, accuracy: 1500 }, timestamp: 8 } as GeolocationPosition)
+          },
+          watchPosition: () => 1,
+          clearWatch: () => {},
+        },
+      })
+      let result: unknown = null
+      void locateOnce().then((r) => { result = r })
+      await vi.advanceTimersByTimeAsync(LOCATE_UPGRADE_WAIT_MS - 100)
+      expect(result).toBeNull()
+      await vi.advanceTimersByTimeAsync(200)
+      expect(result).toEqual({ ok: true, fix: { point: { lat: 35.7, lng: 51.4 }, accuracyM: 1500, timestamp: 8 } })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('a precise reading arriving during the grace period wins over the rough one', async () => {
+    vi.useFakeTimers()
+    try {
+      const { locateOnce } = await import('@/hooks/location')
+      Object.defineProperty(navigator, 'geolocation', {
+        configurable: true,
+        value: {
+          getCurrentPosition: (ok: PositionCallback, _err: PositionErrorCallback, o: PositionOptions) => {
+            if (o.enableHighAccuracy) setTimeout(() => ok({ coords: { latitude: 35.75, longitude: 51.41, accuracy: 20 }, timestamp: 9 } as GeolocationPosition), 1000)
+            else ok({ coords: { latitude: 35.7, longitude: 51.4, accuracy: 1500 }, timestamp: 8 } as GeolocationPosition)
+          },
+          watchPosition: () => 1,
+          clearWatch: () => {},
+        },
+      })
+      const pending = locateOnce()
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(await pending).toEqual({ ok: true, fix: { point: { lat: 35.75, lng: 51.41 }, accuracyM: 20, timestamp: 9 } })
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('reports denied / timeout so the picker can explain and offer Try again', async () => {
@@ -247,15 +298,19 @@ describe('fresh device location ("Use my location")', () => {
     expect(calls[1].maximumAge).toBeGreaterThan(0)
   })
 
-  it('a denial is final: no second attempt', async () => {
+  it('a denial answers at once, even while the other reading is still pending', async () => {
     const { locateOnce } = await import('@/hooks/location')
-    let n = 0
-    stubGeo((_ok, err) => {
-      n++
-      err(geoError(1))
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: {
+        getCurrentPosition: (_ok: PositionCallback, err: PositionErrorCallback, o: PositionOptions) => {
+          if (o.enableHighAccuracy) err(geoError(1)) // the other call never answers
+        },
+        watchPosition: () => 1,
+        clearWatch: () => {},
+      },
     })
     expect(await locateOnce()).toEqual({ ok: false, reason: 'denied' })
-    expect(n).toBe(1)
   })
 
   it('accepting a fresh fix switches back to following the device', () => {
