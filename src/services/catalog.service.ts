@@ -24,6 +24,10 @@ interface CatalogEntryBase {
   business_types: BusinessTypeValue[]
   is_active: boolean
   sort_order: number
+  /** Picture (catalog_image upload); categories, items and tags only. */
+  image_url?: string | null
+  /** Write-only: an uploaded catalog_image asset id, or null to remove. */
+  image_asset_id?: string | null
   created_at?: string
   updated_at?: string
 }
@@ -64,7 +68,7 @@ export interface CatalogEntryByKind {
   'extra-groups': CatalogExtraGroup
 }
 
-export type CatalogInput<K extends CatalogKind> = Omit<CatalogEntryByKind[K], 'id' | 'created_at' | 'updated_at' | 'item_count' | 'category_name'>
+export type CatalogInput<K extends CatalogKind> = Omit<CatalogEntryByKind[K], 'id' | 'created_at' | 'updated_at' | 'item_count' | 'category_name' | 'image_url'>
 
 /** One row of an owner's suggestion list (text already in their language). */
 export interface CatalogSuggestion {
@@ -72,6 +76,7 @@ export interface CatalogSuggestion {
   name: string
   description: string
   already_added: boolean
+  image_url?: string | null
   // items
   category?: string
   category_id?: string

@@ -17,6 +17,7 @@ import { ErrorBox } from '@/components/superadmin/shared'
 import { useAdminBranches, useConsoleTenantId } from '@/hooks'
 import { apiErrorMessage } from '@/services/superadmin.service'
 import { catalogService, type CatalogKind, type CatalogSuggestion } from '@/services/catalog.service'
+import { resolveMediaUrl } from '@/utils/media-url'
 
 const MENU_QUERY_PREFIXES = ['console-categories', 'console-menu-items', 'console-menu-item', 'console-menu-tags', 'console-extra-groups', 'console-extras']
 
@@ -172,6 +173,10 @@ export function CatalogPickerButton({
                     disabled={row.already_added}
                     onChange={() => togglePick(row.id)}
                   />
+                  {row.image_url && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={resolveMediaUrl(row.image_url)} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" loading="lazy" />
+                  )}
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-2 font-medium text-[var(--fg)]">
                       {row.icon && <span aria-hidden="true">{row.icon}</span>}

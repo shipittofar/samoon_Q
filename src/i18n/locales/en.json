@@ -6241,6 +6241,8 @@
   "superadmin": {
     "catalog": {
       "title": "Menu library",
+      "image": "Picture",
+      "imageHint": "Owners get their own copy of this picture when they add the entry.",
       "subtitle": "Ready-made categories, items, tags and option groups that owners pick from \"Suggestions\" and add to their menu.",
       "kinds": {
         "categories": "Categories",

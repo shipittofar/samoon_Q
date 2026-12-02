@@ -13,6 +13,10 @@ import { Input, Textarea } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
 import { Badge, Card } from '@/components/ui'
 import { ErrorBox, PageHeader, selectClass } from '@/components/superadmin/shared'
+import { ImageUploader } from '@/components/ImageUploader'
+import { EMPTY_IMAGE_FIELD, type ImageFieldValue } from '@/components/ImageUploader/types'
+import { uploadService } from '@/services/upload.service'
+import { resolveMediaUrl } from '@/utils/media-url'
 import { BUSINESS_TYPE_VALUES, apiErrorMessage, type BusinessTypeValue } from '@/services/superadmin.service'
 import {
   CATALOG_KINDS,
@@ -57,7 +61,11 @@ interface Draft {
   preparation_time: string
   tags: string[]
   extra_groups: string[]
+  image: ImageFieldValue
 }
+
+/** Kinds that carry a picture. */
+const HAS_IMAGE = (kind: CatalogKind) => kind !== 'extra-groups'
 
 const emptyDraft = (): Draft => ({
   name: '',
@@ -80,6 +88,7 @@ const emptyDraft = (): Draft => ({
   preparation_time: '',
   tags: [],
   extra_groups: [],
+  image: EMPTY_IMAGE_FIELD,
 })
 
 function draftFrom(kind: CatalogKind, entry: AnyEntry): Draft {
@@ -92,6 +101,7 @@ function draftFrom(kind: CatalogKind, entry: AnyEntry): Draft {
   d.business_types = entry.business_types ?? []
   d.is_active = entry.is_active
   d.sort_order = String(entry.sort_order ?? 0)
+  d.image = { ...EMPTY_IMAGE_FIELD, existingUrl: entry.image_url ?? '' }
   if (kind === 'tags') {
     const tag = entry as CatalogTag
     d.icon = tag.icon
@@ -209,6 +219,16 @@ function EntryForm({ kind, draft, onChange, lists }: { kind: CatalogKind; draft:
         )}
       </div>
       <Textarea label={t('catalog.descriptionFa')} value={draft.description} onChange={(e) => set('description', e.target.value)} rows={2} dir="rtl" />
+      {HAS_IMAGE(kind) && (
+        <ImageUploader
+          id="catalog-image"
+          label={t('catalog.image')}
+          hint={t('catalog.imageHint')}
+          value={draft.image}
+          onChange={(image) => set('image', image)}
+          purpose="catalog_image"
+        />
+      )}
 
       <details className="rounded-xl border border-[var(--border)] p-3" open={Boolean(draft.en.name || draft.ar.name)}>
         <summary className="cursor-pointer text-sm font-medium text-[var(--fg)]">{t('catalog.translations')}</summary>
@@ -384,9 +404,15 @@ export default function PlatformCatalogPage() {
     setSaving(true)
     setFormError(null)
     try {
-      const body = toBody(kind, editing.draft) as never
-      if (editing.id) await catalogAdminService.update(kind, editing.id, body)
-      else await catalogAdminService.create(kind, body)
+      const body = toBody(kind, editing.draft)
+      const image = editing.draft.image
+      if (HAS_IMAGE(kind) && image.file) {
+        body.image_asset_id = (await uploadService.uploadFile({ file: image.file, purpose: 'catalog_image' })).assetId
+      } else if (HAS_IMAGE(kind) && image.cleared) {
+        body.image_asset_id = null
+      }
+      if (editing.id) await catalogAdminService.update(kind, editing.id, body as never)
+      else await catalogAdminService.create(kind, body as never)
       setEditing(null)
       load()
     } catch (err) {
@@ -474,7 +500,11 @@ export default function PlatformCatalogPage() {
           shown.map((entry) => (
             <Card key={entry.id} padding="sm" className="flex flex-col gap-2">
               <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
+                {entry.image_url && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={resolveMediaUrl(entry.image_url)} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" loading="lazy" />
+                )}
+                <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold text-[var(--fg)]">{entry.name}</p>
                   {(entry.translations?.en?.name || entry.translations?.ar?.name) && (
                     <p className="truncate text-xs text-[var(--fg-muted)]">
