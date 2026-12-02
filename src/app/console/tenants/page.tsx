@@ -21,7 +21,8 @@ import {
   normalizeTenantStatus,
 } from '@/lib/tenant-state'
 import { tenantStatusLabelKey } from '@/lib/provision-result-display'
-import { useRbacStore } from '@/stores'
+import { useAuthStore, useRbacStore } from '@/stores'
+import { isPlatformSuperuser } from '@/lib/platform-admin-access'
 
 const STATUS_COLORS: Record<string, string> = {
   ACTIVE: 'text-[var(--success-text)] bg-[var(--success-subtle)]',
@@ -147,6 +148,9 @@ function TenantRow({ tenant }: { tenant: Tenant }) {
 
 export default function AdminTenantsPage() {
   const t = useTranslations('console')
+  // Owners add a business through a reviewed request; superusers create directly.
+  const superuser = isPlatformSuperuser(useAuthStore((s) => s.user))
+  const newBusinessHref = superuser ? '/console/tenants/new' : '/business/register?another=1'
   const { data: fetchedTenants = [], isLoading } = useConsoleTenants()
   const memberships = useRbacStore((s) => s.sessionMemberships)
   const [statusFilter, setStatusFilter] = useState<ConsoleTenantStatusFilter>('all')
@@ -172,7 +176,7 @@ export default function AdminTenantsPage() {
         <div className="flex items-center gap-2 flex-wrap">
           <PreviewButton href="/"label={t('previewPublicSiteLabel')} size="sm"/>
           <Link
-          href="/console/tenants/new"
+          href={newBusinessHref}
           className="bg-accent text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-accent-hover"
           aria-label={t('createNewTenantAria')}
         >

@@ -117,6 +117,10 @@ function RegisterBusinessContent() {
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [showForm, setShowForm] = useState(false)
+  // Console "New business" links here with ?another=1: open the form at once.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('another')) setShowForm(true)
+  }, [])
 
   const load = useCallback(() => {
     setLoadError(false)

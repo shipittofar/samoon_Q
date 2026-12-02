@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { useAuthStore } from '@/stores'
+import { isPlatformSuperuser } from '@/lib/platform-admin-access'
 import { useTranslations } from 'next-intl'
 import { Check } from 'lucide-react'
 import { useProvisionTenant } from '@/hooks'
@@ -187,7 +189,26 @@ function ProvisionSuccessPanel({
   )
 }
 
+/**
+ * Only platform superusers create a business directly. Everyone else —
+ * including owners whose first business was approved — files a registration
+ * request that a superuser reviews (the backend enforces the same rule).
+ */
 export default function NewTenantPage() {
+  const router = useRouter()
+  const user = useAuthStore((s) => s.user)
+  const authLoading = useAuthStore((s) => s.isLoading)
+  const superuser = isPlatformSuperuser(user)
+  useEffect(() => {
+    if (!authLoading && !superuser) router.replace(BUSINESS_REQUEST_HREF)
+  }, [authLoading, superuser, router])
+  if (!superuser) return null
+  return <NewTenantWizard />
+}
+
+const BUSINESS_REQUEST_HREF = '/business/register?another=1'
+
+function NewTenantWizard() {
   const t = useTranslations('console')
   const router = useRouter()
   const { mutateAsync: provisionTenant } = useProvisionTenant()
