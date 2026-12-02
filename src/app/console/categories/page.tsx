@@ -31,6 +31,7 @@ import { AccessDenied } from '@/components/admin/AccessDenied'
 import { CategoryCreateModal } from '@/components/console/CategoryCreateModal'
 import { CategoryFormFields } from '@/components/console/CategoryFormFields'
 import { EMPTY_CATEGORY_FORM, validateCategoryForm } from '@/lib/category-form'
+import { CatalogPickerButton } from '@/components/menu/CatalogPickerButton'
 
 // ── Form state shape ──────────────────────────────────────────────────────────
 
@@ -170,9 +171,12 @@ export default function AdminCategoriesPage() {
               </p>
             </div>
             {canCreate && (
-              <Button leftIcon={<Plus className="h-4 w-4"/>} onClick={openCreate} disabled={!adminBranchId}>
-                {t('addCategory')}
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <CatalogPickerButton kind="categories" branchId={adminBranchId} onAdded={() => void refetch()} />
+                <Button leftIcon={<Plus className="h-4 w-4"/>} onClick={openCreate} disabled={!adminBranchId}>
+                  {t('addCategory')}
+                </Button>
+              </div>
             )}
           </div>
 

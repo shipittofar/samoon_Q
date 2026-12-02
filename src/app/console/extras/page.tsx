@@ -29,6 +29,7 @@ import { ImageUploader, EMPTY_IMAGE_FIELD } from '@/components/ImageUploader'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
+import { CatalogPickerButton } from '@/components/menu/CatalogPickerButton'
 
 // ── Group form ─────────────────────────────────────────────────────────────────
 // Mirrors the CategoryForm/formToPayload pattern in console/categories/page.tsx —
@@ -375,9 +376,12 @@ export default function AdminExtrasPage() {
               </p>
             </div>
             {canCreate && (
-              <Button leftIcon={<Plus className="h-4 w-4"/>} onClick={openGroupCreate} disabled={!adminBranchId}>
-                {t('addExtraGroup')}
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <CatalogPickerButton kind="extra-groups" branchId={adminBranchId} onAdded={() => { void refetchGroups(); void refetchExtras() }} />
+                <Button leftIcon={<Plus className="h-4 w-4"/>} onClick={openGroupCreate} disabled={!adminBranchId}>
+                  {t('addExtraGroup')}
+                </Button>
+              </div>
             )}
           </div>
 

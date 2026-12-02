@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { MenuTemplatesButton } from '@/components/superadmin/MenuTemplatesButton'
+import { CatalogPickerButton } from '@/components/menu/CatalogPickerButton'
 import Image from 'next/image'
 import { motion } from 'framer-motion'
 import { useTranslations } from 'next-intl'
@@ -261,6 +262,7 @@ export default function AdminMenuPage() {
                   void refetch()
                 }}
               />
+              <CatalogPickerButton kind="items" branchId={adminBranchId} onAdded={() => void refetch()} />
               <Button leftIcon={<Plus className="h-4 w-4"/>} onClick={openCreate} disabled={!adminBranchId}>{isFood ? t('addItem') : term('addItem')}</Button>
             </div>
           </div>

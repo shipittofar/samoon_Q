@@ -36,6 +36,7 @@ import { ImageUploader, EMPTY_IMAGE_FIELD } from '@/components/ImageUploader'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
+import { CatalogPickerButton } from '@/components/menu/CatalogPickerButton'
 
 const EMPTY_FORM: TagFormInput = {
   name: '',
@@ -241,6 +242,9 @@ export default function AdminTagsPage() {
                   >
                     {t('refresh')}
                   </Button>
+                  {canCreate && (
+                    <CatalogPickerButton kind="tags" branchId={adminBranchId} onAdded={() => void refetch()} />
+                  )}
                   {canCreate && (
                     <Button leftIcon={<Plus className="h-4 w-4"/>} onClick={openCreate} disabled={!adminBranchId}>
                       {t('addTag')}

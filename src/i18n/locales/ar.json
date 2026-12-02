@@ -6242,7 +6242,8 @@
       "settlement": "التسوية مع الأنشطة",
       "platformPanel": "لوحة المنصة",
       "platformSettings": "إعدادات المنصة",
-      "registerBusiness": "تسجيل نشاط تجاري"
+      "registerBusiness": "تسجيل نشاط تجاري",
+      "catalog": "مكتبة القوائم"
     },
     "mode": {
       "badge": "وضع المشرف العام",
@@ -6439,6 +6440,82 @@
         "approved": "مقبول",
         "rejected": "غير مقبول"
       }
+    },
+    "catalog": {
+      "title": "مكتبة القوائم",
+      "subtitle": "فئات وأصناف ووسوم ومجموعات إضافات جاهزة يختارها المالكون من «الاقتراحات» ويضيفونها إلى قوائمهم.",
+      "kinds": {
+        "categories": "الفئات",
+        "items": "الأصناف",
+        "tags": "الوسوم",
+        "extra-groups": "مجموعات الإضافات"
+      },
+      "new": {
+        "categories": "فئة جديدة",
+        "items": "صنف جديد",
+        "tags": "وسم جديد",
+        "extra-groups": "مجموعة إضافات جديدة"
+      },
+      "edit": {
+        "categories": "تعديل الفئة",
+        "items": "تعديل الصنف",
+        "tags": "تعديل الوسم",
+        "extra-groups": "تعديل مجموعة الإضافات"
+      },
+      "nameFa": "الاسم (بالفارسية)",
+      "nameEn": "الاسم بالإنجليزية",
+      "nameAr": "الاسم بالعربية",
+      "descriptionFa": "الوصف (بالفارسية)",
+      "descriptionEn": "الوصف بالإنجليزية",
+      "descriptionAr": "الوصف بالعربية",
+      "translations": "الترجمات (اختياري)",
+      "category": "الفئة",
+      "suggestedPrice": "السعر المقترح",
+      "preparationTime": "وقت التحضير (دقيقة)",
+      "calories": "السعرات",
+      "icon": "الأيقونة (إيموجي)",
+      "color": "اللون",
+      "price": "السعر",
+      "selectionType": "نوع الاختيار",
+      "single": "خيار واحد",
+      "multiple": "عدة خيارات",
+      "minSelection": "الحد الأدنى",
+      "maxSelection": "الحد الأقصى",
+      "required": "الاختيار إلزامي",
+      "options": "الخيارات",
+      "addOption": "إضافة خيار",
+      "businessTypes": "نوع النشاط",
+      "businessTypesHint": "اترك الكل دون تحديد ليُقترح على جميع الأنشطة.",
+      "allTypes": "جميع الأنشطة",
+      "sortOrder": "ترتيب العرض",
+      "activeHint": "مفعّل (يُقترح على المالكين)",
+      "itemCount": "{count} صنف",
+      "empty": "لا يوجد شيء هنا بعد.",
+      "needCategory": "أنشئ فئة واحدة على الأقل في تبويب الفئات قبل إضافة الأصناف.",
+      "deleteConfirm": "حذف «{name}» من المكتبة؟ ما أضافه المالكون سابقًا لن يتأثر."
+    },
+    "catalogPicker": {
+      "button": "الاقتراحات",
+      "title": {
+        "categories": "فئات مقترحة",
+        "items": "أصناف مقترحة",
+        "tags": "وسوم مقترحة",
+        "extra-groups": "مجموعات إضافات مقترحة"
+      },
+      "description": "عناصر جاهزة لنوع نشاطك. اخترها وأضفها، ثم عدّلها كما تشاء.",
+      "selectAll": "تحديد الكل",
+      "added": "مضاف",
+      "empty": "لا توجد اقتراحات لهذا القسم بعد.",
+      "priceFor": "سعر {name}",
+      "priceHint": "يمكنك تغيير السعر المقترح هنا. يُضاف الصنف مع فئته ووسومه ومجموعات إضافاته.",
+      "allBranches": "إضافة أيضًا إلى جميع الفروع ({count})",
+      "addSelected": "إضافة {count}",
+      "close": "إغلاق",
+      "createdCount": "{kind}: {count}",
+      "addedSummary": "تمت الإضافة — {list}",
+      "nothingNew": "لم يُضف شيء جديد",
+      "skipped": "{count} موجود مسبقًا",
+      "branches": "في {count} فروع"
     }
   },
   "currencyDisplay": {
