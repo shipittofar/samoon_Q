@@ -1,4 +1,5 @@
 import api from './axios.instance'
+import type { CatalogImportResult, CatalogSuggestion } from './catalog.service'
 
 /**
  * Platform superuser console (backend /api/superadmin/, superuser-only) plus
@@ -171,40 +172,36 @@ export interface PlatformBusinessRequest extends BusinessRequest {
   decided_by: PlatformUserBlock | null
 }
 
-export interface MenuTemplateItem {
-  name: string
-  description?: string
-  price: string | number
-  preparation_time?: number | null
-  calories?: number | null
-}
-
-export interface MenuTemplateCategory {
-  name: string
-  description?: string
-  items: MenuTemplateItem[]
-}
-
+/** A ready-made menu: a set of menu-library items (superuser view). */
 export interface MenuTemplate {
   id: string
   name: string
   description: string
   business_type: BusinessTypeValue
   is_active: boolean
-  content: { categories: MenuTemplateCategory[] }
+  /** Menu-library (catalog) item ids. */
+  item_ids: string[]
   category_count: number
   item_count: number
   created_at: string
   updated_at: string
 }
 
-export type MenuTemplateInput = Pick<MenuTemplate, 'name' | 'description' | 'business_type' | 'is_active' | 'content'>
+export type MenuTemplateInput = Pick<MenuTemplate, 'name' | 'description' | 'business_type' | 'is_active' | 'item_ids'>
 
-export interface ApplyTemplateResult {
-  created_categories: number
-  created_items: number
-  skipped_items: number
+/** A ready-made menu as an owner sees it: sections with items in their language. */
+export interface MenuTemplatePreview {
+  id: string
+  name: string
+  description: string
+  business_type: BusinessTypeValue
+  item_count: number
+  /** Items the branch does not have yet. */
+  new_item_count: number
+  categories: { id: string; name: string; items: CatalogSuggestion[] }[]
 }
+
+export type ApplyTemplateResult = CatalogImportResult
 
 /** First readable message from a DRF error response. */
 export function apiErrorMessage(err: unknown, fallback: string): string {
@@ -312,13 +309,20 @@ export const businessRequestService = {
 }
 
 export const menuTemplateService = {
-  async forBranch(branchId: string): Promise<MenuTemplate[]> {
-    const { data } = await api.get<MenuTemplate[]>(`/menu/branches/${branchId}/templates/`)
+  async forBranch(branchId: string, language?: string): Promise<MenuTemplatePreview[]> {
+    const { data } = await api.get<MenuTemplatePreview[]>(`/menu/branches/${branchId}/templates/`, {
+      params: language ? { language } : undefined,
+    })
     return data
   },
 
-  async apply(branchId: string, templateId: string): Promise<ApplyTemplateResult> {
-    const { data } = await api.post<ApplyTemplateResult>(`/menu/branches/${branchId}/templates/${templateId}/apply/`)
+  /** Add the chosen items (default: all) to the branch, and optionally other branches. */
+  async apply(
+    branchId: string,
+    templateId: string,
+    body: { item_ids?: string[]; branch_ids?: string[]; prices?: Record<string, string>; language?: string } = {},
+  ): Promise<ApplyTemplateResult> {
+    const { data } = await api.post<ApplyTemplateResult>(`/menu/branches/${branchId}/templates/${templateId}/apply/`, body)
     return data
   },
 }
