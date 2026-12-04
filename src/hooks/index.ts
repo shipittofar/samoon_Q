@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { isLockedRoute } from '@/config/locked-features'
 import { useMemo } from 'react'
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
@@ -414,7 +415,7 @@ export function useModuleNav(): NavItem[] {
   const allNav = getHeaderNav(tenant?.businessTypes ?? [])
   if (!canExecute) return allNav
   return allNav.filter(
-    (item) => !item.featureFlagKey || featureFlags[item.featureFlagKey] !== false,
+    (item) => !isLockedRoute(item.href) && (!item.featureFlagKey || featureFlags[item.featureFlagKey] !== false),
   )
 }
 
@@ -562,6 +563,8 @@ export function useAdminModuleNav(): NavItem[] {
   if (!isMockAuthMode() && (permissionsLoading || storeTenantId !== tenantId)) return []
 
   return allAdminNav.filter((item) => {
+    // Parked features (src/config/locked-features.ts) stay out of every menu.
+    if (isLockedRoute(item.href)) return false
     if (item.featureFlagKey && featureFlags[item.featureFlagKey] === false) return false
     if (item.permissionKey && !permissions.includes(item.permissionKey)) return false
     return true

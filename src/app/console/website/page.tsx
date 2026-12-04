@@ -12,6 +12,9 @@ import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { useTenantStore, useBranchStore } from '@/stores'
 import { HeroBackgroundGallery } from '@/components/admin/HeroBackgroundGallery'
+import { WebsiteDesignPresets } from '@/components/presets/WebsiteDesignPresets'
+import { LockedFeatureNotice } from '@/components/admin/LockedFeatureNotice'
+import { isFeatureLocked } from '@/config/locked-features'
 import { useHomepageLayout, useSaveLayout, usePublishLayout,
   useRestoreVersion, useBranchOverrides, useSaveBranchOverrides,
   useConsoleTenantId,
@@ -960,6 +963,7 @@ function WebsiteBuilderContent() {
 
       {/* Tab content */}
       <div className="bg-[var(--card)] rounded-2xl border border-[var(--border)] p-6">
+        {tab === 'theme' && <WebsiteDesignPresets layout={current} onApply={update} />}
         {tab === 'theme' && (
           <ThemeTab
             brandTheme={brandTheme}
@@ -1015,6 +1019,8 @@ function WebsiteBuilderContent() {
 }
 
 export default function WebsiteBuilderPage() {
+  // Parked until its own phase (src/config/locked-features.ts).
+  if (isFeatureLocked('websiteBuilder')) return <LockedFeatureNotice feature="websiteBuilder" />
   return (
     <PermissionGuard permission="settings.view"fallback={<AccessDenied />}>
       <div className="min-h-screen bg-[var(--bg)]">

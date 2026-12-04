@@ -6,6 +6,7 @@
  * against Authentication and Countries only as reference consumers, never
  * with module-specific assertions baked into the components themselves.
  */
+import { isLockedConfigModule } from '@/config/locked-features'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { renderWithIntl as render } from './test-utils'
@@ -155,8 +156,10 @@ describe('ConfigurationInheritanceTree + History/Compare (framework, generic)', 
 describe('Registry-driven — every module registered renders through the Studio', () => {
   it('every module in the registry is listed in the nav', () => {
     render(<ConfigurationStudioLayout permissionContext="platform" activeModuleId="authentication" onNavigate={vi.fn()} />)
+    // Modules of parked features (src/config/locked-features.ts) stay hidden.
     for (const mod of platformConfigurationRegistry.getModules()) {
-      expect(screen.getByRole('button', { name: mod.name })).toBeInTheDocument()
+      if (isLockedConfigModule(mod.id)) expect(screen.queryByRole('button', { name: mod.name })).toBeNull()
+      else expect(screen.getByRole('button', { name: mod.name })).toBeInTheDocument()
     }
   })
 })

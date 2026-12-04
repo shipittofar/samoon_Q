@@ -6243,7 +6243,8 @@
       "platformPanel": "لوحة المنصة",
       "platformSettings": "إعدادات المنصة",
       "registerBusiness": "تسجيل نشاط تجاري",
-      "catalog": "مكتبة القوائم"
+      "catalog": "مكتبة القوائم",
+      "presets": "إعدادات جاهزة"
     },
     "mode": {
       "badge": "وضع المشرف العام",
@@ -6861,6 +6862,66 @@
       "push": "إشعار فوري (Firebase)",
       "email": "بريد (SMTP)",
       "sms": "رسالة نصية"
+    }
+  },
+  "presets": {
+    "title": "إعدادات جاهزة",
+    "subtitle": "إعدادات جاهزة يطبّقها المالكون على نماذجهم بنقرة واحدة.",
+    "kinds": {
+      "working_hours": "ساعات العمل",
+      "reservation_rules": "قواعد الحجز",
+      "website_layout": "تصميم الموقع"
+    },
+    "new": {
+      "working_hours": "ساعات عمل جديدة",
+      "reservation_rules": "قواعد حجز جديدة",
+      "website_layout": "تصميم جديد"
+    },
+    "edit": {
+      "working_hours": "تعديل ساعات العمل",
+      "reservation_rules": "تعديل قواعد الحجز",
+      "website_layout": "تعديل التصميم"
+    },
+    "name": "الاسم",
+    "description": "الوصف",
+    "websiteHowTo": "جهّز التصميم في منشئ الموقع واضغط «حفظ التصميم كإعداد جاهز»؛ يُحفظ التصميم فقط دون النصوص والصور.",
+    "openBuilder": "فتح منشئ الموقع",
+    "empty": "لا يوجد شيء هنا بعد.",
+    "deleteConfirm": "حذف «{name}»؟ ما طبّقه المالكون سابقًا لن يتغيّر.",
+    "days": {
+      "Monday": "الاثنين",
+      "Tuesday": "الثلاثاء",
+      "Wednesday": "الأربعاء",
+      "Thursday": "الخميس",
+      "Friday": "الجمعة",
+      "Saturday": "السبت",
+      "Sunday": "الأحد"
+    },
+    "closed": "مغلق",
+    "opensAt": "فتح {day}",
+    "closesAt": "إغلاق {day}",
+    "copyMonday": "ساعات الاثنين لكل الأيام",
+    "closedAllWeek": "مغلق طوال الأسبوع",
+    "openDays": "مفتوح {count} أيام",
+    "ruleCount": "{count} قواعد",
+    "sectionCount": "{count} أقسام",
+    "use": {
+      "working_hours": "استخدام ساعات عمل جاهزة",
+      "reservation_rules": "استخدام قواعد حجز جاهزة",
+      "website_layout": "استخدام تصميم جاهز"
+    },
+    "choose": "اختر…",
+    "apply": "تعبئة النموذج",
+    "applied": "وُضع «{name}» في النموذج؛ احفظ لتثبيته.",
+    "saveDesign": "حفظ التصميم كإعداد جاهز",
+    "saveDesignHint": "يُقترح التصميم الحالي (السمة والأقسام وقوالبها وتخطيط الواجهة والقائمة العلوية) على المالكين؛ لا تُحفظ النصوص والصور.",
+    "designSaved": "تم حفظ «{name}»."
+  },
+  "lockedFeatures": {
+    "back": "العودة إلى لوحة التحكم",
+    "websiteBuilder": {
+      "title": "منشئ الموقع قادم قريبًا",
+      "body": "يتوفر منشئ الموقع (تصميم الصفحة العامة لنشاطك) في مرحلة لاحقة. حتى ذلك الحين تبقى صفحتك العامة بتصميمها الحالي."
     }
   }
 }

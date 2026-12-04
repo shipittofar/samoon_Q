@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { ArrowDownToLine, BookOpen, Library, CalendarClock, Landmark, Building2, ClipboardList, Coins, Gauge, Settings2, ShieldCheck, Wallet } from 'lucide-react'
+import { ArrowDownToLine, BookOpen, Library, SlidersHorizontal, CalendarClock, Landmark, Building2, ClipboardList, Coins, Gauge, Settings2, ShieldCheck, Wallet } from 'lucide-react'
 import { cn } from '@/utils'
 import { useAuthStore, useRbacStore } from '@/stores'
 import { isPlatformSuperuser } from '@/lib/platform-admin-access'
@@ -16,6 +16,7 @@ const LINKS = [
   { href: '/console/platform/requests', key: 'requests', icon: ClipboardList },
   { href: '/console/platform/catalog', key: 'catalog', icon: Library },
   { href: '/console/platform/menu-templates', key: 'menuTemplates', icon: BookOpen },
+  { href: '/console/platform/presets', key: 'presets', icon: SlidersHorizontal },
   { href: '/console/platform/currencies', key: 'currencies', icon: Coins },
   { href: '/console/platform/wallets', key: 'wallets', icon: Wallet },
   { href: '/console/platform/topups', key: 'topups', icon: ArrowDownToLine },

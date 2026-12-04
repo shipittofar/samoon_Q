@@ -10,6 +10,7 @@
  * tenant/branch/auth stores so callers never have to thread it through props.
  */
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
+import { isLockedConfigModule } from '@/config/locked-features'
 import { configurationService } from '@/config'
 import type { ConfigFieldPreview, ConfigModuleDefinition, ConfigResolutionScope, ResolvedConfigValue } from '@/config'
 import { useAuthStore, useBranchStore } from '@/stores'
@@ -48,7 +49,8 @@ export function useConfigOverridesVersion(tenantId?: string | null): number {
  * The future Console settings index page reads this to render module cards.
  */
 export function usePlatformConfiguration(): ConfigModuleDefinition[] {
-  return useMemo(() => configurationService.getModules(), [])
+  // Modules of parked features (src/config/locked-features.ts) are not shown.
+  return useMemo(() => configurationService.getModules().filter((m) => !isLockedConfigModule(m.id)), [])
 }
 
 /**

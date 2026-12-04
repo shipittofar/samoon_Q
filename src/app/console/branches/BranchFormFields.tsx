@@ -22,6 +22,7 @@ import {
 } from '@/lib/branch-catalog'
 import type { BranchBusinessHours } from '@/types/branch'
 import type { BranchCreateStep, BranchFormState } from '@/types/branch-form'
+import { PresetPicker } from '@/components/presets/PresetPicker'
 import {
   checkoutConfigKeyToWire,
   getCheckoutDeliveryOptionLabel,
@@ -539,6 +540,7 @@ export function BranchFormFields({
       {show('operations') && (
       <fieldset className="space-y-3 rounded-lg border border-[var(--border)] p-4">
         <legend className="text-sm font-semibold text-[var(--fg-secondary)] px-1">{t('workingHoursLabel')}</legend>
+        <PresetPicker kind="working_hours" onApply={(preset) => set('businessHours', preset.data.days)} />
         <div className="space-y-2">
           {form.businessHours.map((h) => (
             <div key={h.day} className="flex items-center gap-3 flex-wrap">

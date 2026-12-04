@@ -16,6 +16,7 @@ import { selectClass } from '@/components/superadmin/shared'
 import { useAdminBranches, useConsoleBranchId, useConsoleTenantId, usePermission } from '@/hooks'
 import { apiErrorMessage } from '@/services/superadmin.service'
 import { reservationRulesService, type RuleValues } from '@/services/reservation-rules.service'
+import { PresetPicker } from '@/components/presets/PresetPicker'
 
 function Content() {
   const t = useTranslations('console.reservationRules')
@@ -89,6 +90,7 @@ function Content() {
           <Skeleton className="h-48 w-full" />
         ) : (
           <>
+            {canEdit && <PresetPicker kind="reservation_rules" onApply={(preset) => setValues({ ...values, ...preset.data })} />}
             <ReservationRulesForm values={values} inherited={data.inherited} limits={data.limits} disabled={!canEdit} onChange={setValues} />
             <p className="text-xs text-[var(--fg-muted)]">
               {data.max_capacity === null ? t('capacityNone') : t('capacity', { count: data.max_capacity })}

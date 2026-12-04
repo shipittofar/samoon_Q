@@ -7,6 +7,7 @@
  * emptyWorkspace) — and confirms Authentication/Countries still render
  * unmodified through the same shell.
  */
+import { isLockedConfigModule } from '@/config/locked-features'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { renderWithIntl as render } from './test-utils'
@@ -217,8 +218,10 @@ describe('Authentication/Countries regression (no framework change should affect
 
   it('every module in the registry is still listed in the nav', () => {
     render(<ConfigurationStudioLayout permissionContext="platform" onNavigate={vi.fn()} />)
+    // Modules of parked features (src/config/locked-features.ts) stay hidden.
     for (const mod of platformConfigurationRegistry.getModules()) {
-      expect(screen.getByRole('button', { name: mod.name })).toBeInTheDocument()
+      if (isLockedConfigModule(mod.id)) expect(screen.queryByRole('button', { name: mod.name })).toBeNull()
+      else expect(screen.getByRole('button', { name: mod.name })).toBeInTheDocument()
     }
   })
 })

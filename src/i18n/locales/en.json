@@ -6324,6 +6324,7 @@
       "requests": "Business requests",
       "menuTemplates": "Ready-made menus",
       "catalog": "Menu library",
+      "presets": "Ready-made settings",
       "currencies": "Currencies & rates",
       "wallets": "User wallets",
       "topups": "Top-ups",
@@ -6871,6 +6872,66 @@
       "push": "Push (Firebase)",
       "email": "Email (SMTP)",
       "sms": "SMS"
+    }
+  },
+  "presets": {
+    "title": "Ready-made settings",
+    "subtitle": "Ready-made settings that owners apply to their own forms in one click.",
+    "kinds": {
+      "working_hours": "Working hours",
+      "reservation_rules": "Reservation rules",
+      "website_layout": "Website design"
+    },
+    "new": {
+      "working_hours": "New working hours",
+      "reservation_rules": "New reservation rules",
+      "website_layout": "New design"
+    },
+    "edit": {
+      "working_hours": "Edit working hours",
+      "reservation_rules": "Edit reservation rules",
+      "website_layout": "Edit design"
+    },
+    "name": "Name",
+    "description": "Description",
+    "websiteHowTo": "Prepare a design in the website builder and press \"Save design as preset\"; only the design is kept, not texts or photos.",
+    "openBuilder": "Open the website builder",
+    "empty": "Nothing here yet.",
+    "deleteConfirm": "Delete \"{name}\"? What owners already applied does not change.",
+    "days": {
+      "Monday": "Monday",
+      "Tuesday": "Tuesday",
+      "Wednesday": "Wednesday",
+      "Thursday": "Thursday",
+      "Friday": "Friday",
+      "Saturday": "Saturday",
+      "Sunday": "Sunday"
+    },
+    "closed": "Closed",
+    "opensAt": "{day} opens",
+    "closesAt": "{day} closes",
+    "copyMonday": "Use Monday's hours every day",
+    "closedAllWeek": "Closed all week",
+    "openDays": "{count, plural, one {# day} other {# days}} open",
+    "ruleCount": "{count, plural, one {# rule} other {# rules}}",
+    "sectionCount": "{count, plural, one {# section} other {# sections}}",
+    "use": {
+      "working_hours": "Use ready-made working hours",
+      "reservation_rules": "Use ready-made reservation rules",
+      "website_layout": "Use a ready-made design"
+    },
+    "choose": "Choose…",
+    "apply": "Fill in the form",
+    "applied": "\"{name}\" is in the form; save to keep it.",
+    "saveDesign": "Save design as preset",
+    "saveDesignHint": "The current design (theme, sections, section styles, hero layout, top menu) is offered to owners; texts and photos are not saved.",
+    "designSaved": "\"{name}\" saved."
+  },
+  "lockedFeatures": {
+    "back": "Back to the console",
+    "websiteBuilder": {
+      "title": "Website builder is coming",
+      "body": "The website builder (designing your business's public page) arrives in a later phase. Until then your public page keeps its current design."
     }
   }
 }

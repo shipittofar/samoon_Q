@@ -12,6 +12,7 @@
  * focus-trap/Escape-to-close behavior rather than re-implementing either.
  */
 import { useEffect, useMemo, useState } from 'react'
+import { isLockedConfigModule } from '@/config/locked-features'
 import { useTranslations } from 'next-intl'
 import { ArrowRight, RotateCcw, Save, Search } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal'
@@ -59,6 +60,7 @@ export function ConfigurationCommandPalette({
     }
 
     for (const mod of platformConfigurationRegistry.getModules()) {
+      if (isLockedConfigModule(mod.id)) continue
       const modName = resolveConfigText(tFields, mod.id, 'name', mod.name) ?? mod.name
       list.push({
         id: `module:${mod.id}`,
