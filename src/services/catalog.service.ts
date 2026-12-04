@@ -118,6 +118,55 @@ export const catalogAdminService = {
   },
 }
 
+/** Kinds that can be imported/exported as CSV (option groups have nested options). */
+export type CsvKind = Exclude<CatalogKind, 'extra-groups'>
+export const CSV_KINDS: CsvKind[] = ['items', 'categories', 'tags']
+
+export interface CsvRowReport {
+  line: number
+  name: string
+  action: 'create' | 'update' | 'skip' | 'error'
+  errors: string[]
+  notes: string[]
+}
+
+export interface CsvReport {
+  kind: CsvKind
+  summary: { create: number; update: number; skip: number; error: number; new_categories: number; new_tags: number }
+  unknown_columns: string[]
+  rows: CsvRowReport[]
+  result?: { created: number; updated: number; skipped: number; new_categories: number; new_tags: number }
+}
+
+export const catalogCsvService = {
+  /** dryRun: check only (nothing is written); otherwise import (refused if any row has an error). */
+  async upload(kind: CsvKind, file: File, options: { dryRun: boolean; onExisting: 'skip' | 'update' }) {
+    const body = new FormData()
+    body.append('file', file)
+    body.append('dry_run', options.dryRun ? 'true' : 'false')
+    body.append('on_existing', options.onExisting)
+    const { data } = await api.post<CsvReport>(`/superadmin/catalog/${kind}/import/`, body, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+    return data
+  },
+  /** Save the library (or, with template, an example file) as CSV. */
+  async download(kind: CsvKind, { template = false }: { template?: boolean } = {}) {
+    const { data } = await api.get<Blob>(`/superadmin/catalog/${kind}/export/`, {
+      params: template ? { template: 1 } : undefined,
+      responseType: 'blob',
+    })
+    const url = URL.createObjectURL(data)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `menu-library-${kind}${template ? '-template' : ''}.csv`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+  },
+}
+
 export const catalogService = {
   async suggestions(branchId: string, kind: CatalogKind, params: { search?: string; language?: string } = {}) {
     const { data } = await api.get<CatalogSuggestion[]>(`/menu/branches/${branchId}/catalog/${kind}/`, { params })

@@ -7,7 +7,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2, Download, FileUp } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
@@ -16,6 +16,8 @@ import { ErrorBox, PageHeader, selectClass } from '@/components/superadmin/share
 import { ImageUploader } from '@/components/ImageUploader'
 import { EMPTY_IMAGE_FIELD, type ImageFieldValue } from '@/components/ImageUploader/types'
 import { uploadService } from '@/services/upload.service'
+import { CatalogCsvDialog } from '@/components/superadmin/CatalogCsvDialog'
+import { catalogCsvService, type CsvKind } from '@/services/catalog.service'
 import { resolveMediaUrl } from '@/utils/media-url'
 import { BUSINESS_TYPE_VALUES, apiErrorMessage, type BusinessTypeValue } from '@/services/superadmin.service'
 import {
@@ -364,6 +366,7 @@ export default function PlatformCatalogPage() {
   const [saving, setSaving] = useState(false)
   const [deleting, setDeleting] = useState<AnyEntry | null>(null)
 
+  const [csvOpen, setCsvOpen] = useState(false)
   const load = useCallback(() => {
     setError(null)
     Promise.all(CATALOG_KINDS.map((k) => catalogAdminService.list(k)))
@@ -450,9 +453,19 @@ export default function PlatformCatalogPage() {
         title={t('catalog.title')}
         subtitle={t('catalog.subtitle')}
         actions={
-          <Button leftIcon={<Plus className="h-4 w-4" />} onClick={openNew} disabled={kind === 'items' && (lists?.categories.length ?? 0) === 0}>
-            {t(`catalog.new.${kind}`)}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" leftIcon={<FileUp className="h-4 w-4" />} onClick={() => setCsvOpen(true)}>
+              {t('csv.importButton')}
+            </Button>
+            {kind !== 'extra-groups' && (
+              <Button variant="ghost" leftIcon={<Download className="h-4 w-4" />} onClick={() => void catalogCsvService.download(kind as CsvKind)}>
+                {t('csv.exportButton')}
+              </Button>
+            )}
+            <Button leftIcon={<Plus className="h-4 w-4" />} onClick={openNew} disabled={kind === 'items' && (lists?.categories.length ?? 0) === 0}>
+              {t(`catalog.new.${kind}`)}
+            </Button>
+          </div>
         }
       />
 
@@ -558,6 +571,14 @@ export default function PlatformCatalogPage() {
           <Button variant="destructive" loading={saving} onClick={confirmDelete}>{t('common.delete')}</Button>
         </div>
       </Modal>
+      {csvOpen && (
+        <CatalogCsvDialog
+          open
+          onClose={() => setCsvOpen(false)}
+          initialKind={kind === 'extra-groups' ? 'items' : (kind as CsvKind)}
+          onImported={load}
+        />
+      )}
     </div>
   )
 }
