@@ -254,6 +254,7 @@ export const ENDPOINTS = {
     HELPFUL: (tenantId: string, reviewId: string) => `/tenants/${tenantId}/reviews/${reviewId}/helpful/`,
     MODERATE: (tenantId: string, reviewId: string) => `/tenants/${tenantId}/reviews/${reviewId}/moderate/`,
     ANALYTICS: (tenantId: string) => `/tenants/${tenantId}/reviews/analytics/`,
+    EXTERNAL: (tenantId: string) => `/tenants/${tenantId}/reviews/external/`,
   },
 
   // Table

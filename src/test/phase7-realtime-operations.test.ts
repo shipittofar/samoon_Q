@@ -1328,7 +1328,7 @@ describe('R — Regression', () => {
   it('permission.service.ts has the expected total permission count', async () => {
     const { ALL_PERMISSIONS } = await import('@/services/permission.service')
     // +rbac.manage_roles
-    expect(ALL_PERMISSIONS).toHaveLength(65)
+    expect(ALL_PERMISSIONS).toHaveLength(67)  // +2: reviews.view, reviews.manage (reviews backend)
   })
 
   it('realtime types do not use any type', () => {

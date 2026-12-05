@@ -1,5 +1,6 @@
 'use client'
 
+import { ExternalReviewLinks } from './ExternalReviewLinks'
 import { useState, useMemo } from 'react'
 import { Star, Filter, ChevronDown } from 'lucide-react'
 import { cn } from '@/utils'
@@ -199,6 +200,7 @@ export function ReviewsSection({
           No reviews match the selected filters.
         </p>
       )}
+      <ExternalReviewLinks tenantId={tenantId} branchId={branchId} />
     </section>
   )
 }

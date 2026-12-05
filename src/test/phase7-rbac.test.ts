@@ -144,10 +144,10 @@ describe('C — ROLE_PERMISSION_MAP completeness', () => {
   // extras.view/create/update/delete (52 + 4 = 56, docs/EXTRAS_MANAGEMENT_IMPLEMENTATION.md);
   // Branch Management added branches.create/update/delete (56 + 3 = 59,
   // docs/BRANCH_MANAGEMENT_IMPLEMENTATION.md).
-  it('ALL_PERMISSIONS has 65 entries', async () => {
+  it('ALL_PERMISSIONS has 67 entries', async () => {
     const { ALL_PERMISSIONS } = await import('@/services/permission.service')
     // +rbac.manage_roles
-    expect(ALL_PERMISSIONS).toHaveLength(65)
+    expect(ALL_PERMISSIONS).toHaveLength(67)  // +2: reviews.view, reviews.manage (reviews backend)
   })
 })
 

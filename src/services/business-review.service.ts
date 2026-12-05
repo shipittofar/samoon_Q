@@ -10,6 +10,7 @@ import type {
   ReviewAnalytics,
   ReviewStatus,
   BusinessReviewFilters,
+  ExternalReviewLink,
 } from '@/types/business-review'
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true'
@@ -309,6 +310,7 @@ export const businessReviewService = {
     if (filters.branchId) params.set('branch_id', filters.branchId)
     if (filters.language) params.set('language', filters.language)
     if (filters.rating != null) params.set('rating', String(filters.rating))
+    if (filters.status) params.set('status', filters.status)
     const { data } = await api.get<BusinessReviewsResponse>(
       `${ENDPOINTS.BUSINESS_REVIEWS.LIST(tenantId)}?${params}`,
     )
@@ -485,5 +487,20 @@ export const businessReviewService = {
       MOCK_STORE[k] = MOCK_STORE[k].filter((r) => !r.id.startsWith('br-mock-'))
     })
     nextId = 1000
+  },
+
+  /** Links to the business's reviews on other sites (public). */
+  async getExternalLinks(tenantId: string, branchId?: string): Promise<ExternalReviewLink[]> {
+    if (USE_MOCK) return []
+    const { data } = await api.get<ExternalReviewLink[]>(ENDPOINTS.BUSINESS_REVIEWS.EXTERNAL(tenantId), {
+      params: branchId ? { branch_id: branchId } : undefined,
+    })
+    return data
+  },
+
+  /** Replace the whole list (reviews.manage). */
+  async saveExternalLinks(tenantId: string, links: ExternalReviewLink[]): Promise<ExternalReviewLink[]> {
+    const { data } = await api.put<ExternalReviewLink[]>(ENDPOINTS.BUSINESS_REVIEWS.EXTERNAL(tenantId), { links })
+    return data
   },
 }

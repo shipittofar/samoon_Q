@@ -79,6 +79,9 @@ export const ALL_PERMISSIONS: readonly P7Permission[] = [
   // Loyalty
   'loyalty.view',
   'loyalty.manage',
+  // Reviews
+  'reviews.view',
+  'reviews.manage',
   // Analytics
   'analytics.view',
   'analytics.export',
@@ -177,6 +180,8 @@ const BASE_ROLE_PERMISSION_MAP: Record<Role, readonly P7Permission[]> = {
     'branches.view',
     'notifications.view',
     'operations.view',
+    'reviews.view',
+    'reviews.manage',
   ],
 
   /** Orders, payments, and POS operations. */
@@ -234,6 +239,8 @@ const BASE_ROLE_PERMISSION_MAP: Record<Role, readonly P7Permission[]> = {
     'loyalty.view',
     'loyalty.manage',
     'notifications.view',
+    'reviews.view',
+    'reviews.manage',
   ],
 
   /** Read-only customer assistance — no mutations, no financials. */
@@ -242,6 +249,7 @@ const BASE_ROLE_PERMISSION_MAP: Record<Role, readonly P7Permission[]> = {
     'reservations.view',
     'branches.view',
     'notifications.view',
+    'reviews.view',
   ],
 }
 
@@ -999,6 +1007,10 @@ export const PERMISSION_CATEGORIES: Record<string, { label: string; permissions:
     label: 'Promotions',
     permissions: ['promotions.view', 'promotions.manage'],
   },
+  reviews: {
+    label: 'Reviews',
+    permissions: ['reviews.view', 'reviews.manage'],
+  },
   loyalty: {
     label: 'Loyalty',
     permissions: ['loyalty.view', 'loyalty.manage'],
@@ -1079,6 +1091,7 @@ export const PERMISSION_DEPENDENCIES: Readonly<Partial<Record<P7Permission, Perm
   'vendors.manage': { permission: 'vendors.manage', requires: ['vendors.view'] },
   'promotions.manage': { permission: 'promotions.manage', requires: ['promotions.view'] },
   'loyalty.manage': { permission: 'loyalty.manage', requires: ['loyalty.view'] },
+  'reviews.manage': { permission: 'reviews.manage', requires: ['reviews.view'] },
   'tables.assign': { permission: 'tables.assign', requires: ['tables.view'] },
 }
 

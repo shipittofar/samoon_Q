@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import {
-  Star, MessageSquare, Flag, Eye, EyeOff, Trash2, TrendingUp,
+  Star, MessageSquare, Flag, Eye, EyeOff, TrendingUp,
   ThumbsUp, BadgeCheck, BarChart2, Loader2,
 } from 'lucide-react'
 import { cn } from '@/utils'
@@ -11,14 +11,14 @@ import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ReviewCard } from '@/components/reviews/ReviewCard'
 import { RatingBreakdown } from '@/components/reviews/RatingBreakdown'
-import { useBusinessReviews, useReplyToReview, useModerateReview, useReviewAnalytics, useConsoleTenantId } from '@/hooks'
+import { useBusinessReviews, useReplyToReview, useModerateReview, useReviewAnalytics, useConsoleTenantId, usePermission } from '@/hooks'
+import { ExternalReviewLinksEditor } from '@/components/reviews/ExternalReviewLinksEditor'
 import type { ReviewStatus, BusinessReview } from '@/types/business-review'
 
-type Tab = 'published' | 'pending' | 'hidden' | 'spam' | 'analytics'
+type Tab = 'published' | 'hidden' | 'spam' | 'analytics'
 
 const STATUS_TABS: { value: Tab; labelKey: string }[] = [
   { value: 'published', labelKey: 'reviewTabPublished' },
-  { value: 'pending', labelKey: 'statusPending' },
   { value: 'hidden', labelKey: 'reviewTabHidden' },
   { value: 'spam', labelKey: 'reviewTabSpam' },
   { value: 'analytics', labelKey: 'customerTabAnalytics' },
@@ -151,7 +151,9 @@ export default function AdminReviewsPage() {
   const [activeTab, setActiveTab] = useState<Tab>('published')
   const [replyTarget, setReplyTarget] = useState<BusinessReview | null>(null)
 
-  const { data, isLoading } = useBusinessReviews(tenantId, {})
+  // Every status: this page is the moderation queue (needs reviews.view).
+  const { data, isLoading } = useBusinessReviews(tenantId, { status: 'all' })
+  const canManage = usePermission('reviews.manage')
   const moderateMutation = useModerateReview(tenantId)
   const replyMutation = useReplyToReview(tenantId)
 
@@ -177,6 +179,11 @@ export default function AdminReviewsPage() {
             <RatingBreakdown breakdown={breakdown} />
           </div>
         )}
+
+        {/* Links to the business's reviews on other sites (Google Maps, TripAdvisor…) */}
+        <div className="mb-8">
+          <ExternalReviewLinksEditor tenantId={tenantId} canEdit={canManage} />
+        </div>
 
         {/* Tabs */}
         <div className="flex gap-1 mb-6 border-b border-[var(--border)]"role="tablist">
@@ -223,13 +230,9 @@ export default function AdminReviewsPage() {
           <div className="space-y-4">
             {filtered.map((review) => (
               <div key={review.id} className="relative">
-                <ReviewCard
-                  review={review}
-                  onReply={(id) => setReplyTarget(allReviews.find((r) => r.id === id) ?? null)}
-                  showModActions
-                />
-                {/* Moderation action bar */}
-                <div className="mt-2 flex gap-2 flex-wrap">
+                <ReviewCard review={review} showModActions />
+                {/* Moderation action bar (reviews.manage) */}
+                {canManage && <div className="mt-2 flex gap-2 flex-wrap">
                   {review.status !== 'published' && (
                     <button
                       type="button"
@@ -262,21 +265,13 @@ export default function AdminReviewsPage() {
                   )}
                   <button
                     type="button"
-                    onClick={() => moderate(review.id, 'deleted')}
-                    className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[var(--danger-subtle)] text-[var(--danger-text)] text-xs font-medium hover:bg-[var(--danger-subtle)] transition-colors"
-                  >
-                    <Trash2 className="w-3.5 h-3.5"aria-hidden="true"/>
-                    {t('deleteAction')}
-                  </button>
-                  <button
-                    type="button"
                     onClick={() => setReplyTarget(review)}
                     className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[var(--info-subtle)] text-[var(--info-text)] text-xs font-medium hover:bg-[var(--info-subtle)] transition-colors ms-auto"
                   >
                     <MessageSquare className="w-3.5 h-3.5"aria-hidden="true"/>
                     {review.ownerReply ? t('editReply') : t('reply')}
                   </button>
-                </div>
+                </div>}
               </div>
             ))}
           </div>

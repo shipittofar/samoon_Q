@@ -54,6 +54,8 @@ export interface BusinessReviewFilters {
   branchId?: string
   language?: string
   rating?: number
+  /** Console only (needs reviews.view): 'all' or one status; the public sees published reviews. */
+  status?: 'all' | ReviewStatus
 }
 
 export const DEFAULT_REVIEW_FILTERS: BusinessReviewFilters = {
@@ -78,6 +80,27 @@ export interface CreateBusinessReviewPayload {
   visitDate?: string
   visitType?: BusinessReview['visitType']
   language?: string
+}
+
+/** Where the business is reviewed on other sites (Google Maps, TripAdvisor…). */
+export type ExternalReviewPlatform =
+  | 'google' | 'tripadvisor' | 'balad' | 'neshan' | 'snappfood' | 'foursquare' | 'yelp' | 'facebook' | 'instagram' | 'other'
+
+export const EXTERNAL_REVIEW_PLATFORMS: ExternalReviewPlatform[] = [
+  'google', 'tripadvisor', 'balad', 'neshan', 'snappfood', 'foursquare', 'yelp', 'facebook', 'instagram', 'other',
+]
+
+export interface ExternalReviewLink {
+  id?: string
+  branchId?: string | null
+  platform: ExternalReviewPlatform
+  /** Shown name (the platform's, or the owner's for 'other'). */
+  label: string
+  url: string
+  /** As listed on that site, entered by the business (optional). */
+  rating?: number | null
+  reviewCount?: number | null
+  updated_at?: string
 }
 
 export interface ReviewAnalytics {

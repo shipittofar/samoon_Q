@@ -1125,7 +1125,7 @@ describe('P7.6 — Regression Guard', () => {
   it('ALL_PERMISSIONS has the expected entry count', async () => {
     const { ALL_PERMISSIONS } = await import('@/services/permission.service')
     // +rbac.manage_roles
-    expect(ALL_PERMISSIONS).toHaveLength(65)
+    expect(ALL_PERMISSIONS).toHaveLength(67)  // +2: reviews.view, reviews.manage (reviews backend)
   })
 
   it('notification permissions do not overlap with audit permissions', async () => {

@@ -94,9 +94,9 @@ describe('P8 — Manager tightened permissions', () => {
   // Extras Management: manager gained extras.view/create/update/delete
   // alongside category.*/menu.* (docs/EXTRAS_MANAGEMENT_IMPLEMENTATION.md).
   // Tag Management: manager gained tag.view/create/update/delete.
-  it('manager has exactly 37 permissions', async () => {
+  it('manager has exactly 39 permissions', async () => {
     const { ROLE_PERMISSION_MAP } = await import('@/services/permission.service')
-    expect(ROLE_PERMISSION_MAP.manager).toHaveLength(37)
+    expect(ROLE_PERMISSION_MAP.manager).toHaveLength(39)  // +2: reviews.view, reviews.manage (reviews backend)
   })
 })
 
@@ -225,9 +225,9 @@ describe('P8 — Marketing tightened permissions', () => {
     const { hasPermission } = await import('@/services/permission.service')
     expect(hasPermission('marketing', 'notifications.preferences')).toBe(false)
   })
-  it('marketing has exactly 8 permissions', async () => {
+  it('marketing has exactly 11 permissions', async () => {
     const { ROLE_PERMISSION_MAP } = await import('@/services/permission.service')
-    expect(ROLE_PERMISSION_MAP.marketing).toHaveLength(9)
+    expect(ROLE_PERMISSION_MAP.marketing).toHaveLength(11)  // +2: reviews.view, reviews.manage (reviews backend)
   })
 })
 
@@ -282,9 +282,9 @@ describe('P8 — Support tightened permissions', () => {
     const { hasPermission } = await import('@/services/permission.service')
     expect(hasPermission('support', 'notifications.preferences')).toBe(false)
   })
-  it('support has exactly 4 permissions', async () => {
+  it('support has exactly 6 permissions', async () => {
     const { ROLE_PERMISSION_MAP } = await import('@/services/permission.service')
-    expect(ROLE_PERMISSION_MAP.support).toHaveLength(5)
+    expect(ROLE_PERMISSION_MAP.support).toHaveLength(6)  // +1: reviews.view
   })
 })
 

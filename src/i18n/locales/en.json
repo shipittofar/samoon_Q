@@ -6961,5 +6961,38 @@
       "title": "Website builder is coming",
       "body": "The website builder (designing your business's public page) arrives in a later phase. Until then your public page keeps its current design."
     }
+  },
+  "externalReviews": {
+    "title": "Our reviews on other sites",
+    "opensNewTab": "(opens in a new tab)",
+    "reportedNote": "Ratings above were entered by the business, as shown on those sites.",
+    "editorTitle": "Your reviews on other sites",
+    "editorHint": "If you have reviews on Google Maps, TripAdvisor, Balad or another site, add the link so customers can see them.",
+    "none": "No links yet.",
+    "platform": "Site",
+    "siteName": "Site name",
+    "url": "Page address",
+    "rating": "Rating there (optional)",
+    "reviewCount": "Number of reviews (optional)",
+    "branch": "Branch",
+    "allBranches": "All branches",
+    "remove": "Remove",
+    "add": "Add link",
+    "save": "Save",
+    "saved": "Links saved.",
+    "saveFailed": "Could not save.",
+    "honestyNote": "A rating you enter is shown as the rating on that site and is never added to the rating customers give here; enter it as that site shows it.",
+    "platforms": {
+      "google": "Google Maps",
+      "tripadvisor": "TripAdvisor",
+      "balad": "Balad",
+      "neshan": "Neshan",
+      "snappfood": "SnappFood",
+      "foursquare": "Foursquare",
+      "yelp": "Yelp",
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "other": "Other site"
+    }
   }
 }
