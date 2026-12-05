@@ -5311,6 +5311,14 @@
     "title": "System"
   },
   "seo": {
+    "terms": {
+      "title": "Terms of Service",
+      "description": "The terms for using Samoon: orders, payment, cancellations and refunds, wallet, reservations and reviews."
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "description": "What Samoon keeps about you, why, and who sees it."
+    },
     "planner": {
       "title": "My Day Route — Samoon Platform",
       "description": "Plan several stops in one trip: food, salon, clinic and more — in the order that saves the most time."
@@ -6969,6 +6977,26 @@
     "websiteBuilder": {
       "title": "Website builder is coming",
       "body": "The website builder (designing your business's public page) arrives in a later phase. Until then your public page keeps its current design."
+    },
+    "promotions": {
+      "title": "Promotions are coming",
+      "body": "Discounts, discount codes and happy hours arrive in a later phase."
+    },
+    "loyalty": {
+      "title": "Loyalty club is coming",
+      "body": "Points and rewards for your regular customers arrive in a later phase."
+    },
+    "events": {
+      "title": "Events are coming",
+      "body": "Listing your events and selling tickets arrives in a later phase."
+    },
+    "vendors": {
+      "title": "Vendors are coming",
+      "body": "Managing food-court vendors arrives in a later phase."
+    },
+    "verticalTools": {
+      "title": "Coming in a later phase",
+      "body": "This tool is not ready yet. It arrives in a later phase."
     }
   },
   "externalReviews": {
@@ -7113,5 +7141,137 @@
     "payFailed": "Could not mark it paid. Please try again.",
     "guestRow": "Guest",
     "takenByRow": "Taken by"
+  },
+  "legal": {
+    "updated": "Last updated: {date}",
+    "contactTitle": "Contact us",
+    "contactEmail": "Email",
+    "contactPhone": "Phone",
+    "terms": {
+      "title": "Terms of Service",
+      "intro": "Samoon connects customers with restaurants, cafés and other businesses: browse menus, order, book a table and leave reviews. By creating an account or using Samoon you accept these terms.",
+      "sections": {
+        "s1": {
+          "title": "1. Samoon and the businesses",
+          "body": {
+            "p1": "The menu, prices, food quality, preparation and delivery are the responsibility of the business you order from. Samoon provides the ordering and payment tools.",
+            "p2": "Prices are set by the business. Any tax or service charge is shown to you before you place the order."
+          }
+        },
+        "s2": {
+          "title": "2. Your account",
+          "body": {
+            "p1": "Give accurate details and never share the sign-in code we send you. You are responsible for what is done with your account.",
+            "p2": "We may limit or close an account used for fraud, harassment or abuse of offers."
+          }
+        },
+        "s3": {
+          "title": "3. Orders and payment",
+          "body": {
+            "p1": "An order is final once the business accepts it. If the business declines or does not answer in time, the order is cancelled.",
+            "p2": "You can pay in person by cash or card, or from your Samoon wallet. The wallet is topped up through a bank payment gateway."
+          }
+        },
+        "s4": {
+          "title": "4. Cancellations and refunds",
+          "body": {
+            "p1": "You can cancel an order yourself until the business starts preparing it. After that, it can be cancelled only if the business agrees.",
+            "p2": "If an order paid from your wallet is cancelled, the full amount goes back to your wallet.",
+            "p3": "If an order arrives incomplete or wrong, tell us or the business within 24 hours so it can be looked into."
+          }
+        },
+        "s5": {
+          "title": "5. Wallet",
+          "body": {
+            "p1": "Wallet balance is for paying on Samoon and earns no interest.",
+            "p2": "Requests to pay a balance back to a bank account are handled by support."
+          }
+        },
+        "s6": {
+          "title": "6. Table reservations",
+          "body": {
+            "p1": "Please arrive on time, and cancel ahead if you cannot come. A business may give the table of a late reservation to other guests."
+          }
+        },
+        "s7": {
+          "title": "7. Reviews and photos",
+          "body": {
+            "p1": "Reviews must be about your own real experience. Insults, advertising, other people's personal details and unlawful content are not allowed.",
+            "p2": "Photos you send must be your own. By posting a review or photo you allow Samoon and that business to show it on Samoon.",
+            "p3": "Reviews and photos that break these rules may be hidden or removed."
+          }
+        },
+        "s8": {
+          "title": "8. Limitation of liability",
+          "body": {
+            "p1": "We work to keep Samoon available and correct, but outages or errors can happen. Samoon's liability is in any case limited to the amount of the order concerned."
+          }
+        },
+        "s9": {
+          "title": "9. Changes to these terms",
+          "body": {
+            "p1": "We may update these terms; the date of the last change is at the top of this page. Using Samoon after a change means you accept the new terms.",
+            "p2": "These terms are governed by the laws of the Islamic Republic of Iran."
+          }
+        }
+      }
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "intro": "This page explains what Samoon keeps about you, why, and who sees it.",
+      "sections": {
+        "s1": {
+          "title": "1. What we keep",
+          "body": {
+            "p1": "Account details: name, mobile number, email, and an address if you add one.",
+            "p2": "Your orders, reservations, wallet transactions, and the reviews and photos you send.",
+            "p3": "Technical details: IP address, browser and device type, and, if you allow it, a notification token."
+          }
+        },
+        "s2": {
+          "title": "2. What we use it for",
+          "body": {
+            "p1": "To sign you in, place and track orders and reservations, send sign-in codes and notifications, give support, and prevent fraud.",
+            "p2": "We do not sell your information or give it to others for advertising."
+          }
+        },
+        "s3": {
+          "title": "3. Who sees it",
+          "body": {
+            "p1": "The business you order from or book with sees your name, phone number and the order or reservation details, so it can serve you.",
+            "p2": "The bank payment gateway, only to process a payment.",
+            "p3": "Your reviews are shown publicly with your first name and last initial.",
+            "p4": "A legal authority, when it asks with an official order."
+          }
+        },
+        "s4": {
+          "title": "4. Cookies",
+          "body": {
+            "p1": "Samoon uses only necessary cookies: to keep you signed in, remember your language and keep your cart."
+          }
+        },
+        "s5": {
+          "title": "5. Retention and security",
+          "body": {
+            "p1": "We keep your information while your account is active, and after that for as long as the law or accounting requires.",
+            "p2": "Connections to Samoon are encrypted, and only authorized people can access the data."
+          }
+        },
+        "s6": {
+          "title": "6. Your rights",
+          "body": {
+            "p1": "You can see and edit your account details in your profile.",
+            "p2": "To delete your account and data, send us a message. Order and transaction records may be kept for a while where the law requires it."
+          }
+        },
+        "s7": {
+          "title": "7. Changes",
+          "body": {
+            "p1": "If this policy changes, the date at the top is updated. Important changes are also announced on Samoon."
+          }
+        }
+      }
+    },
+    "date": "5 December 2026"
   }
 }

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { buildPublicCTAs } from '@/utils/public-context'
 import { buildCustomerJourney } from '@/utils/journey'
 import { buildBranchQuickActions } from '@/utils/branch-quick-actions'
+import { isFeatureLocked } from '@/config/locked-features'
 
 const baseOpts = {
   tenantSlug: 'brew',
@@ -88,7 +89,8 @@ describe('buildBranchQuickActions', () => {
     expect(buildBranchQuickActions(order)[0]?.label).toBe('Order Online')
   })
 
-  it('keeps loyalty after reservation and does not drop remaining CTAs', () => {
+  // Loyalty is parked for the pilot (src/config/locked-features.ts): its link is dropped.
+  it('drops the parked loyalty link and keeps the rest in order', () => {
     const ctas = buildPublicCTAs({
       ...baseOpts,
       featureFlags: {
@@ -100,6 +102,6 @@ describe('buildBranchQuickActions', () => {
       branch: { orderingEnabled: true, reservationsEnabled: true },
     })
     const actions = buildBranchQuickActions(ctas)
-    expect(actions.map((a) => a.role)).toEqual(['menu', 'reservation', 'loyalty'])
+    expect(actions.map((a) => a.role)).toEqual(isFeatureLocked('loyalty') ? ['menu', 'reservation'] : ['menu', 'reservation', 'loyalty'])
   })
 })

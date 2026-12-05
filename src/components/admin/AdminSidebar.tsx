@@ -59,6 +59,7 @@ import { Button } from '@/components/ui/Button'
 import { ConsoleNavPendingBadge } from '@/components/admin/ConsoleNavPendingBadge'
 import type { NavItem } from '@/types'
 import { SuperuserNavSection } from '@/components/superadmin/SuperuserNav'
+import { isLockedRoute } from '@/config/locked-features'
 
 // ── Icon registry ─────────────────────────────────────────────────────────────
 
@@ -106,7 +107,7 @@ const QUICK_ACTIONS = [
 function QuickActions({ onClose }: { onClose: () => void }) {
   const t = useTranslations('console')
   const permissions = usePermissions()
-  const visible = QUICK_ACTIONS.filter((action) => permissions.includes(action.permissionKey))
+  const visible = QUICK_ACTIONS.filter((action) => !isLockedRoute(action.href) && permissions.includes(action.permissionKey))
   if (visible.length === 0) return null
 
   return (

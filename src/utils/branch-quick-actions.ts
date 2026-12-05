@@ -1,4 +1,5 @@
 import type { PublicCTALink, PublicCTASet } from './public-context'
+import { isLockedRoute } from '@/config/locked-features'
 
 /** Visual role for Branch page Quick Actions chips (not the journey primary CTA). */
 export type BranchQuickActionRole = 'menu' | 'reservation' | 'loyalty' | 'other'
@@ -29,7 +30,7 @@ export function buildBranchQuickActions(
   const seen = new Set<string>()
 
   const push = (cta: PublicCTALink | null, role: BranchQuickActionRole) => {
-    if (!cta || seen.has(cta.href)) return
+    if (!cta || seen.has(cta.href) || isLockedRoute(cta.href)) return
     seen.add(cta.href)
     ordered.push({ cta, role })
   }

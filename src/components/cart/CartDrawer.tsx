@@ -19,6 +19,7 @@ import { getActiveCartContext, isActiveCartCheckoutEnabled, resolveCartMenuUrl }
 import toast from 'react-hot-toast'
 import { useTranslations } from 'next-intl'
 import type { CartItem } from '@/types'
+import { isFeatureLocked } from '@/config/locked-features'
 
 function CartItemRow({ item }: { item: CartItem }) {
   const t = useTranslations('cart')
@@ -167,8 +168,8 @@ export function CartDrawer() {
 
             {/* Summary */}
             <div className="border-t border-[var(--border)] p-4 space-y-4 bg-[var(--card)]">
-              {/* Discount Code */}
-              <div className="flex gap-2">
+              {/* Discount Code (hidden while promotions are parked: no code can apply yet) */}
+              {!isFeatureLocked('promotions') && <div className="flex gap-2">
                 <Input
                   value={codeInput}
                   onChange={(e) => setCodeInput(e.target.value)}
@@ -180,7 +181,7 @@ export function CartDrawer() {
                 <Button variant="secondary"size="sm"onClick={handleApplyCode} loading={validating}>
                   {t('applyCode')}
                 </Button>
-              </div>
+              </div>}
 
               {/* Totals */}
               <div className="space-y-2 text-sm">

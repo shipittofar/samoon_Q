@@ -16,6 +16,7 @@ import { useTableInfo, useQRExperience } from '@/hooks'
 import { useCheckoutAuthGate } from '@/hooks/use-checkout-auth-gate'
 import { useDineInStore, useTenantStore } from '@/stores'
 import type { QRExperience } from '@/types/qr-experience'
+import { isLockedRoute } from '@/config/locked-features'
 
 interface QuickLink {
   href: string
@@ -33,7 +34,7 @@ function buildQuickLinks(exp: QRExperience): QuickLink[] {
   if (exp.showVendors)      links.push({ href: '/vendors',      labelKey: 'vendors',        icon: <Store className="h-5 w-5"/> })
   if (exp.showLocation)     links.push({ href: '/location',     labelKey: 'liveLocation',   icon: <Navigation className="h-5 w-5"/> })
   if (exp.showPromotions)   links.push({ href: '/promotions',   labelKey: 'promotions',     icon: <Tag className="h-5 w-5"/> })
-  return links
+  return links.filter((link) => !isLockedRoute(link.href))
 }
 
 function QRExperienceQuickLinks({ experience }: { experience: QRExperience }) {

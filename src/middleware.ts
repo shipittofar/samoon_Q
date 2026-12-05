@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { lockedFeatureFor } from '@/config/locked-features'
 import { JWT_ACCESS_KEY } from '@/constants'
 
 /**
@@ -134,6 +135,16 @@ export function middleware(request: NextRequest): NextResponse {
   requestHeaders.delete('x-tenant-slug')
   if (slug) {
     requestHeaders.set('x-tenant-slug', slug)
+  }
+
+  // ── Parked features (src/config/locked-features.ts) ──────────────────────
+  // Console pages show the "coming later" notice; public pages are not found.
+  const locked = lockedFeatureFor(pathname)
+  if (locked) {
+    const target = request.nextUrl.clone()
+    target.pathname = pathname.startsWith('/console') ? '/console/locked' : '/_locked-feature'
+    target.search = pathname.startsWith('/console') ? `?feature=${locked}` : ''
+    return NextResponse.rewrite(target, { request: { headers: requestHeaders } })
   }
 
   // ── Auth guard (P3.1) ──────────────────────────────────────────────────────
