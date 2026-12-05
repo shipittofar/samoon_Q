@@ -72,6 +72,15 @@ export const ENDPOINTS = {
       `/orders/console-orders/tenants/${tenantId}/branches/${branchId}/pending-count/`,
     CONSOLE_CUSTOMERS: (tenantId: string) =>
       `/orders/console-orders/tenants/${tenantId}/customers/`,
+    /** Orders taken by staff (waiter / cashier). */
+    STAFF_TAKE: (tenantId: string, branchId: string) =>
+      `/orders/console-orders/tenants/${tenantId}/branches/${branchId}/take/`,
+    STAFF_FIND_CUSTOMER: (tenantId: string, branchId: string) =>
+      `/orders/console-orders/tenants/${tenantId}/branches/${branchId}/find-customer/`,
+    /** One order for the console (staff with orders.view at its branch). */
+    CONSOLE_DETAIL: (orderId: string) => `/orders/console-orders/${orderId}/`,
+    STAFF_ADD_ITEMS: (orderId: string) => `/orders/console-orders/${orderId}/items/`,
+    STAFF_PAID: (orderId: string) => `/orders/console-orders/${orderId}/paid/`,
     CREATE: '/orders/',
     DETAIL: (id: string) => `/orders/${id}/`,
     CANCEL: (id: string) => `/orders/${id}/cancel/`,

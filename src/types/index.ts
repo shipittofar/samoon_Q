@@ -419,6 +419,10 @@ export interface Order {
   exchange_rates?: Record<string, string>
   discount_code?: string
   notes?: string
+  /** Walk-in customer's name, for an order a staff member took without an account. */
+  guest_name?: string
+  /** Staff member who took the order in the console (first name, last initial); empty for online orders. */
+  taken_by_name?: string | null
   estimated_time?: number
   created_at: string
   updated_at: string

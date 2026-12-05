@@ -2,7 +2,8 @@
 
 import { useMemo, useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { Search, Package, RefreshCw, AlertCircle, Loader2 } from 'lucide-react'
+import Link from 'next/link'
+import { Search, Package, RefreshCw, AlertCircle, Loader2, Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Badge } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
@@ -79,6 +80,8 @@ export default function AdminOrdersPage() {
   // orders.cancel cancels it (owners and superusers have both).
   const canManage = usePermission('orders.manage')
   const canCancel = usePermission('orders.cancel')
+  const canCreate = usePermission('orders.create')
+  const tTake = useTranslations('takeOrder')
 
   const orders: Order[] = data?.results ?? []
   const totalPages = Math.max(1, Math.ceil((data?.count ?? 0) / ADMIN_ORDERS_PAGE_SIZE))
@@ -160,6 +163,12 @@ export default function AdminOrdersPage() {
                   {t('ordersScopeAll')}
                 </button>
               </div>
+              {canCreate && (
+                <Link href="/console/orders/new" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-medium">
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  {tTake('takeOrderButton')}
+                </Link>
+              )}
               <PreviewButton href="/menu"label={t('previewMenu')} size="sm"/>
               <Button
                 variant="secondary"

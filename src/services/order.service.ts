@@ -128,6 +128,13 @@ export const orderService = {
     return normalizeOrder(data)
   },
 
+  /** Console: any order of a branch the staff member works at (not only their own). */
+  async getConsoleOrder(id: string, tenantId?: string): Promise<Order> {
+    if (USE_MOCK) return this.getOrder(id, tenantId)
+    const { data } = await api.get<Order>(ENDPOINTS.ORDERS.CONSOLE_DETAIL(id))
+    return normalizeOrder({ ...data, status_history: (data as Order).status_history ?? [] })
+  },
+
   async cancelOrder(id: string): Promise<Order> {
     if (USE_MOCK) {
       await delay(600)

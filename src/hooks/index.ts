@@ -1051,7 +1051,7 @@ export function useConsoleOrder(id: string) {
   const tenantId = useConsoleTenantId() ?? ''
   return useQuery({
     queryKey: ['order', tenantId, id],
-    queryFn: () => orderService.getOrder(id, tenantId),
+    queryFn: () => orderService.getConsoleOrder(id, tenantId),
     enabled: !!id && !!tenantId,
     staleTime: 10_000,
     refetchInterval: 30_000,

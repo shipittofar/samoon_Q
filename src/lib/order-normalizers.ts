@@ -17,6 +17,11 @@ function readString(raw: RawRecord, key: string): string | undefined {
 function readNumber(raw: RawRecord, key: string): number | undefined {
   const value = raw[key]
   if (typeof value === 'number' && Number.isFinite(value)) return value
+  // Django sends decimals as text ("110000.00").
+  if (typeof value === 'string' && value.trim() !== '') {
+    const n = Number(value)
+    if (Number.isFinite(n)) return n
+  }
   return undefined
 }
 

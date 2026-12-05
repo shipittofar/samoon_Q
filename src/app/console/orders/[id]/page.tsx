@@ -1,6 +1,6 @@
 'use client'
 
-import { use } from 'react'
+import { use, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import {
@@ -11,13 +11,17 @@ import {
   Hash,
   XCircle,
   Clock,
+  Plus,
+  Banknote,
 } from 'lucide-react'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { Badge } from '@/components/ui'
 import { formatCurrency } from '@/utils'
-import { useConsoleOrder } from '@/hooks'
+import { useConsoleOrder, usePermission } from '@/hooks'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { staffOrderService } from '@/services/staff-order.service'
 import { ORDER_STATUS_CONFIG, getOrderStatusMeta } from '@/lib/order-status'
 import type { OrderStatusHistory, OrderType, PaymentMethod, PaymentStatus } from '@/types'
 
@@ -74,7 +78,21 @@ function OrderDetailContent({ id }: { id: string }) {
   const t = useTranslations('console')
   const tOrder = useTranslations('order')
   const tCheckout = useTranslations('checkout')
+  const tTake = useTranslations('takeOrder')
   const { data: order, isLoading, isError } = useConsoleOrder(id)
+  const qc = useQueryClient()
+  const canEdit = usePermission('orders.edit')
+  const canTakePayment = usePermission('payments.process')
+  const [payError, setPayError] = useState<string | null>(null)
+  const markPaid = useMutation({
+    mutationFn: () => staffOrderService.markPaid(id),
+    onSuccess: () => {
+      setPayError(null)
+      void qc.invalidateQueries({ queryKey: ['order'] })
+      void qc.invalidateQueries({ queryKey: ['admin-orders'] })
+    },
+    onError: () => setPayError(tTake('payFailed')),
+  })
 
   if (isLoading) {
     return (
@@ -98,6 +116,13 @@ function OrderDetailContent({ id }: { id: string }) {
 
   const statusMeta = getOrderStatusMeta(order.status)
   const statusLabel = tOrder(`status.${statusMeta.labelKey}`)
+  // Same rules as the server: open, unpaid, paid in person.
+  const inPerson = order.payment_method === 'cash' || order.payment_method === 'card'
+  const isOpen = ['pending', 'accepted', 'confirmed', 'preparing', 'ready'].includes(String(order.status))
+  const unpaid = order.payment_status === 'pending'
+  const showAddItems = canEdit && inPerson && unpaid && isOpen
+  const showMarkPaid = canTakePayment && inPerson && unpaid && order.status !== 'cancelled'
+  const addHref = `/console/orders/new?addTo=${order.id}&number=${encodeURIComponent(order.order_number)}${order.table_number != null ? `&table=${order.table_number}` : ''}`
 
   return (
     <div className="min-h-screen bg-[var(--card-hover)]">
@@ -116,12 +141,36 @@ function OrderDetailContent({ id }: { id: string }) {
       </div>
 
       <div className="max-w-4xl mx-auto px-4 py-6 space-y-4">
+        {(showAddItems || showMarkPaid) && (
+          <div className="flex gap-2 flex-wrap">
+            {showAddItems && (
+              <Link href={addHref} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-medium">
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                {tTake('addItemsButton')}
+              </Link>
+            )}
+            {showMarkPaid && (
+              <button
+                type="button"
+                onClick={() => markPaid.mutate()}
+                disabled={markPaid.isPending}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-sm font-medium disabled:opacity-60"
+              >
+                <Banknote className="w-4 h-4" aria-hidden="true" />
+                {tTake('markPaidButton')}
+              </button>
+            )}
+            {payError && <p role="alert" className="text-sm text-[var(--danger-text)] self-center">{payError}</p>}
+          </div>
+        )}
         {/* Summary */}
         <Section title={t('orderSummary')}>
           <Row label={t('tableHeaders.order')} value={`#${order.order_number}`} />
           <Row label={t('orderType')} value={<span className="capitalize">{tCheckout(ORDER_TYPE_KEY[order.order_type])}</span>} />
-          <Row label={t('breadcrumbs.branches')} value={order.branch?.name ?? order.branch_id} />
+          <Row label={t('breadcrumbs.branches')} value={order.branch?.name ?? (order as { branch_name?: string }).branch_name ?? order.branch_id} />
           {order.table_number != null && <Row label={t('table')} value={order.table_number} />}
+          {order.guest_name && <Row label={tTake('guestRow')} value={order.guest_name} />}
+          {order.taken_by_name && <Row label={tTake('takenByRow')} value={order.taken_by_name} />}
           <Row label={t('created')} value={new Date(order.created_at).toLocaleString()} />
           <Row label={t('updated')} value={new Date(order.updated_at).toLocaleString()} />
           {order.estimated_time != null && <Row label={t('estPrepTime')} value={t('minutesShort', { minutes: order.estimated_time })} />}
