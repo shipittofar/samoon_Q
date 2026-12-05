@@ -14,9 +14,9 @@ import { hasAnyMembership } from '@/services/permission.service'
 import { applyTenantSessionRbac } from '@/lib/auth-session-rbac'
 import { clearPermissionCache } from '@/lib/permission-cache'
 
-export type LiveTopic = 'session' | 'orders' | 'reservations' | 'wallet' | 'settlement' | 'business_requests'
+export type LiveTopic = 'session' | 'orders' | 'reservations' | 'wallet' | 'settlement' | 'business_requests' | 'reviews'
 
-export const ALL_TOPICS: LiveTopic[] = ['session', 'orders', 'reservations', 'wallet', 'settlement', 'business_requests']
+export const ALL_TOPICS: LiveTopic[] = ['session', 'orders', 'reservations', 'wallet', 'settlement', 'business_requests', 'reviews']
 
 export const TOPIC_QUERY_KEYS: Record<LiveTopic, readonly (readonly string[])[]> = {
   session: [],
@@ -25,6 +25,8 @@ export const TOPIC_QUERY_KEYS: Record<LiveTopic, readonly (readonly string[])[]>
   wallet: [['wallet']],
   settlement: [],
   business_requests: [],
+  // A new review or reply: the console review page and ratings refetch.
+  reviews: [['business-reviews']],
 }
 
 const EVENT = 'samoon:live-change'

@@ -207,4 +207,5 @@ export const NOTIFICATION_CATEGORIES_WITH_LABELS: Record<NotificationCategory, s
   payment: 'Payments',
   system: 'System',
   audit: 'Audit Events',
+  review: 'Reviews',
 }

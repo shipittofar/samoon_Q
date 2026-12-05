@@ -720,10 +720,10 @@ describe('P7.6 — Notification Preferences Service', () => {
     expect(defaults.length).toBe(11)
   })
 
-  it('NOTIFICATION_CATEGORIES_WITH_LABELS covers all 11 categories', async () => {
+  it('NOTIFICATION_CATEGORIES_WITH_LABELS covers all 12 categories', async () => {
     const { NOTIFICATION_CATEGORIES_WITH_LABELS } = await import('@/services/notification-preferences.service')
     const keys = Object.keys(NOTIFICATION_CATEGORIES_WITH_LABELS)
-    expect(keys.length).toBe(11)
+    expect(keys.length).toBe(12)  // +1: review
     expect(keys).toContain('order')
     expect(keys).toContain('audit')
     expect(keys).toContain('payment')

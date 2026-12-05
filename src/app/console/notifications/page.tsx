@@ -74,6 +74,7 @@ const NOTIF_CATEGORY_KEY: Record<NotificationCategory, string> = {
   payment: 'notifCategoryPayments',
   system: 'notifCategorySystem',
   audit: 'notifCategoryAuditEvents',
+  review: 'breadcrumbs.reviews',
 }
 
 type Tab = 'inbox' | 'archived' | 'statistics' | 'preferences'

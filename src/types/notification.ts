@@ -23,6 +23,7 @@ export type NotificationCategory =
   | 'payment'
   | 'system'
   | 'audit'
+  | 'review'
 
 export type RichNotificationType =
   | 'order_created'
@@ -70,6 +71,9 @@ export type RichNotificationType =
   | 'order_auto_cancelled'
   | 'order_auto_cancelled_customer'
   | 'reservation_reminder'
+  | 'review_created'
+  | 'review_low_rating'
+  | 'review_replied'
 
 export interface NotificationScope {
   tenantId: string

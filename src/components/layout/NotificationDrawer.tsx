@@ -49,6 +49,7 @@ const CATEGORIES: Array<{ value: NotificationCategory | 'all'; labelKey: string 
   { value: 'staff', labelKey: 'staff' },
   { value: 'branch', labelKey: 'branches' },
   { value: 'promotion', labelKey: 'promotions' },
+  { value: 'review', labelKey: 'reviews' },
   { value: 'vendor', labelKey: 'vendors' },
   { value: 'audit', labelKey: 'audit' },
   { value: 'system', labelKey: 'system' },
