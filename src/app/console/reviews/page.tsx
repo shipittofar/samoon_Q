@@ -11,7 +11,7 @@ import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ReviewCard } from '@/components/reviews/ReviewCard'
 import { RatingBreakdown } from '@/components/reviews/RatingBreakdown'
-import { useBusinessReviews, useReplyToReview, useModerateReview, useReviewAnalytics, useConsoleTenantId, usePermission } from '@/hooks'
+import { useBusinessReviews, useReplyToReview, useModerateReview, useSetReviewPhotoHidden, useReviewAnalytics, useConsoleTenantId, usePermission } from '@/hooks'
 import { ExternalReviewLinksEditor } from '@/components/reviews/ExternalReviewLinksEditor'
 import type { ReviewStatus, BusinessReview } from '@/types/business-review'
 
@@ -155,6 +155,7 @@ export default function AdminReviewsPage() {
   const { data, isLoading } = useBusinessReviews(tenantId, { status: 'all' })
   const canManage = usePermission('reviews.manage')
   const moderateMutation = useModerateReview(tenantId)
+  const photoMutation = useSetReviewPhotoHidden(tenantId)
   const replyMutation = useReplyToReview(tenantId)
 
   const allReviews = data?.reviews ?? []
@@ -230,7 +231,11 @@ export default function AdminReviewsPage() {
           <div className="space-y-4">
             {filtered.map((review) => (
               <div key={review.id} className="relative">
-                <ReviewCard review={review} showModActions />
+                <ReviewCard
+                  review={review}
+                  showModActions
+                  onTogglePhotoHidden={canManage ? (photoId, hidden) => photoMutation.mutate({ reviewId: review.id, photoId, hidden }) : undefined}
+                />
                 {/* Moderation action bar (reviews.manage) */}
                 {canManage && <div className="mt-2 flex gap-2 flex-wrap">
                   {review.status !== 'published' && (

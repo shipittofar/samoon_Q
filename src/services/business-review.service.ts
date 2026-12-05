@@ -448,6 +448,24 @@ export const businessReviewService = {
     return data
   },
 
+  /** Hide or show one photo of a review (reviews.manage). */
+  async setPhotoHidden(reviewId: string, tenantId: string, photoId: string, hidden: boolean): Promise<BusinessReview> {
+    if (USE_MOCK) {
+      await delay(100)
+      const review = (MOCK_STORE[tenantId] ?? []).find((r) => r.id === reviewId)
+      const photo = review?.photos?.find((p) => p.id === photoId)
+      if (!review || !photo) throw new Error('Photo not found')
+      photo.hidden = hidden
+      review.images = (review.photos ?? []).filter((p) => !p.hidden).map((p) => p.url)
+      return review
+    }
+    const { data } = await api.patch<BusinessReview>(
+      ENDPOINTS.BUSINESS_REVIEWS.PHOTO(tenantId, reviewId, photoId),
+      { hidden },
+    )
+    return data
+  },
+
   async getReviewAnalytics(tenantId: string): Promise<ReviewAnalytics> {
     if (USE_MOCK) {
       await delay()

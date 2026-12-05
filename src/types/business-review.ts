@@ -20,7 +20,10 @@ export interface BusinessReview {
   rating: number
   title?: string
   comment: string
+  /** Optimized URLs of the visible photos. */
   images?: string[]
+  /** Photos with ids; the business also gets the ones it hid (hidden: true). */
+  photos?: ReviewPhoto[]
   visitDate?: string
   visitType?: 'dine_in' | 'takeaway' | 'delivery'
   created_at: string
@@ -32,6 +35,16 @@ export interface BusinessReview {
   language?: string
   pinned?: boolean
 }
+
+export interface ReviewPhoto {
+  id: string
+  url: string
+  thumbnailUrl?: string
+  hidden: boolean
+}
+
+/** Photos a customer may add to one review. */
+export const MAX_REVIEW_PHOTOS = 4
 
 export interface RatingDistribution {
   star: number
@@ -77,6 +90,8 @@ export interface CreateBusinessReviewPayload {
   title?: string
   comment: string
   images?: string[]
+  /** review_photo upload ids, at most MAX_REVIEW_PHOTOS; replaces the review's photos. */
+  photoAssetIds?: string[]
   visitDate?: string
   visitType?: BusinessReview['visitType']
   language?: string

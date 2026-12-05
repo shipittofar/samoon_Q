@@ -37,6 +37,7 @@ const BACKEND_PURPOSE_ENUM = [
   'user_avatar',
   'website_media',
   'catalog_image',
+  'review_photo',
 ] as const
 
 describe('upload purpose contract vs Django PurposeEnum', () => {

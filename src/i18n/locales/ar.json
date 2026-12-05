@@ -5956,7 +5956,15 @@
     "averageRatingOutOf5Aria": "متوسط التقييم: {rating} من 5",
     "ratingDistributionAria": "توزيع التقييمات",
     "reviewsCount": "{count} مراجعة",
-    "starPercentAria": "{star} نجمة: {percentage}٪"
+    "starPercentAria": "{star} نجمة: {percentage}٪",
+    "openPhotoAria": "فتح الصورة {index}",
+    "photoHidden": "مخفية",
+    "hidePhoto": "إخفاء الصورة",
+    "showPhoto": "إظهار الصورة",
+    "closePhoto": "إغلاق",
+    "prevPhoto": "الصورة السابقة",
+    "nextPhoto": "الصورة التالية",
+    "photoOf": "الصورة {index} من {total}"
   },
   "vendorsPage": {
     "vendors": "البائعون",
@@ -6985,5 +6993,48 @@
       "instagram": "إنستغرام",
       "other": "موقع آخر"
     }
+  },
+  "reviewsSection": {
+    "heading": "آراء العملاء",
+    "reviewsCount": "{count} تقييم",
+    "sort": "الترتيب:",
+    "filter": "تصفية:",
+    "sortOptions": {
+      "newest": "الأحدث",
+      "highest": "الأعلى تقييمًا",
+      "lowest": "الأقل تقييمًا",
+      "most_helpful": "الأكثر فائدة"
+    },
+    "verifiedOnly": "الموثّقة فقط",
+    "withPhotos": "مع صور",
+    "listAria": "{count} تقييم",
+    "showMore": "عرض المزيد ({count} متبقية)",
+    "noMatch": "لا توجد تقييمات تطابق التصفية.",
+    "noReviews": "لا توجد تقييمات بعد. كن أول من يكتب تقييمًا.",
+    "writeReview": "اكتب تقييمًا",
+    "formTitle": "تقييمك",
+    "yourRating": "تقييمك بالنجوم",
+    "starLabel": "{count} نجوم",
+    "commentLabel": "كيف كانت تجربتك؟",
+    "commentPlaceholder": "الطعام، الخدمة، الأجواء…",
+    "visitTypeLabel": "كيف كانت زيارتك؟",
+    "visitTypeNone": "لا أريد الإفصاح",
+    "addPhotos": "إضافة صور",
+    "photosHint": "حتى {max} صور · JPG أو PNG أو WebP · 5 ميغابايت لكل صورة",
+    "removePhoto": "إزالة الصورة {index}",
+    "uploading": "جارٍ الرفع…",
+    "tooManyPhotos": "يمكنك إضافة {max} صور كحد أقصى.",
+    "uploadFailed": "تعذّر رفع الصورة. حاول مرة أخرى.",
+    "fileTooLarge": "حجم هذه الصورة أكبر من 5 ميغابايت.",
+    "unsupportedFileType": "استخدم صورة JPG أو PNG أو WebP.",
+    "invalidExtension": "استخدم صورة JPG أو PNG أو WebP.",
+    "ratingRequired": "اختر عدد النجوم.",
+    "submit": "نشر التقييم",
+    "submitting": "جارٍ النشر…",
+    "cancel": "إلغاء",
+    "thanks": "شكرًا! تم نشر تقييمك.",
+    "submitFailed": "تعذّر نشر تقييمك. حاول مرة أخرى.",
+    "signInToReview": "سجّل الدخول لكتابة تقييم",
+    "photoPreviewAlt": "الصورة {index} للإضافة"
   }
 }

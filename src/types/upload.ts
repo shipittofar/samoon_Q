@@ -21,6 +21,8 @@ export type UploadPurpose =
   | 'website_media'
   /** Platform menu-library pictures (superusers, no tenant). */
   | 'catalog_image'
+  /** A customer's photo on their review (self only, no tenant). */
+  | 'review_photo'
 
 /** All purposes accepted by POST /api/uploads/initiate/. */
 export const UPLOAD_PURPOSES = [
@@ -37,6 +39,7 @@ export const UPLOAD_PURPOSES = [
   'user_avatar',
   'website_media',
   'catalog_image',
+  'review_photo',
 ] as const satisfies readonly UploadPurpose[]
 
 /**
@@ -64,6 +67,7 @@ export const UPLOAD_PURPOSE_CONTEXT: Record<UploadPurpose, UploadPurposeContextR
   menu_category: { tenantId: 'required', branchId: 'required' },
   menu_tag: { tenantId: 'required', branchId: 'required' },
   catalog_image: { tenantId: 'forbidden', branchId: 'forbidden' },
+  review_photo: { tenantId: 'forbidden', branchId: 'forbidden' },
 }
 
 export type UploadStatus =

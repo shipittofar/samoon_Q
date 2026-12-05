@@ -253,6 +253,7 @@ export const ENDPOINTS = {
     REPLY: (tenantId: string, reviewId: string) => `/tenants/${tenantId}/reviews/${reviewId}/reply/`,
     HELPFUL: (tenantId: string, reviewId: string) => `/tenants/${tenantId}/reviews/${reviewId}/helpful/`,
     MODERATE: (tenantId: string, reviewId: string) => `/tenants/${tenantId}/reviews/${reviewId}/moderate/`,
+    PHOTO: (tenantId: string, reviewId: string, photoId: string) => `/tenants/${tenantId}/reviews/${reviewId}/photos/${photoId}/`,
     ANALYTICS: (tenantId: string) => `/tenants/${tenantId}/reviews/analytics/`,
     EXTERNAL: (tenantId: string) => `/tenants/${tenantId}/reviews/external/`,
   },

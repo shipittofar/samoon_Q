@@ -4655,6 +4655,17 @@ export function useModerateReview(tenantId: string) {
   })
 }
 
+export function useSetReviewPhotoHidden(tenantId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ reviewId, photoId, hidden }: { reviewId: string; photoId: string; hidden: boolean }) =>
+      businessReviewService.setPhotoHidden(reviewId, tenantId, photoId, hidden),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['business-reviews', tenantId] })
+    },
+  })
+}
+
 export function useReviewAnalytics(tenantId: string) {
   return useQuery({
     queryKey: ['business-reviews', tenantId, 'analytics'],

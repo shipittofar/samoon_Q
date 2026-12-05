@@ -2,11 +2,16 @@
 
 import { ExternalReviewLinks } from './ExternalReviewLinks'
 import { useState, useMemo } from 'react'
-import { Star, Filter, ChevronDown } from 'lucide-react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useTranslations } from 'next-intl'
+import { Star, Filter, ChevronDown, PenLine, CheckCircle2 } from 'lucide-react'
 import { cn } from '@/utils'
 import { ReviewCard } from './ReviewCard'
 import { RatingBreakdown } from './RatingBreakdown'
+import { WriteReviewForm } from './WriteReviewForm'
 import { useBusinessReviews, useMarkHelpful } from '@/hooks'
+import { useAuthStore } from '@/stores'
 import type { BusinessReviewFilters } from '@/types/business-review'
 import { DEFAULT_REVIEW_FILTERS } from '@/types/business-review'
 
@@ -18,12 +23,7 @@ interface ReviewsSectionProps {
   initialReviewCount?: number
 }
 
-const SORT_OPTIONS: { value: BusinessReviewFilters['sort']; label: string }[] = [
-  { value: 'newest', label: 'Newest first' },
-  { value: 'highest', label: 'Highest rated' },
-  { value: 'lowest', label: 'Lowest rated' },
-  { value: 'most_helpful', label: 'Most helpful' },
-]
+const SORT_OPTIONS: BusinessReviewFilters['sort'][] = ['newest', 'highest', 'lowest', 'most_helpful']
 
 const PAGE_SIZE = 6
 
@@ -34,6 +34,11 @@ export function ReviewsSection({
   initialRating,
   initialReviewCount,
 }: ReviewsSectionProps) {
+  const t = useTranslations('reviewsSection')
+  const pathname = usePathname()
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const [writing, setWriting] = useState(false)
+  const [posted, setPosted] = useState(false)
   const [filters, setFilters] = useState<Partial<BusinessReviewFilters>>({
     ...DEFAULT_REVIEW_FILTERS,
     branchId,
@@ -67,16 +72,51 @@ export function ReviewsSection({
       {/* Header */}
       <div className="flex items-center gap-4 mb-6 flex-wrap">
         <h2 id="reviews-heading"className="text-xl font-semibold text-[var(--fg)]">
-          Customer Reviews
+          {t('heading')}
         </h2>
         {displayedCount > 0 && (
           <span className="flex items-center gap-1 text-sm text-[var(--fg-muted)]">
             <Star className="w-4 h-4 text-[var(--rating)] fill-[var(--rating)]"aria-hidden="true"/>
             <strong className="text-[var(--fg)]">{displayedAvg.toFixed(1)}</strong>
-            <span>· {displayedCount.toLocaleString()} reviews</span>
+            <span>· {t('reviewsCount', { count: displayedCount })}</span>
           </span>
         )}
+        {!writing && (
+          isAuthenticated ? (
+            <button
+              type="button"
+              onClick={() => { setWriting(true); setPosted(false) }}
+              className="ms-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+            >
+              <PenLine className="w-4 h-4" aria-hidden="true" />
+              {t('writeReview')}
+            </button>
+          ) : (
+            <Link
+              href={`/login?redirect=${encodeURIComponent(pathname ?? '/')}`}
+              className="ms-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[var(--border)] text-sm text-[var(--fg)] hover:bg-[var(--card-hover)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+            >
+              <PenLine className="w-4 h-4" aria-hidden="true" />
+              {t('signInToReview')}
+            </Link>
+          )
+        )}
       </div>
+
+      {writing && (
+        <WriteReviewForm
+          tenantId={tenantId}
+          branchId={branchId}
+          onCancel={() => setWriting(false)}
+          onDone={() => { setWriting(false); setPosted(true) }}
+        />
+      )}
+      {posted && (
+        <p role="status" className="mb-6 flex items-center gap-2 text-sm text-[var(--success-text)]">
+          <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+          {t('thanks')}
+        </p>
+      )}
 
       {/* Breakdown + filters row */}
       <div className="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-6 mb-8">
@@ -85,8 +125,8 @@ export function ReviewsSection({
         <div className="space-y-3">
           {/* Sort */}
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-semibold text-[var(--fg-muted)] uppercase tracking-widest">Sort:</span>
-            {SORT_OPTIONS.map(({ value, label }) => (
+            <span className="text-xs font-semibold text-[var(--fg-muted)] uppercase tracking-widest">{t('sort')}</span>
+            {SORT_OPTIONS.map((value) => (
               <button
                 key={value}
                 type="button"
@@ -99,7 +139,7 @@ export function ReviewsSection({
                     : 'border-[var(--border)] text-[var(--fg-muted)] hover:bg-[var(--card-hover)]',
                 )}
               >
-                {label}
+                {t(`sortOptions.${value}`)}
               </button>
             ))}
           </div>
@@ -108,7 +148,7 @@ export function ReviewsSection({
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs font-semibold text-[var(--fg-muted)] uppercase tracking-widest">
               <Filter className="w-3 h-3 inline me-1"aria-hidden="true"/>
-              Filter:
+              {t('filter')}
             </span>
             <button
               type="button"
@@ -121,7 +161,7 @@ export function ReviewsSection({
                   : 'border-[var(--border)] text-[var(--fg-muted)] hover:bg-[var(--card-hover)]',
               )}
             >
-              Verified only
+              {t('verifiedOnly')}
             </button>
             <button
               type="button"
@@ -134,7 +174,7 @@ export function ReviewsSection({
                   : 'border-[var(--border)] text-[var(--fg-muted)] hover:bg-[var(--card-hover)]',
               )}
             >
-              With photos
+              {t('withPhotos')}
             </button>
             {[5, 4, 3].map((star) => (
               <button
@@ -169,7 +209,7 @@ export function ReviewsSection({
           <div
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
             role="list"
-            aria-label={`${visible.length} reviews`}
+            aria-label={t('listAria', { count: visible.length })}
           >
             {visible.map((review) => (
               <div key={review.id} role="listitem">
@@ -190,14 +230,14 @@ export function ReviewsSection({
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[var(--border)] text-sm text-[var(--fg-muted)] hover:bg-[var(--card-hover)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
               >
                 <ChevronDown className="w-4 h-4"aria-hidden="true"/>
-                Show more reviews ({reviews.length - visible.length} remaining)
+                {t('showMore', { count: reviews.length - visible.length })}
               </button>
             </div>
           )}
         </>
       ) : (
         <p className="text-sm text-[var(--fg-muted)] py-6 text-center">
-          No reviews match the selected filters.
+          {displayedCount === 0 ? t('noReviews') : t('noMatch')}
         </p>
       )}
       <ExternalReviewLinks tenantId={tenantId} branchId={branchId} />

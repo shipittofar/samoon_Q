@@ -1,16 +1,18 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Star, ThumbsUp, ChevronDown, ChevronUp, BadgeCheck, MessageSquare, Camera } from 'lucide-react'
+import { Star, ThumbsUp, ChevronDown, ChevronUp, BadgeCheck, MessageSquare, Camera, Eye, EyeOff, X, ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn } from '@/utils'
-import type { BusinessReview } from '@/types/business-review'
+import type { BusinessReview, ReviewPhoto } from '@/types/business-review'
 
 interface ReviewCardProps {
   review: BusinessReview
   onMarkHelpful?: (id: string) => void
   onReply?: (id: string) => void
   showModActions?: boolean
+  /** Console: hide or show one photo (shows hidden photos dimmed, with a toggle). */
+  onTogglePhotoHidden?: (photoId: string, hidden: boolean) => void
   className?: string
 }
 
@@ -58,15 +60,90 @@ function Avatar({ name, avatar }: { name: string; avatar?: string }) {
   )
 }
 
+/** The review's photos: its photo list when the API gives one, otherwise the plain URLs. */
+function photosOf(review: BusinessReview, includeHidden: boolean): ReviewPhoto[] {
+  if (review.photos) return review.photos.filter((p) => includeHidden || !p.hidden)
+  return (review.images ?? []).map((url) => ({ id: url, url, hidden: false }))
+}
+
+function PhotoViewer({ photos, start, onClose }: { photos: ReviewPhoto[]; start: number; onClose: () => void }) {
+  const t = useTranslations('reviewCard')
+  const [index, setIndex] = useState(start)
+  const step = useCallback((d: number) => setIndex((i) => (i + d + photos.length) % photos.length), [photos.length])
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') onClose()
+      // Arrows follow the screen, whatever the reading direction.
+      if (e.key === 'ArrowRight') step(1)
+      if (e.key === 'ArrowLeft') step(-1)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose, step])
+  const photo = photos[index]
+  if (!photo) return null
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('photoOf', { index: index + 1, total: photos.length })}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+      onClick={onClose}
+    >
+      <img
+        src={photo.url}
+        alt={t('reviewPhotoAlt', { index: index + 1 })}
+        className="max-h-[85vh] max-w-full rounded-xl object-contain"
+        onClick={(e) => e.stopPropagation()}
+      />
+      <button
+        type="button"
+        autoFocus
+        onClick={onClose}
+        aria-label={t('closePhoto')}
+        className="absolute top-4 end-4 w-10 h-10 rounded-full bg-white/15 text-white flex items-center justify-center hover:bg-white/25 focus:outline-none focus:ring-2 focus:ring-white"
+      >
+        <X className="w-5 h-5" aria-hidden="true" />
+      </button>
+      {photos.length > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); step(-1) }}
+            aria-label={t('prevPhoto')}
+            className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/15 text-white flex items-center justify-center hover:bg-white/25 focus:outline-none focus:ring-2 focus:ring-white"
+          >
+            <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); step(1) }}
+            aria-label={t('nextPhoto')}
+            className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/15 text-white flex items-center justify-center hover:bg-white/25 focus:outline-none focus:ring-2 focus:ring-white"
+          >
+            <ChevronRight className="w-5 h-5" aria-hidden="true" />
+          </button>
+          <span className="absolute bottom-4 inset-x-0 text-center text-sm text-white/80">
+            {t('photoOf', { index: index + 1, total: photos.length })}
+          </span>
+        </>
+      )}
+    </div>
+  )
+}
+
 const VISIT_TYPE_KEYS: Record<NonNullable<BusinessReview['visitType']>, string> = {
   dine_in: 'dineIn',
   takeaway: 'takeaway',
   delivery: 'delivery',
 }
 
-export function ReviewCard({ review, onMarkHelpful, onReply, showModActions = false, className }: ReviewCardProps) {
+export function ReviewCard({ review, onMarkHelpful, onReply, showModActions = false, onTogglePhotoHidden, className }: ReviewCardProps) {
   const t = useTranslations('reviewCard')
   const [expanded, setExpanded] = useState(false)
+  const [viewing, setViewing] = useState<number | null>(null)
+  const photos = photosOf(review, Boolean(onTogglePhotoHidden))
+  const viewable = photos.filter((p) => !p.hidden)
   const TRUNCATE_AT = 220
   const shouldTruncate = review.comment.length > TRUNCATE_AT
 
@@ -138,18 +215,44 @@ export function ReviewCard({ review, onMarkHelpful, onReply, showModActions = fa
       </div>
 
       {/* Photo thumbnails */}
-      {(review.images?.length ?? 0) > 0 && (
+      {photos.length > 0 && (
         <div className="flex gap-2 flex-wrap"role="list"aria-label={t('reviewPhotosAria')}>
-          {review.images!.map((src, i) => (
-            <div key={src} role="listitem">
-              <img
-                src={src}
-                alt={t('reviewPhotoAlt', { index: i + 1 })}
-                className="w-16 h-16 rounded-xl object-cover border border-[var(--border)]"
-              />
+          {photos.map((photo, i) => (
+            <div key={photo.id} role="listitem" className="relative">
+              <button
+                type="button"
+                onClick={() => !photo.hidden && setViewing(viewable.indexOf(photo))}
+                disabled={photo.hidden}
+                aria-label={t('openPhotoAria', { index: i + 1 })}
+                className="block rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent)] disabled:cursor-default"
+              >
+                <img
+                  src={photo.thumbnailUrl || photo.url}
+                  alt={t('reviewPhotoAlt', { index: i + 1 })}
+                  loading="lazy"
+                  className={cn('w-16 h-16 rounded-xl object-cover border border-[var(--border)]', photo.hidden && 'opacity-40 grayscale')}
+                />
+              </button>
+              {photo.hidden && (
+                <span className="absolute top-1 start-1 px-1.5 rounded bg-black/70 text-[10px] text-white">{t('photoHidden')}</span>
+              )}
+              {onTogglePhotoHidden && (
+                <button
+                  type="button"
+                  onClick={() => onTogglePhotoHidden(photo.id, !photo.hidden)}
+                  aria-label={photo.hidden ? t('showPhoto') : t('hidePhoto')}
+                  title={photo.hidden ? t('showPhoto') : t('hidePhoto')}
+                  className="absolute -bottom-2 -end-2 w-6 h-6 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--fg-muted)] flex items-center justify-center hover:text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                >
+                  {photo.hidden ? <Eye className="w-3.5 h-3.5" aria-hidden="true" /> : <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />}
+                </button>
+              )}
             </div>
           ))}
         </div>
+      )}
+      {viewing !== null && viewable.length > 0 && (
+        <PhotoViewer photos={viewable} start={viewing} onClose={() => setViewing(null)} />
       )}
 
       {/* Owner reply */}
@@ -190,10 +293,10 @@ export function ReviewCard({ review, onMarkHelpful, onReply, showModActions = fa
           </span>
         )}
 
-        {review.images && review.images.length > 0 && !onMarkHelpful && (
+        {viewable.length > 0 && !onMarkHelpful && (
           <span className="inline-flex items-center gap-1 text-xs text-[var(--fg-muted)]">
             <Camera className="w-3.5 h-3.5"aria-hidden="true"/>
-            {t('photosCount', { count: review.images.length })}
+            {t('photosCount', { count: viewable.length })}
           </span>
         )}
 

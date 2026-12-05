@@ -5956,7 +5956,15 @@
     "averageRatingOutOf5Aria": "میانگین امتیاز: {rating} از ۵",
     "ratingDistributionAria": "توزیع امتیازها",
     "reviewsCount": "{count} نظر",
-    "starPercentAria": "{star} ستاره: {percentage}٪"
+    "starPercentAria": "{star} ستاره: {percentage}٪",
+    "openPhotoAria": "باز کردن عکس {index}",
+    "photoHidden": "پنهان",
+    "hidePhoto": "پنهان کردن عکس",
+    "showPhoto": "نمایش عکس",
+    "closePhoto": "بستن",
+    "prevPhoto": "عکس قبلی",
+    "nextPhoto": "عکس بعدی",
+    "photoOf": "عکس {index} از {total}"
   },
   "vendorsPage": {
     "vendors": "فروشندگان",
@@ -6985,5 +6993,48 @@
       "instagram": "اینستاگرام",
       "other": "سایت دیگر"
     }
+  },
+  "reviewsSection": {
+    "heading": "نظرات مشتریان",
+    "reviewsCount": "{count} نظر",
+    "sort": "مرتب‌سازی:",
+    "filter": "فیلتر:",
+    "sortOptions": {
+      "newest": "جدیدترین",
+      "highest": "بیشترین امتیاز",
+      "lowest": "کمترین امتیاز",
+      "most_helpful": "مفیدترین"
+    },
+    "verifiedOnly": "فقط تأیید‌شده",
+    "withPhotos": "عکس‌دار",
+    "listAria": "{count} نظر",
+    "showMore": "نظرات بیشتر ({count} باقی‌مانده)",
+    "noMatch": "نظری با این فیلترها پیدا نشد.",
+    "noReviews": "هنوز نظری ثبت نشده. اولین نفر باشید.",
+    "writeReview": "نوشتن نظر",
+    "formTitle": "نظر شما",
+    "yourRating": "امتیاز شما",
+    "starLabel": "{count} ستاره",
+    "commentLabel": "تجربه‌تان چطور بود؟",
+    "commentPlaceholder": "غذا، برخورد کارکنان، فضا…",
+    "visitTypeLabel": "چطور سفارش دادید؟",
+    "visitTypeNone": "نمی‌گویم",
+    "addPhotos": "افزودن عکس",
+    "photosHint": "تا {max} عکس · JPG، PNG یا WebP · هر کدام تا ۵ مگابایت",
+    "removePhoto": "حذف عکس {index}",
+    "uploading": "در حال بارگذاری…",
+    "tooManyPhotos": "حداکثر {max} عکس می‌توانید اضافه کنید.",
+    "uploadFailed": "بارگذاری عکس انجام نشد. دوباره امتحان کنید.",
+    "fileTooLarge": "حجم این عکس بیشتر از ۵ مگابایت است.",
+    "unsupportedFileType": "عکس باید JPG، PNG یا WebP باشد.",
+    "invalidExtension": "عکس باید JPG، PNG یا WebP باشد.",
+    "ratingRequired": "امتیاز ستاره‌ای را انتخاب کنید.",
+    "submit": "ثبت نظر",
+    "submitting": "در حال ثبت…",
+    "cancel": "انصراف",
+    "thanks": "ممنون! نظر شما ثبت شد.",
+    "submitFailed": "ثبت نظر انجام نشد. دوباره امتحان کنید.",
+    "signInToReview": "برای نوشتن نظر وارد شوید",
+    "photoPreviewAlt": "عکس {index} برای افزودن"
   }
 }

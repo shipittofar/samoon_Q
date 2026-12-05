@@ -5966,7 +5966,15 @@
     "averageRatingOutOf5Aria": "Average rating: {rating} out of 5",
     "ratingDistributionAria": "Rating distribution",
     "reviewsCount": "{count} reviews",
-    "starPercentAria": "{star} star: {percentage}%"
+    "starPercentAria": "{star} star: {percentage}%",
+    "openPhotoAria": "Open photo {index}",
+    "photoHidden": "Hidden",
+    "hidePhoto": "Hide photo",
+    "showPhoto": "Show photo",
+    "closePhoto": "Close",
+    "prevPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "photoOf": "Photo {index} of {total}"
   },
   "vendorsPage": {
     "vendors": "Vendors",
@@ -6995,5 +7003,48 @@
       "instagram": "Instagram",
       "other": "Other site"
     }
+  },
+  "reviewsSection": {
+    "heading": "Customer reviews",
+    "reviewsCount": "{count} reviews",
+    "sort": "Sort:",
+    "filter": "Filter:",
+    "sortOptions": {
+      "newest": "Newest first",
+      "highest": "Highest rated",
+      "lowest": "Lowest rated",
+      "most_helpful": "Most helpful"
+    },
+    "verifiedOnly": "Verified only",
+    "withPhotos": "With photos",
+    "listAria": "{count} reviews",
+    "showMore": "Show more reviews ({count} remaining)",
+    "noMatch": "No reviews match the selected filters.",
+    "noReviews": "No reviews yet. Be the first to write one.",
+    "writeReview": "Write a review",
+    "formTitle": "Your review",
+    "yourRating": "Your rating",
+    "starLabel": "{count} stars",
+    "commentLabel": "What was it like?",
+    "commentPlaceholder": "Food, service, atmosphere…",
+    "visitTypeLabel": "How did you visit?",
+    "visitTypeNone": "Not saying",
+    "addPhotos": "Add photos",
+    "photosHint": "Up to {max} photos · JPG, PNG or WebP · 5 MB each",
+    "removePhoto": "Remove photo {index}",
+    "uploading": "Uploading…",
+    "tooManyPhotos": "You can add up to {max} photos.",
+    "uploadFailed": "A photo could not be uploaded. Please try again.",
+    "fileTooLarge": "This photo is larger than 5 MB.",
+    "unsupportedFileType": "Use a JPG, PNG or WebP photo.",
+    "invalidExtension": "Use a JPG, PNG or WebP photo.",
+    "ratingRequired": "Choose a star rating.",
+    "submit": "Post review",
+    "submitting": "Posting…",
+    "cancel": "Cancel",
+    "thanks": "Thanks! Your review is posted.",
+    "submitFailed": "Your review could not be posted. Please try again.",
+    "signInToReview": "Sign in to write a review",
+    "photoPreviewAlt": "Photo {index} to add"
   }
 }
