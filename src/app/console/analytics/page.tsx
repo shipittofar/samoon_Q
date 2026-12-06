@@ -24,6 +24,14 @@ import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import type { AnalyticsSummary } from '@/types/analytics'
+import { useMoney } from '@/hooks/use-money'
+import { isFeatureLocked } from '@/config/locked-features'
+
+/** Amounts in the business's own currency ("۲۰۰٬۰۰۰ تومان"), from the answer's `currency`. */
+function useAmount() {
+  const money = useMoney()
+  return (value: number, currency?: string) => money.formatIn(value, currency)
+}
 
 // ── Shared primitives ─────────────────────────────────────────────────────────
 
@@ -92,6 +100,7 @@ function DrillDownPanel({ children }: { children: React.ReactNode }) {
 function RevenueSection() {
   const t = useTranslations('console')
   const { data, isLoading } = useRevenueAnalytics()
+  const amount = useAmount()
   const [expanded, setExpanded] = useState<'revenue' | 'orders' | null>(null)
 
   if (isLoading) return <LoadingPlaceholder />
@@ -101,7 +110,7 @@ function RevenueSection() {
     <div className="space-y-3"aria-label={t('revenueAnalyticsAria')}>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <KpiCard
-          label={t('totalRevenue')} value={`$${data.totalRevenue.toLocaleString()}`}
+          label={t('totalRevenue')} value={amount(data.totalRevenue, data.currency)}
           changePct={data.revenueChangePct} expandable expanded={expanded === 'revenue'}
           onToggle={() => setExpanded(expanded === 'revenue' ? null : 'revenue')}
         />
@@ -110,7 +119,7 @@ function RevenueSection() {
           expandable expanded={expanded === 'orders'}
           onToggle={() => setExpanded(expanded === 'orders' ? null : 'orders')}
         />
-        <KpiCard label={t('avgOrderValue')} value={`$${data.averageOrderValue.toFixed(2)}`} />
+        <KpiCard label={t('avgOrderValue')} value={amount(data.averageOrderValue, data.currency)} />
       </div>
 
       {expanded === 'revenue' && (
@@ -129,7 +138,7 @@ function RevenueSection() {
                 <span className="text-[var(--fg)]">{item.name}</span>
                 <div className="flex items-center gap-4">
                   <span className="text-[var(--fg-muted)]">{t('ordersCount', { count: item.orderCount })}</span>
-                  <span className="font-medium text-[var(--fg)]">${item.revenue.toLocaleString()}</span>
+                  <span className="font-medium text-[var(--fg)]">{amount(item.revenue, data.currency)}</span>
                   <Delta pct={item.trendPct} />
                 </div>
               </li>
@@ -154,7 +163,7 @@ function ReservationsSection() {
   const statusBreakdown = [
     { label: t('statusUpcoming'),  count: data.upcomingReservations,  color: 'bg-[var(--info)]' },
     { label: t('statusCancelled'), count: data.cancelledReservations, color: 'bg-[var(--danger)]'  },
-    { label: t('statusCompleted'), count: data.totalReservations - data.upcomingReservations - data.cancelledReservations, color: 'bg-[var(--success)]' },
+    { label: t('statusCompleted'), count: data.completedReservations ?? data.totalReservations - data.upcomingReservations - data.cancelledReservations, color: 'bg-[var(--success)]' },
   ]
 
   return (
@@ -165,8 +174,8 @@ function ReservationsSection() {
           changePct={data.reservationsChangePct} expandable expanded={expanded}
           onToggle={() => setExpanded((v) => !v)}
         />
-        <KpiCard label={t('upcoming')} value={data.upcomingReservations.toLocaleString()} />
-        <KpiCard label={t('breadcrumbs.cancelled')} value={data.cancelledReservations.toLocaleString()} />
+        <KpiCard label={t('statusUpcoming')} value={data.upcomingReservations.toLocaleString()} />
+        <KpiCard label={t('statusCancelled')} value={data.cancelledReservations.toLocaleString()} />
         <KpiCard label={t('occupancyRate')} value={`${data.occupancyRate}%`} />
       </div>
 
@@ -355,6 +364,7 @@ function VendorsSection() {
 function MenuSection() {
   const t = useTranslations('console')
   const { data, isLoading } = useMenuAnalytics()
+  const amount = useAmount()
   const [tab, setTab] = useState<'top' | 'slow' | 'category'>('top')
 
   if (isLoading) return <LoadingPlaceholder />
@@ -368,7 +378,7 @@ function MenuSection() {
     <div className="space-y-4"aria-label={t('menuPerformanceAnalyticsAria')}>
       <div className="grid grid-cols-2 gap-3">
         <KpiCard label={t('totalItemsSold')} value={data.totalItemsSold.toLocaleString()} />
-        <KpiCard label={t('menuRevenue')} value={`$${data.totalMenuRevenue.toLocaleString()}`} />
+        <KpiCard label={t('menuRevenue')} value={amount(data.totalMenuRevenue, data.currency)} />
       </div>
 
       <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
@@ -399,7 +409,7 @@ function MenuSection() {
                   </div>
                   <div className="flex items-center gap-4">
                     <span className="text-[var(--fg-muted)]">{t('ordersCount', { count: item.orderCount })}</span>
-                    <span className="font-medium text-[var(--fg)]">${item.revenue.toLocaleString()}</span>
+                    <span className="font-medium text-[var(--fg)]">{amount(item.revenue, data.currency)}</span>
                     <Delta pct={item.trendPct} />
                   </div>
                 </li>
@@ -417,7 +427,7 @@ function MenuSection() {
                   </div>
                   <div className="flex items-center gap-4">
                     <span className="text-[var(--fg-muted)]">{t('ordersCount', { count: item.orderCount })}</span>
-                    <span className="font-medium text-[var(--fg)]">${item.revenue.toLocaleString()}</span>
+                    <span className="font-medium text-[var(--fg)]">{amount(item.revenue, data.currency)}</span>
                     <Delta pct={item.trendPct} />
                   </div>
                 </li>
@@ -442,7 +452,7 @@ function MenuSection() {
                     <td className="py-2 text-[var(--fg)]">{cat.category}</td>
                     <td className="py-2 text-end text-[var(--fg)]">{cat.itemCount}</td>
                     <td className="py-2 text-end text-[var(--fg)]">{cat.orderCount.toLocaleString()}</td>
-                    <td className="py-2 text-end font-medium text-[var(--fg)]">${cat.revenue.toLocaleString()}</td>
+                    <td className="py-2 text-end font-medium text-[var(--fg)]">{amount(cat.revenue, data.currency)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -472,8 +482,8 @@ const PERIOD_TAB_KEYS: Record<ComparisonPeriodLabel, string> = {
   quarter: 'periodTabQuarter', year: 'periodTabYear',
 }
 
-const COMPARISON_FIELDS: Array<{ key: keyof AnalyticsSummary; labelKey: string; format: (v: number) => string }> = [
-  { key: 'totalRevenue',      labelKey: 'revenueLabel',      format: (v) => `$${v.toLocaleString()}` },
+const COMPARISON_FIELDS: Array<{ key: keyof AnalyticsSummary; labelKey: string; format: (v: number) => string; money?: boolean }> = [
+  { key: 'totalRevenue',      labelKey: 'revenueLabel',      format: (v) => v.toLocaleString(), money: true },
   { key: 'totalOrders',       labelKey: 'customerTableHeaders.orders', format: (v) => v.toLocaleString() },
   { key: 'totalReservations', labelKey: 'breadcrumbs.reservations', format: (v) => v.toLocaleString() },
   { key: 'newCustomers',      labelKey: 'newCustomersLabel', format: (v) => v.toLocaleString() },
@@ -483,6 +493,8 @@ function ComparisonSection() {
   const t = useTranslations('console')
   const [period, setPeriod] = useState<ComparisonPeriodLabel>('week')
   const { current, previous, isLoading } = useAnalyticsComparison(period)
+  const amount = useAmount()
+  const currency = (current?.currency ?? previous?.currency) as string | undefined
 
   return (
     <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5"aria-label={t('periodComparisonAria')}>
@@ -511,7 +523,8 @@ function ComparisonSection() {
         <>
           <p className="text-xs text-[var(--fg-muted)] mb-3">{t(PERIOD_LABEL_KEYS[period])}</p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {COMPARISON_FIELDS.map(({ key, labelKey, format }) => {
+            {COMPARISON_FIELDS.map(({ key, labelKey, format: plain, money }) => {
+              const format = money ? (v: number) => amount(v, currency) : plain
               const curr = current ? (current[key] as number | undefined) ?? 0 : null
               const prev = previous ? (previous[key] as number | undefined) ?? 0 : null
               const delta = curr !== null && prev !== null && prev !== 0
@@ -547,6 +560,7 @@ function ComparisonSection() {
 export default function AdminAnalyticsPage() {
   const t = useTranslations('console')
   const { data: summary, isLoading: summaryLoading } = useAnalyticsSummary()
+  const amount = useAmount()
   // Phase 3.2 — this page previously read `activeBranch` (the unrelated,
   // unvalidated customer-storefront branch) for its branch-context
   // indicator and "view branch analytics" link. The admin
@@ -591,13 +605,13 @@ export default function AdminAnalyticsPage() {
       {summaryLoading ? (
         <LoadingPlaceholder />
       ) : summary && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-8">
-          <KpiCard label={t('revenueLabel')} value={`$${summary.totalRevenue.toLocaleString()}`} changePct={summary.revenueChangePct} />
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+          <KpiCard label={t('revenueLabel')} value={amount(summary.totalRevenue, summary.currency)} changePct={summary.revenueChangePct} />
           <KpiCard label={t('customerTableHeaders.orders')} value={summary.totalOrders.toLocaleString()} changePct={summary.ordersChangePct} />
           <KpiCard label={t('breadcrumbs.reservations')} value={summary.totalReservations.toLocaleString()} changePct={summary.reservationsChangePct} />
           <KpiCard label={t('newCustomersLabel')} value={summary.newCustomers.toLocaleString()} changePct={summary.customersChangePct} />
-          <KpiCard label={t('activeVendorsLabel')} value={summary.activeVendors.toString()} />
-          <KpiCard label={t('activePromotions')} value={summary.activePromotions.toString()} />
+          {!isFeatureLocked('vendors') && <KpiCard label={t('activeVendorsLabel')} value={summary.activeVendors.toString()} />}
+          {!isFeatureLocked('promotions') && <KpiCard label={t('activePromotions')} value={summary.activePromotions.toString()} />}
         </div>
       )}
 
@@ -613,14 +627,21 @@ export default function AdminAnalyticsPage() {
       <SectionHeader title={t('menuPerformance')} />
       <MenuSection />
 
-      <SectionHeader title={t('loyaltyLabel')} />
-      <LoyaltySection />
+      {/* Parked features (src/config/locked-features.ts) stay off the page. */}
+      {!isFeatureLocked('loyalty') && (<>
+        <SectionHeader title={t('loyaltyLabel')} />
+        <LoyaltySection />
+      </>)}
 
-      <SectionHeader title={t('promotionsLabel')} />
-      <PromotionsSection />
+      {!isFeatureLocked('promotions') && (<>
+        <SectionHeader title={t('promotionsLabel')} />
+        <PromotionsSection />
+      </>)}
 
-      <SectionHeader title={t('vendorsLabel')} />
-      <VendorsSection />
+      {!isFeatureLocked('vendors') && (<>
+        <SectionHeader title={t('vendorsLabel')} />
+        <VendorsSection />
+      </>)}
     </main>
     </PermissionGuard>
     </ErrorBoundary>

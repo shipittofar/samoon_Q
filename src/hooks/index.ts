@@ -3989,18 +3989,12 @@ export function useBranchReservations(branchId: string) {
 
 /** Fetches branch-scoped analytics (revenue, orders, reservations). */
 export function useBranchAnalytics(branchId: string) {
+  const tenantId = useConsoleTenantId()
   return useQuery({
-    enabled: !!branchId,
+    queryKey: ['branch-analytics', tenantId, branchId],
+    enabled: !!branchId && !!tenantId,
     staleTime: 30_000,
-    queryKey: ['branch-analytics', branchId],
-    queryFn: async () => {
-      const [revenue, orders, reservations] = await Promise.all([
-        branchAnalyticsService.getBranchRevenueAnalytics(branchId),
-        branchAnalyticsService.getBranchOrderAnalytics(branchId),
-        branchAnalyticsService.getBranchReservationAnalytics(branchId),
-      ])
-      return { revenue, orders, reservations }
-    },
+    queryFn: () => branchAnalyticsService.getBranchAnalytics(tenantId!, branchId),
   })
 }
 
@@ -4550,10 +4544,12 @@ interface ComparisonResult<T> {
 
 export function useAnalyticsComparison(period: ComparisonPeriod = 'week'): ComparisonResult<AnalyticsSummaryPair> {
   const tenantId = useConsoleTenantId() ?? ''
-  const now = new Date()
+  // Rounded to the minute: a new timestamp on every render would make a new
+  // query key each time, and the comparison would never stop loading.
+  const now = Math.floor(Date.now() / 60_000) * 60_000
   const periodDays = period === 'day' ? 1 : period === 'month' ? 30 : period === 'quarter' ? 90 : period === 'year' ? 365 : 7
-  const currentStart = new Date(now.getTime() - periodDays * 86_400_000).toISOString()
-  const previousStart = new Date(now.getTime() - periodDays * 2 * 86_400_000).toISOString()
+  const currentStart = new Date(now - periodDays * 86_400_000).toISOString()
+  const previousStart = new Date(now - periodDays * 2 * 86_400_000).toISOString()
   const previousEnd = currentStart
 
   const currentQ = useQuery({

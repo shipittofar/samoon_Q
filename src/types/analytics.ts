@@ -6,6 +6,8 @@ export interface TimeSeries {
 }
 
 export interface AnalyticsSummary {
+  /** Currency code of the amounts (the branches' menu currency, e.g. IRT). */
+  currency?: string
   periodDays: number
   totalRevenue: number
   revenueChangePct: number
@@ -21,6 +23,7 @@ export interface AnalyticsSummary {
 }
 
 export interface RevenueAnalytics {
+  currency?: string
   totalRevenue: number
   revenueChangePct: number
   averageOrderValue: number
@@ -39,6 +42,8 @@ export interface ReservationAnalytics {
   reservationsChangePct: number
   upcomingReservations: number
   cancelledReservations: number
+  /** Completed or seated in the period. */
+  completedReservations?: number
   tablesTotal: number
   tablesOccupied: number
   occupancyRate: number
@@ -117,6 +122,7 @@ export interface MenuCategoryPerformance {
 }
 
 export interface MenuAnalytics {
+  currency?: string
   topSellers: MenuItemPerformance[]
   slowMovers: MenuItemPerformance[]
   categoryPerformance: MenuCategoryPerformance[]

@@ -1433,6 +1433,8 @@
     "breadcrumbAria": "Breadcrumb",
     "adminConsoleAria": "Admin console",
     "breadcrumbs": {
+      "platform": "Platform",
+      "footer": "Site footer",
       "admin": "Admin",
       "orders": "Orders",
       "reservations": "Reservations",
@@ -6377,7 +6379,8 @@
       "settlement": "Settlement",
       "platformPanel": "Platform panel",
       "platformSettings": "Platform settings",
-      "registerBusiness": "Register a business"
+      "registerBusiness": "Register a business",
+      "footer": "Site footer"
     },
     "mode": {
       "badge": "Superuser mode",
@@ -7273,5 +7276,148 @@
       }
     },
     "date": "5 December 2026"
+  },
+  "siteFooter": {
+    "liveAria": "Right now on Samoon",
+    "liveLabel": "Live",
+    "ordersToday": "{count} orders today",
+    "activeBusinesses": "{count} active businesses",
+    "copyright": "© {year} Samoon. All rights reserved.",
+    "receiptAria": "Site links",
+    "receiptNo": "Receipt",
+    "contactTitle": "Contact us",
+    "followUs": "Follow us",
+    "barcodeAria": "Discover restaurants and cafés",
+    "backToTop": "Back to top",
+    "socials": {
+      "instagram": "Instagram",
+      "telegram": "Telegram",
+      "bale": "Bale",
+      "eitaa": "Eitaa",
+      "rubika": "Rubika",
+      "whatsapp": "WhatsApp",
+      "x": "X",
+      "linkedin": "LinkedIn",
+      "youtube": "YouTube",
+      "aparat": "Aparat"
+    }
+  },
+  "footerEditor": {
+    "title": "Site footer",
+    "subtitle": "The receipt footer: links, a message for each hour of the day, occasions and small details. Changes show for everyone once saved.",
+    "save": "Save",
+    "reset": "Back to default",
+    "saved": "Footer saved.",
+    "resetDone": "Footer is back to the default.",
+    "failed": "Could not save.",
+    "loadFailed": "Could not load the footer.",
+    "confirmReset": "Delete the saved footer and show the default one? This cannot be undone.",
+    "builtIn": "The default footer is showing now. Your first save replaces it.",
+    "editingLanguage": "Text language:",
+    "link": "Link",
+    "shown": "Shown",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove",
+    "langs": {
+      "fa": "فارسی",
+      "en": "English",
+      "ar": "العربية"
+    },
+    "tabs": {
+      "receipt": "Receipt & links",
+      "timeOfDay": "Time of day",
+      "occasions": "Occasions",
+      "details": "Details",
+      "contact": "Contact & socials"
+    },
+    "icons": {
+      "sunrise": "Morning",
+      "sun": "Midday",
+      "coffee": "Afternoon",
+      "sunset": "Evening",
+      "moon": "Late night"
+    },
+    "themes": {
+      "yalda": "Yalda",
+      "nowruz": "Nowruz",
+      "ramadan": "Ramadan",
+      "custom": "Custom"
+    },
+    "receipt": {
+      "intro": "Footer links are printed on an order receipt: each section is a group, each link a line item.",
+      "title": "Receipt title",
+      "subtitle": "Subtitle",
+      "sectionTitle": "Section {n}",
+      "lineLabel": "Item name",
+      "note": "Value beside the line",
+      "addLine": "Add item",
+      "addSection": "Add section",
+      "totalLabel": "Total label",
+      "totalValue": "Total value",
+      "thanks": "Thank-you line",
+      "barcodeHref": "Barcode link",
+      "barcodeHint": "The barcode at the bottom goes to this page."
+    },
+    "timeOfDay": {
+      "intro": "Each time range shows a message and a button. A range may cross midnight (e.g. 23:00 to 05:00).",
+      "enabled": "Show the time-of-day message",
+      "timeZone": "Time zone",
+      "timeZoneHint": "e.g. Asia/Tehran",
+      "from": "From",
+      "to": "To",
+      "icon": "Mood",
+      "title": "Message",
+      "subtitle": "Description",
+      "ctaLabel": "Button text",
+      "ctaHref": "Button link",
+      "add": "Add range"
+    },
+    "occasions": {
+      "intro": "On an occasion’s days the footer takes its colour and message. Dates are Gregorian, both days included; the first active occasion of the day is shown.",
+      "enabled": "Show occasions",
+      "theme": "Mood",
+      "from": "From",
+      "to": "To",
+      "emoji": "Emoji",
+      "accent": "Colour",
+      "themeColour": "Theme colour",
+      "name": "Occasion name",
+      "message": "Message",
+      "add": "Add occasion"
+    },
+    "details": {
+      "intro": "Small touches that make the footer memorable.",
+      "steamingCup": "Steaming cup beside the signature",
+      "trayBackToTop": "Waiter’s tray back-to-top button",
+      "liveStats": "Live numbers (orders today, active businesses)",
+      "liveStatsMinimum": "Smallest number to show",
+      "liveStatsHint": "Numbers below this are hidden so the stats never look empty.",
+      "signature": "Signature"
+    },
+    "contact": {
+      "email": "Support email",
+      "phone": "Support phone",
+      "address": "Address",
+      "socials": "Social networks",
+      "socialsHint": "https links only; a network without a link is not shown.",
+      "addSocial": "Add network",
+      "trust": "Trust badges",
+      "trustHint": "Such as Enamad or Samandehi; image and link must be https.",
+      "trustName": "Badge name",
+      "trustImage": "Image URL",
+      "addTrust": "Add badge"
+    },
+    "preview": {
+      "title": "Preview",
+      "live": "What visitors see.",
+      "unsaved": "Unsaved changes; nobody sees them until you save.",
+      "date": "Date",
+      "time": "Time",
+      "device": "Screen size",
+      "desktop": "Desktop",
+      "phone": "Phone",
+      "jump": "Jump to an hour or occasion"
+    }
   }
 }

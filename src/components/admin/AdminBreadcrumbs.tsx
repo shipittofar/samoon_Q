@@ -45,6 +45,8 @@ const SEGMENT_KEYS: Record<string, string> = {
   'mobile-cafe':'mobileCafe',
   bar:          'bar',
   cafe:         'cafe',
+  platform:     'platform',
+  footer:       'footer',
 }
 
 function isId(segment: string): boolean {

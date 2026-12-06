@@ -3,6 +3,7 @@
 import { use } from 'react'
 import { useTranslations } from 'next-intl'
 import { useAdminBranch, useBranchAnalytics, useBranchAccess } from '@/hooks'
+import { useMoney } from '@/hooks/use-money'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
@@ -17,7 +18,11 @@ function MetricCard({ label, value }: { label: string; value: string | number })
   )
 }
 
+/** Statuses of an order that reached the customer. */
+const FINISHED = ['served', 'delivered', 'completed', 'picked_up']
+
 function BranchAnalyticsContent({ id }: { id: string }) {
+  const money = useMoney()
   const t = useTranslations('console')
   const { data: branch, isLoading: branchLoading } = useAdminBranch(id)
   const { data: analytics, isLoading: analyticsLoading } = useBranchAnalytics(id)
@@ -46,9 +51,9 @@ function BranchAnalyticsContent({ id }: { id: string }) {
           <section className="rounded-lg border p-4">
             <h2 className="mb-3 font-semibold">{t('revenuePeriodLabel', { period: analytics.revenue.period })}</h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <MetricCard label={t('totalRevenue')} value={`$${analytics.revenue.totalRevenue.toFixed(2)}`} />
+              <MetricCard label={t('totalRevenue')} value={money.formatIn(analytics.revenue.totalRevenue, analytics.currency)} />
               <MetricCard label={t('totalOrders')} value={analytics.revenue.totalOrders} />
-              <MetricCard label={t('avgOrderValue')} value={`$${analytics.revenue.averageOrderValue.toFixed(2)}`} />
+              <MetricCard label={t('avgOrderValue')} value={money.formatIn(analytics.revenue.averageOrderValue, analytics.currency)} />
               <MetricCard label={t('revenueChangeLabel')} value={`${analytics.revenue.revenueChangePct > 0 ? '+' : ''}${analytics.revenue.revenueChangePct}%`} />
             </div>
           </section>
@@ -58,11 +63,11 @@ function BranchAnalyticsContent({ id }: { id: string }) {
             <h2 className="mb-3 font-semibold">{t('breadcrumbs.orders')} ({analytics.orders.period})</h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               <MetricCard label={t('totalOrders')} value={analytics.orders.totalOrders} />
-              <MetricCard label={t('deliveredLabel')} value={analytics.orders.ordersByStatus.delivered ?? 0} />
+              <MetricCard label={t('statusCompleted')} value={FINISHED.reduce((n, s) => n + (analytics.orders.ordersByStatus[s] ?? 0), 0)} />
               <MetricCard label={t('statusCancelled')} value={analytics.orders.ordersByStatus.cancelled ?? 0} />
               <MetricCard label={t('statusPending')} value={analytics.orders.ordersByStatus.pending ?? 0} />
               <MetricCard label={t('preparingLabel')} value={analytics.orders.ordersByStatus.preparing ?? 0} />
-              <MetricCard label={t('avgOrderValue')} value={`$${analytics.orders.averageOrderValue.toFixed(2)}`} />
+              <MetricCard label={t('avgOrderValue')} value={money.formatIn(analytics.orders.averageOrderValue, analytics.currency)} />
             </div>
           </section>
 

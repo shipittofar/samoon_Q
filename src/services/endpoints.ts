@@ -252,6 +252,9 @@ export const ENDPOINTS = {
     MEDIA_UPLOAD: '/platform/homepage/hero/media/',
   },
 
+  // Site footer (public read; platform superusers save / reset)
+  SITE_FOOTER: '/platform/footer/',
+
   // Business Reviews (tenant/branch level — P8.8.5)
   BUSINESS_REVIEWS: {
     LIST: (tenantId: string) => `/tenants/${tenantId}/reviews/`,
@@ -322,6 +325,7 @@ export const ENDPOINTS = {
     PROMOTIONS: '/admin/analytics/promotions/',
     VENDORS: '/admin/analytics/vendors/',
     MENU: '/admin/analytics/menu/',
+    BRANCH: (branchId: string) => `/admin/analytics/branches/${branchId}/`,
   },
   // RBAC — verified backend contract (paths relative to API base `/api`)
   RBAC: {

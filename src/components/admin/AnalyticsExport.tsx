@@ -5,8 +5,12 @@ import { Download, Loader2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useExportAnalytics } from '@/hooks'
 import type { ExportDomain, ExportFormat } from '@/hooks'
+import { isFeatureLocked, type LockedFeature } from '@/config/locked-features'
 
-const DOMAINS: ExportDomain[] = ['summary', 'revenue', 'reservations', 'loyalty', 'promotions', 'vendors', 'menu']
+// Parked features (src/config/locked-features.ts) have nothing to export yet.
+const PARKED: Partial<Record<ExportDomain, LockedFeature>> = { loyalty: 'loyalty', promotions: 'promotions', vendors: 'vendors' }
+const DOMAINS: ExportDomain[] = (['summary', 'revenue', 'reservations', 'loyalty', 'promotions', 'vendors', 'menu'] as ExportDomain[])
+  .filter((d) => !PARKED[d] || !isFeatureLocked(PARKED[d]!))
 
 interface AnalyticsExportProps {
   className?: string

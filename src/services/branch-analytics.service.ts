@@ -1,8 +1,17 @@
+import api from './axios.instance'
+import { ENDPOINTS } from './endpoints'
 import type {
   BranchRevenueAnalytics,
   BranchOrderAnalytics,
   BranchReservationAnalytics,
 } from '@/types/analytics'
+
+export interface BranchAnalytics {
+  currency?: string
+  revenue: BranchRevenueAnalytics
+  orders: BranchOrderAnalytics
+  reservations: BranchReservationAnalytics
+}
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true'
 
@@ -22,6 +31,20 @@ function mockData(branchId: string) {
 }
 
 export const branchAnalyticsService = {
+  /** One branch, last 30 days: GET /admin/analytics/branches/<id>/ (mock data in mock mode). */
+  async getBranchAnalytics(tenantId: string, branchId: string): Promise<BranchAnalytics> {
+    if (USE_MOCK) {
+      const [revenue, orders, reservations] = await Promise.all([
+        this.getBranchRevenueAnalytics(branchId),
+        this.getBranchOrderAnalytics(branchId),
+        this.getBranchReservationAnalytics(branchId),
+      ])
+      return { revenue, orders, reservations }
+    }
+    const { data } = await api.get<BranchAnalytics>(ENDPOINTS.ANALYTICS.BRANCH(branchId), { params: { tenantId } })
+    return data
+  },
+
   async getBranchRevenueAnalytics(branchId: string): Promise<BranchRevenueAnalytics> {
     if (!USE_MOCK) throw new Error('Network mode not available — set NEXT_PUBLIC_USE_MOCK=true')
     await delay(50)
