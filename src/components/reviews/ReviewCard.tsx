@@ -73,9 +73,11 @@ function PhotoViewer({ photos, start, onClose }: { photos: ReviewPhoto[]; start:
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') onClose()
-      // Arrows follow the screen, whatever the reading direction.
-      if (e.key === 'ArrowRight') step(1)
-      if (e.key === 'ArrowLeft') step(-1)
+      // Arrows follow the on-screen buttons: "next" sits at the end side,
+      // which is the left in RTL (fa/ar).
+      const rtl = document.documentElement.dir === 'rtl'
+      if (e.key === 'ArrowRight') step(rtl ? -1 : 1)
+      if (e.key === 'ArrowLeft') step(rtl ? 1 : -1)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -111,17 +113,17 @@ function PhotoViewer({ photos, start, onClose }: { photos: ReviewPhoto[]; start:
             type="button"
             onClick={(e) => { e.stopPropagation(); step(-1) }}
             aria-label={t('prevPhoto')}
-            className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/15 text-white flex items-center justify-center hover:bg-white/25 focus:outline-none focus:ring-2 focus:ring-white"
+            className="absolute start-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/15 text-white flex items-center justify-center hover:bg-white/25 focus:outline-none focus:ring-2 focus:ring-white"
           >
-            <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+            <ChevronLeft className="w-5 h-5 rtl:rotate-180" aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); step(1) }}
             aria-label={t('nextPhoto')}
-            className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/15 text-white flex items-center justify-center hover:bg-white/25 focus:outline-none focus:ring-2 focus:ring-white"
+            className="absolute end-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/15 text-white flex items-center justify-center hover:bg-white/25 focus:outline-none focus:ring-2 focus:ring-white"
           >
-            <ChevronRight className="w-5 h-5" aria-hidden="true" />
+            <ChevronRight className="w-5 h-5 rtl:rotate-180" aria-hidden="true" />
           </button>
           <span className="absolute bottom-4 inset-x-0 text-center text-sm text-white/80">
             {t('photoOf', { index: index + 1, total: photos.length })}
