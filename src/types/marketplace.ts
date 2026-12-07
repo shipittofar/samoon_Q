@@ -11,6 +11,7 @@
 import type { Branch, BranchCheckout, BranchBusinessHours, BranchServiceArea } from '@/types/branch'
 import { resolveBranchHoursStatus } from '@/lib/branch-hours'
 import { normalizeSearchText } from '@/lib/search-normalize'
+import { anyBranchTakesReservations } from '@/lib/reservation-rule'
 
 /** Public-facing branch summary shown on the tenant homepage. */
 export interface PublicBranchInfo {
@@ -433,6 +434,8 @@ export function matchesFilters(
       if (svc === 'loyalty.enabled') {
         return Object.entries(featureFlags).some(([k, v]) => k.includes('loyalty') && v === true)
       }
+      // A branch's own reservation switch, not the tenant feature flag.
+      if (svc === 'reservations.enabled') return anyBranchTakesReservations(meta.branches)
       return featureFlags[svc] === true
     })
     if (!hasAll) return false

@@ -203,10 +203,12 @@ describe('buildCustomerJourney — nav priority', () => {
 
 describe('buildCustomerJourney integrates with buildPublicCTAs', () => {
   it('restaurant with reservation enabled: reservation is primary', () => {
+    // The branch's own reservation switch decides, not the tenant flag.
     const ctas = buildPublicCTAs({
       tenantSlug: 'acme',
       branchSlug: 'downtown',
-      featureFlags: { 'menu.enabled': true, 'reservations.enabled': true },
+      featureFlags: { 'menu.enabled': true },
+      branch: { reservationsEnabled: true },
     })
     const j = buildCustomerJourney({ businessTypes: ['restaurant'], ctas })
     expect(j.primaryCTA?.href).toContain('/reservation')

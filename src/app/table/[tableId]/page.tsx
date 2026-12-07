@@ -14,7 +14,8 @@ import { Button } from '@/components/ui/Button'
 import { AuthModal } from '@/components/auth/AuthModal'
 import { useTableInfo, useQRExperience } from '@/hooks'
 import { useCheckoutAuthGate } from '@/hooks/use-checkout-auth-gate'
-import { useDineInStore, useTenantStore } from '@/stores'
+import { useBranchStore, useDineInStore, useTenantStore } from '@/stores'
+import { branchTakesReservations } from '@/lib/reservation-rule'
 import type { QRExperience } from '@/types/qr-experience'
 import { isLockedRoute } from '@/config/locked-features'
 
@@ -68,7 +69,12 @@ export default function TablePage({ params }: { params: Promise<{ tableId: strin
 
   const tenant = useTenantStore((s) => s.tenant)
   const primaryBusinessType = tenant?.businessTypes?.[0]
-  const { data: experience } = useQRExperience(primaryBusinessType)
+  const { data: businessTypeExperience } = useQRExperience(primaryBusinessType)
+  // Reservations: the branch's own switch, not the business-type experience map.
+  const branchTakesBookings = useBranchStore((s) => branchTakesReservations(s.activeBranch))
+  const experience = businessTypeExperience
+    ? { ...businessTypeExperience, showReservations: branchTakesBookings }
+    : undefined
   const {
     authModalOpen,
     requestCheckout,

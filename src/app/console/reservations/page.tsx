@@ -21,6 +21,7 @@ import { ReservationActions } from '@/components/admin/ReservationActions'
 import { PreviewButton } from '@/components/admin/PreviewButton'
 import { QrManagementPanel } from '@/components/qr/QrManagementPanel'
 import { APP_URL } from '@/constants'
+import { anyBranchTakesReservations, branchTakesReservations } from '@/lib/reservation-rule'
 
 
 const STATUS_BADGE: Record<string, 'success' | 'warning' | 'danger' | 'secondary'> = {
@@ -97,6 +98,17 @@ export default function AdminReservationsPage() {
   const getBranchName = (branchId: string) =>
     adminBranches.find((b) => b.id === branchId)?.name ?? '—'
 
+  // Bookings follow each branch's own switch: say when customers can't book.
+  const filteredBranch = branchFilter !== 'all' ? adminBranches.find((b) => b.id === branchFilter) : undefined
+  const reservationsOff: { text: string; href: string } | null =
+    adminBranches.length === 0
+      ? null
+      : !anyBranchTakesReservations(adminBranches)
+        ? { text: t('reservationsOffAll'), href: '/console/branches' }
+        : filteredBranch && !branchTakesReservations(filteredBranch)
+          ? { text: t('reservationsOffBranch', { branch: filteredBranch.name }), href: `/console/branches/${filteredBranch.id}` }
+          : null
+
   return (
 
     <PermissionGuard permission="reservations.view"fallback={<AccessDenied />}>
@@ -111,6 +123,21 @@ export default function AdminReservationsPage() {
               <h1 className="font-[var(--font-display)] text-3xl font-bold text-[var(--fg)]">{t('breadcrumbs.reservations')}</h1>
               <p className="text-[var(--fg-muted)] mt-1">{t('reservationsPageSubtitle')}</p>
             </div>
+            {reservationsOff && (
+              <div
+                role="status"
+                data-testid="reservations-off-notice"
+                className="basis-full order-last flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--warning-border)] bg-[var(--warning-subtle)] px-4 py-3 text-sm text-[var(--warning-text)]"
+              >
+                <span className="flex items-start gap-2">
+                  <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" aria-hidden="true" />
+                  {reservationsOff.text}
+                </span>
+                <Link href={reservationsOff.href}>
+                  <Button variant="secondary" size="sm">{t('reservationsOffAction')}</Button>
+                </Link>
+              </div>
+            )}
             <Link href="/console/reservations/settings"><Button variant="secondary" size="sm">{t('reservationRules.open')}</Button></Link>
             <PreviewButton href="/reservation"label={t('previewReservationPage')} size="sm"/>
             {/* Date navigator */}

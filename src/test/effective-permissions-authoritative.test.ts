@@ -13,6 +13,14 @@ import {
   useAdminModuleNav,
 } from '@/hooks'
 import { normalizeTenantPermissions } from '@/services/permission.service'
+import { createElement, type ReactNode } from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+
+// useAdminModuleNav reads the branch list (react-query) for the Reservations item.
+function queryWrapper({ children }: { children: ReactNode }) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return createElement(QueryClientProvider, { client }, children)
+}
 import {
   normalizeGetMeResponse,
   pickTenantRoleGrants,
@@ -207,7 +215,7 @@ describe('usePermission / nav — owner without permission is denied', () => {
         TENANT_A,
       )
     })
-    const { result } = renderHook(() => useAdminModuleNav())
+    const { result } = renderHook(() => useAdminModuleNav(), { wrapper: queryWrapper })
     expect(result.current.some((i) => i.href === '/console/analytics')).toBe(false)
     expect(result.current.some((i) => i.href === '/console/menu')).toBe(true)
   })
@@ -232,7 +240,7 @@ describe('usePermission / nav — owner without permission is denied', () => {
       useRbacStore.getState().setCurrentTenantSession(TENANT_A, ['owner'], [], { scope: 'all' })
       usePermissionStore.setState({ loading: true, tenantId: null, permissions: [] })
     })
-    const { result } = renderHook(() => useAdminModuleNav())
+    const { result } = renderHook(() => useAdminModuleNav(), { wrapper: queryWrapper })
     expect(result.current).toEqual([])
   })
 
@@ -312,7 +320,7 @@ describe('tenant switch replaces effective permissions', () => {
     expect(renderHook(() => usePermission('analytics.view')).result.current).toBe(false)
     expect(renderHook(() => usePermission('menu.view')).result.current).toBe(true)
     expect(
-      renderHook(() => useAdminModuleNav()).result.current.some((i) => i.href === '/console/analytics'),
+      renderHook(() => useAdminModuleNav(), { wrapper: queryWrapper }).result.current.some((i) => i.href === '/console/analytics'),
     ).toBe(false)
   })
 

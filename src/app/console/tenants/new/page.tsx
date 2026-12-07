@@ -17,6 +17,10 @@ import { BrandingDefaultsStep } from '@/components/admin/tenant-provisioning/Bra
 import { getProvisionedTenantDisplay, getCreateFirstBranchHref, tenantStatusLabelKey } from '@/lib/provision-result-display'
 import { scrollWizardToTop } from '@/lib/wizard-scroll'
 
+// Reservations are each branch's own switch (lib/reservation-rule); the
+// tenant flag is not offered here because it no longer decides anything.
+const RESERVATIONS_FLAG = 'reservations.enabled'
+
 const BUSINESS_TYPES: ProvisionableBusinessType[] = [
   'restaurant', 'cafe', 'bar', 'food_court', 'food_truck', 'mobile_cafe',
   'beauty_salon', 'clinic',
@@ -483,12 +487,13 @@ function NewTenantWizard() {
       {/* Step 2 — Capabilities */}
       {currentStep === 'capabilities' && (
         <section aria-label={t('stepNumberColonLabel', { number: 2, label: t('capabilitiesAria') })}>
-          <p className="text-sm text-[var(--fg-muted)] mb-4">
+          <p className="text-sm text-[var(--fg-muted)] mb-1">
             {t('requiredMenuOnlyHint')}
           </p>
+          <p className="text-sm text-[var(--fg-muted)] mb-4">{t('reservationsPerBranchHint')}</p>
           <div className="mb-4">
             <p className="text-xs font-semibold text-[var(--fg-muted)] uppercase tracking-wide mb-2">{t('requiredLabel')}</p>
-            {preset.required.map((flag) => (
+            {preset.required.filter((flag) => flag !== RESERVATIONS_FLAG).map((flag) => (
               <div key={flag} className="flex items-center gap-2 py-1 opacity-60">
                 <input type="checkbox"checked readOnly aria-required="true"aria-label={flag} />
                 <span className="text-sm">{flag === 'menu.enabled' ? t('menuCapabilityLabel') : flag}</span>
@@ -498,7 +503,7 @@ function NewTenantWizard() {
           </div>
           <div>
             <p className="text-xs font-semibold text-[var(--fg-muted)] uppercase tracking-wide mb-2">{t('optionalLabel')}</p>
-            {Object.entries(preset.optional).map(([flag, defaultVal]) => {
+            {Object.entries(preset.optional).filter(([flag]) => flag !== RESERVATIONS_FLAG).map(([flag, defaultVal]) => {
               const value = capabilityOverrides[flag] ?? defaultVal
               return (
                 <div key={flag} className="flex items-center gap-2 py-1">

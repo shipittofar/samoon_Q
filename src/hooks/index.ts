@@ -151,6 +151,10 @@ import { mergeBranchCheckout } from '@/lib/branch-checkout'
 import { adaptDiscoverResponse } from '@/lib/discover-adapter'
 import { discoverService } from '@/services/discover.service'
 import type { DiscoverItem } from '@/lib/discover-adapter'
+import { buildReservationPlaces, type ReservationPlace } from '@/lib/reservations'
+import { anyBranchTakesReservations, branchTakesReservations } from '@/lib/reservation-rule'
+import { withReservationNavItem } from '@/lib/reservation-nav'
+import { applyReservationNav } from '@/lib/console-reservation-nav'
 import { invalidateRbacStaffQueries, invalidatePermissionCatalog, invalidateRbacWave4Mutations, invalidateRbacAssignmentMutations, invalidatePermissionOverrides, invalidateEffectivePermissions, invalidatePermissionAudit, invalidateRolePermissions } from '@/lib/rbac-query-invalidation'
 import { upsertOverrideInList } from '@/lib/permission-override-lifecycle'
 import { fetchTenantRoles, listAssignments, createAssignment, updateAssignment, revokeAssignment } from '@/api/rbac'
@@ -283,7 +287,10 @@ export function usePermissions(): readonly P7Permission[] {
 const PERMISSION_FEATURE_FLAG_MAP: Record<string, string> = {
   orders: 'ordering.enabled',
   menu: 'menu.enabled',
-  reservations: 'reservations.enabled',
+  // No `reservations`: whether a business takes reservations is each branch's
+  // own switch (lib/reservation-rule), not the tenant flag seeded from the
+  // business type. Reservation permissions come from the role alone, as on
+  // the backend.
   loyalty: 'loyalty.enabled',
   promotions: 'promotions.enabled',
   vendors: 'food_court.vendor_management.enabled',
@@ -412,7 +419,14 @@ export function useModuleNav(): NavItem[] {
   const { canExecute } = useSystemReady()
   const tenant = useTenantStore((s) => s.tenant)
   const featureFlags = useTenantStore((s) => s.featureFlags)
-  const allNav = getHeaderNav(tenant?.businessTypes ?? [])
+  const activeBranch = useBranchStore((s) => s.activeBranch)
+  const { data: publicBranches } = usePublicBranches(tenant?.id ?? '')
+  // Reservations: the active branch's own switch, or (no branch chosen) any
+  // public branch of the business — never the business type or tenant flag.
+  const takesReservations = activeBranch
+    ? branchTakesReservations(activeBranch)
+    : anyBranchTakesReservations((publicBranches ?? []).filter((b) => b.marketplaceVisible !== false))
+  const allNav = withReservationNavItem(getHeaderNav(tenant?.businessTypes ?? []), takesReservations)
   if (!canExecute) return allNav
   return allNav.filter(
     (item) => !isLockedRoute(item.href) && (!item.featureFlagKey || featureFlags[item.featureFlagKey] !== false),
@@ -556,7 +570,15 @@ export function useAdminModuleNav(): NavItem[] {
   const storeTenantId = usePermissionStore((s) => s.tenantId)
   const alignedTenant = tenantId && tenant?.id === tenantId ? tenant : null
   const permissions = usePermissions()
-  const allAdminNav = getAdminNavForBusinessTypes(alignedTenant?.businessTypes ?? [])
+  // Reservations: shown when any branch has its own switch on, whatever the
+  // business type. While the branch list loads it stays hidden; if the list
+  // fails, it stays reachable (the permission check still applies).
+  const { data: adminBranches, isError: adminBranchesError } = useAdminBranches(tenantId ?? '')
+  const takesReservations = adminBranches ? anyBranchTakesReservations(adminBranches) : adminBranchesError
+  const allAdminNav = applyReservationNav(
+    getAdminNavForBusinessTypes(alignedTenant?.businessTypes ?? []),
+    takesReservations,
+  )
 
   // Deny-by-default while bootstrap or API permissions are unsettled.
   if (!canExecute) return []
@@ -3363,6 +3385,19 @@ export function usePublicTenants() {
     staleTime: STALE_TIME,
     select: (tenants) =>
       tenants.filter((t) => t.slug !== 'default' && t.is_active === true),
+  })
+}
+
+/**
+ * Branches that take reservations (their own switch on), for the reservation
+ * page's picker: search by name or sort by distance.
+ */
+export function useReservationPlaces(enabled = true) {
+  return useQuery<ReservationPlace[]>({
+    queryKey: ['public-discover', 'reservations'],
+    queryFn: async () => buildReservationPlaces(adaptDiscoverResponse(await discoverService.getReservationDiscover())),
+    staleTime: STALE_TIME,
+    enabled,
   })
 }
 

@@ -119,4 +119,38 @@ export const discoverService = {
     )
     return { count: data.count, results: data.results }
   },
+
+  /**
+   * Businesses that take reservations, each with only its bookable branches
+   * (Branch.reservations_enabled; backend `?reservations=true`). Reads every
+   * page — the reservation picker searches and sorts the whole list.
+   */
+  async getReservationDiscover(): Promise<DiscoverResponse> {
+    const onlyBookable = (tenant: DiscoverTenant): DiscoverTenant | null => {
+      const branches = (tenant.branches ?? []).filter((b) => b.reservationsEnabled === true)
+      return branches.length > 0 ? { ...tenant, branches } : null
+    }
+    if (USE_MOCK) {
+      const all = await discoverService.getDiscover()
+      const results = all.results.map(onlyBookable).filter((t): t is DiscoverTenant => t !== null)
+      return { count: results.length, results }
+    }
+
+    const results: DiscoverTenant[] = []
+    let count = 0
+    for (let page = 1; page <= RESERVATION_DISCOVER_MAX_PAGES; page++) {
+      const { data } = await api.get<PaginatedResponse<DiscoverTenant>>(ENDPOINTS.PUBLIC.DISCOVER, {
+        params: { reservations: 'true', page, page_size: RESERVATION_DISCOVER_PAGE_SIZE },
+      })
+      count = data.count
+      results.push(...data.results)
+      if (!data.next) break
+    }
+    // Also filtered here: an older backend ignores `reservations=true`.
+    const bookable = results.map(onlyBookable).filter((t): t is DiscoverTenant => t !== null)
+    return { count: Math.min(count, bookable.length), results: bookable }
+  },
 }
+
+const RESERVATION_DISCOVER_PAGE_SIZE = 100
+const RESERVATION_DISCOVER_MAX_PAGES = 10

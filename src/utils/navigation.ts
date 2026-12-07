@@ -106,6 +106,12 @@ interface BuildTenantNavOptions {
    * Example: ['locations', 'menu', 'order'] for food_truck.
    */
   journeyNavPriority?: string[]
+  /**
+   * Reservations link from the branch's own reservation switch
+   * (lib/reservation-rule). A string adds it, null removes it; undefined keeps
+   * the module registry's item (which is keyed by business type).
+   */
+  reservationHref?: string | null
 }
 
 /**
@@ -119,7 +125,7 @@ interface BuildTenantNavOptions {
  * The returned array is always led by the marketplace re-entry item.
  */
 export function buildTenantNavigation(opts: BuildTenantNavOptions): TenantNavLink[] {
-  const { tenant, branchSlug, moduleNavItems, layoutNavConfig, journeyNavPriority } = opts
+  const { tenant, branchSlug, moduleNavItems, layoutNavConfig, journeyNavPriority, reservationHref } = opts
   const tenantSlug = tenant.slug
   const meta = getMarketplaceMeta(tenant.settings)
   const branchCount = meta?.branchCount ?? 1
@@ -143,6 +149,20 @@ export function buildTenantNavigation(opts: BuildTenantNavOptions): TenantNavLin
     href: `${basePath}${item.href}`,
     label: item.label,
   }))
+
+  // Step 2b: the Reservations item follows the branch switch, not the
+  // business type that put it (or left it out of) the module registry.
+  if (reservationHref !== undefined) {
+    const moduleItem = businessItems.find((i) => i.key === 'reservation')
+    businessItems = businessItems.filter((i) => i.key !== 'reservation')
+    if (reservationHref) {
+      businessItems.splice(Math.min(1, businessItems.length), 0, {
+        key: 'reservation',
+        href: reservationHref,
+        label: moduleItem?.label ?? 'Reservations',
+      })
+    }
+  }
 
   // Step 3: multi-branch Locations injection (Phase D)
   // Only shown when there are multiple branches. Injected after the first
@@ -261,7 +281,7 @@ export function getSmartCTA(opts: SmartCTAOptions): SmartCTA | null {
 
   const hasMenu = featureFlags['menu.enabled'] === true
   const hasOrdering = resolveOrderingEnabled(featureFlags, hasMenu, branch, tenant)
-  const hasReservations = resolveReservationsEnabled(featureFlags, branch)
+  const hasReservations = resolveReservationsEnabled(branch)
 
   // Multi-branch tenant homepage: navigate to the locations section first
   if (branchCount > 1 && !branchSlug) {

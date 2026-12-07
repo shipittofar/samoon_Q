@@ -8,6 +8,7 @@ import type { MarketplaceMeta } from '@/types/marketplace'
 import { useTenantStore } from '@/stores'
 import { usePublicBranches } from '@/hooks'
 import { buildFooterLinks } from '@/utils'
+import { pickReservationBranch } from '@/lib/reservation-rule'
 
 interface TenantFooterProps {
   tenantName: string
@@ -23,6 +24,10 @@ export function TenantFooter({ tenantName, tenantSlug, meta }: TenantFooterProps
   const { data: publicBranches = [] } = usePublicBranches(tenantId)
   const primaryBranch =
     publicBranches.find((b) => b.slug === meta.primaryBranchSlug) ?? publicBranches[0]
+  const reservationBranch = pickReservationBranch(
+    publicBranches.filter((b) => b.marketplaceVisible !== false),
+    primaryBranch?.slug,
+  )
   const quickLinks = buildFooterLinks({
     tenantSlug,
     featureFlags,
@@ -32,9 +37,10 @@ export function TenantFooter({ tenantName, tenantSlug, meta }: TenantFooterProps
     branch: primaryBranch
       ? {
           orderingEnabled: primaryBranch.checkout?.orderingEnabled,
-          reservationsEnabled: primaryBranch.reservationsEnabled,
+          reservationsEnabled: !!reservationBranch,
         }
       : undefined,
+    reservationBranchSlug: reservationBranch?.slug,
   })
 
   const year = new Date().getFullYear()

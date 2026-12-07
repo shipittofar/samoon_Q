@@ -587,11 +587,11 @@ describe('Q — hasPermission with featureFlags', () => {
       featureFlags: {},
     })).toBe(true)
   })
-  it('reservations.enabled=false denies reservations.manage even for owner', async () => {
+  it('reservations.enabled=false no longer gates reservations.manage (branch switch decides)', async () => {
     const { hasPermission } = await import('@/services/permission.service')
     expect(hasPermission('owner', 'reservations.manage', {
       featureFlags: { 'reservations.enabled': false },
-    })).toBe(false)
+    })).toBe(true)
   })
 })
 

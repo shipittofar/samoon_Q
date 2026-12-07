@@ -11,6 +11,7 @@ import {
   ChevronRight, Store, ArrowLeft,
 } from 'lucide-react'
 import { TenantHeader } from '@/components/layout/TenantHeader'
+import { pickReservationBranch } from '@/lib/reservation-rule'
 import { Footer } from '@/components/layout/Footer'
 import { TenantFooter } from '@/components/layout/TenantFooter'
 import { cn, formatCurrency, buildPublicCTAs, buildPublicSections, buildCustomerJourney } from '@/utils'
@@ -819,10 +820,12 @@ export function TenantHomepageClient({
   const primaryBranch =
     publicBranches.find((b) => b.slug === meta?.primaryBranchSlug) ?? publicBranches[0]
   const visibleBranches = publicBranches.filter((b) => b.marketplaceVisible !== false)
+  // Reserve: the primary branch if it takes reservations, else another that does.
+  const reservationBranch = pickReservationBranch(visibleBranches, primaryBranch?.slug)
   const primaryBranchCapability = primaryBranch
     ? {
         orderingEnabled: primaryBranch.checkout?.orderingEnabled,
-        reservationsEnabled: primaryBranch.reservationsEnabled,
+        reservationsEnabled: !!reservationBranch,
       }
     : undefined
   const primaryBranchId = primaryBranch?.id
@@ -850,6 +853,7 @@ export function TenantHomepageClient({
     meta,
     tenant,
     branch: primaryBranchCapability,
+    reservationBranchSlug: reservationBranch?.slug,
   })
   const homepageCTAs = {
     ...ctas,

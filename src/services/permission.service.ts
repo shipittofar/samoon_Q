@@ -278,7 +278,8 @@ const PERMISSION_RESOURCE_FLAG: Partial<Record<string, string>> = {
   category: 'menu.enabled',
   // Extras are a sub-resource of Menu — gated by the same capability flag.
   extras: 'menu.enabled',
-  reservations: 'reservations.enabled',
+  // No `reservations`: each branch's own switch decides (lib/reservation-rule),
+  // not the tenant flag seeded from the business type; same as the backend.
   loyalty: 'loyalty.enabled',
   promotions: 'promotions.enabled',
   vendors: 'food_court.vendor_management.enabled',

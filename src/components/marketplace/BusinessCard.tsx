@@ -18,6 +18,7 @@ import { ProximityLine } from '@/components/location/ProximityLine'
 import type { BranchProximity } from '@/lib/nearby'
 import { DirectionsSheet } from '@/components/location/DirectionsSheet'
 import { resolveVertical } from '@/verticals'
+import { anyBranchTakesReservations } from '@/lib/reservation-rule'
 
 interface BusinessCardProps {
   tenant: Tenant
@@ -93,10 +94,8 @@ export function BusinessCard({
   }, [tenant.settings])
   const discoverAvatar = tenant.discoverAvatar
   const featureFlags = tenant.settings?.featureFlags ?? {}
-  const hasReservations =
-    branches.length > 0
-      ? branches.some((b) => b.reservationsEnabled === true)
-      : featureFlags['reservations.enabled'] === true
+  // The branches' own reservation switch only — never the tenant feature flag.
+  const hasReservations = anyBranchTakesReservations(branches)
   const hasLoyalty = Object.entries(featureFlags).some(([k, v]) => k.includes('loyalty') && v === true)
 
   const tenantHref = `/${tenant.slug}`

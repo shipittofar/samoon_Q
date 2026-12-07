@@ -325,7 +325,7 @@ const CUSTOMERS_NAV_ITEM = {
   permissionKey: 'customers.view',
 } as const
 
-const RESERVATIONS_NAV_ITEM = {
+export const RESERVATIONS_NAV_ITEM = {
   href: '/console/reservations',
   label: 'Reservations',
   icon: 'CalendarDays',

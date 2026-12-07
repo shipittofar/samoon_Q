@@ -23,6 +23,7 @@ import type { SectionConfig, SectionKey } from '@/types/website-builder'
 import type { MarketplaceMeta } from '@/types/marketplace'
 import { buildRestaurantJsonLd, serializeJsonLd } from '@/lib/json-ld'
 import { canOrderFromTenant } from '@/lib/tenant-state'
+import { branchTakesReservations } from '@/lib/reservation-rule'
 
 // ── Shared constant ───────────────────────────────────────────────────────────
 
@@ -101,6 +102,8 @@ interface BuildPublicCTAsOptions {
   featureFlags: Record<string, boolean>
   /** Branch checkout/top-level flags — override tenant feature flags when set. */
   branch?: BranchCapabilityInput
+  /** Branch the Reserve CTA books at (tenant homepage: see pickReservationBranch). */
+  reservationBranchSlug?: string
   meta?: { branchCount?: number; primaryBranchSlug?: string } | null
   /** Tenant operational state — ordering requires status ACTIVE. */
   tenant?: { status?: string | null } | null
@@ -121,12 +124,13 @@ export function resolveOrderingEnabled(
   return featureFlags['ordering.enabled'] === true
 }
 
-export function resolveReservationsEnabled(
-  featureFlags: Record<string, boolean>,
-  branch?: BranchCapabilityInput,
-): boolean {
-  if (branch?.reservationsEnabled !== undefined) return branch.reservationsEnabled
-  return featureFlags['reservations.enabled'] === true
+/**
+ * Reserve CTA / footer link: the branch's own reservation switch only. The
+ * tenant's `reservations.enabled` flag (seeded from the business type) does
+ * not decide; no branch, or no value, means no reservations.
+ */
+export function resolveReservationsEnabled(branch?: BranchCapabilityInput): boolean {
+  return branchTakesReservations(branch)
 }
 
 /**
@@ -140,7 +144,7 @@ export function resolveReservationsEnabled(
  * - Menu label: "Order Online" when ordering is enabled, "View Menu" otherwise.
  */
 export function buildPublicCTAs(opts: BuildPublicCTAsOptions): PublicCTASet {
-  const { tenantSlug, branchSlug, featureFlags, branch, meta, tenant } = opts
+  const { tenantSlug, branchSlug, featureFlags, branch, meta, tenant, reservationBranchSlug } = opts
   const branchCount = meta?.branchCount ?? 1
   const primaryBranchSlug = meta?.primaryBranchSlug
   const resolvedBranchSlug = branchSlug ?? primaryBranchSlug
@@ -150,7 +154,7 @@ export function buildPublicCTAs(opts: BuildPublicCTAsOptions): PublicCTASet {
 
   const hasMenu = featureFlags['menu.enabled'] === true
   const hasOrdering = resolveOrderingEnabled(featureFlags, hasMenu, branch, tenant)
-  const hasReservations = resolveReservationsEnabled(featureFlags, branch)
+  const hasReservations = resolveReservationsEnabled(branch)
 
   // Canonical loyalty check: resolves across all module flag key variants
   const loyaltyRaw =
@@ -165,7 +169,12 @@ export function buildPublicCTAs(opts: BuildPublicCTAsOptions): PublicCTASet {
       ? { label: hasOrdering ? 'Order Online' : 'View Menu', href: `${basePath}/menu` }
       : null,
     reservation: hasReservations
-      ? { label: 'Reserve a Table', href: `${basePath}/reservation` }
+      ? {
+          label: 'Reserve a Table',
+          href: reservationBranchSlug && !branchSlug
+            ? `/${tenantSlug}/${reservationBranchSlug}/reservation`
+            : `${basePath}/reservation`,
+        }
       : null,
     loyalty: hasLoyalty
       ? { label: 'Loyalty', href: `${basePath}/loyalty` }
@@ -191,6 +200,8 @@ interface BuildFooterLinksOptions {
   meta: Pick<MarketplaceMeta, 'primaryBranchSlug'>
   /** Primary branch capability — authoritative over tenant feature flags when set. */
   branch?: BranchCapabilityInput
+  /** Branch the Reservations link books at; defaults to the primary branch. */
+  reservationBranchSlug?: string
 }
 
 /**
@@ -198,13 +209,13 @@ interface BuildFooterLinksOptions {
  *
  * Previously TenantFooter had a hardcoded flat `/reservation` link that
  * was neither branch-aware nor flag-gated. This function fixes both issues:
- * Reservations appears only when `reservations.enabled` is true, and it
+ * Reservations appears only when the primary branch takes reservations, and it
  * links to `/{tenantSlug}/{primaryBranchSlug}/reservation`.
  */
 export function buildFooterLinks(opts: BuildFooterLinksOptions): FooterQuickLink[] {
-  const { tenantSlug, featureFlags, meta, branch } = opts
+  const { tenantSlug, meta, branch, reservationBranchSlug } = opts
   const primaryBranchSlug = meta.primaryBranchSlug
-  const hasReservations = resolveReservationsEnabled(featureFlags, branch)
+  const hasReservations = resolveReservationsEnabled(branch)
 
   const links: FooterQuickLink[] = [{ label: 'Home', href: `/${tenantSlug}` }]
 
@@ -212,10 +223,11 @@ export function buildFooterLinks(opts: BuildFooterLinksOptions): FooterQuickLink
     links.push({ label: 'Menu', href: `/${tenantSlug}/${primaryBranchSlug}/menu` })
   }
 
-  if (hasReservations && primaryBranchSlug) {
+  const bookingSlug = reservationBranchSlug ?? primaryBranchSlug
+  if (hasReservations && bookingSlug) {
     links.push({
       label: 'Reservations',
-      href: `/${tenantSlug}/${primaryBranchSlug}/reservation`,
+      href: `/${tenantSlug}/${bookingSlug}/reservation`,
     })
   }
 

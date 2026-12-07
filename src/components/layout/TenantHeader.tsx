@@ -42,7 +42,8 @@ import { resolveTenantImage } from '@/lib/tenant-branding'
 import { getMarketplaceMeta } from '@/types/marketplace'
 import { Avatar } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
-import { useHomepageLayout } from '@/hooks'
+import { useHomepageLayout, usePublicBranches } from '@/hooks'
+import { branchTakesReservations, pickReservationBranch } from '@/lib/reservation-rule'
 import toast from 'react-hot-toast'
 import { useTranslations } from 'next-intl'
 import { resolveSupportedLocales, getLanguageInfo } from '@/i18n/runtime'
@@ -84,6 +85,7 @@ export function TenantHeader() {
   // Optional — when undefined the module registry defaults are used.
   const { data: layout } = useHomepageLayout(tenant?.id ?? '')
   const layoutNavConfig = layout?.navItems
+  const { data: publicBranches } = usePublicBranches(tenant?.id ?? '')
 
   const [mobileOpen, setMobileOpen] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
@@ -134,6 +136,18 @@ export function TenantHeader() {
   })
   const journey = buildCustomerJourney({ businessTypes: tenant.businessTypes ?? [], ctas: journeyCTAs })
 
+  // Reservations nav item: the branch's own switch. On a branch, that branch;
+  // otherwise the primary branch, or another one that takes reservations.
+  const homeReservationBranch = activeBranch
+    ? undefined
+    : pickReservationBranch(
+        (publicBranches ?? []).filter((b) => b.marketplaceVisible !== false),
+        meta?.primaryBranchSlug,
+      )
+  const headerReservationHref = activeBranch
+    ? (branchTakesReservations(activeBranch) ? `/${tenant.slug}/${activeBranch.slug}/reservation` : null)
+    : (homeReservationBranch ? `/${tenant.slug}/${homeReservationBranch.slug}/reservation` : null)
+
   // Phase J: buildTenantNavigation() owns all nav business logic.
   const navLinks = buildTenantNavigation({
     tenant,
@@ -141,6 +155,7 @@ export function TenantHeader() {
     moduleNavItems,
     layoutNavConfig,
     journeyNavPriority: journey.navPriority,
+    reservationHref: headerReservationHref,
   })
 
   // Phase F: business type badge (☕ Cafe, 🍽️ Restaurant, …)

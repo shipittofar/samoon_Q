@@ -22,6 +22,7 @@ import { useTranslations } from 'next-intl'
 import type { Reservation } from '@/types'
 import { MapPinOff } from 'lucide-react'
 import { resolveReservationPageView } from '@/lib/reservation-page-state'
+import { ReservationPlacePicker } from '@/components/reservation/ReservationPlacePicker'
 
 // Schema messages are `validation` namespace keys (Phase E), resolved via
 // `tValidation()` wherever `errors.<field>.message` is rendered below.
@@ -208,16 +209,14 @@ export default function ReservationPage() {
     )
   }
 
+  // No business chosen (direct visit to /reservation): pick one right here —
+  // by name or near the visitor — then book at that branch.
   if (pageView === 'no-business') {
     return (
       <div className="min-h-screen bg-[var(--bg)]">
         <Header />
-        <div className="flex flex-col items-center justify-center min-h-screen gap-4 text-center px-4">
-          <MapPin className="h-12 w-12 text-[var(--fg-subtle)]" aria-hidden="true" />
-          <h1 className="font-[var(--font-display)] text-2xl font-bold text-[var(--fg)]">{t('chooseBusinessTitle')}</h1>
-          <p className="text-[var(--fg-muted)]">{t('chooseBusinessDesc')}</p>
-          <Link href="/discover"><Button>{t('browseBusinesses')}</Button></Link>
-        </div>
+        <ReservationPlacePicker />
+        <Footer />
       </div>
     )
   }
