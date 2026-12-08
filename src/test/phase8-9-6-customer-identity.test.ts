@@ -7,7 +7,7 @@
 
 import { describe, it, expect, beforeEach } from 'vitest'
 import { adminService } from '@/services/admin.service'
-import { loyaltyService } from '@/services/loyalty.service'
+import { consoleLoyaltyService, loyaltyService } from '@/services/loyalty.service'
 import { MOCK_PLATFORM_USERS, MOCK_BUSINESS_CUSTOMERS, MOCK_BRANCH_CUSTOMERS, MOCK_LOYALTY_ACCOUNTS } from '@/lib/mock-data'
 
 const SAMOON = 'tenant-samoon-01'
@@ -253,60 +253,28 @@ describe('P8.9.6 — Loyalty isolation', () => {
     })
   })
 
-  it('earning points at one tenant does not affect account at another', async () => {
-    const aliceSamoonBC = MOCK_BUSINESS_CUSTOMERS.find(
-      (bc) => bc.userId === ALICE_ID && bc.tenantId === SAMOON
-    )
-    const aliceBrewBC = MOCK_BUSINESS_CUSTOMERS.find(
-      (bc) => bc.userId === ALICE_ID && bc.tenantId === BREW
-    )
-    if (!aliceSamoonBC || !aliceBrewBC) return
-
-    const brewBefore = await loyaltyService.getAccount(ALICE_ID, BREW)
-    await loyaltyService.earnPoints({ orderId: 'test-order', amount: 500 }, ALICE_ID, SAMOON)
-    const brewAfter = await loyaltyService.getAccount(ALICE_ID, BREW)
-
-    expect(brewAfter.points).toBe(brewBefore.points)
+  it('a customer has a separate account at each business', async () => {
+    const samoon = await consoleLoyaltyService.member(SAMOON, ALICE_ID)
+    const brew = await consoleLoyaltyService.member(BREW, ALICE_ID)
+    expect(samoon && brew).toBeTruthy()
+    expect(samoon!.id).not.toBe(brew!.id)
+    expect(samoon!.points).not.toBe(brew!.points)
   })
 
-  it('getAccount with different tenantIds returns different accounts', async () => {
-    const aliceSamoonBC = MOCK_BUSINESS_CUSTOMERS.find(
-      (bc) => bc.userId === ALICE_ID && bc.tenantId === SAMOON
-    )
-    const aliceBrewBC = MOCK_BUSINESS_CUSTOMERS.find(
-      (bc) => bc.userId === ALICE_ID && bc.tenantId === BREW
-    )
-    if (!aliceSamoonBC || !aliceBrewBC) return
-
-    const samoonAccount = await loyaltyService.getAccount(ALICE_ID, SAMOON)
-    const brewAccount = await loyaltyService.getAccount(ALICE_ID, BREW)
-
-    expect(samoonAccount.tenantId).toBe(SAMOON)
-    expect(brewAccount.tenantId).toBe(BREW)
-    expect(samoonAccount.id).not.toBe(brewAccount.id)
+  it('points added at one business do not reach the other', async () => {
+    const samoon = (await consoleLoyaltyService.member(SAMOON, ALICE_ID))!
+    const brewBefore = (await consoleLoyaltyService.member(BREW, ALICE_ID))!.points
+    await consoleLoyaltyService.adjust(SAMOON, samoon.id, 500, 'test')
+    expect((await consoleLoyaltyService.member(BREW, ALICE_ID))!.points).toBe(brewBefore)
   })
 
-  it('redeeming reward at one tenant does not affect the other tenant balance', async () => {
-    const aliceSamoonBC = MOCK_BUSINESS_CUSTOMERS.find(
-      (bc) => bc.userId === ALICE_ID && bc.tenantId === SAMOON
-    )
-    if (!aliceSamoonBC) return
-
-    // Ensure alice has enough points at samoon
-    await loyaltyService.earnPoints({ orderId: 'boost', amount: 1000 }, ALICE_ID, SAMOON)
-
-    const brewBefore = await loyaltyService.getAccount(ALICE_ID, BREW)
-    const rewards = await loyaltyService.getRewards()
-    const cheapReward = rewards.find((r) => r.pointsCost <= 300)
-    if (!cheapReward) return
-
-    const samoonAccount = await loyaltyService.getAccount(ALICE_ID, SAMOON)
-    if (samoonAccount.points < cheapReward.pointsCost) return
-
-    await loyaltyService.redeemReward(cheapReward.id, ALICE_ID, SAMOON)
-    const brewAfter = await loyaltyService.getAccount(ALICE_ID, BREW)
-
-    expect(brewAfter.points).toBe(brewBefore.points)
+  it('redeeming a reward at one business does not change the other balance', async () => {
+    const brewBefore = (await loyaltyService.club(BREW)).points
+    const samoon = await loyaltyService.club(SAMOON)
+    const cheap = samoon.rewards.find((r) => r.points_cost <= samoon.points)
+    expect(cheap).toBeTruthy()
+    await loyaltyService.redeem(SAMOON, cheap!.id)
+    expect((await loyaltyService.club(BREW)).points).toBe(brewBefore)
   })
 })
 

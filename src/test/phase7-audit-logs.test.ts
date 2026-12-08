@@ -1038,15 +1038,15 @@ describe('P7.5 Navigation — AUDIT_LOGS_NAV_ITEM in all modules', () => {
   })
 
   it('BAR_MODULE.adminNavItems has 9 items', () => {
-    expect(BAR_MODULE.adminNavItems).toHaveLength(29)
+    expect(BAR_MODULE.adminNavItems).toHaveLength(30)
   })
 
   it('FOOD_COURT_MODULE.adminNavItems has 8 items', () => {
-    expect(FOOD_COURT_MODULE.adminNavItems).toHaveLength(28)
+    expect(FOOD_COURT_MODULE.adminNavItems).toHaveLength(29)
   })
 
   it('FOOD_TRUCK_MODULE.adminNavItems has 8 items', () => {
-    expect(FOOD_TRUCK_MODULE.adminNavItems).toHaveLength(27)
+    expect(FOOD_TRUCK_MODULE.adminNavItems).toHaveLength(28)
   })
 
   it('MOBILE_CAFE_MODULE.adminNavItems has 8 items', () => {

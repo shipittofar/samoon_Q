@@ -1,301 +1,423 @@
 /**
- * Loyalty Service — Phase 6 (P6.9)
+ * Loyalty club (phase 3): points per business.
  *
- * Provides customer-facing and admin-facing loyalty operations.
- * Capability-gated: only available when `loyalty` capability is enabled for the tenant.
+ * Points are earned on the server only (an order done, an appointment
+ * completed) and taken back on a refund, so there is no "earn" call here.
+ * Redeeming a reward returns a short code; staff mark it used in the console
+ * and apply the reward in person.
  *
- * USE_MOCK pattern: when NEXT_PUBLIC_USE_MOCK=true, all methods return realistic
- * in-memory data without hitting the network. Mock state resets on module reload
- * but persists within a session via module-level variables.
+ * NEXT_PUBLIC_USE_MOCK: an in-memory club per business, kept for the session.
  */
-
 import api from './axios.instance'
 import { ENDPOINTS } from './endpoints'
-import { MOCK_LOYALTY_ACCOUNTS } from '@/lib/mock-data'
-import type { LoyaltyAccount, LoyaltyReward, LoyaltyTransaction, LoyaltyTier } from '@/types'
-import { LOYALTY_TIER_THRESHOLDS } from '@/types'
+import { MOCK_LOYALTY_ACCOUNTS, MOCK_PLATFORM_USERS } from '@/lib/mock-data'
+import {
+  LOYALTY_TIERS,
+  tierAllows,
+  tierFor,
+  type ClubMember,
+  type ClubReward,
+  type ClubStats,
+  type ClubSummary,
+  type ClubTransaction,
+  type ClubTransactionType,
+  type LoyaltyProgram,
+  type LoyaltyProgramInput,
+  type LoyaltyTier,
+  type MyClub,
+  type Paged,
+  type Redemption,
+  type RewardInput,
+  type TierProgress,
+} from '@/types/loyalty'
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true'
-const delay = (ms = 600) => new Promise<void>((r) => setTimeout(r, ms))
+const delay = (ms = 300) => new Promise<void>((r) => setTimeout(r, ms))
 
-// ── Tier resolution ───────────────────────────────────────────────────────────
+// ── Mock store ───────────────────────────────────────────────────────────────
 
-function resolveTier(lifetimePoints: number): LoyaltyTier {
-  if (lifetimePoints >= LOYALTY_TIER_THRESHOLDS.platinum) return 'platinum'
-  if (lifetimePoints >= LOYALTY_TIER_THRESHOLDS.gold)     return 'gold'
-  if (lifetimePoints >= LOYALTY_TIER_THRESHOLDS.silver)   return 'silver'
-  return 'bronze'
+const DEFAULT_RATES: Record<string, string> = { IRT: '10000', IRR: '100000', USD: '1', EUR: '1', USDT: '1' }
+const MOCK_NAMES: Record<string, { name: string; slug: string }> = {
+  'tenant-glow-studio-01': { name: 'Glow Studio', slug: 'glow-studio' },
+  'tenant-samoon-01': { name: 'Samoon', slug: 'samoon' },
+  'tenant-brew-cafe-01': { name: 'Brew Cafe', slug: 'brew-cafe' },
+}
+/** The signed-in customer in mock mode. */
+const ME = 'me'
+
+interface MockAccount {
+  id: string
+  tenant_id: string
+  user_id: string
+  name: string
+  phone: string
+  points: number
+  lifetime_points: number
+  last_activity_at: string | null
+}
+interface MockRedemption extends Redemption {
+  tenant_id: string
+  account_id: string
 }
 
-// ── Mock data ─────────────────────────────────────────────────────────────────
+const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString()
+let seq = 0
+const nextId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${(seq++).toString(36)}`
+const newCode = () => {
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+  return Array.from({ length: 6 }, () => abc[Math.floor(Math.random() * abc.length)]).join('')
+}
 
-// Mutable per-session overrides keyed by "${userId}:${tenantId}" — applied on top of MOCK_LOYALTY_ACCOUNTS.
-const mockAccountOverrides = new Map<string, Partial<LoyaltyAccount>>()
-const mockTransactionsByAccount = new Map<string, LoyaltyTransaction[]>()
+function freshStore() {
+  const programs = new Map<string, LoyaltyProgram>()
+  const rewards = new Map<string, ClubReward[]>()
+  const accounts: MockAccount[] = []
+  const transactions = new Map<string, ClubTransaction[]>()
+  const redemptions: MockRedemption[] = []
+  return { programs, rewards, accounts, transactions, redemptions }
+}
+let store = freshStore()
 
-function getMockAccount(userId: string, tenantId: string): LoyaltyAccount {
-  const key = `${userId}:${tenantId}`
-  const overrides = mockAccountOverrides.get(key)
-  const base = MOCK_LOYALTY_ACCOUNTS.find((a) => a.userId === userId && a.tenantId === tenantId)
-  if (!base && !overrides) {
-    // First interaction — bootstrap a new bronze account
-    return {
-      id: `la-${userId}-${tenantId}`,
-      userId,
-      tenantId,
-      points: 0,
-      lifetimePoints: 0,
-      tier: 'bronze',
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    }
+function seedTenant(tenantId: string) {
+  if (store.programs.has(tenantId)) return
+  store.programs.set(tenantId, {
+    enabled: true, spend_per_point: {}, rates: { ...DEFAULT_RATES },
+    silver_at: 1000, gold_at: 5000, platinum_at: 15000, expiry_months: 0,
+  })
+  store.rewards.set(tenantId, [
+    { id: `${tenantId}-rw-1`, name: 'Free drink', description: 'Any drink on the menu.', points_cost: 200, minimum_tier: '', active: true, expires_at: null, sort_order: 0, created_at: daysAgo(60) },
+    { id: `${tenantId}-rw-2`, name: '10% off one visit', description: 'Show the code before you pay.', points_cost: 500, minimum_tier: '', active: true, expires_at: null, sort_order: 1, created_at: daysAgo(60) },
+    { id: `${tenantId}-rw-3`, name: 'Gold guest gift', description: 'A small gift for our gold members.', points_cost: 800, minimum_tier: 'gold', active: true, expires_at: null, sort_order: 2, created_at: daysAgo(30) },
+  ])
+  const base = MOCK_LOYALTY_ACCOUNTS.filter((a) => a.tenantId === tenantId)
+  const source = base.length ? base : MOCK_LOYALTY_ACCOUNTS.filter((a) => a.tenantId === 'tenant-samoon-01')
+  for (const a of source) {
+    const u = MOCK_PLATFORM_USERS.find((p) => p.id === a.userId)
+    store.accounts.push({
+      id: `${tenantId}:${a.userId}`, tenant_id: tenantId, user_id: a.userId,
+      name: u?.name ?? '', phone: u?.phone_number ?? '',
+      points: a.points, lifetime_points: a.lifetimePoints, last_activity_at: a.updated_at,
+    })
   }
-  return { ...(base ?? { id: `la-${userId}-${tenantId}`, userId, tenantId, points: 0, lifetimePoints: 0, tier: 'bronze' as LoyaltyTier, created_at: new Date().toISOString(), updated_at: new Date().toISOString() }), ...(overrides ?? {}) } as LoyaltyAccount
+  // The signed-in customer: earned minus spent always equals the balance.
+  const glow = tenantId === 'tenant-glow-studio-01'
+  const spent = glow
+    ? [{ name: 'Free drink', cost: 200, ago: 8 }, { name: '10% off one visit', cost: 500, ago: 20 }]
+    : [{ name: 'Free drink', cost: 200, ago: 8 }]
+  const lifetime = glow ? 1340 : 520
+  const me: MockAccount = {
+    id: `${tenantId}:${ME}`, tenant_id: tenantId, user_id: ME, name: 'You', phone: '',
+    points: lifetime - spent.reduce((n, r) => n + r.cost, 0), lifetime_points: lifetime, last_activity_at: daysAgo(2),
+  }
+  store.accounts.push(me)
+  store.transactions.set(me.id, [
+    { id: nextId('tx'), type: 'earn', points: 120, description: '', order_number: 'A-1042', created_at: daysAgo(2) },
+    ...spent.map((r) => ({ id: nextId('tx'), type: 'redeem' as const, points: -r.cost, description: r.name, order_number: null, created_at: daysAgo(r.ago) })),
+    { id: nextId('tx'), type: 'earn', points: lifetime - 120, description: '', order_number: 'A-1025', created_at: daysAgo(30) },
+  ])
 }
 
-const DEFAULT_TRANSACTIONS = (accountId: string, tenantId: string): LoyaltyTransaction[] => [
-  { id: `txn-${accountId}-1`, accountId, tenantId, type: 'earn',   points: 120,  description: 'Order #1042 — earned 120 pts',  created_at: new Date(Date.now() - 2  * 86_400_000).toISOString(), referenceId: 'order-1042' },
-  { id: `txn-${accountId}-2`, accountId, tenantId, type: 'earn',   points: 85,   description: 'Order #1038 — earned 85 pts',   created_at: new Date(Date.now() - 5  * 86_400_000).toISOString(), referenceId: 'order-1038' },
-  { id: `txn-${accountId}-3`, accountId, tenantId, type: 'redeem', points: -200,  description: 'Redeemed: Free Latte',           created_at: new Date(Date.now() - 8  * 86_400_000).toISOString(), referenceId: 'reward-free-latte' },
-  { id: `txn-${accountId}-4`, accountId, tenantId, type: 'earn',   points: 200,  description: 'Order #1025 — earned 200 pts',  created_at: new Date(Date.now() - 12 * 86_400_000).toISOString(), referenceId: 'order-1025' },
-  { id: `txn-${accountId}-5`, accountId, tenantId, type: 'earn',   points: 135,  description: 'Order #1019 — earned 135 pts',  created_at: new Date(Date.now() - 18 * 86_400_000).toISOString(), referenceId: 'order-1019' },
-]
-
-function getMockTransactions(accountId: string, tenantId = 'tenant-samoon-01'): LoyaltyTransaction[] {
-  return mockTransactionsByAccount.get(accountId) ?? DEFAULT_TRANSACTIONS(accountId, tenantId)
+function mockAccount(tenantId: string, userId = ME, create = false): MockAccount | undefined {
+  seedTenant(tenantId)
+  let a = store.accounts.find((x) => x.tenant_id === tenantId && x.user_id === userId)
+  if (!a && create) {
+    a = { id: `${tenantId}:${userId}`, tenant_id: tenantId, user_id: userId, name: '', phone: '', points: 0, lifetime_points: 0, last_activity_at: null }
+    store.accounts.push(a)
+  }
+  return a
 }
 
-let mockRewards: LoyaltyReward[] = [
-  {
-    id: 'reward-free-latte',
-    name: 'Free Latte',
-    description: 'A complimentary latte of your choice.',
-    pointsCost: 200,
-    active: true,
-    minimumTier: 'bronze',
-    created_at: '2024-01-01T00:00:00Z',
-  },
-  {
-    id: 'reward-10-off',
-    name: '10% Off Your Order',
-    description: 'Get 10% off your next order.',
-    pointsCost: 350,
-    active: true,
-    minimumTier: 'silver',
-    expiresAt: new Date(Date.now() + 30 * 86_400_000).toISOString(),
-    created_at: '2024-01-01T00:00:00Z',
-  },
-  {
-    id: 'reward-free-pastry',
-    name: 'Free Pastry',
-    description: 'Choose any pastry from the menu.',
-    pointsCost: 150,
-    active: true,
-    minimumTier: 'bronze',
-    created_at: '2024-01-01T00:00:00Z',
-  },
-  {
-    id: 'reward-gold-exclusive',
-    name: 'Gold Member VIP Table',
-    description: 'Reserved VIP seating for your next visit.',
-    pointsCost: 500,
-    active: true,
-    minimumTier: 'gold',
-    created_at: '2024-01-01T00:00:00Z',
-  },
-]
-
-// ── Payload types ─────────────────────────────────────────────────────────────
-
-export interface EarnPointsPayload {
-  orderId: string
-  amount: number
+function mockProgram(tenantId: string): LoyaltyProgram {
+  seedTenant(tenantId)
+  return store.programs.get(tenantId)!
 }
 
-export interface RedeemRewardResponse {
-  transaction: LoyaltyTransaction
-  account: LoyaltyAccount
+function mockProgress(p: LoyaltyProgram, lifetime: number): TierProgress {
+  const tier = tierFor(lifetime, p)
+  const thresholds = { bronze: 0, silver: p.silver_at, gold: p.gold_at, platinum: p.platinum_at }
+  const next = LOYALTY_TIERS[LOYALTY_TIERS.indexOf(tier) + 1] ?? null
+  return { tier, next_tier: next, points_to_next: next ? Math.max(0, thresholds[next] - lifetime) : 0, thresholds }
 }
 
-export interface EarnPointsResponse {
-  transaction: LoyaltyTransaction
-  account: LoyaltyAccount
-  pointsEarned: number
+function mockPost(a: MockAccount, type: ClubTransactionType, points: number, description = '', lifetime = false) {
+  a.points += points
+  if (lifetime) a.lifetime_points = Math.max(0, a.lifetime_points + points)
+  a.last_activity_at = new Date().toISOString()
+  const list = store.transactions.get(a.id) ?? []
+  list.unshift({ id: nextId('tx'), type, points, description, order_number: null, created_at: a.last_activity_at })
+  store.transactions.set(a.id, list)
 }
 
-// ── Service ───────────────────────────────────────────────────────────────────
+const openRewards = (tenantId: string) =>
+  (store.rewards.get(tenantId) ?? [])
+    .filter((r) => r.active && (!r.expires_at || new Date(r.expires_at) > new Date()))
+    .sort((a, b) => a.sort_order - b.sort_order || a.points_cost - b.points_cost)
+
+function mockMember(a: MockAccount): ClubMember {
+  return {
+    id: a.id, name: a.name, phone: a.phone, points: a.points, lifetime_points: a.lifetime_points,
+    tier: tierFor(a.lifetime_points, mockProgram(a.tenant_id)), last_activity_at: a.last_activity_at,
+  }
+}
+
+/** A server-shaped refusal, so callers read `error.code` the same way in mock mode. */
+function refuse(code: string, status = 400): never {
+  throw Object.assign(new Error(code), { response: { status, data: { error: { code } } } })
+}
+
+const page = <T,>(rows: T[], p = 1, size = 20): Paged<T> => ({
+  count: rows.length,
+  next: p * size < rows.length ? String(p + 1) : null,
+  previous: p > 1 ? String(p - 1) : null,
+  results: rows.slice((p - 1) * size, p * size),
+})
+
+// ── Customer ─────────────────────────────────────────────────────────────────
 
 export const loyaltyService = {
-  async getAccount(userId?: string, tenantId?: string): Promise<LoyaltyAccount> {
+  /** Clubs I belong to (businesses with the club on). */
+  async myClubs(): Promise<MyClub[]> {
     if (USE_MOCK) {
-      await delay(400)
-      const uid = userId ?? 'pu-001'
-      const tid = tenantId ?? 'tenant-samoon-01'
-      return getMockAccount(uid, tid)
+      await delay()
+      Object.keys(MOCK_NAMES).forEach(seedTenant)
+      return store.accounts
+        .filter((a) => a.user_id === ME && store.programs.get(a.tenant_id)?.enabled)
+        .map((a) => ({
+          tenant_id: a.tenant_id, business_name: MOCK_NAMES[a.tenant_id]?.name ?? '', tenant_slug: MOCK_NAMES[a.tenant_id]?.slug ?? '',
+          points: a.points, lifetime_points: a.lifetime_points, ...mockProgress(mockProgram(a.tenant_id), a.lifetime_points),
+        }))
     }
-    const { data } = await api.get<LoyaltyAccount>(ENDPOINTS.LOYALTY.ACCOUNT)
+    const { data } = await api.get<MyClub[]>(ENDPOINTS.LOYALTY.MINE)
     return data
   },
 
-  async getTransactions(userId?: string, tenantId?: string): Promise<LoyaltyTransaction[]> {
+  /** One business's club as I see it (zero points before my first visit). */
+  async club(tenantId: string): Promise<ClubSummary> {
     if (USE_MOCK) {
-      await delay(500)
-      const uid = userId ?? 'pu-001'
-      const tid = tenantId ?? 'tenant-samoon-01'
-      const account = getMockAccount(uid, tid)
-      return getMockTransactions(account.id)
-    }
-    const { data } = await api.get<LoyaltyTransaction[]>(ENDPOINTS.LOYALTY.TRANSACTIONS)
-    return data
-  },
-
-  async getRewards(): Promise<LoyaltyReward[]> {
-    if (USE_MOCK) {
-      await delay(400)
-      return mockRewards.filter((r) => r.active)
-    }
-    const { data } = await api.get<LoyaltyReward[]>(ENDPOINTS.LOYALTY.REWARDS)
-    return data
-  },
-
-  async redeemReward(rewardId: string, userId?: string, tenantId?: string): Promise<RedeemRewardResponse> {
-    if (USE_MOCK) {
-      await delay(700)
-      const uid = userId ?? 'pu-001'
-      const tid = tenantId ?? 'tenant-samoon-01'
-      const key = `${uid}:${tid}`
-      const account = getMockAccount(uid, tid)
-      const reward = mockRewards.find((r) => r.id === rewardId)
-      if (!reward) throw new Error(`Reward "${rewardId}" not found`)
-      if (!reward.active) throw new Error(`Reward "${reward.name}" is no longer active`)
-      if (account.points < reward.pointsCost) {
-        throw new Error(`Insufficient points: need ${reward.pointsCost}, have ${account.points}`)
+      await delay()
+      const p = mockProgram(tenantId)
+      const a = mockAccount(tenantId)
+      const lifetime = a?.lifetime_points ?? 0
+      return {
+        tenant_id: tenantId, business_name: MOCK_NAMES[tenantId]?.name ?? '', enabled: p.enabled,
+        rates: { ...p.rates }, expiry_months: p.expiry_months,
+        points: a?.points ?? 0, lifetime_points: lifetime, ...mockProgress(p, lifetime),
+        rewards: p.enabled ? openRewards(tenantId) : [],
+        codes: store.redemptions.filter((r) => r.account_id === a?.id && r.status === 'issued'),
       }
-
-      const txn: LoyaltyTransaction = {
-        id: `txn-redeem-${Date.now()}`,
-        accountId: account.id,
-        tenantId: tid,
-        type: 'redeem',
-        points: -reward.pointsCost,
-        description: `Redeemed: ${reward.name}`,
-        created_at: new Date().toISOString(),
-        referenceId: rewardId,
-      }
-
-      const updated = { ...account, points: account.points - reward.pointsCost, updated_at: new Date().toISOString() }
-      mockAccountOverrides.set(key, updated)
-      const txns = getMockTransactions(account.id)
-      mockTransactionsByAccount.set(account.id, [txn, ...txns])
-
-      return { transaction: txn, account: updated }
     }
-    const { data } = await api.post<RedeemRewardResponse>(ENDPOINTS.LOYALTY.REDEEM(rewardId))
+    const { data } = await api.get<ClubSummary>(ENDPOINTS.LOYALTY.CLUB(tenantId))
     return data
   },
 
-  async earnPoints(payload: EarnPointsPayload, userId?: string, tenantId?: string): Promise<EarnPointsResponse> {
+  async transactions(tenantId: string, p = 1): Promise<Paged<ClubTransaction>> {
     if (USE_MOCK) {
-      await delay(400)
-      const uid = userId ?? 'pu-001'
-      const tid = tenantId ?? 'tenant-samoon-01'
-      const key = `${uid}:${tid}`
-      const account = getMockAccount(uid, tid)
-      const pointsEarned = Math.round(payload.amount)
-      const txn: LoyaltyTransaction = {
-        id: `txn-earn-${Date.now()}`,
-        accountId: account.id,
-        tenantId: tid,
-        type: 'earn',
-        points: pointsEarned,
-        description: `Order #${payload.orderId} — earned ${pointsEarned} pts`,
-        created_at: new Date().toISOString(),
-        referenceId: payload.orderId,
-      }
-
-      const newLifetime = account.lifetimePoints + pointsEarned
-      const updated = {
-        ...account,
-        points: account.points + pointsEarned,
-        lifetimePoints: newLifetime,
-        tier: resolveTier(newLifetime),
-        updated_at: new Date().toISOString(),
-      }
-      mockAccountOverrides.set(key, updated)
-      const txns = getMockTransactions(account.id)
-      mockTransactionsByAccount.set(account.id, [txn, ...txns])
-
-      return { transaction: txn, account: updated, pointsEarned }
+      await delay()
+      const a = mockAccount(tenantId)
+      return page(a ? store.transactions.get(a.id) ?? [] : [], p)
     }
-    const { data } = await api.post<EarnPointsResponse>(ENDPOINTS.LOYALTY.EARN, {
-      order_id: payload.orderId,
-      amount: payload.amount,
-    })
+    const { data } = await api.get<Paged<ClubTransaction>>(ENDPOINTS.LOYALTY.TRANSACTIONS(tenantId), { params: { page: p } })
     return data
   },
 
-  // ── Admin methods ───────────────────────────────────────────────────────────
-
-  async adminGetRewards(): Promise<LoyaltyReward[]> {
+  /** Spend points on a reward; returns the code to show staff. */
+  async redeem(tenantId: string, rewardId: string): Promise<Redemption> {
     if (USE_MOCK) {
-      await delay(400)
-      return [...mockRewards]
-    }
-    const { data } = await api.get<LoyaltyReward[]>(ENDPOINTS.LOYALTY.ADMIN_REWARDS)
-    return data
-  },
-
-  async adminCreateReward(payload: Omit<LoyaltyReward, 'id' | 'created_at'>): Promise<LoyaltyReward> {
-    if (USE_MOCK) {
-      await delay(600)
-      const reward: LoyaltyReward = {
-        ...payload,
-        id: `reward-${Date.now()}`,
-        created_at: new Date().toISOString(),
+      await delay()
+      const p = mockProgram(tenantId)
+      if (!p.enabled) refuse('loyalty_disabled')
+      const reward = openRewards(tenantId).find((r) => r.id === rewardId)
+      if (!reward) refuse('reward_unavailable')
+      const a = mockAccount(tenantId, ME, true)!
+      if (!tierAllows(tierFor(a.lifetime_points, p), reward.minimum_tier)) refuse('reward_tier_too_low')
+      if (a.points < reward.points_cost) refuse('not_enough_points')
+      mockPost(a, 'redeem', -reward.points_cost, reward.name)
+      const row: MockRedemption = {
+        id: nextId('rd'), code: newCode(), reward_name: reward.name, points: reward.points_cost, status: 'issued',
+        created_at: new Date().toISOString(), used_at: null, used_branch_name: '', customer_name: a.name, customer_phone: a.phone,
+        tenant_id: tenantId, account_id: a.id,
       }
-      mockRewards = [...mockRewards, reward]
-      return reward
+      store.redemptions.unshift(row)
+      return row
     }
-    const { data } = await api.post<LoyaltyReward>(ENDPOINTS.LOYALTY.ADMIN_REWARDS, payload)
+    const { data } = await api.post<Redemption>(ENDPOINTS.LOYALTY.REDEEM(tenantId, rewardId))
     return data
   },
 
-  async adminUpdateReward(id: string, payload: Partial<Omit<LoyaltyReward, 'id' | 'created_at'>>): Promise<LoyaltyReward> {
+  /** Give an unused code back for the points. */
+  async giveBack(redemptionId: string): Promise<Redemption> {
     if (USE_MOCK) {
-      await delay(500)
-      const idx = mockRewards.findIndex((r) => r.id === id)
-      if (idx === -1) throw new Error(`Reward "${id}" not found`)
-      mockRewards = mockRewards.map((r) => r.id === id ? { ...r, ...payload } : r)
-      return mockRewards.find((r) => r.id === id)!
+      await delay()
+      const row = store.redemptions.find((r) => r.id === redemptionId && r.account_id.endsWith(`:${ME}`))
+      if (!row) refuse('redemption_not_found', 404)
+      if (row.status !== 'issued') refuse('redemption_closed')
+      row.status = 'returned'
+      const a = store.accounts.find((x) => x.id === row.account_id)!
+      mockPost(a, 'return', row.points, row.reward_name)
+      return row
     }
-    const { data } = await api.patch<LoyaltyReward>(ENDPOINTS.LOYALTY.ADMIN_REWARD(id), payload)
+    const { data } = await api.post<Redemption>(ENDPOINTS.LOYALTY.GIVE_BACK(redemptionId))
     return data
   },
 
-  async adminDisableReward(id: string): Promise<LoyaltyReward> {
-    return loyaltyService.adminUpdateReward(id, { active: false })
-  },
-
+  /** Mock mode only: start over (tests). */
   _resetMockStore() {
-    mockAccountOverrides.clear()
-    mockTransactionsByAccount.clear()
-    mockRewards = mockRewards.map((r) => ({ ...r, active: true }))
-    // Restore the canonical test state for the default user (pu-001 / tenant-samoon-01).
-    // Tests that call _resetMockStore() then getAccount() expect these exact values.
-    const testKey = 'pu-001:tenant-samoon-01'
-    const testAccountId = 'la-test-reset'
-    mockAccountOverrides.set(testKey, {
-      id: testAccountId,
-      userId: 'pu-001',
-      tenantId: 'tenant-samoon-01',
-      points: 340,
-      lifetimePoints: 1340,
-      tier: 'silver',
-      tierExpiresAt: new Date(Date.now() + 90 * 86_400_000).toISOString(),
-      created_at: '2024-01-15T10:00:00Z',
-      updated_at: new Date().toISOString(),
+    store = freshStore()
+  },
+}
+
+// ── Console ──────────────────────────────────────────────────────────────────
+
+export const consoleLoyaltyService = {
+  async program(tenantId: string): Promise<LoyaltyProgram> {
+    if (USE_MOCK) {
+      await delay()
+      return { ...mockProgram(tenantId) }
+    }
+    const { data } = await api.get<LoyaltyProgram>(ENDPOINTS.LOYALTY.PROGRAM(tenantId))
+    return data
+  },
+
+  async saveProgram(tenantId: string, input: LoyaltyProgramInput): Promise<LoyaltyProgram> {
+    if (USE_MOCK) {
+      await delay()
+      if (!(input.silver_at < input.gold_at && input.gold_at < input.platinum_at)) refuse('validation_error')
+      const next: LoyaltyProgram = { ...input, rates: { ...DEFAULT_RATES, ...input.spend_per_point } }
+      store.programs.set(tenantId, next)
+      return { ...next }
+    }
+    const { data } = await api.put<LoyaltyProgram>(ENDPOINTS.LOYALTY.PROGRAM(tenantId), input)
+    return data
+  },
+
+  async stats(tenantId: string): Promise<ClubStats> {
+    if (USE_MOCK) {
+      await delay()
+      seedTenant(tenantId)
+      const p = mockProgram(tenantId)
+      const rows = store.accounts.filter((a) => a.tenant_id === tenantId)
+      const since = Date.now() - 30 * 86_400_000
+      const txs = rows.flatMap((a) => (store.transactions.get(a.id) ?? []).filter((t) => new Date(t.created_at).getTime() >= since))
+      const byTier = Object.fromEntries(LOYALTY_TIERS.map((t) => [t, 0])) as Record<LoyaltyTier, number>
+      rows.forEach((a) => { byTier[tierFor(a.lifetime_points, p)] += 1 })
+      const codes = store.redemptions.filter((r) => r.tenant_id === tenantId)
+      return {
+        members: rows.length,
+        active_30d: rows.filter((a) => a.last_activity_at && new Date(a.last_activity_at).getTime() >= since).length,
+        points_outstanding: rows.reduce((s, a) => s + a.points, 0),
+        earned_30d: txs.filter((t) => t.type === 'earn').reduce((s, t) => s + t.points, 0),
+        redeemed_30d: -txs.filter((t) => t.type === 'redeem').reduce((s, t) => s + t.points, 0),
+        codes_open: codes.filter((r) => r.status === 'issued').length,
+        codes_used_30d: codes.filter((r) => r.status === 'used' && r.used_at && new Date(r.used_at).getTime() >= since).length,
+        by_tier: byTier,
+      }
+    }
+    const { data } = await api.get<ClubStats>(ENDPOINTS.LOYALTY.STATS(tenantId))
+    return data
+  },
+
+  async rewards(tenantId: string): Promise<ClubReward[]> {
+    if (USE_MOCK) {
+      await delay()
+      seedTenant(tenantId)
+      return [...(store.rewards.get(tenantId) ?? [])].sort((a, b) => a.sort_order - b.sort_order || a.points_cost - b.points_cost)
+    }
+    const { data } = await api.get<ClubReward[]>(ENDPOINTS.LOYALTY.REWARDS(tenantId))
+    return data
+  },
+
+  async saveReward(tenantId: string, input: Partial<RewardInput>, id?: string): Promise<ClubReward> {
+    if (USE_MOCK) {
+      await delay()
+      seedTenant(tenantId)
+      const list = store.rewards.get(tenantId)!
+      if (id) {
+        const row = list.find((r) => r.id === id)
+        if (!row) refuse('reward_not_found', 404)
+        Object.assign(row, input)
+        return { ...row }
+      }
+      const row: ClubReward = {
+        id: nextId('rw'), name: '', description: '', points_cost: 1, minimum_tier: '', active: true, expires_at: null,
+        sort_order: list.length, created_at: new Date().toISOString(), ...input,
+      }
+      list.push(row)
+      return { ...row }
+    }
+    const { data } = id
+      ? await api.patch<ClubReward>(ENDPOINTS.LOYALTY.REWARD(tenantId, id), input)
+      : await api.post<ClubReward>(ENDPOINTS.LOYALTY.REWARDS(tenantId), input)
+    return data
+  },
+
+  /** Rewards are switched off, never deleted: issued codes keep their name. */
+  async disableReward(tenantId: string, id: string): Promise<ClubReward> {
+    if (USE_MOCK) return this.saveReward(tenantId, { active: false }, id)
+    const { data } = await api.delete<ClubReward>(ENDPOINTS.LOYALTY.REWARD(tenantId, id))
+    return data
+  },
+
+  async lookupCode(tenantId: string, code: string): Promise<Redemption> {
+    if (USE_MOCK) {
+      await delay()
+      const row = store.redemptions.find((r) => r.tenant_id === tenantId && r.code === code.trim().toUpperCase())
+      if (!row) refuse('redemption_not_found', 404)
+      return { ...row }
+    }
+    const { data } = await api.post<Redemption>(ENDPOINTS.LOYALTY.CODE_LOOKUP(tenantId), { code: code.trim() })
+    return data
+  },
+
+  async useCode(tenantId: string, redemptionId: string, branchId?: string | null): Promise<Redemption> {
+    if (USE_MOCK) {
+      await delay()
+      const row = store.redemptions.find((r) => r.tenant_id === tenantId && r.id === redemptionId)
+      if (!row) refuse('redemption_not_found', 404)
+      if (row.status !== 'issued') refuse('redemption_closed')
+      Object.assign(row, { status: 'used', used_at: new Date().toISOString(), used_branch_name: branchId ? 'Main' : '' })
+      return { ...row }
+    }
+    const { data } = await api.post<Redemption>(ENDPOINTS.LOYALTY.CODE_USE(tenantId, redemptionId), branchId ? { branch_id: branchId } : {})
+    return data
+  },
+
+  async members(tenantId: string, params: { search?: string; page?: number; user?: string } = {}): Promise<Paged<ClubMember>> {
+    if (USE_MOCK) {
+      await delay()
+      seedTenant(tenantId)
+      const q = (params.search ?? '').trim().toLowerCase()
+      const digits = (s: string) => s.replace(/\D/g, '')
+      const rows = store.accounts
+        .filter((a) => a.tenant_id === tenantId)
+        .filter((a) => !params.user || a.user_id === params.user || (digits(a.user_id) !== '' && Number(digits(a.user_id)) === Number(params.user)))
+        .filter((a) => !q || a.name.toLowerCase().includes(q) || a.phone.includes(q))
+        .sort((a, b) => b.lifetime_points - a.lifetime_points)
+        .map(mockMember)
+      return page(rows, params.page ?? 1)
+    }
+    const { data } = await api.get<Paged<ClubMember>>(ENDPOINTS.LOYALTY.MEMBERS(tenantId), {
+      params: { search: params.search || undefined, page: params.page, user: params.user || undefined },
     })
-    // Tests expect 0 transactions after reset (not the default fallback set)
-    mockTransactionsByAccount.set(testAccountId, [])
+    return data
+  },
+
+  /** One customer's club account at this business, or null before their first points. */
+  async member(tenantId: string, userId: string): Promise<ClubMember | null> {
+    const res = await this.members(tenantId, { user: userId })
+    return res.results[0] ?? null
+  },
+
+  /** A hand correction (counts toward the tier); never below zero. */
+  async adjust(tenantId: string, accountId: string, points: number, reason: string): Promise<ClubMember> {
+    if (USE_MOCK) {
+      await delay()
+      const a = store.accounts.find((x) => x.tenant_id === tenantId && x.id === accountId)
+      if (!a) refuse('not_found', 404)
+      if (a.points + points < 0) refuse('not_enough_points')
+      mockPost(a, 'adjustment', points, reason, true)
+      return mockMember(a)
+    }
+    const { data } = await api.post<ClubMember>(ENDPOINTS.LOYALTY.ADJUST(tenantId, accountId), { points, reason })
+    return data
   },
 }

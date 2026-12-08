@@ -290,15 +290,21 @@ export const ENDPOINTS = {
     ORDER: (tableId: string) => `/tables/${tableId}/order/`,
   },
 
-  // Loyalty (P6.9)
+  // Loyalty club (phase 3): points per business, earned on the server only
   LOYALTY: {
-    ACCOUNT: '/loyalty/account/',
-    TRANSACTIONS: '/loyalty/transactions/',
-    REWARDS: '/loyalty/rewards/',
-    REDEEM: (rewardId: string) => `/loyalty/rewards/${rewardId}/redeem/`,
-    EARN: '/loyalty/earn/',
-    ADMIN_REWARDS: '/admin/loyalty/rewards/',
-    ADMIN_REWARD: (id: string) => `/admin/loyalty/rewards/${id}/`,
+    MINE: '/loyalty/mine/',
+    CLUB: (tenantId: string) => `/loyalty/tenants/${tenantId}/`,
+    TRANSACTIONS: (tenantId: string) => `/loyalty/tenants/${tenantId}/transactions/`,
+    REDEEM: (tenantId: string, rewardId: string) => `/loyalty/tenants/${tenantId}/rewards/${rewardId}/redeem/`,
+    GIVE_BACK: (redemptionId: string) => `/loyalty/redemptions/${redemptionId}/give-back/`,
+    PROGRAM: (tenantId: string) => `/loyalty/console/tenants/${tenantId}/program/`,
+    STATS: (tenantId: string) => `/loyalty/console/tenants/${tenantId}/stats/`,
+    REWARDS: (tenantId: string) => `/loyalty/console/tenants/${tenantId}/rewards/`,
+    REWARD: (tenantId: string, rewardId: string) => `/loyalty/console/tenants/${tenantId}/rewards/${rewardId}/`,
+    CODE_LOOKUP: (tenantId: string) => `/loyalty/console/tenants/${tenantId}/codes/lookup/`,
+    CODE_USE: (tenantId: string, redemptionId: string) => `/loyalty/console/tenants/${tenantId}/codes/${redemptionId}/use/`,
+    MEMBERS: (tenantId: string) => `/loyalty/console/tenants/${tenantId}/members/`,
+    ADJUST: (tenantId: string, accountId: string) => `/loyalty/console/tenants/${tenantId}/members/${accountId}/adjust/`,
   },
 
   // Vendor Management (P6.11) — food_court only

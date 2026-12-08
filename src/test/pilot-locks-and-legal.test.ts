@@ -17,45 +17,46 @@ describe('parked features', () => {
     expect(lockedFeatureFor('/promotions')).toBe('promotions')
     expect(lockedFeatureFor('/console/promotions/abc')).toBe('promotions')
     expect(lockedFeatureFor('/console/bar/happy-hour')).toBe('promotions')
-    expect(lockedFeatureFor('/loyalty?x=1')).toBe('loyalty')
-    expect(lockedFeatureFor('/console/cafe/loyalty/')).toBe('loyalty')
     expect(lockedFeatureFor('/events')).toBe('events')
     expect(lockedFeatureFor('/console/food-court/vendors')).toBe('vendors')
     expect(lockedFeatureFor('/console/food-truck/stops')).toBe('verticalTools')
     // A business's branch site
     expect(lockedFeatureFor('/cafe-sara/main/promotions')).toBe('promotions')
-    expect(lockedFeatureFor('/cafe-sara/main/loyalty')).toBe('loyalty')
     expect(lockedFeatureFor('/cafe-sara/main/events')).toBe('events')
     // Still open
     for (const path of ['/', '/menu', '/console/menu', '/console/orders/new', '/console/reviews', '/cafe-sara/main',
-      '/cafe-sara/main/menu', '/cafe-sara/main/reservation', '/terms', '/privacy', '/promotionsx', null]) {
+      '/cafe-sara/main/menu', '/cafe-sara/main/reservation', '/terms', '/privacy', '/promotionsx', null,
+      // Loyalty has its backend now (phase 3)
+      '/loyalty', '/console/loyalty', '/console/cafe/loyalty', '/cafe-sara/main/loyalty', '/dashboard/loyalty']) {
       expect(isLockedRoute(path)).toBe(false)
     }
     expect(isFeatureLocked('websiteBuilder')).toBe(true)
+    expect(isFeatureLocked('loyalty')).toBe(false)
   })
 
   it('public pages answer not found and console pages show the notice', () => {
     const go = (path: string) => middleware(new NextRequest(`http://localhost:3000${path}`))
     expect(go('/promotions').headers.get('x-middleware-rewrite')).toContain('/_locked-feature')
-    expect(go('/cafe-sara/main/loyalty').headers.get('x-middleware-rewrite')).toContain('/_locked-feature')
-    const consolePage = go('/console/loyalty').headers.get('x-middleware-rewrite') ?? ''
-    expect(consolePage).toContain('/console/locked?feature=loyalty')
+    expect(go('/cafe-sara/main/events').headers.get('x-middleware-rewrite')).toContain('/_locked-feature')
+    const consolePage = go('/console/promotions').headers.get('x-middleware-rewrite') ?? ''
+    expect(consolePage).toContain('/console/locked?feature=promotions')
+    expect(go('/console/loyalty').headers.get('x-middleware-rewrite')).toBeNull()
     expect(go('/terms').headers.get('x-middleware-rewrite')).toBeNull()
     expect(go('/menu').headers.get('x-middleware-rewrite')).toBeNull()
   })
 
-  it('branch quick actions drop the loyalty link', () => {
+  it('branch quick actions keep the loyalty link now that it is open', () => {
     const actions = buildBranchQuickActions({
       menu: { label: 'Menu', href: '/cafe-sara/main/menu' },
       reservation: null,
       loyalty: { label: 'Loyalty', href: '/cafe-sara/main/loyalty' },
       locations: null,
     } as Parameters<typeof buildBranchQuickActions>[0])
-    expect(actions.map((a) => a.href)).toEqual(['/cafe-sara/main/menu'])
+    expect(actions.map((a) => a.href)).toEqual(['/cafe-sara/main/menu', '/cafe-sara/main/loyalty'])
   })
 
   it('has notice texts for every locked feature in fa, en and ar', () => {
-    for (const feature of ['promotions', 'loyalty', 'events', 'vendors', 'verticalTools']) {
+    for (const feature of ['promotions', 'events', 'vendors', 'verticalTools']) {
       for (const messages of [en, fa, ar]) {
         const entry = (messages.lockedFeatures as Record<string, { title?: string; body?: string }>)[feature]
         expect(entry?.title && entry?.body).toBeTruthy()

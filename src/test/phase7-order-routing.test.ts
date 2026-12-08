@@ -984,17 +984,17 @@ describe('Regression — P7.4 nav count updates', () => {
 
   it('Reg3: BAR_MODULE has 8 adminNavItems', async () => {
     const { BAR_MODULE } = await import('@/modules/registry')
-    expect(BAR_MODULE.adminNavItems).toHaveLength(29)
+    expect(BAR_MODULE.adminNavItems).toHaveLength(30)
   })
 
   it('Reg4: FOOD_COURT_MODULE has 7 adminNavItems', async () => {
     const { FOOD_COURT_MODULE } = await import('@/modules/registry')
-    expect(FOOD_COURT_MODULE.adminNavItems).toHaveLength(28)
+    expect(FOOD_COURT_MODULE.adminNavItems).toHaveLength(29)
   })
 
   it('Reg5: FOOD_TRUCK_MODULE has 7 adminNavItems', async () => {
     const { FOOD_TRUCK_MODULE } = await import('@/modules/registry')
-    expect(FOOD_TRUCK_MODULE.adminNavItems).toHaveLength(27)
+    expect(FOOD_TRUCK_MODULE.adminNavItems).toHaveLength(28)
   })
 
   it('Reg6: MOBILE_CAFE_MODULE has 7 adminNavItems', async () => {

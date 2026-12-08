@@ -342,7 +342,7 @@ describe('I. admin navigation', () => {
 
   it('BAR_MODULE.adminNavItems has 7 items', async () => {
     const { BAR_MODULE } = await import('@/modules/registry')
-    expect(BAR_MODULE.adminNavItems).toHaveLength(29)
+    expect(BAR_MODULE.adminNavItems).toHaveLength(30)
   })
 
   it('Event Management admin item links to /console/bar/events', async () => {
@@ -427,7 +427,7 @@ describe('K. getAdminNav behavior', () => {
 
   it('getAdminNav(["bar"]) returns 12 items', async () => {
     const { getAdminNav } = await freshRegistry()
-    expect(getAdminNav(["bar"])).toHaveLength(29)
+    expect(getAdminNav(["bar"])).toHaveLength(30)
   })
 
   it('getAdminNav(["bar"]) includes Event Management', async () => {

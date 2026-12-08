@@ -25,6 +25,7 @@ import {
   useCustomerCoupons, useCustomerPayments, useCustomerOrders360, useCustomerReservations360,
   useAdminCustomerReviews,
 } from '@/hooks'
+import { useLoyaltyProgram } from '@/hooks/loyalty'
 import { formatCurrency, formatDate } from '@/utils'
 import { getOrderStatusLabelKey } from '@/lib/order-status'
 import type {
@@ -526,22 +527,17 @@ function LoyaltyPanel({ id }: { id: string }) {
   const t = useTranslations('console')
   const tLoyalty = useTranslations('loyalty')
   const { data: loyalty, isLoading } = useCustomerLoyalty(id)
+  const { data: program } = useLoyaltyProgram()
   const { data: bc } = useBusinessCustomer(id)
 
   if (isLoading) return <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-[var(--fg-muted)]"/></div>
   if (!loyalty) return <EmptyState message={t('noLoyaltyAccountFound')} />
 
-  const tierProgress: Record<string, { next?: string; threshold?: number }> = {
-    bronze: { next: 'silver',   threshold: 500 },
-    silver: { next: 'gold',     threshold: 1500 },
-    gold:   { next: 'platinum', threshold: 4000 },
-    platinum: {},
-  }
-
-  const tierInfo = tierProgress[loyalty.tier]
-  const progressPct = tierInfo.threshold
-    ? Math.min(100, (loyalty.lifetimePoints / tierInfo.threshold) * 100)
-    : 100
+  const thresholds = program ? { silver: program.silver_at, gold: program.gold_at, platinum: program.platinum_at } : null
+  const nextTier = ({ bronze: 'silver', silver: 'gold', gold: 'platinum', platinum: null } as const)[loyalty.tier]
+  const threshold = nextTier && thresholds ? thresholds[nextTier] : undefined
+  const tierInfo = { next: nextTier, threshold }
+  const progressPct = threshold ? Math.min(100, (loyalty.lifetime_points / threshold) * 100) : 100
 
   return (
     <div className="space-y-4">
@@ -563,7 +559,7 @@ function LoyaltyPanel({ id }: { id: string }) {
 
         <div className="space-y-2">
           <div className="flex justify-between text-xs text-[var(--fg-muted)]">
-            <span>{t('lifetimePtsCount', { count: loyalty.lifetimePoints.toLocaleString() })}</span>
+            <span>{t('lifetimePtsCount', { count: loyalty.lifetime_points.toLocaleString() })}</span>
             {tierInfo.threshold && (
               <span>{t('nextTierAtThreshold', { tier: tLoyalty(`tiers.${tierInfo.next}`), threshold: tierInfo.threshold.toLocaleString() })}</span>
             )}
@@ -587,11 +583,6 @@ function LoyaltyPanel({ id }: { id: string }) {
         ]} />
       )}
 
-      {loyalty.tierExpiresAt && (
-        <div className="bg-[var(--warning-subtle)] border border-[var(--warning-border)] rounded-xl p-4 text-sm text-[var(--warning-text)]">
-          {t('tierExpiresLabel', { date: formatDate(loyalty.tierExpiresAt) })}
-        </div>
-      )}
     </div>
   )
 }

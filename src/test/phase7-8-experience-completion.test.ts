@@ -343,17 +343,17 @@ describe('P7.8-C: Module nav counts with settings', () => {
 
   it('bar module has 12 adminNavItems', async () => {
     const { BAR_MODULE } = await import('@/modules/registry')
-    expect((BAR_MODULE.adminNavItems ?? []).length).toBe(29)
+    expect((BAR_MODULE.adminNavItems ?? []).length).toBe(30)
   })
 
   it('food_court module has 11 adminNavItems', async () => {
     const { FOOD_COURT_MODULE } = await import('@/modules/registry')
-    expect((FOOD_COURT_MODULE.adminNavItems ?? []).length).toBe(28)
+    expect((FOOD_COURT_MODULE.adminNavItems ?? []).length).toBe(29)
   })
 
   it('food_truck module has 11 adminNavItems', async () => {
     const { FOOD_TRUCK_MODULE } = await import('@/modules/registry')
-    expect((FOOD_TRUCK_MODULE.adminNavItems ?? []).length).toBe(27)
+    expect((FOOD_TRUCK_MODULE.adminNavItems ?? []).length).toBe(28)
   })
 
   it('mobile_cafe module has 11 adminNavItems', async () => {

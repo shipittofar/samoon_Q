@@ -27,6 +27,8 @@ import type { AnalyticsSummary } from '@/types/analytics'
 import { useMoney } from '@/hooks/use-money'
 import { isFeatureLocked } from '@/config/locked-features'
 
+const SHOW_LOYALTY_ANALYTICS = false
+
 /** Amounts in the business's own currency ("۲۰۰٬۰۰۰ تومان"), from the answer's `currency`. */
 function useAmount() {
   const money = useMoney()
@@ -628,7 +630,9 @@ export default function AdminAnalyticsPage() {
       <MenuSection />
 
       {/* Parked features (src/config/locked-features.ts) stay off the page. */}
-      {!isFeatureLocked('loyalty') && (<>
+      {/* The club's own numbers are on /console/loyalty (Overview); this older
+          section's endpoint was never built, so it stays out. */}
+      {SHOW_LOYALTY_ANALYTICS && (<>
         <SectionHeader title={t('loyaltyLabel')} />
         <LoyaltySection />
       </>)}

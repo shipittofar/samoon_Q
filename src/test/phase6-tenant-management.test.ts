@@ -811,17 +811,17 @@ describe('V — adminNavItems counts after P6.15 (all modules +1 Tenants item)',
 
   it('bar has 7 adminNavItems', async () => {
     const { BAR_MODULE } = await freshRegistry()
-    expect(BAR_MODULE.adminNavItems).toHaveLength(29)
+    expect(BAR_MODULE.adminNavItems).toHaveLength(30)
   })
 
   it('food_court has 6 adminNavItems', async () => {
     const { FOOD_COURT_MODULE } = await freshRegistry()
-    expect(FOOD_COURT_MODULE.adminNavItems).toHaveLength(28)
+    expect(FOOD_COURT_MODULE.adminNavItems).toHaveLength(29)
   })
 
   it('food_truck has 6 adminNavItems', async () => {
     const { FOOD_TRUCK_MODULE } = await freshRegistry()
-    expect(FOOD_TRUCK_MODULE.adminNavItems).toHaveLength(27)
+    expect(FOOD_TRUCK_MODULE.adminNavItems).toHaveLength(28)
   })
 
   it('mobile_cafe has 6 adminNavItems', async () => {

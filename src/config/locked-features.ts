@@ -12,9 +12,10 @@
  * website designs in /console/platform/presets. The public site keeps showing
  * whatever layout a business already has (or the defaults).
  *
- * Promotions, loyalty, events, vendors — screens are built but the backend for
- * them is not yet (no API): locked for the pilot so nobody lands on an empty
- * page. Their public pages answer "not found"; console pages show the notice.
+ * Promotions, events, vendors — screens are built but the backend for them is
+ * not yet (no API): locked for the pilot so nobody lands on an empty page.
+ * Their public pages answer "not found"; console pages show the notice.
+ * Loyalty was here until its backend (phase 3, /api/loyalty/) arrived.
  *
  * Vertical tools — placeholder console pages with no tool yet (happy hour,
  * food-court seating, food-truck and mobile-cafe routes and stops).
@@ -22,7 +23,7 @@
 export const LOCKED_FEATURES = {
   websiteBuilder: true,
   promotions: true,
-  loyalty: true,
+  loyalty: false,
   events: true,
   vendors: true,
   verticalTools: true,

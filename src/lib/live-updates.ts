@@ -14,15 +14,17 @@ import { hasAnyMembership } from '@/services/permission.service'
 import { applyTenantSessionRbac } from '@/lib/auth-session-rbac'
 import { clearPermissionCache } from '@/lib/permission-cache'
 
-export type LiveTopic = 'session' | 'orders' | 'reservations' | 'appointments' | 'wallet' | 'settlement' | 'business_requests' | 'reviews'
+export type LiveTopic = 'session' | 'orders' | 'reservations' | 'appointments' | 'loyalty' | 'wallet' | 'settlement' | 'business_requests' | 'reviews'
 
-export const ALL_TOPICS: LiveTopic[] = ['session', 'orders', 'reservations', 'appointments', 'wallet', 'settlement', 'business_requests', 'reviews']
+export const ALL_TOPICS: LiveTopic[] = ['session', 'orders', 'reservations', 'appointments', 'loyalty', 'wallet', 'settlement', 'business_requests', 'reviews']
 
 export const TOPIC_QUERY_KEYS: Record<LiveTopic, readonly (readonly string[])[]> = {
   session: [],
   orders: [['orders'], ['order']],
   reservations: [['reservations'], ['admin-reservations'], ['admin-reservation'], ['available-slots']],
   appointments: [['appointments'], ['console-appointments'], ['appointment-times']],
+  // Points earned or spent, a code used at the counter.
+  loyalty: [['loyalty'], ['loyalty-console'], ['customer-loyalty']],
   wallet: [['wallet']],
   settlement: [],
   business_requests: [],

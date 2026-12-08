@@ -81,6 +81,8 @@ export type RichNotificationType =
   | 'appointment_cancelled_by_customer'
   | 'appointment_moved_by_customer'
   | 'appointment_reminder'
+  | 'loyalty_points_earned'
+  | 'loyalty_points_expired'
 
 export interface NotificationScope {
   tenantId: string
@@ -94,7 +96,7 @@ export interface NotificationActor {
 }
 
 export interface NotificationDeepLink {
-  type: 'order' | 'reservation' | 'appointment' | 'staff' | 'branch' | 'promotion' | 'audit_log' | 'vendor' | 'tenant'
+  type: 'order' | 'reservation' | 'appointment' | 'loyalty' | 'staff' | 'branch' | 'promotion' | 'audit_log' | 'vendor' | 'tenant'
   id: string
   href: string
 }

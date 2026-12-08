@@ -741,17 +741,17 @@ describe('F2 — Module registry runtime nav counts', () => {
 
   it('BAR_MODULE has 11 admin nav items', async () => {
     const { BAR_MODULE } = await freshRegistry()
-    expect(BAR_MODULE.adminNavItems).toHaveLength(29)
+    expect(BAR_MODULE.adminNavItems).toHaveLength(30)
   })
 
   it('FOOD_COURT_MODULE has 10 admin nav items', async () => {
     const { FOOD_COURT_MODULE } = await freshRegistry()
-    expect(FOOD_COURT_MODULE.adminNavItems).toHaveLength(28)
+    expect(FOOD_COURT_MODULE.adminNavItems).toHaveLength(29)
   })
 
   it('FOOD_TRUCK_MODULE has 10 admin nav items', async () => {
     const { FOOD_TRUCK_MODULE } = await freshRegistry()
-    expect(FOOD_TRUCK_MODULE.adminNavItems).toHaveLength(27)
+    expect(FOOD_TRUCK_MODULE.adminNavItems).toHaveLength(28)
   })
 
   it('MOBILE_CAFE_MODULE has 10 admin nav items', async () => {
@@ -771,17 +771,17 @@ describe('F2 — Module registry runtime nav counts', () => {
 
   it('getAdminNav(["bar"]) returns 11 items', async () => {
     const { getAdminNav } = await freshRegistry()
-    expect(getAdminNav(['bar'])).toHaveLength(29)
+    expect(getAdminNav(['bar'])).toHaveLength(30)
   })
 
   it('getAdminNav(["food_court"]) returns 10 items', async () => {
     const { getAdminNav } = await freshRegistry()
-    expect(getAdminNav(['food_court'])).toHaveLength(28)
+    expect(getAdminNav(['food_court'])).toHaveLength(29)
   })
 
   it('getAdminNav(["food_truck"]) returns 10 items', async () => {
     const { getAdminNav } = await freshRegistry()
-    expect(getAdminNav(['food_truck'])).toHaveLength(27)
+    expect(getAdminNav(['food_truck'])).toHaveLength(28)
   })
 
   it('getAdminNav(["mobile_cafe"]) returns 10 items', async () => {

@@ -802,10 +802,11 @@ describe('S. Capability-guarded page stubs', () => {
     expect(src).toContain('reviews')
   })
 
-  it('/loyalty page exists with CapabilityGuard', () => {
-    const src = readSrc('app/loyalty/page.tsx')
-    expect(src).toContain('CapabilityGuard')
-    expect(src).toContain('loyalty')
+  it('/loyalty page shows the club only where the business runs one', () => {
+    // Phase 3: the club's own switch (from /api/loyalty/) decides, not a page guard.
+    const src = readSrc('components/loyalty/ClubView.tsx')
+    expect(src).toContain('club.enabled')
+    expect(src).toContain('notRunning')
   })
 
   it('/events page exists with CapabilityGuard', () => {

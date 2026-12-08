@@ -6,8 +6,7 @@ import { useRouter } from 'next/navigation'
 import { menuService } from '@/services/menu.service'
 import { orderService } from '@/services/order.service'
 import { adminService } from '@/services/admin.service'
-import { loyaltyService } from '@/services/loyalty.service'
-import type { EarnPointsPayload } from '@/services/loyalty.service'
+export { useCustomerLoyalty } from '@/hooks/loyalty'
 import { promotionService } from '@/services/promotion.service'
 import type { CreatePromotionPayload, UpdatePromotionPayload } from '@/services/promotion.service'
 import { vendorService } from '@/services/vendor.service'
@@ -126,7 +125,6 @@ import type {
   ExtraWriteRequest,
   ExtraGroup,
   LoginCredentials,
-  LoyaltyReward,
   MenuItem,
   MenuItemWriteRequest,
   NavItem,
@@ -2135,16 +2133,6 @@ export function useBranchCustomers(userId: string) {
   })
 }
 
-export function useCustomerLoyalty(userId: string) {
-  const tenantId = useConsoleTenantId()
-  return useQuery({
-    queryKey: ['customer-loyalty', tenantId, userId],
-    queryFn: () => loyaltyService.getAccount(userId, tenantId ?? undefined),
-    enabled: !!userId && !!tenantId,
-    staleTime: STALE_TIME,
-  })
-}
-
 // ── P8.9.7 Customer 360° CRM Hooks ───────────────────────────────────────────
 
 export function useCustomerTimeline(userId: string) {
@@ -3134,92 +3122,7 @@ export function useActivatePromotion() {
   })
 }
 
-// ── Loyalty Hooks (P6.9) ──────────────────────────────────────────────────────
-
-export function useLoyaltyAccount() {
-  const tenantId = useTenantStore((s) => s.tenant?.id)
-  return useQuery({
-    queryKey: ['loyalty-account', tenantId],
-    queryFn: () => loyaltyService.getAccount(),
-    staleTime: 30_000,
-  })
-}
-
-export function useLoyaltyTransactions() {
-  const tenantId = useTenantStore((s) => s.tenant?.id)
-  return useQuery({
-    queryKey: ['loyalty-transactions', tenantId],
-    queryFn: () => loyaltyService.getTransactions(),
-    staleTime: 30_000,
-  })
-}
-
-export function useLoyaltyRewards() {
-  const tenantId = useTenantStore((s) => s.tenant?.id)
-  return useQuery({
-    queryKey: ['loyalty-rewards', tenantId],
-    queryFn: () => loyaltyService.getRewards(),
-    staleTime: STALE_TIME,
-  })
-}
-
-export function useRedeemReward() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: (rewardId: string) => loyaltyService.redeemReward(rewardId),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['loyalty-account'] })
-      qc.invalidateQueries({ queryKey: ['loyalty-transactions'] })
-    },
-  })
-}
-
-export function useEarnPoints() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: (payload: EarnPointsPayload) => loyaltyService.earnPoints(payload),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['loyalty-account'] })
-      qc.invalidateQueries({ queryKey: ['loyalty-transactions'] })
-    },
-  })
-}
-
-export function useAdminLoyaltyRewards() {
-  const tenantId = useConsoleTenantId()
-  return useQuery({
-    queryKey: ['admin-loyalty-rewards', tenantId],
-    queryFn: () => loyaltyService.adminGetRewards(),
-    staleTime: STALE_TIME,
-    enabled: Boolean(tenantId),
-  })
-}
-
-export function useAdminCreateReward() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: (payload: Omit<LoyaltyReward, 'id' | 'created_at'>) =>
-      loyaltyService.adminCreateReward(payload),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-loyalty-rewards'] }),
-  })
-}
-
-export function useAdminUpdateReward() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: Partial<Omit<LoyaltyReward, 'id' | 'created_at'>> }) =>
-      loyaltyService.adminUpdateReward(id, payload),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-loyalty-rewards'] }),
-  })
-}
-
-export function useAdminDisableReward() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: (id: string) => loyaltyService.adminDisableReward(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-loyalty-rewards'] }),
-  })
-}
+// Loyalty club hooks: @/hooks/loyalty
 
 // ── Menu Admin Hooks (P5.1) ───────────────────────────────────────────────────
 

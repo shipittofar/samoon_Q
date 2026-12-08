@@ -99,7 +99,8 @@ const MOCK_TENANTS: Record<string, Tenant> = {
     heroImage: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?w=800&q=80',
     discoverCover: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800&q=80',
     settings: {
-      featureFlags: { 'menu.enabled': true, 'ordering.enabled': false, 'reservations.enabled': true, 'reviews.enabled': true, 'promotions.enabled': true, 'analytics.enabled': true },
+      // The demo salon runs a loyalty club (an optional module for salons).
+      featureFlags: { 'menu.enabled': true, 'ordering.enabled': false, 'reservations.enabled': true, 'reviews.enabled': true, 'promotions.enabled': true, 'analytics.enabled': true, 'loyalty.enabled': true },
       theme: { primaryColor: '#c2185b' },
       contactEmail: 'hello@glowstudio.example',
       contactPhone: '+1 (212) 555-1100',
