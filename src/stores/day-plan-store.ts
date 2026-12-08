@@ -37,8 +37,22 @@ export interface StopBooking {
   day: string
 }
 
+/** On-the-move progress: stops finished today. */
+export interface RouteProgress {
+  /** "YYYY-MM-DD"; progress from another day is ignored. */
+  day: string
+  done: string[]
+}
+
 interface DayPlanState {
   tasks: PlanTaskSpec[]
+  /** Screen 6: the route is under way ("on the move" view). */
+  moving: boolean
+  progress: RouteProgress | null
+  startMoving: (day: string) => void
+  stopMoving: () => void
+  markDone: (taskId: string, day: string) => void
+  undoDone: (taskId: string) => void
   saved: SavedRoute[]
   /** Adds a picked branch; false when the route is full or already has it. */
   addPlace: (place: PickedPlace) => boolean
@@ -67,6 +81,18 @@ export const useDayPlanStore = create<DayPlanState>()(
     (set, get) => ({
       tasks: [],
       saved: [],
+      moving: false,
+      progress: null,
+      startMoving: (day) =>
+        set((s) => ({ moving: true, progress: s.progress?.day === day ? s.progress : { day, done: [] } })),
+      stopMoving: () => set({ moving: false }),
+      markDone: (taskId, day) =>
+        set((s) => {
+          const done = s.progress?.day === day ? s.progress.done : []
+          return { progress: { day, done: done.includes(taskId) ? done : [...done, taskId] } }
+        }),
+      undoDone: (taskId) =>
+        set((s) => (s.progress ? { progress: { ...s.progress, done: s.progress.done.filter((id) => id !== taskId) } } : s)),
       addPlace: (place) => {
         if (get().hasBranch(place.branchId)) return false
         return get().addTask({ kind: 'business', label: place.tenantName, tenantId: place.tenantId, branchId: place.branchId })
@@ -81,7 +107,7 @@ export const useDayPlanStore = create<DayPlanState>()(
       },
       loadRoute: (id) => {
         const route = get().saved.find((r) => r.id === id)
-        if (route) set({ tasks: route.tasks.map((t) => ({ ...t, id: newId() })) })
+        if (route) set({ tasks: route.tasks.map((t) => ({ ...t, id: newId() })), moving: false, progress: null })
       },
       forgetRoute: (id) => set((s) => ({ saved: s.saved.filter((r) => r.id !== id) })),
       bookings: {},
@@ -106,7 +132,8 @@ export const useDayPlanStore = create<DayPlanState>()(
       removeTask: (id) =>
         set((s) => {
           const { [id]: _gone, ...bookings } = s.bookings
-          return { tasks: s.tasks.filter((t) => t.id !== id), bookings }
+          const progress = s.progress ? { ...s.progress, done: s.progress.done.filter((d) => d !== id) } : null
+          return { tasks: s.tasks.filter((t) => t.id !== id), bookings, progress }
         }),
       moveTask: (id, delta) =>
         set((s) => {
@@ -117,15 +144,19 @@ export const useDayPlanStore = create<DayPlanState>()(
           ;[tasks[i], tasks[j]] = [tasks[j], tasks[i]]
           return { tasks }
         }),
-      clear: () => set({ tasks: [], bookings: {} }),
+      clear: () => set({ tasks: [], bookings: {}, moving: false, progress: null }),
       setOptimizeOrder: (optimizeOrder) => set({ optimizeOrder }),
       setReturnToStart: (returnToStart) => set({ returnToStart }),
     }),
     {
       name: 'samoon-day-plan',
-      version: 2,
-      partialize: (s) => ({ tasks: s.tasks, saved: s.saved, bookings: s.bookings, optimizeOrder: s.optimizeOrder, returnToStart: s.returnToStart }),
-      migrate: (old) => ({ saved: [], bookings: {}, ...(old as object) }) as never,
+      version: 3,
+      // Progress is kept so coming back from the navigation app (or a reload) lands on the same stop.
+      partialize: (s) => ({
+        tasks: s.tasks, saved: s.saved, bookings: s.bookings, optimizeOrder: s.optimizeOrder, returnToStart: s.returnToStart,
+        moving: s.moving, progress: s.progress,
+      }),
+      migrate: (old) => ({ saved: [], bookings: {}, moving: false, progress: null, ...(old as object) }) as never,
     },
   ),
 )

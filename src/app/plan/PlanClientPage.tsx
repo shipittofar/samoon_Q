@@ -5,12 +5,15 @@
  * (PlacePicker, or "Add to my day route" on a business page); the plan picks
  * the order and times. Each stop offers what that business has switched on
  * (order, menu, reservation, call) — see src/lib/planner/stop-actions.ts.
+ * "Start route" switches to the on-the-move view (one stop at a time, timed
+ * from where the customer is now); turn-by-turn directions are handed to a
+ * navigation app and the route waits here for the way back.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import {
-  ArrowDown, ArrowUp, Bookmark, CheckCircle2, Car, Bike, CalendarCheck, Footprints, CarTaxiFront, Clock, ExternalLink, Flag, Hourglass,
-  Phone, Plus, Route, Settings2, ShoppingBag, Sparkles, Trash2, AlertTriangle, UtensilsCrossed, X, type LucideIcon,
+  ArrowDown, ArrowUp, Bookmark, CheckCircle2, Car, Bike, CalendarCheck, Footprints, CarTaxiFront, Clock, Flag, Hourglass,
+  Navigation, Phone, Play, Plus, Route, Settings2, ShoppingBag, Sparkles, Trash2, AlertTriangle, UtensilsCrossed, X, type LucideIcon,
 } from 'lucide-react'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
@@ -20,6 +23,8 @@ import { MapViewLazy, type MapMarker } from '@/components/maps'
 import { PlacePicker } from '@/components/plan/PlacePicker'
 import { ReserveSheet, type SheetStop } from '@/components/plan/ReserveSheet'
 import { OrderSheet } from '@/components/plan/OrderSheet'
+import { OnTheMove } from '@/components/plan/OnTheMove'
+import { HandoffSheet } from '@/components/plan/HandoffSheet'
 import Link from 'next/link'
 import toast from 'react-hot-toast'
 import { useDiscover } from '@/hooks'
@@ -28,13 +33,19 @@ import { useDayPlanStore } from '@/stores/day-plan-store'
 import { useNavigationStore, type TravelModePreference } from '@/stores/navigation-store'
 import { buildPlanTasks } from '@/lib/planner/candidates'
 import { stopActions, type StopActionKind } from '@/lib/planner/stop-actions'
-import { formatClock, parseClock, planDay, type DayPlan } from '@/lib/planner/plan'
-import { buildMultiStopGoogleUrl } from '@/lib/navigation/deep-links'
+import { formatClock, parseClock, planDay, type DayPlan, type PlannedStop } from '@/lib/planner/plan'
+import { localDay } from '@/lib/planner/stop-booking'
+import type { HandoffStop } from '@/lib/planner/handoff'
 import { TRAVEL_MODES, type TravelMode } from '@/lib/travel'
 import { cn } from '@/utils'
 
 const MODE_ICONS: Record<TravelMode, LucideIcon> = { drive: Car, taxi: CarTaxiFront, walk: Footprints, bike: Bike }
 const ACTION_ICONS: Record<StopActionKind, LucideIcon> = { order: ShoppingBag, menu: UtensilsCrossed, reserve: CalendarCheck, call: Phone }
+
+function nowMinutes(): number {
+  const d = new Date()
+  return d.getHours() * 60 + d.getMinutes()
+}
 
 function nowRounded(): number {
   const d = new Date()
@@ -59,6 +70,27 @@ export function PlanClientPage() {
   const [adding, setAdding] = useState(false)
   const [sheet, setSheet] = useState<{ kind: 'reserve' | 'order'; stop: SheetStop; menuHref: string } | null>(null)
   const closeSheet = useCallback(() => setSheet(null), [])
+  const [handoffOpen, setHandoffOpen] = useState(false)
+  const closeHandoff = useCallback(() => setHandoffOpen(false), [])
+  // On the move, arrival times count from now; refreshed every half minute.
+  const [nowMin, setNowMin] = useState(0)
+  const [today, setToday] = useState('')
+  useEffect(() => {
+    const tick = () => {
+      setNowMin(nowMinutes())
+      setToday(localDay())
+    }
+    tick()
+    if (!store.moving) return
+    const id = window.setInterval(tick, 30_000)
+    // Back from the navigation app: update at once.
+    const onVisible = () => document.visibilityState === 'visible' && tick()
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      window.clearInterval(id)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [store.moving])
   const located = location.source !== 'default'
   const start = location.point
 
@@ -82,11 +114,35 @@ export function PlanClientPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [plan, tasks],
   )
+  // ── On the move: what is left, planned from here and now ──
+  const doneIds = useMemo(
+    () => (store.progress && store.progress.day === today ? store.progress.done : []),
+    [store.progress, today],
+  )
+  const moving = store.moving && store.tasks.length > 0 && !!today
+  const livePlan: DayPlan | null = useMemo(
+    () => {
+      if (!moving) return null
+      const left = tasks.filter((x) => !doneIds.includes(x.id))
+      return left.length ? planDay(left, { ...options, startMin: nowMin, optimizeOrder: store.optimizeOrder }) : null
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [moving, tasks, doneIds, nowMin, weekday, travelMode, store.optimizeOrder, store.returnToStart, start],
+  )
+
   const savedMin =
     plan && asListed && asListed.stops.length === plan.stops.length ? Math.max(0, asListed.finishAt - plan.finishAt) : 0
 
   const taskById = new Map(store.tasks.map((s) => [s.id, s]))
   const itemByTenant = useMemo(() => new Map(items.map((i) => [i.tenant.id, i])), [items])
+  const sheetStopOf = (s: PlannedStop): SheetStop => ({
+    taskId: s.taskId,
+    tenantId: s.candidate.tenantId,
+    tenantName: s.candidate.tenantName,
+    branchId: s.candidate.branchId,
+    branchName: s.candidate.branchName,
+    arriveMin: s.startAt,
+  })
   const actionsFor = (tenantId: string, branchId: string) => {
     const item = itemByTenant.get(tenantId)
     const branch = item?.branches.find((b) => b.id === branchId)
@@ -105,12 +161,14 @@ export function PlanClientPage() {
   const path = plan?.stops.length
     ? [start, ...plan.stops.map((s) => s.candidate.point), ...(store.returnToStart ? [start] : [])]
     : []
-  const googleUrl = plan?.stops.length
-    ? buildMultiStopGoogleUrl(
-        [...plan.stops.map((s) => s.candidate.point), ...(store.returnToStart ? [start] : [])],
-        travelMode === 'auto' ? 'drive' : travelMode,
-      )
-    : null
+  // Stops for the navigation app: what is left when on the move, else the whole route.
+  const routeStops = (moving ? livePlan?.stops : plan?.stops) ?? []
+  const handoffStops: HandoffStop[] = [
+    ...routeStops.map((s) => ({ point: s.candidate.point, label: s.candidate.tenantName })),
+    ...(store.returnToStart && routeStops.length ? [{ point: start, label: t('start') }] : []),
+  ]
+  const handoffMode = travelMode !== 'auto' ? travelMode : routeStops.length && routeStops.every((s) => s.travelMode === 'walk') ? 'walk' : 'drive'
+  const labelOf = (taskId: string) => taskById.get(taskId)?.label ?? ''
 
   const duration = (min: number) =>
     min >= 60 ? t('hoursMinutes', { hours: Math.floor(min / 60), minutes: Math.round(min % 60) }) : t('minutes', { minutes: Math.round(min) })
@@ -155,6 +213,32 @@ export function PlanClientPage() {
               </div>
             )}
           </section>
+        ) : moving ? (
+          /* ── Screen 6: on the move ── */
+          <OnTheMove
+            stops={livePlan?.stops ?? []}
+            done={doneIds.filter((id) => taskById.has(id)).map((id) => ({ taskId: id, label: labelOf(id) }))}
+            total={store.tasks.length}
+            from={start}
+            located={located}
+            missed={(livePlan?.skipped ?? []).map((s) => labelOf(s.taskId))}
+            actionsFor={(s) => actionsFor(s.candidate.tenantId, s.candidate.branchId)}
+            bookingsFor={(id) => store.bookings[id] ?? []}
+            duration={duration}
+            onAction={(kind, s) => {
+              const menuHref = actionsFor(s.candidate.tenantId, s.candidate.branchId).find((a) => a.kind === 'order' || a.kind === 'menu')?.href ?? ''
+              setSheet({ kind, stop: sheetStopOf(s), menuHref })
+            }}
+            onNavigate={() => setHandoffOpen(true)}
+            onDone={(id) => store.markDone(id, today)}
+            onUndo={store.undoDone}
+            onExit={store.stopMoving}
+            onFinish={store.clear}
+            onSave={() => {
+              store.saveRoute()
+              toast.success(t('routeSaved'))
+            }}
+          />
         ) : (
           /* ── Screen 3: the route, each stop with what its business offers ── */
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -177,6 +261,26 @@ export function PlanClientPage() {
                   {t('saved', { time: duration(savedMin) })}
                 </p>
               )}
+              {plan && plan.stops.length > 0 && (
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => store.startMoving(localDay())}
+                    className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] text-base font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)]"
+                  >
+                    <Play className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
+                    {doneIds.length ? t('moveResume') : t('moveStart')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setHandoffOpen(true)}
+                    className="inline-flex min-h-[52px] items-center gap-1.5 rounded-2xl border border-[var(--border)] px-3 text-sm font-medium text-[var(--fg)] hover:bg-[var(--card-hover)]"
+                  >
+                    <Navigation className="h-4 w-4" aria-hidden="true" />
+                    {t('navApp')}
+                  </button>
+                </div>
+              )}
               {plan && plan.stops.length === 0 && <p className="text-sm text-[var(--fg-muted)]">{t('nothingFits')}</p>}
 
               <ol className="space-y-2" data-testid="plan-timeline">
@@ -184,14 +288,7 @@ export function PlanClientPage() {
                   const Icon = MODE_ICONS[s.travelMode]
                   const spec = taskById.get(s.taskId)
                   const actions = actionsFor(s.candidate.tenantId, s.candidate.branchId)
-                  const sheetStop: SheetStop = {
-                    taskId: s.taskId,
-                    tenantId: s.candidate.tenantId,
-                    tenantName: s.candidate.tenantName,
-                    branchId: s.candidate.branchId,
-                    branchName: s.candidate.branchName,
-                    arriveMin: s.startAt,
-                  }
+                  const sheetStop = sheetStopOf(s)
                   const menuHref = actions.find((a) => a.kind === 'order' || a.kind === 'menu')?.href ?? ''
                   const bookings = store.bookings[s.taskId] ?? []
                   return (
@@ -395,17 +492,6 @@ export function PlanClientPage() {
                   <Bookmark className="h-4 w-4" aria-hidden="true" />
                   {t('saveRoute')}
                 </button>
-                {googleUrl && (
-                  <a
-                    href={googleUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 text-sm text-[var(--fg)] hover:bg-[var(--card-hover)]"
-                  >
-                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                    {t('openAllInGoogle')}
-                  </a>
-                )}
               </div>
             </section>
 
@@ -428,6 +514,7 @@ export function PlanClientPage() {
       </main>
       {sheet?.kind === 'reserve' && <ReserveSheet stop={sheet.stop} onClose={closeSheet} />}
       {sheet?.kind === 'order' && <OrderSheet stop={sheet.stop} menuHref={sheet.menuHref} onClose={closeSheet} />}
+      {handoffOpen && handoffStops.length > 0 && <HandoffSheet stops={handoffStops} mode={handoffMode} onClose={closeHandoff} />}
       <Footer />
     </>
   )
