@@ -18,9 +18,9 @@ import { apiErrorMessage } from '@/services/superadmin.service'
 import { SITE_FOOTER_QUERY_KEY, siteFooterService, useSiteFooter } from '@/services/site-footer.service'
 import { SiteFooterView } from '@/components/layout/footer/SiteFooterView'
 import {
-  DEFAULT_SITE_FOOTER, FOOTER_LANGS, FOOTER_LIMITS, OCCASION_THEMES, SLOT_ICONS, SOCIAL_NETWORKS,
+  DEFAULT_SITE_FOOTER, FOOTER_DISPLAY_MODES, FOOTER_LANGS, FOOTER_LIMITS, OCCASION_THEMES, SLOT_ICONS, SOCIAL_NETWORKS,
   emptyText, withDefaults, zonedClock, zonedMoment,
-  type FooterLang, type FooterText, type Occasion, type ReceiptLine, type ReceiptSection, type SiteFooterConfig, type TimeSlot,
+  type FooterDisplayMode, type FooterLang, type FooterText, type Occasion, type ReceiptLine, type ReceiptSection, type SiteFooterConfig, type TimeSlot,
 } from '@/lib/site-footer'
 import { cn } from '@/utils'
 
@@ -343,6 +343,24 @@ function DetailsEditor({ draft, lang, update }: EditorProps) {
         </Field>
         <TextField label={t('details.signature')} value={det.signature} lang={lang} max={80} onChange={(signature) => setDet({ signature })} />
       </div>
+      <div className="space-y-2 border-t border-[var(--border)] pt-4">
+        <p className="text-sm font-semibold text-[var(--fg)]">{t('display.title')}</p>
+        <p className="text-xs text-[var(--fg-subtle)]">{t('display.intro')}</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {(['home', 'otherPages'] as const).map((page) => (
+            <Field key={page} label={t(`display.${page}`)}>
+              <select
+                className={selectClass}
+                data-testid={`footer-display-${page}`}
+                value={draft.display[page]}
+                onChange={(e) => update((d) => ({ ...d, display: { ...d.display, [page]: e.target.value as FooterDisplayMode } }))}
+              >
+                {FOOTER_DISPLAY_MODES.map((m) => <option key={m} value={m}>{t(`display.modes.${m}`)}</option>)}
+              </select>
+            </Field>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }
@@ -438,6 +456,7 @@ export default function FooterEditorPage() {
   const [lang, setLang] = useState<FooterLang>('fa')
   const [busy, setBusy] = useState<'save' | 'reset' | null>(null)
   const [device, setDevice] = useState<'split' | 'stacked'>('split')
+  const [previewPage, setPreviewPage] = useState<'home' | 'otherPages'>('home')
   const [previewDate, setPreviewDate] = useState('')
   const [previewTime, setPreviewTime] = useState('')
 
@@ -560,6 +579,12 @@ export default function FooterEditorPage() {
             <Field label={t('preview.time')}>
               <input type="time" className={cn(inputClass, 'w-28')} dir="ltr" value={previewTime} onChange={(e) => setPreviewTime(e.target.value)} />
             </Field>
+            <Field label={t('preview.page')}>
+              <select className={cn(selectClass, 'w-40')} value={previewPage} onChange={(e) => setPreviewPage(e.target.value as 'home' | 'otherPages')}>
+                <option value="home">{t('display.home')}</option>
+                <option value="otherPages">{t('display.otherPages')}</option>
+              </select>
+            </Field>
             <div className="flex gap-1" role="group" aria-label={t('preview.device')}>
               <Button type="button" variant={device === 'split' ? 'default' : 'secondary'} size="icon" aria-label={t('preview.desktop')} aria-pressed={device === 'split'} onClick={() => setDevice('split')}>
                 <Monitor className="h-4 w-4" />
@@ -583,7 +608,7 @@ export default function FooterEditorPage() {
           ))}
         </div>
         <div className={cn('overflow-hidden rounded-3xl border border-dashed border-[var(--border-strong)] pt-2', device === 'stacked' && 'mx-auto max-w-[400px]')}>
-          {previewNow && <SiteFooterView config={draft} stats={data?.stats ?? null} now={previewNow} preview layout={device} />}
+          {previewNow && <SiteFooterView config={draft} stats={data?.stats ?? null} now={previewNow} preview layout={device} mode={draft.display[previewPage]} />}
         </div>
       </section>
     </div>

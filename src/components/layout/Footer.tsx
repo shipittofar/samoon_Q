@@ -4,14 +4,19 @@
  * Site footer. What it shows is edited by platform superusers in the console
  * (/console/platform/footer); until they save one, the built-in footer in
  * src/lib/site-footer.ts is shown. Drawing lives in ./footer/SiteFooterView.
+ *
+ * The homepage and the other pages each get their own display mode
+ * (config.display): open, compact (a short strip of links) or collapsed.
  */
 import { useMemo } from 'react'
+import { usePathname } from 'next/navigation'
 import { SiteFooterView } from './footer/SiteFooterView'
 import { useSiteFooter } from '@/services/site-footer.service'
-import { withDefaults } from '@/lib/site-footer'
+import { footerModeFor, withDefaults } from '@/lib/site-footer'
 
 export function Footer() {
   const { data } = useSiteFooter()
+  const pathname = usePathname()
   const config = useMemo(() => {
     const merged = withDefaults(data?.footer)
     // Support contact from the server env when the footer has none of its own.
@@ -22,5 +27,5 @@ export function Footer() {
     }
     return merged
   }, [data?.footer])
-  return <SiteFooterView config={config} stats={data?.stats ?? null} />
+  return <SiteFooterView config={config} stats={data?.stats ?? null} mode={footerModeFor(config, pathname)} />
 }

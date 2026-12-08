@@ -150,4 +150,16 @@ describe('footer editor', { timeout: 30_000 }, () => {
     fireEvent.click(screen.getByRole('button', { name: en.footerEditor.occasions.add }))
     expect(screen.getAllByRole('button', { name: en.footerEditor.remove })).toHaveLength(before + 1)
   })
+
+  it('sets how much of the footer other pages show, previews and saves it', async () => {
+    const { default: Page } = await import('@/app/console/platform/footer/page')
+    wrap(<Page />)
+    fireEvent.click(await screen.findByRole('tab', { name: en.footerEditor.tabs.details }))
+    fireEvent.change(screen.getByTestId('footer-display-otherPages'), { target: { value: 'collapsed' } })
+    fireEvent.change(screen.getByRole('combobox', { name: en.footerEditor.preview.page }), { target: { value: 'otherPages' } })
+    expect(screen.getByTestId('site-footer').getAttribute('data-mode')).toBe('collapsed')
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(service.save).toHaveBeenCalledTimes(1))
+    expect((service.save.mock.calls[0][0] as SiteFooterConfig).display).toEqual({ home: 'open', otherPages: 'collapsed' })
+  })
 })

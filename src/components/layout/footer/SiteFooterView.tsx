@@ -13,12 +13,13 @@
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import { Coffee, Moon, Sun, Sunrise, Sunset, ArrowUpLeft, ArrowUpRight, Mail, Phone, MapPin } from 'lucide-react'
+import { Coffee, Moon, Sun, Sunrise, Sunset, ArrowUpLeft, ArrowUpRight, Mail, Phone, MapPin, ChevronDown, ChevronUp } from 'lucide-react'
 import {
   OCCASION_STYLE,
   activeOccasion,
   activeSlot,
   pickText,
+  type FooterDisplayMode,
   type SiteFooterConfig,
   type SiteFooterStats,
   type SlotIcon,
@@ -365,6 +366,86 @@ export function useFooterClock(fixed?: Date | null): Date | null {
   return now
 }
 
+// ── small footers (compact strip / collapsed bar) ─────────────────────────────
+
+const COMPACT_LINKS = 8
+
+function SmallFooter({ config, mode, now, onOpen }: { config: SiteFooterConfig; mode: Exclude<FooterDisplayMode, 'open'>; now: Date | null; onOpen: () => void }) {
+  const t = useTranslations('siteFooter')
+  const locale = useLocale()
+  const title = pickText(config.receipt.title, locale)
+  const links = config.receipt.sections
+    .flatMap((s) => s.lines)
+    .filter((l) => l.enabled && pickText(l.label, locale))
+    .slice(0, COMPACT_LINKS)
+
+  const openButton = (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-expanded={false}
+      data-testid="footer-expand"
+      className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[var(--border)] px-3 text-xs font-medium text-[var(--fg-muted)] transition-colors hover:bg-[var(--card)] hover:text-[var(--fg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+    >
+      <ChevronUp className="h-4 w-4" aria-hidden="true" />
+      {mode === 'compact' ? t('showMore') : t('openFooter')}
+    </button>
+  )
+
+  if (mode === 'collapsed') {
+    return (
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        <p className="text-xs text-[var(--fg-subtle)]">
+          {now ? t('copyright', { year: localYear(now, locale) }) : title}
+        </p>
+        {openButton}
+      </div>
+    )
+  }
+
+  return (
+    <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 sm:px-6 lg:px-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {title && <p className="font-[var(--font-display)] text-lg font-black tracking-wide text-[var(--fg)]">{title}</p>}
+        {openButton}
+      </div>
+      {links.length > 0 && (
+        <nav aria-label={t('receiptAria')}>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            {links.map((l) => (
+              <li key={l.id}>
+                <SmartLink href={l.href} className="text-[var(--fg-muted)] underline-offset-4 hover:text-[var(--fg)] hover:underline">
+                  {pickText(l.label, locale)}
+                </SmartLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-3">
+        {config.socials.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t('followUs')}>
+            {config.socials.map((s) => (
+              <a
+                key={s.network + s.url}
+                href={s.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t(`socials.${s.network}`)}
+                title={t(`socials.${s.network}`)}
+                className="flex h-8 min-w-8 items-center justify-center rounded-full border border-[var(--border)] px-2 text-[11px] font-bold text-[var(--fg-muted)] hover:text-[var(--fg)]"
+              >
+                {SOCIAL_SHORT[s.network]}
+              </a>
+            ))}
+          </div>
+        ) : <span />}
+        {now && <p className="text-xs text-[var(--fg-subtle)]">{t('copyright', { year: localYear(now, locale) })}</p>}
+      </div>
+    </div>
+  )
+}
+
 const GRID = { auto: 'grid-cols-1 lg:grid-cols-2', split: 'grid-cols-2', stacked: 'grid-cols-1' } as const
 
 export function SiteFooterView({
@@ -373,6 +454,7 @@ export function SiteFooterView({
   now: fixedNow,
   preview = false,
   layout = 'auto',
+  mode = 'open',
 }: {
   config: SiteFooterConfig
   stats: SiteFooterStats | null
@@ -381,13 +463,43 @@ export function SiteFooterView({
   preview?: boolean
   /** auto: two halves from the lg breakpoint; split/stacked force one look (editor preview). */
   layout?: 'auto' | 'split' | 'stacked'
+  /** open: everything; compact / collapsed: a small footer that opens on a click. */
+  mode?: FooterDisplayMode
 }) {
   const t = useTranslations('siteFooter')
   const now = useFooterClock(fixedNow)
+  // Opened for this mode only, so switching modes in the editor starts closed again.
+  const [openedFor, setOpenedFor] = useState<FooterDisplayMode | null>(null)
+  const small = mode !== 'open' && openedFor !== mode
   const Tag = preview ? 'div' : 'footer'
+  if (mode !== 'open' && small) {
+    return (
+      <Tag
+        className={`relative border-t border-[var(--border)] bg-[var(--bg-secondary)] ${mode === 'compact' ? 'mt-12' : 'mt-8'}`}
+        data-testid="site-footer"
+        data-mode={mode}
+      >
+        <SmallFooter config={config} mode={mode} now={now} onOpen={() => setOpenedFor(mode)} />
+      </Tag>
+    )
+  }
   return (
-    <Tag className="relative mt-16 border-t border-[var(--border)] bg-[var(--bg-secondary)]" data-testid="site-footer">
-      {config.details.trayBackToTop && !preview && (
+    <Tag className="relative mt-16 border-t border-[var(--border)] bg-[var(--bg-secondary)]" data-testid="site-footer" data-mode={mode === 'open' ? 'open' : 'expanded'}>
+      {mode !== 'open' && (
+        <div className="mx-auto flex max-w-7xl justify-end px-4 pt-4 sm:px-6 lg:px-8">
+          <button
+            type="button"
+            onClick={() => setOpenedFor(null)}
+            aria-expanded={true}
+            data-testid="footer-collapse"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[var(--border)] px-3 text-xs font-medium text-[var(--fg-muted)] transition-colors hover:bg-[var(--card)] hover:text-[var(--fg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+          >
+            <ChevronDown className="h-4 w-4" aria-hidden="true" />
+            {t('showLess')}
+          </button>
+        </div>
+      )}
+      {config.details.trayBackToTop && !preview && mode === 'open' && (
         <div className="absolute inset-x-0 -top-7 flex justify-center">
           <TrayBackToTop label={t('backToTop')} />
         </div>

@@ -7318,6 +7318,9 @@
     "followUs": "Follow us",
     "barcodeAria": "Discover restaurants and cafés",
     "backToTop": "Back to top",
+    "showMore": "Show more",
+    "openFooter": "Open footer",
+    "showLess": "Show less",
     "socials": {
       "instagram": "Instagram",
       "telegram": "Telegram",
@@ -7437,12 +7440,24 @@
       "trustImage": "Image URL",
       "addTrust": "Add badge"
     },
+    "display": {
+      "title": "How much shows",
+      "intro": "Pick how much of the footer each page shows. A small footer opens fully on a click.",
+      "home": "Homepage",
+      "otherPages": "Other pages",
+      "modes": {
+        "open": "Open (everything)",
+        "compact": "Half-open (a strip of links)",
+        "collapsed": "Closed (one thin bar)"
+      }
+    },
     "preview": {
       "title": "Preview",
       "live": "What visitors see.",
       "unsaved": "Unsaved changes; nobody sees them until you save.",
       "date": "Date",
       "time": "Time",
+      "page": "Page",
       "device": "Screen size",
       "desktop": "Desktop",
       "phone": "Phone",

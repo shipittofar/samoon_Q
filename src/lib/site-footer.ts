@@ -60,6 +60,10 @@ export interface Occasion {
   enabled: boolean
 }
 
+/** open: the whole footer. compact: a short strip of links. collapsed: one thin bar. Both small ones open on a click. */
+export type FooterDisplayMode = 'open' | 'compact' | 'collapsed'
+export const FOOTER_DISPLAY_MODES: FooterDisplayMode[] = ['open', 'compact', 'collapsed']
+
 export type SocialNetwork =
   | 'instagram' | 'telegram' | 'bale' | 'eitaa' | 'rubika' | 'whatsapp' | 'x' | 'linkedin' | 'youtube' | 'aparat'
 
@@ -84,6 +88,8 @@ export interface SiteFooterConfig {
     liveStatsMinimum: number
     signature: FooterText
   }
+  /** How much of the footer shows: the homepage and every other page each pick one. */
+  display: { home: FooterDisplayMode; otherPages: FooterDisplayMode }
   contact: { email: string; phone: string; address: FooterText }
   socials: Array<{ network: SocialNetwork; url: string }>
   trust: Array<{ id: string; name: FooterText; image: string; href: string }>
@@ -217,6 +223,7 @@ export const DEFAULT_SITE_FOOTER: SiteFooterConfig = {
     liveStatsMinimum: 10,
     signature: tx('ساخته‌شده با ☕ در تهران', 'Made with ☕ in Tehran', 'صُنع بـ ☕ في طهران'),
   },
+  display: { home: 'open', otherPages: 'compact' },
   contact: { email: '', phone: '', address: emptyText() },
   socials: [],
   trust: [],
@@ -295,8 +302,19 @@ export function withDefaults(saved: Partial<SiteFooterConfig> | null | undefined
     timeOfDay: { ...d.timeOfDay, ...(saved.timeOfDay ?? {}) },
     occasions: { ...d.occasions, ...(saved.occasions ?? {}) },
     details: { ...d.details, ...(saved.details ?? {}) },
+    display: { ...d.display, ...(saved.display ?? {}) },
     contact: { ...d.contact, ...(saved.contact ?? {}) },
     socials: saved.socials ?? d.socials,
     trust: saved.trust ?? d.trust,
   }
+}
+
+/** The homepage is "/" (with or without a trailing slash or query). */
+export function isHomePath(pathname: string | null | undefined): boolean {
+  return (pathname ?? '/').split(/[?#]/)[0]!.replace(/\/+$/, '') === ''
+}
+
+/** Display mode for this page. */
+export function footerModeFor(config: SiteFooterConfig, pathname: string | null | undefined): FooterDisplayMode {
+  return isHomePath(pathname) ? config.display.home : config.display.otherPages
 }
