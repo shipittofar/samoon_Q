@@ -174,6 +174,9 @@ function OrderDetailContent({ id }: { id: string }) {
           <Row label={t('created')} value={new Date(order.created_at).toLocaleString()} />
           <Row label={t('updated')} value={new Date(order.updated_at).toLocaleString()} />
           {order.estimated_time != null && <Row label={t('estPrepTime')} value={t('minutesShort', { minutes: order.estimated_time })} />}
+          {order.ready_at && (
+            <Row label={t('readyAt')} value={new Date(order.ready_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} />
+          )}
           {order.notes && <Row label={t('notes')} value={order.notes} />}
         </Section>
 

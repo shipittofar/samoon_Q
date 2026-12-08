@@ -302,6 +302,11 @@ export default function AdminOrdersPage() {
                                 ? t('tableNumberLabel', { number: order.table_number })
                                 : tCheckout(ORDER_TYPE_KEY[order.order_type])}
                             </Badge>
+                            {order.ready_at && (
+                              <span className="ms-1.5 whitespace-nowrap text-xs text-[var(--warning-text)]" data-testid="order-ready-at">
+                                {t('readyByTime', { time: new Date(order.ready_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) })}
+                              </span>
+                            )}
                           </td>
                           <td className="px-4 py-3.5 font-semibold text-[var(--fg)] whitespace-nowrap">{formatCurrency(order.total)}</td>
                           <td className="px-4 py-3.5">

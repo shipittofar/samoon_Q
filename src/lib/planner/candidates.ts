@@ -25,6 +25,8 @@ export interface PlanTaskSpec {
   businessType?: string
   query?: string
   tenantId?: string
+  /** A place the customer picked: this branch only (with kind 'business'). */
+  branchId?: string
   /** Customer override; null = the default for the kind of place. */
   durationMin?: number | null
   /** "HH:MM" fixed start (appointment); null = any time. */
@@ -84,6 +86,7 @@ export function candidatesForTask(
     const emoji = resolveVertical(item.tenant.businessTypes).emoji
     for (const b of item.branches) {
       if (b.marketplaceVisible === false) continue
+      if (spec.kind === 'business' && spec.branchId && b.id !== spec.branchId) continue
       const point = { lat: Number(b.latitude), lng: Number(b.longitude) }
       if (b.latitude == null || b.longitude == null || !isValidGeoPoint(point)) continue
       out.push({
@@ -101,7 +104,8 @@ export function candidatesForTask(
     }
   }
   return out
-    .filter((c) => c.km <= maxKm)
+    // A branch the customer picked themself is kept however far it is.
+    .filter((c) => !!spec.branchId || c.km <= maxKm)
     .sort((a, b) => a.km - b.km)
     .slice(0, limit)
     .map(({ km: _km, ...c }) => c)

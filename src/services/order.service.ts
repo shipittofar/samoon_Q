@@ -29,6 +29,8 @@ export interface CreateOrderPayload {
   discount_code?: string
   notes?: string
   payment_intent_id?: string
+  /** Pickup only: when the customer wants it ready (ISO time); omitted = as soon as possible. */
+  ready_at?: string | null
 }
 
 let mockOrderCounter = 3902

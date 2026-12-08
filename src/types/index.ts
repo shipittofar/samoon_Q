@@ -424,6 +424,8 @@ export interface Order {
   /** Staff member who took the order in the console (first name, last initial); empty for online orders. */
   taken_by_name?: string | null
   estimated_time?: number
+  /** Pickup ordered ahead: when the customer wants it ready (ISO); null = as soon as possible. */
+  ready_at?: string | null
   created_at: string
   updated_at: string
   status_history: OrderStatusHistory[]

@@ -24,6 +24,7 @@ import { HeroBackground } from '@/components/home/HeroBackground'
 import { resolveHeroBackgroundImages } from '@/lib/hero-background'
 import { getMarketplaceMeta, gallerySrcList, type PublicBranchInfo } from '@/types/marketplace'
 import { DirectionsButton } from '@/components/location/DirectionsButton'
+import { AddToRouteButton } from '@/components/plan/AddToRouteButton'
 import { BranchMapPreview } from '@/components/location/BranchMapPreview'
 import { useTenantVertical } from '@/hooks/verticals'
 import type { Tenant, MenuItem, Category, PromotionRule } from '@/types'
@@ -164,11 +165,13 @@ function QuickActions({
   tenantSlug,
   branchSlug,
   ctas,
+  tenant,
 }: {
   branch: PublicBranchInfo
   tenantSlug: string
   branchSlug: string
   ctas: PublicCTASet
+  tenant: { id: string; name: string }
 }) {
   const t = useTranslations('branch')
   const publicLinkLabel = usePublicLinkLabel()
@@ -223,6 +226,9 @@ function QuickActions({
           address={[branch.address, branch.city].filter(Boolean).join(', ')}
           className="min-h-[40px] rounded-xl px-4 py-2 text-[var(--fg)]"
         />
+        {branch.latitude != null && branch.longitude != null && (
+          <AddToRouteButton place={{ tenantId: tenant.id, tenantName: tenant.name, branchId: branch.id, branchName: branch.name }} />
+        )}
         <button
           type="button"
           onClick={handleShare}
@@ -731,7 +737,7 @@ export default function BranchHomepageClient({
         tenant={tenant}
         accentColor={accentColor}
       />
-      <QuickActions branch={branch} tenantSlug={tenantSlug} branchSlug={branchSlug} ctas={ctas} />
+      <QuickActions branch={branch} tenantSlug={tenantSlug} branchSlug={branchSlug} ctas={ctas} tenant={tenant} />
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
