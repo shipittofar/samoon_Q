@@ -120,9 +120,9 @@ update_backend() {
     return 0
   fi
   pull_checkout "${BACKEND_DIR}" "Backend"
-  # Same services backend-up.sh starts. celery processes uploaded images, so it
+  # Same services backend-up.sh starts. celery-heavy processes uploaded images, so it
   # is started here too on servers installed before it was part of the install.
-  local services=(web postgres redis celery celery-beat)
+  local services=(web postgres redis celery celery-heavy celery-beat)
   say "Backend: rebuilding and restarting ${services[*]} (database migrations run when web starts)"
   backend_compose up -d --build "${services[@]}"
   say "Backend: waiting for it to be healthy"
@@ -163,7 +163,7 @@ cmd_verify() {
 cmd_logs() {
   local service="${1:-app}"
   case "${service}" in
-    web|postgres|redis|celery|celery-beat|nginx-backend)
+    web|postgres|redis|celery|celery-heavy|celery-beat|nginx-backend)
       has_backend || die "Backend is not installed in ${BACKEND_DIR}."
       backend_compose logs -f --tail=200 "${service}" ;;
     *) compose logs -f --tail=200 "${service}" ;;
@@ -332,20 +332,20 @@ cmd_restore() {
   local safety="${LAST_BACKUP}"
 
   say "Stopping the backend (web, celery) so nothing writes during the restore"
-  backend_compose stop web celery celery-beat
+  backend_compose stop web celery celery-heavy celery-beat
 
   say "Restoring ${file}"
   if ! load_dump "${source}"; then
     say "Restore failed — putting the previous database back from ${safety}"
     if load_dump "${safety}"; then
-      backend_compose up -d web celery celery-beat
+      backend_compose up -d web celery celery-heavy celery-beat
       die "Restore of ${file} failed; the database is back as it was before. Check the messages above."
     fi
     die "Restore failed AND the safety backup could not be loaded. The backend is stopped. Safety backup: ${safety}"
   fi
 
   say "Starting the backend (migrations bring an older backup up to date)"
-  backend_compose up -d web celery celery-beat
+  backend_compose up -d web celery celery-heavy celery-beat
   wait_healthy smartrestaurant-web 100 || die "Backend is not healthy after the restore. Check: samoon logs web"
   say "Restore complete. The database as it was before is kept in ${safety}"
 }

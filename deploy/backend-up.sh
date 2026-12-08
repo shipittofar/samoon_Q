@@ -10,8 +10,8 @@
 #     on later runs keeps the secrets (the database password must not change)
 #     and only refreshes the address settings (allowed hosts, CORS/CSRF
 #     origins, public URLs), so moving to a new IP or a domain just works;
-#   - builds and starts web, postgres, redis, celery and celery-beat (celery
-#     processes uploaded images) and waits for web to be healthy.
+#   - builds and starts web, postgres, redis, celery, celery-heavy and celery-beat (celery
+#     runs quick jobs, celery-heavy processes uploaded images) and waits for web to be healthy.
 # Ports are published on 127.0.0.1 only (set in the backend's docker-compose.yml).
 set -euo pipefail
 
@@ -162,9 +162,9 @@ fi
 
 cd "${BACKEND_DIR}"
 say "Building and starting the backend (first build takes several minutes)"
-# celery + celery-beat: uploaded images are processed (and orphan uploads are
+# celery, celery-heavy + celery-beat: uploaded images are processed (and orphan uploads are
 # cleaned up) by Celery; without them uploads never leave "uploaded".
-docker compose --env-file "${ENV_FILE}" up -d --build web postgres redis celery celery-beat
+docker compose --env-file "${ENV_FILE}" up -d --build web postgres redis celery celery-heavy celery-beat
 
 say "Waiting for the backend to be healthy"
 state=starting
