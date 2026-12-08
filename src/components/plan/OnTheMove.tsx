@@ -140,7 +140,7 @@ function NextStopCard({ next, tNear, ...p }: OnTheMoveProps & { next: PlannedSto
   const [notYet, setNotYet] = useState<string | null>(null)
   const askHere = !isHere && km != null && km <= ARRIVE_KM && notYet !== next.taskId
   const late = p.late[next.taskId]
-  const movable = bookings.find((b) => b.kind === 'reservation' && b.id && b.status !== 'cancelled')
+  const movable = bookings.find((b) => (b.kind === 'reservation' || b.kind === 'appointment') && b.id && b.status !== 'cancelled')
   const call = actions.find((a) => a.kind === 'call')
   const tile = 'flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--border)] px-2 text-sm font-medium text-[var(--fg)] hover:bg-[var(--card-hover)]'
 
@@ -186,14 +186,16 @@ function NextStopCard({ next, tNear, ...p }: OnTheMoveProps & { next: PlannedSto
         <div className="space-y-2 rounded-2xl border border-[var(--warning-border,var(--border))] bg-[var(--warning-subtle)] p-3" data-testid="move-late">
           <p className="flex items-start gap-2 text-sm font-medium text-[var(--warning-text)]">
             <AlarmClock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            {movable
+            {movable?.kind === 'appointment'
+              ? t('lateForAppointment', { at: formatClock(late.at), eta: formatClock(late.eta) })
+              : movable
               ? t('lateForTable', { at: formatClock(late.at), eta: formatClock(late.eta) })
               : t('lateForTime', { at: formatClock(late.at), eta: formatClock(late.eta) })}
           </p>
           <div className="flex flex-wrap gap-2">
             {movable && (
               <button type="button" onClick={() => p.onMoveBooking(next, movable)} className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--accent-fg)]">
-                {t('moveMyTable')}
+                {movable.kind === 'appointment' ? t('moveMyAppointment') : t('moveMyTable')}
               </button>
             )}
             {call && (
@@ -212,7 +214,7 @@ function NextStopCard({ next, tNear, ...p }: OnTheMoveProps & { next: PlannedSto
           <ul className="space-y-2" data-testid="move-show-staff">
             {bookings.map((b, i) => (
               <li key={i} className="rounded-2xl bg-[var(--success-subtle)] px-4 py-3 text-[var(--success-text)]">
-                <span className="block text-xs">{b.kind === 'order' ? t('showOrder') : t('showTable', { time: b.at })}</span>
+                <span className="block text-xs">{b.kind === 'order' ? t('showOrder') : b.kind === 'appointment' ? t('showAppointment', { time: b.at }) : t('showTable', { time: b.at })}</span>
                 <span className="block text-2xl font-bold tracking-wide" dir="ltr">{b.ref || '—'}</span>
               </li>
             ))}
@@ -222,7 +224,7 @@ function NextStopCard({ next, tNear, ...p }: OnTheMoveProps & { next: PlannedSto
             {bookings.map((b, i) => (
               <li key={i} className="inline-flex items-center gap-1 rounded-full bg-[var(--success-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--success-text)]">
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                {b.kind === 'reservation' ? t('bookedReservation', { time: b.at }) : b.at ? t('bookedOrder', { time: b.at }) : t('bookedOrderAsap')}
+                {b.kind === 'reservation' ? t('bookedReservation', { time: b.at }) : b.kind === 'appointment' ? t('bookedAppointment', { time: b.at }) : b.at ? t('bookedOrder', { time: b.at }) : t('bookedOrderAsap')}
               </li>
             ))}
           </ul>

@@ -16,6 +16,8 @@ const SEGMENT_KEYS: Record<string, string> = {
   admin:        'admin',
   orders:       'orders',
   reservations: 'reservations',
+  appointments: 'appointments',
+  setup:        'appointmentsSetup',
   customers:    'customers',
   vendors:      'vendors',
   promotions:   'promotions',

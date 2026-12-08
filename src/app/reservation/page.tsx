@@ -23,6 +23,8 @@ import type { Reservation } from '@/types'
 import { MapPinOff } from 'lucide-react'
 import { resolveReservationPageView } from '@/lib/reservation-page-state'
 import { ReservationPlacePicker } from '@/components/reservation/ReservationPlacePicker'
+import { AppointmentBooking } from '@/components/appointments/AppointmentBooking'
+import { useAppointmentCatalog } from '@/hooks/appointments'
 
 // Schema messages are `validation` namespace keys (Phase E), resolved via
 // `tValidation()` wherever `errors.<field>.message` is rendered below.
@@ -92,6 +94,10 @@ export default function ReservationPage() {
   const watchedGuests = watch('guests')
   const watchedTime = watch('time')
   const { data: slots, isLoading: slotsLoading, isError: slotsError } = useAvailableSlots(selectedDate, selectedBranch, watchedGuests)
+  // A salon or clinic with people set up takes appointments, not tables.
+  const tAppt = useTranslations('appointments.book')
+  const appointmentBranchId = selectedBranch || activeBranchId || ''
+  const { data: appointmentCatalog, isLoading: appointmentCatalogLoading } = useAppointmentCatalog(appointmentBranchId || undefined)
 
   // Signed in: start with the account's own name and phone.
   useEffect(() => {
@@ -181,7 +187,48 @@ export default function ReservationPage() {
     )
   }
 
-  if (pageView === 'loading') {
+  if (appointmentCatalog?.enabled && appointmentBranchId) {
+    const otherBranches = (branches ?? []).length > 1 ? branches ?? [] : []
+    return (
+      <div className="min-h-screen bg-[var(--bg)]">
+        <Header />
+        <div className="pb-16">
+          <div className="bg-gradient-to-b from-[var(--accent-subtle)] to-transparent py-12">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+              <h1 className="font-[var(--font-display)] text-4xl sm:text-5xl font-bold text-[var(--fg)] mb-3">{tAppt('title')}</h1>
+              <p className="text-[var(--fg-muted)] max-w-lg mx-auto">{tAppt('subtitle')}</p>
+            </div>
+          </div>
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 space-y-5">
+            {otherBranches.length > 0 && (
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('chooseBranch')}>
+                {otherBranches.map((b) => (
+                  <button
+                    key={b.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={b.id === appointmentBranchId}
+                    onClick={() => { setSelectedBranch(b.id); setValue('branch_id', b.id) }}
+                    className={cn(
+                      'min-h-[40px] rounded-xl border px-3 text-sm',
+                      b.id === appointmentBranchId ? 'border-[var(--accent)] bg-[var(--accent-subtle)] text-[var(--accent-text)]' : 'border-[var(--border)] text-[var(--fg)]',
+                    )}
+                  >
+                    <MapPin className="me-1 inline h-3.5 w-3.5" aria-hidden="true" />
+                    {b.name}
+                  </button>
+                ))}
+              </div>
+            )}
+            <AppointmentBooking key={appointmentBranchId} branchId={appointmentBranchId} catalog={appointmentCatalog} />
+          </div>
+        </div>
+        <Footer />
+      </div>
+    )
+  }
+
+  if (pageView === 'loading' || appointmentCatalogLoading) {
     return (
       <div className="min-h-screen bg-[var(--bg)]">
         <Header />

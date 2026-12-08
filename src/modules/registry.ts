@@ -334,6 +334,16 @@ export const RESERVATIONS_NAV_ITEM = {
   permissionKey: 'reservations.view',
 } as const
 
+/** Salon / clinic: people, services and times (appointments app). */
+export const APPOINTMENTS_NAV_ITEM = {
+  href: '/console/appointments',
+  label: 'Appointments',
+  icon: 'CalendarClock',
+  group: 'Operations',
+  featureFlagKey: 'reservations.enabled',
+  permissionKey: 'reservations.view',
+} as const
+
 const ANALYTICS_NAV_ITEM = {
   href: '/console/analytics',
   label: 'Analytics',
@@ -919,6 +929,7 @@ const SERVICE_VERTICAL_ADMIN_NAV: NavItem[] = [
   SERVICES_NAV_ITEM,
   CATEGORIES_NAV_ITEM,
   TAGS_NAV_ITEM,
+  APPOINTMENTS_NAV_ITEM,
   RESERVATIONS_NAV_ITEM,
   CUSTOMERS_NAV_ITEM,
   REVIEWS_NAV_ITEM,
@@ -1005,6 +1016,7 @@ export const DASHBOARD_MODULE: Module = {
     { href: '/dashboard/favorites', label: 'Favorites', icon: 'Heart' },
     { href: '/dashboard/addresses', label: 'Addresses', icon: 'MapPin' },
     { href: '/dashboard/reservations', label: 'Reservations', icon: 'Calendar' },
+    { href: '/dashboard/appointments', label: 'Appointments', icon: 'CalendarClock' },
     { href: '/dashboard/wallet', label: 'Wallet', icon: 'Wallet' },
     { href: '/dashboard/notifications', label: 'Notifications', icon: 'Bell' },
     { href: '/dashboard/settings', label: 'Settings', icon: 'Settings' },

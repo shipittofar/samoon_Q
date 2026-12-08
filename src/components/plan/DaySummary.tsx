@@ -44,6 +44,7 @@ export function DaySummary({ rows, startedAt, onSave, onFinish }: { rows: Summar
   const to = clockOf(rows.map((r) => r.doneAt).filter(Boolean).sort().at(-1))
   const orders = rows.reduce((n, r) => n + r.bookings.filter((b) => b.kind === 'order').length, 0)
   const tables = rows.reduce((n, r) => n + r.bookings.filter((b) => b.kind === 'reservation').length, 0)
+  const appointments = rows.reduce((n, r) => n + r.bookings.filter((b) => b.kind === 'appointment').length, 0)
 
   return (
     <div className="space-y-4" data-testid="day-summary">
@@ -51,9 +52,13 @@ export function DaySummary({ rows, startedAt, onSave, onFinish }: { rows: Summar
         <PartyPopper className="mx-auto h-8 w-8 text-[var(--accent-text)]" aria-hidden="true" />
         <p className="text-lg font-semibold text-[var(--fg)]">{t('summaryTitle', { count: rows.length })}</p>
         {from && to && <p className="text-sm text-[var(--fg-muted)]">{t('timeRange', { start: from, end: to })}</p>}
-        {(orders > 0 || tables > 0) && (
+        {(orders > 0 || tables > 0 || appointments > 0) && (
           <p className="text-sm text-[var(--fg-muted)]" data-testid="summary-counts">
-            {[orders > 0 && t('summaryOrders', { count: orders }), tables > 0 && t('summaryTables', { count: tables })].filter(Boolean).join(' · ')}
+            {[
+              orders > 0 && t('summaryOrders', { count: orders }),
+              tables > 0 && t('summaryTables', { count: tables }),
+              appointments > 0 && t('summaryAppointments', { count: appointments }),
+            ].filter(Boolean).join(' · ')}
           </p>
         )}
       </div>
@@ -70,7 +75,7 @@ export function DaySummary({ rows, startedAt, onSave, onFinish }: { rows: Summar
                 </p>
                 {r.bookings.length > 0 && (
                   <p className="text-xs text-[var(--fg-muted)]">
-                    {r.bookings.map((b) => (b.kind === 'order' ? t('summaryOrder', { ref: b.ref }) : t('summaryTable', { time: b.at }))).join(' · ')}
+                    {r.bookings.map((b) => (b.kind === 'order' ? t('summaryOrder', { ref: b.ref }) : b.kind === 'appointment' ? t('summaryAppointment', { time: b.at }) : t('summaryTable', { time: b.at }))).join(' · ')}
                   </p>
                 )}
               </div>

@@ -75,6 +75,12 @@ export type RichNotificationType =
   | 'review_created'
   | 'review_low_rating'
   | 'review_replied'
+  | 'appointment_created'
+  | 'appointment_confirmed'
+  | 'appointment_cancelled'
+  | 'appointment_cancelled_by_customer'
+  | 'appointment_moved_by_customer'
+  | 'appointment_reminder'
 
 export interface NotificationScope {
   tenantId: string
@@ -88,7 +94,7 @@ export interface NotificationActor {
 }
 
 export interface NotificationDeepLink {
-  type: 'order' | 'reservation' | 'staff' | 'branch' | 'promotion' | 'audit_log' | 'vendor' | 'tenant'
+  type: 'order' | 'reservation' | 'appointment' | 'staff' | 'branch' | 'promotion' | 'audit_log' | 'vendor' | 'tenant'
   id: string
   href: string
 }

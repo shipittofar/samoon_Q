@@ -23,6 +23,7 @@ import {
   LogOut,
   ShoppingBag,
   CalendarDays,
+  CalendarClock,
   ChefHat,
   Activity,
   UtensilsCrossed,
@@ -66,6 +67,7 @@ import { isLockedRoute } from '@/config/locked-features'
 const ICON_MAP: Record<string, React.ElementType> = {
   ShoppingBag,
   CalendarDays,
+  CalendarClock,
   ChefHat,
   Activity,
   UtensilsCrossed,

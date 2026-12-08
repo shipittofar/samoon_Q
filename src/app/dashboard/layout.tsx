@@ -5,7 +5,7 @@ import { useRouter, usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import {
-  LayoutDashboard, Package, Heart, MapPin, Calendar, Settings, Wallet, Bell,
+  LayoutDashboard, Package, Heart, MapPin, Calendar, CalendarClock, Settings, Wallet, Bell,
   User, LogOut, ChevronRight, Monitor, type LucideIcon
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -25,6 +25,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   Heart,
   MapPin,
   Calendar,
+  CalendarClock,
   Settings,
   Wallet,
   Bell,
@@ -40,6 +41,7 @@ const NAV_LABEL_KEYS: Record<string, string> = {
   '/dashboard/favorites': 'favorites',
   '/dashboard/addresses': 'addresses',
   '/dashboard/reservations': 'reservations',
+  '/dashboard/appointments': 'appointments',
   '/dashboard/wallet': 'wallet',
   '/dashboard/notifications': 'notifications',
   '/dashboard/settings': 'settings',

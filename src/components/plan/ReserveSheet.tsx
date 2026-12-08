@@ -3,7 +3,8 @@
 /**
  * Screen 4 — reserve a table at a route stop without leaving the route.
  * The time closest to when the customer arrives is picked for them; once
- * booked, the stop is pinned to that time.
+ * booked, the stop is pinned to that time. A salon or clinic that takes
+ * appointments books one instead (service, person, time).
  */
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
@@ -18,6 +19,8 @@ import { localDay, slotForArrival } from '@/lib/planner/stop-booking'
 import { formatClock } from '@/lib/planner/plan'
 import { RouteSheet } from './RouteSheet'
 import { cn } from '@/utils'
+import { AppointmentBooking } from '@/components/appointments/AppointmentBooking'
+import { useAppointmentCatalog } from '@/hooks/appointments'
 
 const REFUSALS = ['reservation_time_unavailable', 'reservation_already_booked', 'party_size_exceeds_capacity', 'reservations_disabled']
 
@@ -32,6 +35,40 @@ export interface SheetStop {
 }
 
 export function ReserveSheet({ stop, onClose }: { stop: SheetStop; onClose: () => void }) {
+  const t = useTranslations('planner')
+  const { data: catalog, isLoading } = useAppointmentCatalog(stop.branchId)
+  const addBooking = useDayPlanStore((s) => s.addBooking)
+  const updateTask = useDayPlanStore((s) => s.updateTask)
+  const day = useMemo(() => localDay(), [])
+  if (isLoading) {
+    return (
+      <RouteSheet title={t('reserveTitle', { name: stop.tenantName })} subtitle={stop.branchName} onClose={onClose}>
+        <p className="py-6 text-center text-sm text-[var(--fg-muted)]">…</p>
+      </RouteSheet>
+    )
+  }
+  if (!catalog?.enabled) return <TableSheet stop={stop} onClose={onClose} />
+  return (
+    <RouteSheet title={t('appointmentTitle', { name: stop.tenantName })} subtitle={stop.branchName} onClose={onClose}>
+      <AppointmentBooking
+        branchId={stop.branchId}
+        catalog={catalog}
+        day={day}
+        fromMin={stop.arriveMin}
+        onBooked={(a) => {
+          addBooking(stop.taskId, {
+            kind: 'appointment', at: a.local_time, ref: a.code, status: a.status, day, id: a.id,
+            serviceId: a.service_id ?? undefined, providerId: a.provider_id, branchId: a.branch_id,
+          })
+          updateTask(stop.taskId, { at: a.local_time })
+          onClose()
+        }}
+      />
+    </RouteSheet>
+  )
+}
+
+function TableSheet({ stop, onClose }: { stop: SheetStop; onClose: () => void }) {
   const t = useTranslations('planner')
   const tRes = useTranslations('reservation')
   const qc = useQueryClient()

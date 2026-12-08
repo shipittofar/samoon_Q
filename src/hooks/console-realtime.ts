@@ -103,10 +103,18 @@ export function attachConsolePendingCountHandlers(opts: {
     if (reservationId) qc.invalidateQueries({ queryKey: ['admin-reservation', tenantId, reservationId] })
   })
 
+  const offAppointment = socket.on('appointment.changed', (data) => {
+    if (!isCurrent()) return
+    if (!eventMatchesWorkspace(data, tenantId, branchId)) return
+    qc.invalidateQueries({ queryKey: ['console-appointments', tenantId] })
+    qc.invalidateQueries({ queryKey: ['appointment-times'] })
+  })
+
   return () => {
     offEstablished()
     offOrder()
     offReservation()
+    offAppointment()
   }
 }
 

@@ -47,6 +47,13 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }))
 vi.mock('@/hooks', () => ({ useDiscover: () => ({ data: ITEMS, isLoading: false }) }))
+// No salon here takes appointments: stops book tables.
+vi.mock('@/hooks/appointments', () => ({
+  useAppointmentCatalog: () => ({ data: { enabled: false, auto_confirm: true, services: [], providers: [] }, isLoading: false }),
+  useAppointmentTimes: () => ({ data: [], isLoading: false }),
+  useRescheduleAppointment: () => ({ mutate: vi.fn(), isPending: false }),
+  useBookAppointment: () => ({ mutate: vi.fn(), isPending: false }),
+}))
 vi.mock('@/hooks/location', () => ({ useUserLocation: () => ({ location: { point: HOME, source: 'device' } }) }))
 vi.mock('@/components/layout/Header', () => ({ Header: () => null }))
 vi.mock('@/components/layout/Footer', () => ({ Footer: () => null }))

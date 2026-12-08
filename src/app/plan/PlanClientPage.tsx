@@ -347,6 +347,8 @@ export function PlanClientPage() {
                                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                                     {b.kind === 'reservation'
                                       ? t(b.status === 'pending' ? 'bookedReservationPending' : 'bookedReservation', { time: b.at })
+                                      : b.kind === 'appointment'
+                                      ? t(b.status === 'pending' ? 'bookedAppointmentPending' : 'bookedAppointment', { time: b.at })
                                       : b.at ? t('bookedOrder', { time: b.at }) : t('bookedOrderAsap')}
                                   </li>
                                 ))}

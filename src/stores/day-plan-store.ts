@@ -27,17 +27,21 @@ export const MAX_SAVED_ROUTES = 5
 
 /** A reservation or order made from the route for one stop. */
 export interface StopBooking {
-  kind: 'reservation' | 'order'
-  /** "HH:MM": the table time, or when the order should be ready. */
+  kind: 'reservation' | 'order' | 'appointment'
+  /** "HH:MM": the table or appointment time, or when the order should be ready. */
   at: string
   /** Confirmation code or order number. */
   ref: string
   status: string
   /** "YYYY-MM-DD" it was made for; older ones are dropped. */
   day: string
-  /** Reservation id, to move it when running late (screen 9). */
+  /** Reservation or appointment id, to move it when running late (screen 9). */
   id?: string
   guests?: number
+  /** Appointment: the service and person, to find another free time with them. */
+  serviceId?: string
+  providerId?: string
+  branchId?: string
 }
 
 /** On-the-move progress: stops finished today. */

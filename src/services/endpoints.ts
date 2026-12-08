@@ -97,6 +97,19 @@ export const ENDPOINTS = {
   },
 
   // Reservations
+  APPOINTMENTS: {
+    MINE: '/appointments/',
+    CATALOG: (branchId: string) => `/appointments/branches/${branchId}/catalog/`,
+    AVAILABLE_TIMES: '/appointments/available-times/',
+    CANCEL: (id: string) => `/appointments/${id}/cancel/`,
+    RESCHEDULE: (id: string) => `/appointments/${id}/reschedule/`,
+    STATUS: (id: string) => `/appointments/${id}/status/`,
+    CONSOLE_LIST: (tenantId: string) => `/appointments/console/tenants/${tenantId}/`,
+    PROVIDERS: (tenantId: string, branchId: string) => `/appointments/console/tenants/${tenantId}/branches/${branchId}/providers/`,
+    PROVIDER: (tenantId: string, branchId: string, id: string) =>
+      `/appointments/console/tenants/${tenantId}/branches/${branchId}/providers/${id}/`,
+    SETTINGS: (tenantId: string, branchId: string) => `/appointments/console/tenants/${tenantId}/branches/${branchId}/settings/`,
+  },
   RESERVATIONS: {
     LIST: '/reservations/',
     CREATE: '/reservations/',
