@@ -25,11 +25,14 @@ import { ReserveSheet, type SheetStop } from '@/components/plan/ReserveSheet'
 import { OrderSheet } from '@/components/plan/OrderSheet'
 import { OnTheMove } from '@/components/plan/OnTheMove'
 import { HandoffSheet } from '@/components/plan/HandoffSheet'
+import { MoveBookingSheet } from '@/components/plan/MoveBookingSheet'
+import { DaySummary, type SummaryRow } from '@/components/plan/DaySummary'
+import { planFromHere } from '@/lib/planner/live'
 import Link from 'next/link'
 import toast from 'react-hot-toast'
 import { useDiscover } from '@/hooks'
 import { useUserLocation } from '@/hooks/location'
-import { useDayPlanStore } from '@/stores/day-plan-store'
+import { useDayPlanStore, type StopBooking } from '@/stores/day-plan-store'
 import { useNavigationStore, type TravelModePreference } from '@/stores/navigation-store'
 import { buildPlanTasks } from '@/lib/planner/candidates'
 import { stopActions, type StopActionKind } from '@/lib/planner/stop-actions'
@@ -70,6 +73,8 @@ export function PlanClientPage() {
   const [adding, setAdding] = useState(false)
   const [sheet, setSheet] = useState<{ kind: 'reserve' | 'order'; stop: SheetStop; menuHref: string } | null>(null)
   const closeSheet = useCallback(() => setSheet(null), [])
+  const [moveSheet, setMoveSheet] = useState<{ stop: SheetStop; booking: StopBooking } | null>(null)
+  const closeMoveSheet = useCallback(() => setMoveSheet(null), [])
   const [handoffOpen, setHandoffOpen] = useState(false)
   const closeHandoff = useCallback(() => setHandoffOpen(false), [])
   // On the move, arrival times count from now; refreshed every half minute.
@@ -120,15 +125,17 @@ export function PlanClientPage() {
     [store.progress, today],
   )
   const moving = store.moving && store.tasks.length > 0 && !!today
-  const livePlan: DayPlan | null = useMemo(
+  const live = useMemo(
     () => {
       if (!moving) return null
       const left = tasks.filter((x) => !doneIds.includes(x.id))
-      return left.length ? planDay(left, { ...options, startMin: nowMin, optimizeOrder: store.optimizeOrder }) : null
+      return planFromHere(left, { ...options, startMin: nowMin, optimizeOrder: store.optimizeOrder })
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [moving, tasks, doneIds, nowMin, weekday, travelMode, store.optimizeOrder, store.returnToStart, start],
   )
+
+  const livePlan: DayPlan | null = live?.plan ?? null
 
   const savedMin =
     plan && asListed && asListed.stops.length === plan.stops.length ? Math.max(0, asListed.finishAt - plan.finishAt) : 0
@@ -222,6 +229,10 @@ export function PlanClientPage() {
             from={start}
             located={located}
             missed={(livePlan?.skipped ?? []).map((s) => labelOf(s.taskId))}
+            late={live?.late ?? {}}
+            here={store.progress?.day === today ? store.progress.here ?? null : null}
+            onHere={store.markHere}
+            onMoveBooking={(s, booking) => setMoveSheet({ stop: { ...sheetStopOf(s), arriveMin: s.arriveAt }, booking })}
             actionsFor={(s) => actionsFor(s.candidate.tenantId, s.candidate.branchId)}
             bookingsFor={(id) => store.bookings[id] ?? []}
             duration={duration}
@@ -233,11 +244,30 @@ export function PlanClientPage() {
             onDone={(id) => store.markDone(id, today)}
             onUndo={store.undoDone}
             onExit={store.stopMoving}
-            onFinish={store.clear}
-            onSave={() => {
-              store.saveRoute()
-              toast.success(t('routeSaved'))
-            }}
+            summary={
+              <DaySummary
+                rows={doneIds.filter((id) => taskById.has(id)).map((id): SummaryRow => {
+                  const spec = taskById.get(id)!
+                  const item = spec.tenantId ? itemByTenant.get(spec.tenantId) : undefined
+                  const branch = item?.branches.find((b) => b.id === spec.branchId)
+                  return {
+                    taskId: id,
+                    label: spec.label,
+                    branchName: branch?.name,
+                    tenantId: spec.tenantId,
+                    branchId: spec.branchId,
+                    bookings: store.bookings[id] ?? [],
+                    doneAt: store.progress?.doneAt?.[id],
+                  }
+                })}
+                startedAt={store.progress?.startedAt}
+                onSave={() => {
+                  store.saveRoute()
+                  toast.success(t('routeSaved'))
+                }}
+                onFinish={store.clear}
+              />
+            }
           />
         ) : (
           /* ── Screen 3: the route, each stop with what its business offers ── */
@@ -514,6 +544,7 @@ export function PlanClientPage() {
       </main>
       {sheet?.kind === 'reserve' && <ReserveSheet stop={sheet.stop} onClose={closeSheet} />}
       {sheet?.kind === 'order' && <OrderSheet stop={sheet.stop} menuHref={sheet.menuHref} onClose={closeSheet} />}
+      {moveSheet && <MoveBookingSheet stop={moveSheet.stop} booking={moveSheet.booking} onClose={closeMoveSheet} />}
       {handoffOpen && handoffStops.length > 0 && <HandoffSheet stops={handoffStops} mode={handoffMode} onClose={closeHandoff} />}
       <Footer />
     </>

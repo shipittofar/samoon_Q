@@ -111,6 +111,17 @@ export const reservationService = {
     return normalizeReservation(data)
   },
 
+  /** The customer moves their own open reservation to another free time ("HH:MM", branch local; same day). */
+  async rescheduleMine(id: string, time: string): Promise<Reservation> {
+    if (USE_MOCK) {
+      await delay(500)
+      const res = MOCK_RESERVATIONS.find((r) => r.id === id)
+      return { ...(res ?? ({ id, status: 'confirmed', created_at: new Date().toISOString() } as Reservation)), time }
+    }
+    const { data } = await api.post<ReservationApi>(ENDPOINTS.RESERVATIONS.RESCHEDULE(id), { time })
+    return normalizeReservation(data)
+  },
+
   async cancelReservation(id: string, tenantId?: string): Promise<Reservation> {
     if (USE_MOCK) {
       await delay(600)

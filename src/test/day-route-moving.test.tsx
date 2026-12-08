@@ -94,7 +94,7 @@ describe('progress in the store', () => {
     const s = useDayPlanStore.getState()
     s.markDone('t-aria', '2026-12-07')
     s.startMoving('2026-12-08')
-    expect(useDayPlanStore.getState().progress).toEqual({ day: '2026-12-08', done: [] })
+    expect(useDayPlanStore.getState().progress).toMatchObject({ day: '2026-12-08', done: [] })
     useDayPlanStore.getState().markDone('t-aria', '2026-12-08')
     useDayPlanStore.getState().stopMoving()
     useDayPlanStore.getState().startMoving('2026-12-08')
@@ -124,7 +124,7 @@ describe('screen 6: on the move', () => {
     await user.click(screen.getByRole('button', { name: 'Done here, next stop' }))
     expect(screen.getByRole('heading', { name: 'Stop 2 of 2' })).toBeTruthy()
     expect(screen.getByTestId('move-next').textContent).toContain('Bistro Sol')
-    expect(useDayPlanStore.getState().progress).toEqual({ day: localDay(), done: ['t-aria'] })
+    expect(useDayPlanStore.getState().progress).toMatchObject({ day: localDay(), done: ['t-aria'] })
 
     // Undo puts the stop back.
     await user.click(screen.getByText('Done (1)'))
@@ -133,7 +133,7 @@ describe('screen 6: on the move', () => {
 
     await user.click(screen.getByRole('button', { name: 'Done here, next stop' }))
     await user.click(screen.getByRole('button', { name: 'Done here, next stop' }))
-    expect(screen.getByTestId('move-finished').textContent).toContain('All 2 stops done')
+    expect(screen.getByTestId('day-summary').textContent).toContain('2 stops done')
     await user.click(screen.getByRole('button', { name: 'End route' }))
     expect(useDayPlanStore.getState().tasks).toEqual([])
   })

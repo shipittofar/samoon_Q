@@ -105,6 +105,7 @@ export const ENDPOINTS = {
     CONFIRM: (id: string) => `/reservations/${id}/confirm/`,
     STATUS: (id: string) => `/reservations/${id}/status/`,
     DURATION: (id: string) => `/reservations/${id}/duration/`,
+    RESCHEDULE: (id: string) => `/reservations/${id}/reschedule/`,
     CONSOLE_LIST: (tenantId: string) => `/reservations/console-reservations/tenants/${tenantId}/`,
     CONSOLE_DETAIL: (tenantId: string, id: string) =>
       `/reservations/console-reservations/tenants/${tenantId}/${id}/`,

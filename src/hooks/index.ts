@@ -1573,6 +1573,17 @@ export function useCancelMyReservation() {
   })
 }
 
+export function useRescheduleReservation() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, time }: { id: string; time: string }) => reservationService.rescheduleMine(id, time),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['reservations'] })
+      qc.invalidateQueries({ queryKey: ['available-slots'] })
+    },
+  })
+}
+
 export function useCreateReservation() {
   const qc = useQueryClient()
   return useMutation({

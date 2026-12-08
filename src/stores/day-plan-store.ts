@@ -35,6 +35,9 @@ export interface StopBooking {
   status: string
   /** "YYYY-MM-DD" it was made for; older ones are dropped. */
   day: string
+  /** Reservation id, to move it when running late (screen 9). */
+  id?: string
+  guests?: number
 }
 
 /** On-the-move progress: stops finished today. */
@@ -42,6 +45,11 @@ export interface RouteProgress {
   /** "YYYY-MM-DD"; progress from another day is ignored. */
   day: string
   done: string[]
+  /** When each stop was done (ISO), for the end-of-day summary. */
+  doneAt?: Record<string, string>
+  startedAt?: string
+  /** The stop the customer said they reached (screen 8). */
+  here?: string | null
 }
 
 interface DayPlanState {
@@ -53,6 +61,8 @@ interface DayPlanState {
   stopMoving: () => void
   markDone: (taskId: string, day: string) => void
   undoDone: (taskId: string) => void
+  markHere: (taskId: string | null) => void
+  updateBooking: (taskId: string, ref: string, patch: Partial<StopBooking>) => void
   saved: SavedRoute[]
   /** Adds a picked branch; false when the route is full or already has it. */
   addPlace: (place: PickedPlace) => boolean
@@ -84,15 +94,32 @@ export const useDayPlanStore = create<DayPlanState>()(
       moving: false,
       progress: null,
       startMoving: (day) =>
-        set((s) => ({ moving: true, progress: s.progress?.day === day ? s.progress : { day, done: [] } })),
+        set((s) => ({
+          moving: true,
+          progress: s.progress?.day === day ? s.progress : { day, done: [], doneAt: {}, startedAt: new Date().toISOString(), here: null },
+        })),
       stopMoving: () => set({ moving: false }),
       markDone: (taskId, day) =>
         set((s) => {
-          const done = s.progress?.day === day ? s.progress.done : []
-          return { progress: { day, done: done.includes(taskId) ? done : [...done, taskId] } }
+          const same = s.progress?.day === day ? s.progress : null
+          const done = same?.done ?? []
+          return {
+            progress: {
+              ...same,
+              day,
+              done: done.includes(taskId) ? done : [...done, taskId],
+              doneAt: { ...same?.doneAt, [taskId]: new Date().toISOString() },
+              here: same?.here === taskId ? null : same?.here ?? null,
+            },
+          }
         }),
       undoDone: (taskId) =>
         set((s) => (s.progress ? { progress: { ...s.progress, done: s.progress.done.filter((id) => id !== taskId) } } : s)),
+      markHere: (taskId) => set((s) => (s.progress ? { progress: { ...s.progress, here: taskId } } : s)),
+      updateBooking: (taskId, ref, patch) =>
+        set((s) => ({
+          bookings: { ...s.bookings, [taskId]: (s.bookings[taskId] ?? []).map((b) => (b.ref === ref ? { ...b, ...patch } : b)) },
+        })),
       addPlace: (place) => {
         if (get().hasBranch(place.branchId)) return false
         return get().addTask({ kind: 'business', label: place.tenantName, tenantId: place.tenantId, branchId: place.branchId })

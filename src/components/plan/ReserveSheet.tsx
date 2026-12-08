@@ -57,7 +57,10 @@ export function ReserveSheet({ stop, onClose }: { stop: SheetStop; onClose: () =
       { branch_id: stop.branchId, date: day, time, guests, name: name || phone, phone_number: phone, notes: '' },
       {
         onSuccess: (res) => {
-          addBooking(stop.taskId, { kind: 'reservation', at: res.time?.slice(0, 5) || time, ref: res.confirmation_code ?? '', status: res.status, day })
+          addBooking(stop.taskId, {
+            kind: 'reservation', at: res.time?.slice(0, 5) || time, ref: res.confirmation_code ?? '', status: res.status, day,
+            id: res.id, guests,
+          })
           updateTask(stop.taskId, { at: time })
           toast.success(res.status === 'pending' ? tRes('requestSentToast') : tRes('reservationConfirmedToast'))
           onClose()
