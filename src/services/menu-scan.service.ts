@@ -10,11 +10,32 @@ import type { TopUp, TopUpInstructions, TopUpOptions, TopUpRedirect } from './wa
 export type ScanStatus = 'queued' | 'reading' | 'ready' | 'applied' | 'failed' | 'discarded'
 export type ScanAction = 'create' | 'update_price' | 'skip'
 
+/** Other languages of a name/description: { en: { name, description } }. */
+export type TextTranslations = Record<string, { name?: string; description?: string }>
+
 export interface DraftCategory {
   key: string
   name: string
   description: string
+  translations?: TextTranslations
   match: { id: string; name: string } | null
+}
+
+/** A tag the scan may put on items: the branch's own ("t12") or a standard one ("vegan"). */
+export interface DraftTagOption {
+  key: string
+  name: string
+  icon: string
+  standard: boolean
+}
+
+/** A menu item in a scanned section that is not in the photos. */
+export interface DraftMissing {
+  id: string
+  name: string
+  price: string | null
+  category: string
+  hide: boolean
 }
 
 export interface DraftSize {
@@ -34,6 +55,8 @@ export interface DraftItem {
   sizes: DraftSize[]
   page: number
   unclear: boolean
+  translations?: TextTranslations
+  tags?: string[]
   match: { id: string; name: string; price: string | null; category: string } | null
   action: ScanAction
   action_by_user: boolean
@@ -46,6 +69,8 @@ export interface ScanDraft {
   notes: string[]
   categories: DraftCategory[]
   items: DraftItem[]
+  tag_options?: DraftTagOption[]
+  missing?: DraftMissing[]
 }
 
 export interface ScanSummary {
@@ -55,6 +80,8 @@ export interface ScanSummary {
   update_price?: number
   skip?: number
   warnings?: number
+  missing?: number
+  hide?: number
 }
 
 export interface MenuScan {
@@ -73,7 +100,16 @@ export interface MenuScan {
   currency: string
   charged: boolean
   refunded: boolean
-  applyResult: { created?: number; updated?: number; skipped?: number; new_categories?: number; size_groups?: number; visible?: boolean }
+  applyResult: {
+    created?: number
+    updated?: number
+    skipped?: number
+    new_categories?: number
+    size_groups?: number
+    hidden?: number
+    new_tags?: number
+    visible?: boolean
+  }
   canRetry: boolean
   createdBy: { id: string; name: string } | null
   appliedBy: { id: string; name: string } | null
@@ -251,6 +287,10 @@ export interface ScanSettings {
   price_per_image: Record<string, string>
   owners_see_history: boolean
   history_overrides: Record<string, boolean>
+  /** Free AI translation runs per branch and language. */
+  translate_free_runs: number
+  /** Price of a paid translation run, per currency. */
+  translate_price: Record<string, string>
 }
 
 export const platformScanService = {
@@ -298,4 +338,103 @@ export function scanError(err: unknown): { code: string; detail: string; problem
     problems: Array.isArray(data.problems) ? (data.problems as DraftProblem[]) : undefined,
     status: res?.status,
   }
+}
+
+// ── Menu translations ────────────────────────────────────────────────────────
+
+export type TranslationKind = 'category' | 'item' | 'group' | 'option' | 'tag'
+
+export interface TranslationEntry {
+  kind: TranslationKind
+  id: string
+  /** The item's category or the option's group, for context. */
+  parent: string
+  name: string
+  description: string
+  translation: { name: string; description: string }
+}
+
+export interface TranslationTable {
+  language: string
+  languages: { code: string; name: string }[]
+  branchLanguage: string
+  entries: TranslationEntry[]
+  total: number
+  translated: number
+}
+
+export type TranslationRunStatus = 'queued' | 'working' | 'ready' | 'applied' | 'failed' | 'discarded'
+
+export interface TranslationRun {
+  id: string
+  branchId: string
+  language: string
+  onlyMissing: boolean
+  status: TranslationRunStatus
+  entriesCount: number
+  free: boolean
+  price: string | null
+  currency: string
+  refunded: boolean
+  errorCode: string
+  errorMessage: string
+  applyResult: { saved?: number }
+  createdAt: string | null
+  finishedAt: string | null
+  draft?: { kind: TranslationKind; id: string; name: string; description: string }[]
+}
+
+export interface TranslationQuote {
+  language: string
+  entries: number
+  free: boolean
+  freeRuns: number
+  price: string | null
+  amount: string
+  currency: string
+  credit: string
+  canPay: boolean
+  open: { id: string; status: TranslationRunStatus; language: string } | null
+}
+
+export interface TranslationSave {
+  kind: TranslationKind
+  id: string
+  name: string
+  description: string
+}
+
+const trBase = (branchId: string) => `/menu/branches/${branchId}/translations`
+
+export const translationService = {
+  async table(branchId: string, language: string): Promise<TranslationTable> {
+    const { data } = await api.get<TranslationTable>(`${trBase(branchId)}/`, { params: { language } })
+    return data
+  },
+  async save(branchId: string, language: string, entries: TranslationSave[]): Promise<{ saved: number }> {
+    const { data } = await api.put<{ saved: number }>(`${trBase(branchId)}/`, { language, entries })
+    return data
+  },
+  async quote(branchId: string, language: string, onlyMissing: boolean): Promise<TranslationQuote> {
+    const { data } = await api.get<TranslationQuote>(`${trBase(branchId)}/runs/quote/`, {
+      params: { language, onlyMissing: onlyMissing ? 1 : 0 },
+    })
+    return data
+  },
+  async start(branchId: string, language: string, onlyMissing: boolean): Promise<TranslationRun> {
+    const { data } = await api.post<TranslationRun>(`${trBase(branchId)}/runs/`, { language, onlyMissing })
+    return data
+  },
+  async run(branchId: string, id: string): Promise<TranslationRun> {
+    const { data } = await api.get<TranslationRun>(`${trBase(branchId)}/runs/${id}/`)
+    return data
+  },
+  async apply(branchId: string, id: string, entries: TranslationSave[]): Promise<TranslationRun> {
+    const { data } = await api.post<TranslationRun>(`${trBase(branchId)}/runs/${id}/apply/`, { entries })
+    return data
+  },
+  async discard(branchId: string, id: string): Promise<TranslationRun> {
+    const { data } = await api.post<TranslationRun>(`${trBase(branchId)}/runs/${id}/discard/`)
+    return data
+  },
 }

@@ -1,4 +1,5 @@
 import api from './axios.instance'
+import { langParam } from '@/lib/menu-language'
 import { ENDPOINTS } from './endpoints'
 import { MOCK_BRANCH_CATEGORIES, MOCK_BRANCH_ITEMS, MOCK_BRANCH_EXTRA_GROUPS, MOCK_BRANCH_EXTRAS, MOCK_BRANCH_AVAILABLE_TAGS, getMockConsoleTags, setMockConsoleTags } from '@/lib/mock-data'
 import {
@@ -191,7 +192,7 @@ async function fetchCategoryList(
 }
 
 export const menuService = {
-  async getCategories(branchId: string): Promise<Category[]> {
+  async getCategories(branchId: string, lang?: string): Promise<Category[]> {
     if (USE_MOCK) {
       await delay(400)
       return mockCategories(branchId)
@@ -202,15 +203,18 @@ export const menuService = {
     return fetchCategoryList(ENDPOINTS.MENU.CATEGORY(branchId), {
       page: 1,
       page_size: DEFAULT_PAGE_SIZE,
+      ...langParam(lang),
     })
   },
 
-  async getAvailableTags(branchId: string): Promise<MenuTag[]> {
+  async getAvailableTags(branchId: string, lang?: string): Promise<MenuTag[]> {
     if (USE_MOCK) {
       await delay(300)
       return mockAvailableTags(branchId)
     }
-    const { data } = await api.get<MenuTag[]>(ENDPOINTS.MENU.AVAILABLE_TAGS(branchId))
+    const { data } = await api.get<MenuTag[]>(ENDPOINTS.MENU.AVAILABLE_TAGS(branchId), {
+      params: langParam(lang),
+    })
     return data
   },
 
@@ -222,7 +226,7 @@ export const menuService = {
     return fetchCategoryList(ENDPOINTS.MENU.CONSOLE_CATEGORY(branchId))
   },
 
-  async getItems(branchId: string, filters?: MenuFilters): Promise<PaginatedResponse<MenuItem>> {
+  async getItems(branchId: string, filters?: MenuFilters, lang?: string): Promise<PaginatedResponse<MenuItem>> {
     if (USE_MOCK) {
       await delay(600)
       let items = [...mockItems(branchId)]
@@ -275,7 +279,7 @@ export const menuService = {
 
     const { data } = await api.get<BranchMenuItemsResponse>(
       ENDPOINTS.MENU.PUBLIC_ITEMS(branchId),
-      { params: buildMenuItemQueryParams(filters) },
+      { params: { ...buildMenuItemQueryParams(filters), ...langParam(lang) } },
     )
     return normalizePaginatedMenuItems(data)
   },
@@ -300,7 +304,7 @@ export const menuService = {
     })
     return normalizePaginatedMenuItems(data)
   },
-  async getItem(branchId: string, id: string): Promise<MenuItem> {
+  async getItem(branchId: string, id: string, lang?: string): Promise<MenuItem> {
     if (USE_MOCK) {
       await delay(400)
       const item = mockItems(branchId).find((i) => i.id === id || i.slug === id)
@@ -308,7 +312,7 @@ export const menuService = {
       return normalizeMenuItem(item)
     }
     const { data } = await api.get<MenuItemWire>(ENDPOINTS.MENU.ITEM(id), {
-      params: { branch_id: branchId },
+      params: { branch_id: branchId, ...langParam(lang) },
     })
     return normalizeMenuItem(data)
   },
@@ -324,29 +328,29 @@ export const menuService = {
     return normalizeMenuItems(data.results)
   },
 
-  async getFeatured(branchId: string): Promise<MenuItem[]> {
+  async getFeatured(branchId: string, lang?: string): Promise<MenuItem[]> {
     if (USE_MOCK) {
       await delay(400)
       return mockItems(branchId).filter((i) => i.is_featured)
     }
     const { data } = await api.get<MenuItemsEnvelope>(ENDPOINTS.MENU.FEATURED, {
-      params: { branch_id: branchId },
+      params: { branch_id: branchId, ...langParam(lang) },
     })
     return normalizeMenuItems(data.results)
   },
 
-  async getPopular(branchId: string): Promise<MenuItem[]> {
+  async getPopular(branchId: string, lang?: string): Promise<MenuItem[]> {
     if (USE_MOCK) {
       await delay(400)
       return mockItems(branchId).filter((i) => i.is_popular)
     }
     const { data } = await api.get<MenuItemsEnvelope>(ENDPOINTS.MENU.POPULAR, {
-      params: { branch_id: branchId },
+      params: { branch_id: branchId, ...langParam(lang) },
     })
     return normalizeMenuItems(data.results)
   },
 
-  async getRelated(branchId: string, id: string): Promise<MenuItem[]> {
+  async getRelated(branchId: string, id: string, lang?: string): Promise<MenuItem[]> {
     if (USE_MOCK) {
       await delay(400)
       const items = mockItems(branchId)
@@ -357,12 +361,12 @@ export const menuService = {
       ).slice(0, 4)
     }
     const { data } = await api.get<MenuItemsEnvelope>(ENDPOINTS.MENU.RELATED(id), {
-      params: { branch_id: branchId },
+      params: { branch_id: branchId, ...langParam(lang) },
     })
     return normalizeMenuItems(data.results)
   },
 
-  async search(branchId: string, query: string): Promise<MenuItem[]> {
+  async search(branchId: string, query: string, lang?: string): Promise<MenuItem[]> {
     if (USE_MOCK) {
       await delay(300)
       const q = query.toLowerCase()
@@ -378,7 +382,7 @@ export const menuService = {
       )
     }
     const { data } = await api.get<MenuItemsEnvelope>(ENDPOINTS.MENU.SEARCH, {
-      params: { branch_id: branchId, q: query },
+      params: { branch_id: branchId, q: query, ...langParam(lang) },
     })
     return normalizeMenuItems(data.results)
   },
@@ -514,13 +518,13 @@ export const menuService = {
   // returns a plausible response object without mutating the underlying
   // MOCK_BRANCH_EXTRA_GROUPS array.
 
-  async getExtraGroups(branchId: string): Promise<ExtraGroup[]> {
+  async getExtraGroups(branchId: string, lang?: string): Promise<ExtraGroup[]> {
     if (USE_MOCK) {
       await delay(400)
       return mockExtraGroups(branchId)
     }
     const { data } = await api.get<ExtraGroup[]>(ENDPOINTS.MENU.EXTRA_GROUPS, {
-      params: { branch_id: branchId },
+      params: { branch_id: branchId, ...langParam(lang) },
     })
     return data
   },
@@ -599,14 +603,14 @@ export const menuService = {
 
   // ── Extra Admin CRUD ───────────────────────────────────────────────────────
 
-  async getExtras(branchId: string, groupId?: string): Promise<Extra[]> {
+  async getExtras(branchId: string, groupId?: string, lang?: string): Promise<Extra[]> {
     if (USE_MOCK) {
       await delay(400)
       const all = mockExtras(branchId)
       return groupId ? all.filter((e) => e.group_id === groupId) : all
     }
     const { data } = await api.get<Extra[]>(ENDPOINTS.MENU.EXTRAS, {
-      params: { branch_id: branchId, group_id: groupId },
+      params: { branch_id: branchId, group_id: groupId, ...langParam(lang) },
     })
     return data
   },

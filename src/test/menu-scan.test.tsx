@@ -4,7 +4,15 @@ import { NextIntlClientProvider } from 'next-intl'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import api from '@/services/axios.instance'
-import { creditService, menuScanService, platformScanService, scanError, SCAN_CLOSED } from '@/services/menu-scan.service'
+import {
+  creditService,
+  menuScanService,
+  platformScanService,
+  scanError,
+  SCAN_CLOSED,
+  translationService,
+} from '@/services/menu-scan.service'
+import { langParam, publicMenuLanguage } from '@/lib/menu-language'
 import { CountrySelect } from '@/components/address/CountrySelect'
 import { getAdminNav, ADMIN_SETTLEMENT_ROUTES } from '@/modules/registry'
 import { ALL_PERMISSIONS } from '@/services/permission.service'
@@ -15,7 +23,7 @@ import fa from '@/i18n/locales/fa.json'
 import ar from '@/i18n/locales/ar.json'
 
 vi.mock('@/services/axios.instance', () => ({
-  default: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() },
+  default: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), put: vi.fn(), delete: vi.fn() },
 }))
 
 const src = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8')
@@ -74,6 +82,62 @@ describe('menu scan service', () => {
   })
 })
 
+describe('menu translations', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('asks for a language only on storefront pages', () => {
+    expect(publicMenuLanguage('/menu', 'fa')).toBe('fa')
+    expect(publicMenuLanguage('/cafe-x/main', 'en-US')).toBe('en')
+    expect(publicMenuLanguage('/menu', 'de')).toBe('')
+    expect(publicMenuLanguage('/console/menu', 'en')).toBe('')
+    expect(publicMenuLanguage('/console', 'en')).toBe('')
+    expect(publicMenuLanguage('/dashboard/orders', 'ar')).toBe('')
+    expect(langParam('')).toEqual({})
+    expect(langParam('ar')).toEqual({ lang: 'ar' })
+  })
+
+  it('sends lang with public menu reads, and none without it', async () => {
+    vi.resetModules()
+    vi.stubEnv('NEXT_PUBLIC_USE_MOCK', 'false')
+    const http = (await import('@/services/axios.instance')).default
+    const { menuService } = await import('@/services/menu.service')
+    vi.mocked(http.get).mockResolvedValue({ data: { count: 0, next: null, previous: null, results: [] } })
+    await menuService.getItems('b1', undefined, 'en')
+    expect(vi.mocked(http.get).mock.calls[0]?.[1]).toEqual({ params: { lang: 'en' } })
+    await menuService.getItems('b1')
+    expect(vi.mocked(http.get).mock.calls[1]?.[1]).toEqual({ params: {} })
+    await menuService.getFeatured('b1', 'ar')
+    expect(vi.mocked(http.get).mock.calls[2]?.[1]).toEqual({ params: { branch_id: 'b1', lang: 'ar' } })
+    vi.unstubAllEnvs()
+  })
+
+  it('calls the translation endpoints', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: {} })
+    vi.mocked(api.post).mockResolvedValue({ data: {} })
+    vi.mocked(api.put).mockResolvedValue({ data: { saved: 1 } })
+    await translationService.table('b1', 'en')
+    await translationService.save('b1', 'en', [{ kind: 'item', id: 'i1', name: 'Kebab', description: '' }])
+    await translationService.quote('b1', 'en', true)
+    await translationService.start('b1', 'en', false)
+    await translationService.apply('b1', 'r1', [])
+    await translationService.discard('b1', 'r1')
+    expect(api.get).toHaveBeenCalledWith('/menu/branches/b1/translations/', { params: { language: 'en' } })
+    expect(api.put).toHaveBeenCalledWith('/menu/branches/b1/translations/', {
+      language: 'en', entries: [{ kind: 'item', id: 'i1', name: 'Kebab', description: '' }],
+    })
+    expect(api.get).toHaveBeenCalledWith('/menu/branches/b1/translations/runs/quote/', { params: { language: 'en', onlyMissing: 1 } })
+    expect(api.post).toHaveBeenCalledWith('/menu/branches/b1/translations/runs/', { language: 'en', onlyMissing: false })
+    expect(api.post).toHaveBeenCalledWith('/menu/branches/b1/translations/runs/r1/apply/', { entries: [] })
+    expect(api.post).toHaveBeenCalledWith('/menu/branches/b1/translations/runs/r1/discard/')
+  })
+
+  it('names every menu language in every locale', () => {
+    for (const l of [en, fa, ar]) {
+      expect(Object.keys(l.menuScan.translations.languages).sort()).toEqual(['ar', 'en', 'fa'])
+    }
+  })
+})
+
 describe('menu scan wiring', () => {
   it('has the same menuScan strings in every language', () => {
     const base = keys(en.menuScan).sort()
@@ -93,6 +157,7 @@ describe('menu scan wiring', () => {
       'app/console/billing/page.tsx',
       'app/console/platform/ai/page.tsx',
       'app/console/platform/menu-scans/page.tsx',
+      'app/console/menu/translations/page.tsx',
     ]
     const known = new Set(keys(en.menuScan).map((k) => `menuScan.${k}`))
     for (const f of files) {

@@ -7984,7 +7984,10 @@
       "no_country": "Choose the branch's country first.",
       "conflict": "This draft was changed somewhere else. Reload it.",
       "draft_incomplete": "Complete the highlighted items (name, price or sizes).",
-      "generic": "That did not work. Try again."
+      "generic": "That did not work. Try again.",
+      "already_open": "A translation to this language is open. Save or discard it first.",
+      "nothing_to_translate": "Everything already has a translation.",
+      "too_many": "The menu is too large to translate at once."
     },
     "loading": "Loading",
     "notFound": "This draft was not found.",
@@ -8133,7 +8136,9 @@
         "price_per_image": "Price per photo, per currency",
         "enabled": "Feature is on",
         "owners_see_history": "Owners see their own scan history",
-        "overridesHint": "{count} businesses have their own history setting."
+        "overridesHint": "{count} businesses have their own history setting.",
+        "translate_free_runs": "Free translations per branch and language (lifetime)",
+        "translate_price": "Price per translation, per currency"
       },
       "saved": "Saved.",
       "historyTitle": "Menu from photo history",
@@ -8153,7 +8158,68 @@
       "by": "By",
       "result": "Result",
       "error": "Error",
-      "items": "{count} items read"
+      "items": "{count} items read",
+      "translateTitle": "Menu translation"
+    },
+    "translationsButton": "Menu translations",
+    "appliedHiddenMissing": "{count, plural, one {# item that was not in the photos was hidden.} other {# items that were not in the photos were hidden.}}",
+    "appliedNewTags": "{count, plural, one {# new tag was created.} other {# new tags were created.}}",
+    "hideLine": "{count} to hide",
+    "printedTranslations": "Printed translation",
+    "tags": "Tags",
+    "tagsHint": "Suggested by AI; remove any that are wrong.",
+    "tagNew": "new",
+    "itemTranslations": "Name in other languages",
+    "missingTitle": "On the menu but not in the photos ({count})",
+    "missingHint": "These items are in sections that appear in the photos, but they themselves do not. They may have been taken off the menu. Only the ones you tick are hidden.",
+    "missingHide": "Hide",
+    "translations": {
+      "title": "Menu translations",
+      "subtitle": "Names and descriptions of items, categories, options and tags in other languages. Customers see the menu in their language; where there is no translation, the original text is shown.",
+      "language": "Language",
+      "languages": {
+        "fa": "Persian",
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "progress": "{done} of {total} translated",
+      "loadError": "Could not load.",
+      "sameAsMenu": "Your menu is in {language}; it needs no translation to the same language.",
+      "kindFilter": "Kind",
+      "kinds": {
+        "all": "All",
+        "category": "Categories",
+        "item": "Items",
+        "group": "Option groups",
+        "option": "Options",
+        "tag": "Tags"
+      },
+      "search": "Search",
+      "onlyEmpty": "Only without translation",
+      "empty": "This branch's menu has nothing yet.",
+      "namePlaceholder": "Name in {language}",
+      "aiBadge": "AI",
+      "descriptionPlaceholder": "Description",
+      "descriptionLabel": "Description of {name}",
+      "leaveUnsaved": "Unsaved changes will be lost. Continue?",
+      "saved": "Saved.",
+      "changes": "{count, plural, =0 {No changes} one {# change} other {# changes}}",
+      "saving": "Saving…",
+      "saveAi": "Save translation",
+      "save": "Save",
+      "aiWorking": "Translating {count} entries…",
+      "aiReady": "The AI translation is ready. Check the rows marked \"AI\", then save.",
+      "aiDiscard": "Discard the translation",
+      "aiFailed": "The translation failed.",
+      "aiTitle": "Translate to {language} with AI",
+      "aiOpen": "A translation to this language is open.",
+      "aiOpenLink": "Open it",
+      "aiNothing": "Everything already has a translation.",
+      "aiFree": "{count} entries will be translated. Your first translation to this language is free.",
+      "aiNoPrice": "Your free translation is used and paid translation is not available yet.",
+      "aiPaid": "{count} entries will be translated: {amount} {currency} from your service credit.",
+      "aiOnlyMissing": "Only entries without a translation",
+      "aiStart": "Start translating"
     }
   }
 }

@@ -7,11 +7,12 @@ import { CatalogPickerButton } from '@/components/menu/CatalogPickerButton'
 import { MenuCsvButton } from '@/components/menu/MenuCsvButton'
 import { MenuScanButton } from '@/components/menu/MenuScanButton'
 import Image from 'next/image'
+import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { useTranslations } from 'next-intl'
 import {
   Plus, Search, Edit2, Trash2, Eye, EyeOff, Star, Clock, Flame,
-  Loader2, AlertCircle, CircleCheck, CircleX,
+  Loader2, AlertCircle, CircleCheck, CircleX, Languages,
 } from 'lucide-react'
 import { Badge, PaginationControls } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
@@ -56,6 +57,7 @@ export default function AdminMenuPage() {
   const t = useTranslations('console')
   const tCommon = useTranslations('common')
   const tVerticals = useTranslations('verticals')
+  const tScan = useTranslations('menuScan')
   // Phase 1 — food tenants keep the original wording/fields; service
   // verticals (salon, clinic) get service wording and schema-driven fields.
   const { vertical, term } = useCatalogTerms()
@@ -265,6 +267,14 @@ export default function AdminMenuPage() {
                 }}
               />
               <MenuScanButton branchId={adminBranchId} tenantId={selectedBranch?.tenantId} />
+              {adminBranchId && (
+                <Link
+                  href="/console/menu/translations"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 text-sm font-medium hover:bg-[var(--bg-secondary)]"
+                >
+                  <Languages className="h-4 w-4" aria-hidden /> {tScan('translationsButton')}
+                </Link>
+              )}
               <CatalogPickerButton kind="items" branchId={adminBranchId} onAdded={() => void refetch()} />
               <MenuCsvButton
                 branchId={adminBranchId}

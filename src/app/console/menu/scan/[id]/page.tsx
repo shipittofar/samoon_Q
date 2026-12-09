@@ -15,12 +15,16 @@ import { ArrowLeft, Loader2, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { ErrorLine, Notice } from '@/components/menu/MenuScanButton'
 import { useIsBranchReady, useSelectedBranch } from '@/hooks'
+import { MENU_LANGUAGES } from '@/lib/menu-language'
 import {
   menuScanService,
   scanError,
   type DraftCategory,
   type DraftItem,
+  type DraftMissing,
   type DraftSize,
+  type DraftTagOption,
+  type TextTranslations,
   type MenuScan,
   type ScanAction,
   type ScanDraft,
@@ -141,6 +145,8 @@ function Applied({ scan }: { scan: MenuScan }) {
       <Notice tone="info">
         {t('appliedSummary', { created: r.created ?? 0, updated: r.updated ?? 0, skipped: r.skipped ?? 0 })}
       </Notice>
+      {(r.hidden ?? 0) > 0 && <Notice tone="info">{t('appliedHiddenMissing', { count: r.hidden ?? 0 })}</Notice>}
+      {(r.new_tags ?? 0) > 0 && <Notice tone="info">{t('appliedNewTags', { count: r.new_tags ?? 0 })}</Notice>}
       {!r.visible && (r.created ?? 0) > 0 && <Notice tone="warn">{t('appliedHidden')}</Notice>}
       <Link href="/console/menu" className="inline-flex text-[var(--accent-text)] underline">{t('backToMenu')}</Link>
     </div>
@@ -228,8 +234,11 @@ function Editor({ scan, branchId, onChange }: { scan: MenuScan; branchId: string
       create: included.filter((i) => i.action === 'create').length,
       update: included.filter((i) => i.action === 'update_price').length,
       warnings: included.filter((i) => i.warnings.length).length,
+      hide: (draft.missing ?? []).filter((m) => m.hide).length,
     }
   }, [draft])
+  const setMissing = (id: string, hide: boolean) =>
+    change({ ...draft, missing: (draft.missing ?? []).map((m) => (m.id === id ? { ...m, hide } : m)) })
 
   if (applied) return <Applied scan={applied} />
   const pages = scan.pages ?? []
@@ -283,6 +292,7 @@ function Editor({ scan, branchId, onChange }: { scan: MenuScan; branchId: string
             categories={draft.categories}
             problemKeys={problemKeys}
             currency={draft.currency}
+            tagOptions={draft.tag_options ?? []}
             onCategory={(patch) => updateCategory(category.key, patch)}
             onItem={updateItem}
             onFocusItem={(item) => setPage(item.page)}
@@ -292,7 +302,7 @@ function Editor({ scan, branchId, onChange }: { scan: MenuScan; branchId: string
                 items: [...draft.items, {
                   key: freshKey('i'), include: true, category: category.key, name: '', description: '', price: null,
                   price_text: '', sizes: [], page, unclear: false, match: null, action: 'create', action_by_user: false,
-                  warnings: ['no_name', 'no_price'],
+                  warnings: ['no_name', 'no_price'], translations: {}, tags: [],
                 }],
               })
             }
@@ -307,12 +317,14 @@ function Editor({ scan, branchId, onChange }: { scan: MenuScan; branchId: string
         >
           {t('addCategory')}
         </Button>
+        {(draft.missing ?? []).length > 0 && <MissingBlock missing={draft.missing ?? []} onHide={setMissing} />}
       </section>
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
           <p className="text-sm text-[var(--fg-muted)] me-auto">
             {t('summaryLine', summary)}
+            {summary.hide > 0 && <> · {t('hideLine', { count: summary.hide })}</>}
           </p>
           {error && <div className="w-full"><ErrorLine error={error} /></div>}
           {error?.code === 'conflict' && (
@@ -338,13 +350,14 @@ function Editor({ scan, branchId, onChange }: { scan: MenuScan; branchId: string
 }
 
 function CategoryBlock({
-  category, items, categories, problemKeys, currency, onCategory, onItem, onFocusItem, onAddItem, onRemoveItem,
+  category, items, categories, problemKeys, currency, tagOptions, onCategory, onItem, onFocusItem, onAddItem, onRemoveItem,
 }: {
   category: DraftCategory
   items: DraftItem[]
   categories: DraftCategory[]
   problemKeys: Set<string>
   currency: string
+  tagOptions: DraftTagOption[]
   onCategory: (patch: Partial<DraftCategory>) => void
   onItem: (key: string, patch: Partial<DraftItem>) => void
   onFocusItem: (item: DraftItem) => void
@@ -367,6 +380,14 @@ function CategoryBlock({
           {category.match ? t('categoryExists') : t('categoryNew')}
         </span>
       </div>
+      {Object.keys(category.translations ?? {}).length > 0 && (
+        <p className="border-b border-[var(--border)] px-3 py-1.5 text-xs text-[var(--fg-muted)]">
+          {t('printedTranslations')}:{' '}
+          {Object.entries(category.translations ?? {}).map(([code, v]) => (
+            <span key={code} className="me-2" dir="auto">{code.toUpperCase()} {v.name}</span>
+          ))}
+        </p>
+      )}
       <ul className="divide-y divide-[var(--border)]">
         {items.map((item) => (
           <ItemRow
@@ -375,6 +396,7 @@ function CategoryBlock({
             categories={categories}
             problem={problemKeys.has(item.key)}
             currency={currency}
+            tagOptions={tagOptions}
             onChange={(patch) => onItem(item.key, patch)}
             onFocus={() => onFocusItem(item)}
             onRemove={() => onRemoveItem(item.key)}
@@ -389,12 +411,13 @@ function CategoryBlock({
 }
 
 function ItemRow({
-  item, categories, problem, currency, onChange, onFocus, onRemove,
+  item, categories, problem, currency, tagOptions, onChange, onFocus, onRemove,
 }: {
   item: DraftItem
   categories: DraftCategory[]
   problem: boolean
   currency: string
+  tagOptions: DraftTagOption[]
   onChange: (patch: Partial<DraftItem>) => void
   onFocus: () => void
   onRemove: () => void
@@ -455,6 +478,18 @@ function ItemRow({
           {t('onMenu', { name: item.match.name, price: item.match.price ?? '—' })}
         </p>
       )}
+      {(item.tags ?? []).length > 0 && (
+        <div className="mt-1 flex flex-wrap gap-1">
+          {(item.tags ?? []).map((key) => {
+            const tag = tagOptions.find((o) => o.key === key)
+            return tag ? (
+              <span key={key} className="rounded-full bg-[var(--accent-subtle)] px-2 py-0.5 text-xs text-[var(--accent-text)]">
+                {tag.icon} {tag.name}
+              </span>
+            ) : null
+          })}
+        </div>
+      )}
       {item.warnings.length > 0 && (
         <div className="mt-1 flex flex-wrap gap-1">
           {item.warnings.map((w) => (
@@ -475,6 +510,14 @@ function ItemRow({
             aria-label={t('description')}
             onChange={(e) => onChange({ description: e.target.value })}
           />
+          {tagOptions.length > 0 && (
+            <TagPicker
+              options={tagOptions}
+              selected={item.tags ?? []}
+              onChange={(tags) => onChange({ tags })}
+            />
+          )}
+          <TranslationFields value={item.translations ?? {}} onChange={(translations) => onChange({ translations })} />
           {categories.length > 1 && (
             <label className="block text-sm">
               <span className="text-[var(--fg-muted)]">{t('moveTo')}</span>
@@ -529,5 +572,98 @@ function ItemRow({
         </div>
       )}
     </li>
+  )
+}
+
+function TagPicker({
+  options, selected, onChange,
+}: {
+  options: DraftTagOption[]
+  selected: string[]
+  onChange: (tags: string[]) => void
+}) {
+  const t = useTranslations('menuScan')
+  return (
+    <fieldset>
+      <legend className="text-sm text-[var(--fg-muted)]">{t('tags')}</legend>
+      <p className="text-xs text-[var(--fg-muted)]">{t('tagsHint')}</p>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {options.map((o) => {
+          const on = selected.includes(o.key)
+          return (
+            <button
+              key={o.key}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onChange(on ? selected.filter((k) => k !== o.key) : [...selected, o.key])}
+              className={`rounded-full border px-2.5 py-1 text-xs ${
+                on
+                  ? 'border-[var(--accent-border)] bg-[var(--accent-subtle)] text-[var(--accent-text)]'
+                  : 'border-[var(--border)] hover:bg-[var(--bg-secondary)]'
+              }`}
+            >
+              {o.icon} {o.name}
+              {o.standard && <span className="ms-1 text-[var(--fg-muted)]">({t('tagNew')})</span>}
+            </button>
+          )
+        })}
+      </div>
+    </fieldset>
+  )
+}
+
+/** The item's name in the other menu languages (printed on the menu, or typed here). */
+function TranslationFields({ value, onChange }: { value: TextTranslations; onChange: (v: TextTranslations) => void }) {
+  const t = useTranslations('menuScan')
+  const tr = useTranslations('menuScan.translations.languages')
+  const set = (code: string, name: string) => {
+    const next = { ...value }
+    if (name.trim()) next[code] = { ...next[code], name }
+    else delete next[code]
+    onChange(next)
+  }
+  return (
+    <fieldset>
+      <legend className="text-sm text-[var(--fg-muted)]">{t('itemTranslations')}</legend>
+      <div className="mt-1 grid gap-2 sm:grid-cols-3">
+        {MENU_LANGUAGES.map((code) => (
+          <label key={code} className="text-xs text-[var(--fg-muted)]">
+            {tr(code)}
+            <input
+              className={`${inputClass} mt-0.5`}
+              dir={code === 'en' ? 'ltr' : 'rtl'}
+              value={value[code]?.name ?? ''}
+              onChange={(e) => set(code, e.target.value)}
+            />
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
+function MissingBlock({ missing, onHide }: { missing: DraftMissing[]; onHide: (id: string, hide: boolean) => void }) {
+  const t = useTranslations('menuScan')
+  return (
+    <div className="rounded-2xl border border-[var(--border)]">
+      <div className="border-b border-[var(--border)] p-3">
+        <p className="font-medium">{t('missingTitle', { count: missing.length })}</p>
+        <p className="text-sm text-[var(--fg-muted)]">{t('missingHint')}</p>
+      </div>
+      <ul className="divide-y divide-[var(--border)]">
+        {missing.map((m) => (
+          <li key={m.id} className="flex flex-wrap items-center gap-2 p-3 text-sm">
+            <span className="min-w-0 flex-1" dir="auto">
+              {m.name}
+              <span className="ms-2 text-xs text-[var(--fg-muted)]">{m.category}{m.price ? ` · ${m.price}` : ''}</span>
+            </span>
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={m.hide} onChange={(e) => onHide(m.id, e.target.checked)} />
+              {t('missingHide')}
+            </label>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }

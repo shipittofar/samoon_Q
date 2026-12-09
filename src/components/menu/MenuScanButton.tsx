@@ -241,7 +241,10 @@ function QuoteLine({ quote }: { quote: ScanQuote }) {
 
 export function ErrorLine({ error }: { error: { code: string; detail: string } }) {
   const t = useTranslations('menuScan')
-  const known = ['credit_too_low', 'no_price', 'too_many_open', 'no_provider', 'no_country', 'conflict', 'draft_incomplete']
+  const known = [
+    'credit_too_low', 'no_price', 'too_many_open', 'no_provider', 'no_country', 'conflict', 'draft_incomplete',
+    'already_open', 'nothing_to_translate', 'too_many',
+  ]
   return (
     <Notice tone="error">
       {known.includes(error.code) ? t(`errors.${error.code}`) : error.detail || t('errors.generic')}

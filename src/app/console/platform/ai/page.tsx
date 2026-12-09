@@ -190,12 +190,14 @@ function SettingsCard() {
   const t = useTranslations('menuScan.platform')
   const [s, setS] = useState<ScanSettings | null>(null)
   const [prices, setPrices] = useState('')
+  const [translatePrices, setTranslatePrices] = useState('')
   const [message, setMessage] = useState<{ tone: 'info' | 'error'; text: string } | null>(null)
 
   useEffect(() => {
     platformScanService.settings().then((data) => {
       setS(data)
-      setPrices(Object.entries(data.price_per_image).map(([c, v]) => `${c}=${v}`).join(', '))
+      setPrices(pricesText(data.price_per_image))
+      setTranslatePrices(pricesText(data.translate_price ?? {}))
     }).catch(() => undefined)
   }, [])
   if (!s) return null
@@ -215,6 +217,17 @@ function SettingsCard() {
       <div className="mt-3">
         <Input label={t('settings.price_per_image')} value={prices} dir="ltr" placeholder="IRT=50000, AED=5" onChange={(e) => setPrices(e.target.value)} />
       </div>
+      <h3 className="mb-2 mt-4 text-sm font-semibold">{t('translateTitle')}</h3>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {num('translate_free_runs')}
+        <Input
+          label={t('settings.translate_price')}
+          value={translatePrices}
+          dir="ltr"
+          placeholder="IRT=100000, AED=10"
+          onChange={(e) => setTranslatePrices(e.target.value)}
+        />
+      </div>
       <div className="mt-3 space-y-2 text-sm">
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={s.enabled} onChange={(e) => setS({ ...s, enabled: e.target.checked })} />
@@ -231,13 +244,12 @@ function SettingsCard() {
         className="mt-3"
         onClick={async () => {
           setMessage(null)
-          const price_per_image: Record<string, string> = {}
-          for (const part of prices.split(',')) {
-            const [code, value] = part.split('=').map((x) => x?.trim())
-            if (code && value) price_per_image[code.toUpperCase()] = value
-          }
           try {
-            setS(await platformScanService.saveSettings({ ...s, price_per_image }))
+            setS(await platformScanService.saveSettings({
+              ...s,
+              price_per_image: parsePrices(prices),
+              translate_price: parsePrices(translatePrices),
+            }))
             setMessage({ tone: 'info', text: t('saved') })
           } catch (e) {
             const data = (e as { response?: { data?: Record<string, unknown> } }).response?.data
@@ -249,4 +261,17 @@ function SettingsCard() {
       </Button>
     </Card>
   )
+}
+
+const pricesText = (prices: Record<string, string>) =>
+  Object.entries(prices).map(([c, v]) => `${c}=${v}`).join(', ')
+
+/** "IRT=50000, AED=5" → { IRT: "50000", AED: "5" } */
+function parsePrices(text: string): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const part of text.split(',')) {
+    const [code, value] = part.split('=').map((x) => x?.trim())
+    if (code && value) out[code.toUpperCase()] = value
+  }
+  return out
 }

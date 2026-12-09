@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { menuService } from '@/services/menu.service'
+import { publicMenuLanguage } from '@/lib/menu-language'
 import { orderService } from '@/services/order.service'
 import { adminService } from '@/services/admin.service'
 export { useCustomerLoyalty } from '@/hooks/loyalty'
@@ -824,13 +825,24 @@ export function useActiveBranchId(): string | undefined {
   return useBranchStore((s) => s.selectedBranch?.id ?? s.activeBranch?.id)
 }
 
+/**
+ * The language storefront menu queries ask for (`?lang=`, '' on console
+ * pages). Subscribing to the language store re-renders on a switch, and the
+ * language is part of each query key, so the menu refetches in it.
+ */
+export function useMenuLanguage(): string {
+  useLangStore((s) => s.locale)
+  return publicMenuLanguage()
+}
+
 export function useCategories(branchId?: string) {
   const tenantId = useTenantStore((s) => s.tenant?.id)
   const fallbackBranchId = useActiveBranchId()
   const scopedBranchId = branchId ?? fallbackBranchId
+  const lang = useMenuLanguage()
   return useQuery({
-    queryKey: ['categories', tenantId, scopedBranchId],
-    queryFn: () => menuService.getCategories(scopedBranchId!),
+    queryKey: ['categories', tenantId, scopedBranchId, lang],
+    queryFn: () => menuService.getCategories(scopedBranchId!, lang),
     enabled: !!scopedBranchId,
     staleTime: STALE_TIME,
     gcTime: CACHE_TIME,
@@ -841,9 +853,10 @@ export function useAvailableMenuTags(branchId?: string) {
   const tenantId = useTenantStore((s) => s.tenant?.id)
   const fallbackBranchId = useActiveBranchId()
   const scopedBranchId = branchId ?? fallbackBranchId
+  const lang = useMenuLanguage()
   return useQuery({
-    queryKey: ['available-menu-tags', tenantId, scopedBranchId],
-    queryFn: () => menuService.getAvailableTags(scopedBranchId!),
+    queryKey: ['available-menu-tags', tenantId, scopedBranchId, lang],
+    queryFn: () => menuService.getAvailableTags(scopedBranchId!, lang),
     enabled: !!scopedBranchId,
     staleTime: STALE_TIME,
     gcTime: CACHE_TIME,
@@ -868,9 +881,10 @@ export function useExtraGroups(branchId?: string, options?: { enabled?: boolean 
   const fallbackBranchId = useActiveBranchId()
   const scopedBranchId = branchId ?? fallbackBranchId
   const enabled = options?.enabled ?? true
+  const lang = useMenuLanguage()
   return useQuery({
-    queryKey: ['extra-groups', tenantId, scopedBranchId],
-    queryFn: () => menuService.getExtraGroups(scopedBranchId!),
+    queryKey: ['extra-groups', tenantId, scopedBranchId, lang],
+    queryFn: () => menuService.getExtraGroups(scopedBranchId!, lang),
     enabled: enabled && !!scopedBranchId,
     staleTime: STALE_TIME,
     gcTime: CACHE_TIME,
@@ -883,9 +897,10 @@ export function useMenuExtras(branchId?: string, options?: { enabled?: boolean }
   const fallbackBranchId = useActiveBranchId()
   const scopedBranchId = branchId ?? fallbackBranchId
   const enabled = options?.enabled ?? true
+  const lang = useMenuLanguage()
   return useQuery({
-    queryKey: ['menu-extras', tenantId, scopedBranchId],
-    queryFn: () => menuService.getExtras(scopedBranchId!),
+    queryKey: ['menu-extras', tenantId, scopedBranchId, lang],
+    queryFn: () => menuService.getExtras(scopedBranchId!, undefined, lang),
     enabled: enabled && !!scopedBranchId,
     staleTime: STALE_TIME,
     gcTime: CACHE_TIME,
@@ -936,9 +951,10 @@ export function useMenuItems(branchId?: string, filters?: MenuFilters) {
   const tenantId = useTenantStore((s) => s.tenant?.id)
   const fallbackBranchId = useActiveBranchId()
   const scopedBranchId = branchId ?? fallbackBranchId
+  const lang = useMenuLanguage()
   return useQuery({
-    queryKey: ['menu-items', tenantId, scopedBranchId, filters],
-    queryFn: () => menuService.getItems(scopedBranchId!, filters),
+    queryKey: ['menu-items', tenantId, scopedBranchId, filters, lang],
+    queryFn: () => menuService.getItems(scopedBranchId!, filters, lang),
     enabled: !!scopedBranchId,
     staleTime: STALE_TIME,
   })
@@ -974,9 +990,10 @@ export function useConsoleMenuItems(branchId?: string, params?: ConsoleMenuItems
 export function useMenuItem(branchId: string | undefined, id: string) {
   const fallbackBranchId = useActiveBranchId()
   const scopedBranchId = branchId ?? fallbackBranchId
+  const lang = useMenuLanguage()
   return useQuery({
-    queryKey: ['menu-item', scopedBranchId, id],
-    queryFn: () => menuService.getItem(scopedBranchId!, id),
+    queryKey: ['menu-item', scopedBranchId, id, lang],
+    queryFn: () => menuService.getItem(scopedBranchId!, id, lang),
     staleTime: STALE_TIME,
     enabled: !!scopedBranchId && !!id,
   })
@@ -997,9 +1014,10 @@ export function useFeaturedItems(branchId?: string) {
   const tenantId = useTenantStore((s) => s.tenant?.id)
   const fallbackBranchId = useActiveBranchId()
   const scopedBranchId = branchId ?? fallbackBranchId
+  const lang = useMenuLanguage()
   return useQuery({
-    queryKey: ['featured-items', tenantId, scopedBranchId],
-    queryFn: () => menuService.getFeatured(scopedBranchId!),
+    queryKey: ['featured-items', tenantId, scopedBranchId, lang],
+    queryFn: () => menuService.getFeatured(scopedBranchId!, lang),
     enabled: !!scopedBranchId,
     staleTime: STALE_TIME,
   })
@@ -1009,9 +1027,10 @@ export function usePopularItems(branchId?: string) {
   const tenantId = useTenantStore((s) => s.tenant?.id)
   const fallbackBranchId = useActiveBranchId()
   const scopedBranchId = branchId ?? fallbackBranchId
+  const lang = useMenuLanguage()
   return useQuery({
-    queryKey: ['popular-items', tenantId, scopedBranchId],
-    queryFn: () => menuService.getPopular(scopedBranchId!),
+    queryKey: ['popular-items', tenantId, scopedBranchId, lang],
+    queryFn: () => menuService.getPopular(scopedBranchId!, lang),
     enabled: !!scopedBranchId,
     staleTime: STALE_TIME,
   })
@@ -1026,9 +1045,10 @@ export function useRelatedItems(
   const fallbackBranchId = useActiveBranchId()
   const scopedBranchId = branchId ?? fallbackBranchId
   const enabled = options?.enabled ?? true
+  const lang = useMenuLanguage()
   return useQuery({
-    queryKey: ['related-items', tenantId, scopedBranchId, id],
-    queryFn: () => menuService.getRelated(scopedBranchId!, id),
+    queryKey: ['related-items', tenantId, scopedBranchId, id, lang],
+    queryFn: () => menuService.getRelated(scopedBranchId!, id, lang),
     staleTime: STALE_TIME,
     enabled: enabled && !!scopedBranchId && !!id,
   })
@@ -1038,9 +1058,10 @@ export function useMenuSearch(query: string, branchId?: string) {
   const tenantId = useTenantStore((s) => s.tenant?.id)
   const fallbackBranchId = useActiveBranchId()
   const scopedBranchId = branchId ?? fallbackBranchId
+  const lang = useMenuLanguage()
   return useQuery({
-    queryKey: ['menu-search', tenantId, scopedBranchId, query],
-    queryFn: () => menuService.search(scopedBranchId!, query),
+    queryKey: ['menu-search', tenantId, scopedBranchId, query, lang],
+    queryFn: () => menuService.search(scopedBranchId!, query, lang),
     enabled: !!scopedBranchId && query.length >= 2,
     staleTime: 30_000,
   })
