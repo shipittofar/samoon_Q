@@ -59,6 +59,7 @@ function buildDefaultPreferences(userId: string, tenantId: string, branchId?: st
     { category: 'payment', channels: URGENT_CHANNEL_PREFS, minPriority: 'high' },
     { category: 'system', channels: DEFAULT_CHANNEL_PREFS, minPriority: 'normal' },
     { category: 'audit', channels: DEFAULT_CHANNEL_PREFS, minPriority: 'high' },
+    { category: 'route', channels: DEFAULT_CHANNEL_PREFS, minPriority: 'normal' },
   ]
   return defs.map((d, i) => ({
     id: `pref-${userId}-${d.category}`,
@@ -208,4 +209,5 @@ export const NOTIFICATION_CATEGORIES_WITH_LABELS: Record<NotificationCategory, s
   system: 'System',
   audit: 'Audit Events',
   review: 'Reviews',
+  route: 'Day route',
 }

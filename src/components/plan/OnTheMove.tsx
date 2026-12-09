@@ -23,6 +23,7 @@ import { formatDistance } from '@/lib/travel'
 import { distanceKm } from '@/lib/geo'
 import type { GeoPoint } from '@/types/branch'
 import type { LateStop } from '@/lib/planner/live'
+import { cn } from '@/utils'
 
 /** Within this distance of a stop, coming back to the page asks "here?". */
 export const ARRIVE_KM = 0.15
@@ -55,6 +56,10 @@ export interface OnTheMoveProps {
   onExit: () => void
   /** Shown when every stop is done (screen 10). */
   summary: ReactNode
+  /** Route alerts settings (the time-to-go lead). */
+  alerts?: ReactNode
+  /** A stop opened from a route alert: shown highlighted. */
+  focus?: string | null
 }
 
 export function OnTheMove(p: OnTheMoveProps) {
@@ -75,6 +80,8 @@ export function OnTheMove(p: OnTheMoveProps) {
         </button>
       </div>
 
+      {next && p.alerts}
+
       {next ? (
         <>
           <NextStopCard {...p} next={next} tNear={tNear} />
@@ -83,7 +90,15 @@ export function OnTheMove(p: OnTheMoveProps) {
               <h3 className="text-sm font-medium text-[var(--fg-muted)]">{t('moveThen')}</h3>
               <ol className="space-y-1.5" data-testid="move-later">
                 {p.stops.slice(1).map((s) => (
-                  <li key={s.taskId} className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] px-3 py-2 text-sm">
+                  <li
+                    key={s.taskId}
+                    id={`move-stop-${s.taskId}`}
+                    data-focus={p.focus === s.taskId || undefined}
+                    className={cn(
+                      'flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-sm',
+                      p.focus === s.taskId ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]' : 'border-[var(--border)]',
+                    )}
+                  >
                     <span className="truncate text-[var(--fg)]">{s.candidate.emoji} {s.candidate.tenantName}</span>
                     <span className="flex shrink-0 items-center gap-1.5 text-[var(--fg-muted)]">
                       {p.late[s.taskId] && (

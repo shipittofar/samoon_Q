@@ -77,6 +77,8 @@ export function OrderSheet({ stop, menuHref, onClose }: { stop: SheetStop; menuH
             ref: order.order_number ?? '',
             status: order.status ?? 'pending',
             day: localDay(),
+            // For the route alerts: a ready order on the route opens this stop.
+            id: order.id ? String(order.id) : undefined,
           })
           toast.success(t('orderPlaced'))
           onClose()

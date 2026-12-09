@@ -25,6 +25,10 @@ export interface SavedRoute {
 
 export const MAX_SAVED_ROUTES = 5
 
+/** How many minutes before the planned time to set off the "time to go" alert comes. */
+export const ALERT_LEADS = [5, 10, 15] as const
+export type AlertLead = (typeof ALERT_LEADS)[number]
+
 /** A reservation or order made from the route for one stop. */
 export interface StopBooking {
   kind: 'reservation' | 'order' | 'appointment'
@@ -35,7 +39,8 @@ export interface StopBooking {
   status: string
   /** "YYYY-MM-DD" it was made for; older ones are dropped. */
   day: string
-  /** Reservation or appointment id, to move it when running late (screen 9). */
+  /** Reservation, appointment or order id: to move it when running late (screen 9),
+   *  and for the route alerts (a ready order on the route). */
   id?: string
   guests?: number
   /** Appointment: the service and person, to find another free time with them. */
@@ -85,6 +90,9 @@ interface DayPlanState {
   clear: () => void
   setOptimizeOrder: (v: boolean) => void
   setReturnToStart: (v: boolean) => void
+  /** Route alerts (signed in, on the move): the "time to go" lead time. */
+  alertLead: AlertLead
+  setAlertLead: (v: AlertLead) => void
 }
 
 let seq = 0
@@ -178,6 +186,8 @@ export const useDayPlanStore = create<DayPlanState>()(
       clear: () => set({ tasks: [], bookings: {}, moving: false, progress: null }),
       setOptimizeOrder: (optimizeOrder) => set({ optimizeOrder }),
       setReturnToStart: (returnToStart) => set({ returnToStart }),
+      alertLead: 10,
+      setAlertLead: (alertLead) => set({ alertLead }),
     }),
     {
       name: 'samoon-day-plan',
@@ -185,7 +195,7 @@ export const useDayPlanStore = create<DayPlanState>()(
       // Progress is kept so coming back from the navigation app (or a reload) lands on the same stop.
       partialize: (s) => ({
         tasks: s.tasks, saved: s.saved, bookings: s.bookings, optimizeOrder: s.optimizeOrder, returnToStart: s.returnToStart,
-        moving: s.moving, progress: s.progress,
+        moving: s.moving, progress: s.progress, alertLead: s.alertLead,
       }),
       migrate: (old) => ({ saved: [], bookings: {}, moving: false, progress: null, ...(old as object) }) as never,
     },

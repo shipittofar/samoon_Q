@@ -75,6 +75,7 @@ const NOTIF_CATEGORY_KEY: Record<NotificationCategory, string> = {
   system: 'notifCategorySystem',
   audit: 'notifCategoryAuditEvents',
   review: 'breadcrumbs.reviews',
+  route: 'notifCategoryRoute',
 }
 
 type Tab = 'inbox' | 'archived' | 'statistics' | 'preferences'

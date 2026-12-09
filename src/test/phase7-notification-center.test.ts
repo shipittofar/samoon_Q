@@ -608,10 +608,10 @@ describe('P7.6 — Notification Preferences Service', () => {
     expect(prefs.length).toBeGreaterThan(0)
   })
 
-  it('getPreferences returns 11 categories by default', async () => {
+  it('getPreferences returns 12 categories by default', async () => {
     const { notificationPreferencesService } = await import('@/services/notification-preferences.service')
     const prefs = await notificationPreferencesService.getPreferences(USER_ID, TENANT_ID)
-    expect(prefs.length).toBe(11)
+    expect(prefs.length).toBe(12)  // +1: route
   })
 
   it('each preference has required fields', async () => {
@@ -711,19 +711,19 @@ describe('P7.6 — Notification Preferences Service', () => {
   it('getPreferences auto-creates defaults for new user', async () => {
     const { notificationPreferencesService } = await import('@/services/notification-preferences.service')
     const prefs = await notificationPreferencesService.getPreferences('new-user-123', 'tenant-new-456')
-    expect(prefs.length).toBe(11)
+    expect(prefs.length).toBe(12)
   })
 
-  it('buildDefaultPreferences generates 11 entries', async () => {
+  it('buildDefaultPreferences generates 12 entries', async () => {
     const { buildDefaultPreferences } = await import('@/services/notification-preferences.service')
     const defaults = buildDefaultPreferences('user-x', 'tenant-y')
-    expect(defaults.length).toBe(11)
+    expect(defaults.length).toBe(12)  // +1: route
   })
 
-  it('NOTIFICATION_CATEGORIES_WITH_LABELS covers all 12 categories', async () => {
+  it('NOTIFICATION_CATEGORIES_WITH_LABELS covers all 13 categories', async () => {
     const { NOTIFICATION_CATEGORIES_WITH_LABELS } = await import('@/services/notification-preferences.service')
     const keys = Object.keys(NOTIFICATION_CATEGORIES_WITH_LABELS)
-    expect(keys.length).toBe(12)  // +1: review
+    expect(keys.length).toBe(13)  // +1: review, +1: route
     expect(keys).toContain('order')
     expect(keys).toContain('audit')
     expect(keys).toContain('payment')

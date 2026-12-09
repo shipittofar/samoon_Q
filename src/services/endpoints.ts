@@ -291,6 +291,8 @@ export const ENDPOINTS = {
   },
 
   // Loyalty club (phase 3): points per business, earned on the server only
+  // The customer's day route, kept on the server only for its alerts.
+  DAY_ROUTE: '/day-route/',
   LOYALTY: {
     MINE: '/loyalty/mine/',
     CLUB: (tenantId: string) => `/loyalty/tenants/${tenantId}/`,

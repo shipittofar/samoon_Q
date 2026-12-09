@@ -24,6 +24,7 @@ export type NotificationCategory =
   | 'system'
   | 'audit'
   | 'review'
+  | 'route'
 
 export type RichNotificationType =
   | 'order_created'
@@ -83,6 +84,11 @@ export type RichNotificationType =
   | 'appointment_reminder'
   | 'loyalty_points_earned'
   | 'loyalty_points_expired'
+  // Day route, only while the customer is on it:
+  | 'route_time_to_go'
+  | 'route_order_ready'
+  | 'route_late_table'
+  | 'route_late_appointment'
 
 export interface NotificationScope {
   tenantId: string
@@ -96,7 +102,7 @@ export interface NotificationActor {
 }
 
 export interface NotificationDeepLink {
-  type: 'order' | 'reservation' | 'appointment' | 'loyalty' | 'staff' | 'branch' | 'promotion' | 'audit_log' | 'vendor' | 'tenant'
+  type: 'order' | 'reservation' | 'appointment' | 'loyalty' | 'route' | 'staff' | 'branch' | 'promotion' | 'audit_log' | 'vendor' | 'tenant'
   id: string
   href: string
 }

@@ -559,7 +559,7 @@ export const NOTIFICATION_AUDIT_ACTIONS = Object.keys(NOTIFICATION_EVENT_REGISTR
 
 export const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
   'order', 'reservation', 'staff', 'branch', 'promotion',
-  'tenant', 'vendor', 'loyalty', 'payment', 'system', 'audit', 'review',
+  'tenant', 'vendor', 'loyalty', 'payment', 'system', 'audit', 'review', 'route',
 ]
 
 export function getNotificationConfig(action: AuditAction): NotificationEventConfig {

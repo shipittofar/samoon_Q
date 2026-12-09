@@ -8,8 +8,12 @@
  * "Start route" switches to the on-the-move view (one stop at a time, timed
  * from where the customer is now); turn-by-turn directions are handed to a
  * navigation app and the route waits here for the way back.
+ * Signed in and on the move, the server keeps a light copy of the route for
+ * its alerts (time to go, order ready, running late); an alert opens this
+ * page at its stop (?stop=) or at "move it" (?move=).
  */
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import {
   ArrowDown, ArrowUp, Bookmark, CheckCircle2, Car, Bike, CalendarCheck, Footprints, CarTaxiFront, Clock, Flag, Hourglass,
@@ -27,6 +31,8 @@ import { OnTheMove } from '@/components/plan/OnTheMove'
 import { HandoffSheet } from '@/components/plan/HandoffSheet'
 import { MoveBookingSheet } from '@/components/plan/MoveBookingSheet'
 import { DaySummary, type SummaryRow } from '@/components/plan/DaySummary'
+import { RouteAlerts } from '@/components/plan/RouteAlerts'
+import { useRouteAlertsSync } from '@/hooks/route-alerts'
 import { planFromHere } from '@/lib/planner/live'
 import Link from 'next/link'
 import toast from 'react-hot-toast'
@@ -48,6 +54,22 @@ const ACTION_ICONS: Record<StopActionKind, LucideIcon> = { order: ShoppingBag, m
 function nowMinutes(): number {
   const d = new Date()
   return d.getHours() * 60 + d.getMinutes()
+}
+
+const NO_STOPS: PlannedStop[] = []
+
+type AlertLinkTarget = { kind: 'stop' | 'move'; taskId: string }
+
+/** Reads ?stop= / ?move= from a route alert; in its own Suspense so the page stays server-rendered. */
+function AlertLink({ onLink }: { onLink: (link: AlertLinkTarget) => void }) {
+  const params = useSearchParams()
+  const stop = params.get('stop')
+  const move = params.get('move')
+  useEffect(() => {
+    if (move) onLink({ kind: 'move', taskId: move })
+    else if (stop) onLink({ kind: 'stop', taskId: stop })
+  }, [stop, move, onLink])
+  return null
 }
 
 function nowRounded(): number {
@@ -140,6 +162,17 @@ export function PlanClientPage() {
   const savedMin =
     plan && asListed && asListed.stops.length === plan.stops.length ? Math.max(0, asListed.finishAt - plan.finishAt) : 0
 
+  // Route alerts: the server's copy of what is left, while on the move.
+  const here = store.progress?.day === today ? store.progress.here ?? null : null
+  useRouteAlertsSync({
+    ready: !isLoading && !!today,
+    moving,
+    day: today,
+    stops: livePlan?.stops ?? NO_STOPS,
+    bookings: store.bookings,
+    here,
+  })
+
   const taskById = new Map(store.tasks.map((s) => [s.id, s]))
   const itemByTenant = useMemo(() => new Map(items.map((i) => [i.tenant.id, i])), [items])
   const sheetStopOf = (s: PlannedStop): SheetStop => ({
@@ -150,6 +183,26 @@ export function PlanClientPage() {
     branchName: s.candidate.branchName,
     arriveMin: s.startAt,
   })
+  // A route alert opened: ?stop= shows that stop, ?move= opens "move it" for its booking.
+  const router = useRouter()
+  const [alertLink, setAlertLink] = useState<AlertLinkTarget | null>(null)
+  const [focus, setFocus] = useState<string | null>(null)
+  useEffect(() => {
+    if (!alertLink || isLoading || !startClock) return
+    const s = (livePlan?.stops ?? plan?.stops ?? []).find((x) => x.taskId === alertLink.taskId)
+    if (s && alertLink.kind === 'move') {
+      const booking = (store.bookings[s.taskId] ?? []).find(
+        (b) => (b.kind === 'reservation' || b.kind === 'appointment') && !!b.id && b.status !== 'cancelled',
+      )
+      if (booking) setMoveSheet({ stop: { ...sheetStopOf(s), arriveMin: s.arriveAt }, booking })
+    }
+    setFocus(s?.taskId ?? null)
+    if (s) document.getElementById(`move-stop-${s.taskId}`)?.scrollIntoView?.({ block: 'center' })
+    setAlertLink(null)
+    router.replace('/plan', { scroll: false })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [alertLink, isLoading, startClock, livePlan, plan])
+
   const actionsFor = (tenantId: string, branchId: string) => {
     const item = itemByTenant.get(tenantId)
     const branch = item?.branches.find((b) => b.id === branchId)
@@ -184,6 +237,9 @@ export function PlanClientPage() {
     <>
       <Header />
       <main id="main-content" className="mx-auto max-w-6xl px-4 py-6 pb-28">
+        <Suspense fallback={null}>
+          <AlertLink onLink={setAlertLink} />
+        </Suspense>
         <div className="mb-4 space-y-2">
           <h1 className="flex items-center gap-2 font-[var(--font-display)] text-2xl font-semibold text-[var(--fg)]">
             <Route className="h-6 w-6 text-[var(--accent-text)]" aria-hidden="true" />
@@ -230,8 +286,10 @@ export function PlanClientPage() {
             located={located}
             missed={(livePlan?.skipped ?? []).map((s) => labelOf(s.taskId))}
             late={live?.late ?? {}}
-            here={store.progress?.day === today ? store.progress.here ?? null : null}
+            here={here}
             onHere={store.markHere}
+            alerts={<RouteAlerts />}
+            focus={focus}
             onMoveBooking={(s, booking) => setMoveSheet({ stop: { ...sheetStopOf(s), arriveMin: s.arriveAt }, booking })}
             actionsFor={(s) => actionsFor(s.candidate.tenantId, s.candidate.branchId)}
             bookingsFor={(id) => store.bookings[id] ?? []}
