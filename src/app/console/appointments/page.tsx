@@ -5,7 +5,7 @@
  * and the next step for each (confirm, arrived, done, no-show, cancel).
  * Done charges the platform commission; payment itself is at the venue.
  */
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
@@ -24,6 +24,7 @@ import { APPOINTMENT_NEXT, type Appointment, type AppointmentStatus } from '@/ty
 import { cn } from '@/utils'
 
 const STATUSES: AppointmentStatus[] = ['pending', 'confirmed', 'arrived', 'completed', 'no_show', 'cancelled']
+const MINE = 'mine'
 
 function Row({ a, canManage }: { a: Appointment; canManage: boolean }) {
   const t = useTranslations('appointments')
@@ -87,14 +88,28 @@ function Content() {
   const canSetup = manageSettings || manageBranches
   const { branches, branchId, setBranchId } = useBranchChoice()
   const [day, setDay] = useState(() => isoDay(new Date()))
+  // A provider id, MINE (the providers linked to my account) or '' (everyone).
   const [provider, setProvider] = useState('')
   const [status, setStatus] = useState<AppointmentStatus | ''>('')
   const filters = useMemo(
-    () => ({ date: day, ...(branchId ? { branch_id: branchId } : {}), ...(provider ? { provider_id: provider } : {}), ...(status ? { status } : {}) }),
+    () => ({
+      date: day,
+      ...(branchId ? { branch_id: branchId } : {}),
+      ...(provider === MINE ? { mine: true } : provider ? { provider_id: provider } : {}),
+      ...(status ? { status } : {}),
+    }),
     [day, branchId, provider, status],
   )
   const { data, isLoading, isError, refetch } = useConsoleAppointments(filters)
   const { data: providers = [] } = useProviders(branchId || undefined)
+  // Kept across filter changes so the choices do not flicker while a day loads.
+  const [scope, setScope] = useState({ mine: [] as string[], ownOnly: false })
+  useEffect(() => {
+    if (!data) return
+    const mine = data.my_provider_ids ?? []
+    const ownOnly = !!data.own_only
+    setScope((prev) => (prev.ownOnly === ownOnly && prev.mine.join() === mine.join() ? prev : { mine, ownOnly }))
+  }, [data])
   const rows = data?.results ?? []
   const total = Object.values(data?.counts ?? {}).reduce((n, c) => n + (c ?? 0), 0)
   const today = isoDay(new Date())
@@ -135,9 +150,17 @@ function Content() {
         {day !== today && <Button size="sm" variant="ghost" onClick={() => setDay(today)}>{t('today')}</Button>}
       </div>
 
-      {providers.length > 0 && (
+      {scope.ownOnly ? (
+        <p className="rounded-xl bg-[var(--card-hover)] px-3 py-2 text-sm text-[var(--fg-muted)]" data-testid="appointments-own-only">
+          {t('ownOnly')}
+        </p>
+      ) : providers.length > 0 && (
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('provider')}>
-          {[{ id: '', name: t('everyone') }, ...providers].map((p) => (
+          {[
+            { id: '', name: t('everyone') },
+            ...(scope.mine.length > 0 ? [{ id: MINE, name: t('onlyMine') }] : []),
+            ...providers,
+          ].map((p) => (
             <button
               key={p.id || 'all'}
               type="button"

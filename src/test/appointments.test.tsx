@@ -41,7 +41,7 @@ const h = vi.hoisted(() => ({
   book: vi.fn(),
   reschedule: vi.fn(),
   setStatus: vi.fn(),
-  list: { results: [] as Appointment[], counts: {} as Record<string, number> },
+  list: { results: [] as Appointment[], counts: {} as Record<string, number> } as { results: Appointment[]; counts: Record<string, number>; own_only?: boolean; my_provider_ids?: string[] },
   perms: new Set<string>(['reservations.view', 'reservations.manage']),
 }))
 
@@ -199,6 +199,23 @@ describe('console', () => {
     wrap(<Page />)
     expect(within(screen.getAllByTestId('appointment-row')[0]!).queryByRole('button')).toBeNull()
     h.perms.add('reservations.manage')
+  })
+
+  it("a linked provider who may not manage sees only their own day; a linked manager can pick their own", async () => {
+    const { default: Page } = await import('@/app/console/appointments/page')
+    h.perms = new Set(['reservations.view'])
+    h.list = { results: [appt()], counts: { confirmed: 1 }, own_only: true, my_provider_ids: ['sara'] }
+    const { unmount } = wrap(<Page />)
+    expect(await screen.findByTestId('appointments-own-only')).toHaveTextContent('You see only your own appointments.')
+    expect(screen.queryByRole('radiogroup')).toBeNull()
+    unmount()
+
+    h.perms = new Set(['reservations.view', 'reservations.manage'])
+    h.list = { results: [appt()], counts: { confirmed: 1 }, own_only: false, my_provider_ids: ['mina'] }
+    wrap(<Page />)
+    const radios = within(await screen.findByRole('radiogroup')).getAllByRole('radio').map((r) => r.textContent)
+    expect(radios).toEqual(['Everyone', 'My appointments', 'Sara', 'Mina'])
+    expect(screen.queryByTestId('appointments-own-only')).toBeNull()
   })
 })
 

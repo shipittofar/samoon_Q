@@ -111,12 +111,18 @@ export interface ConsoleAppointmentFilters {
   provider_id?: string
   date?: string
   status?: AppointmentStatus
+  /** Only the providers linked to my staff account. */
+  mine?: boolean
 }
 
 export interface ConsoleAppointmentsPage {
   count: number
   results: Appointment[]
   counts: Partial<Record<AppointmentStatus, number>>
+  /** Providers linked to my staff account. */
+  my_provider_ids?: string[]
+  /** I am such a provider and may not manage reservations: I see only my own. */
+  own_only?: boolean
 }
 
 /** What the console may do next (mirrors the backend's TRANSITIONS). */

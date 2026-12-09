@@ -16,7 +16,8 @@ import { AccessDenied } from '@/components/admin/AccessDenied'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { selectClass } from '@/components/superadmin/shared'
-import { useConsoleMenuItems, usePermission } from '@/hooks'
+import { useConsoleMenuItems, usePermission, useStaffPage } from '@/hooks'
+import { useConsoleTenantId } from '@/hooks/console-workspace'
 import {
   useAppointmentSettings,
   useProviders,
@@ -109,6 +110,11 @@ function ProviderForm({
   const [name, setName] = useState(provider?.name ?? '')
   const [title, setTitle] = useState(provider?.title ?? '')
   const [serviceIds, setServiceIds] = useState<string[]>(provider?.service_ids ?? [])
+  // Optional link to a staff account: that person then sees their own appointments.
+  const tenantId = useConsoleTenantId() ?? ''
+  const { data: staffPage } = useStaffPage(tenantId, { status: 'active', page_size: 100 })
+  const staff = staffPage?.results ?? []
+  const [staffUserId, setStaffUserId] = useState(provider?.staff_user_id ?? '')
   const [ownHours, setOwnHours] = useState((provider?.hours.length ?? 0) > 0)
   const [hours, setHours] = useState<ProviderHoursRow[]>(() => {
     const byDay = new Map((provider?.hours ?? emptyHours()).map((h) => [h.day, h]))
@@ -125,6 +131,8 @@ function ProviderForm({
           name: name.trim(),
           title: title.trim(),
           service_ids: serviceIds,
+          // Sent only when changed (the list needs staff permissions to read).
+          ...(staffUserId !== (provider?.staff_user_id ?? '') ? { staff_user_id: staffUserId || null } : {}),
           hours: ownHours ? hours.map((h) => (h.is_closed ? { ...h, open_time: null, close_time: null } : h)) : [],
         },
       },
@@ -150,6 +158,20 @@ function ProviderForm({
           <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('titlePlaceholder')} maxLength={120} />
         </label>
       </div>
+
+      {staff.length > 0 && (
+        <label className="block space-y-1 text-sm">
+          <span className="text-[var(--fg)]">{t('staffAccount')}</span>
+          <select className={cn(selectClass, 'w-full')} value={staffUserId} onChange={(e) => setStaffUserId(e.target.value)} data-testid="provider-staff">
+            <option value="">{t('staffNone')}</option>
+            {staffUserId && !staff.some((m) => m.userId === staffUserId) && <option value={staffUserId}>{t('staffGone')}</option>}
+            {staff.map((m) => (
+              <option key={m.userId} value={m.userId}>{`${m.firstName} ${m.lastName}`.trim() || m.email}</option>
+            ))}
+          </select>
+          <span className="block text-xs text-[var(--fg-muted)]">{t('staffHint')}</span>
+        </label>
+      )}
 
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium text-[var(--fg)]">{t('does')}</legend>

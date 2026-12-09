@@ -19,6 +19,7 @@ import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { BulkActionBar } from '@/components/admin/BulkActionBar'
 import { PreviewButton } from '@/components/admin/PreviewButton'
+import { CodeCheckButton } from '@/components/loyalty/CodeCheck'
 
 
 const ORDER_TYPE_KEY: Record<OrderType, string> = {
@@ -169,6 +170,7 @@ export default function AdminOrdersPage() {
                   {tTake('takeOrderButton')}
                 </Link>
               )}
+              <CodeCheckButton />
               <PreviewButton href="/menu"label={t('previewMenu')} size="sm"/>
               <Button
                 variant="secondary"

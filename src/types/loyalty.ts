@@ -67,6 +67,8 @@ export interface MyClub extends TierProgress {
   tenant_slug: string
   points: number
   lifetime_points: number
+  /** Asked with `since`: points earned from then on, less refunds. */
+  earned_since?: number
 }
 
 export type ClubTransactionType = 'earn' | 'redeem' | 'return' | 'expire' | 'adjustment' | 'reversal'

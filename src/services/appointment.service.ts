@@ -2,6 +2,7 @@
 import api from './axios.instance'
 import { ENDPOINTS } from './endpoints'
 import { MOCK_BRANCH_ITEMS } from '@/lib/mock-data'
+import { useAuthStore } from '@/stores'
 import type {
   Appointment,
   AppointmentCatalog,
@@ -162,12 +163,16 @@ export const consoleAppointmentService = {
   async list(tenantId: string, filters: ConsoleAppointmentFilters): Promise<ConsoleAppointmentsPage> {
     if (USE_MOCK) {
       await delay(250)
+      // The demo console user manages everything: linked providers only narrow the view when asked.
+      const me = useAuthStore.getState().user?.id
+      const mine = mock.providers.filter((p) => me && p.staff_user_id === me).map((p) => p.id)
       const rows = mock.appointments.filter((a) =>
-        (!filters.date || a.local_date === filters.date) && (!filters.provider_id || a.provider_id === filters.provider_id))
+        (!filters.date || a.local_date === filters.date) && (!filters.provider_id || a.provider_id === filters.provider_id)
+        && (!filters.mine || mine.includes(a.provider_id)))
       const counts: ConsoleAppointmentsPage['counts'] = {}
       for (const a of rows) counts[a.status] = (counts[a.status] ?? 0) + 1
       const results = rows.filter((a) => !filters.status || a.status === filters.status).sort((a, b) => a.local_time.localeCompare(b.local_time))
-      return { count: results.length, results, counts }
+      return { count: results.length, results, counts, my_provider_ids: mine, own_only: false }
     }
     const { data } = await api.get<ConsoleAppointmentsPage>(ENDPOINTS.APPOINTMENTS.CONSOLE_LIST(tenantId), {
       params: { ...filters, page_size: 200 },

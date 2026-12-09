@@ -3,18 +3,26 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { consoleLoyaltyService, loyaltyService } from '@/services/loyalty.service'
 import { useConsoleTenantId } from '@/hooks/console-workspace'
+import { useAuthStore } from '@/stores'
 import type { LoyaltyProgramInput, RewardInput } from '@/types/loyalty'
 
 // ── Customer ─────────────────────────────────────────────────────────────────
 
-export function useMyClubs(enabled = true) {
-  return useQuery({ queryKey: ['loyalty', 'mine'], queryFn: () => loyaltyService.myClubs(), enabled })
+/** `since` (ISO time): each club also says the points earned from then on. */
+export function useMyClubs(enabled = true, since?: string) {
+  return useQuery({
+    queryKey: ['loyalty', 'mine', since ?? null],
+    queryFn: () => loyaltyService.myClubs(since),
+    enabled,
+  })
 }
 
-/** One business's club as the signed-in customer sees it. */
+/** One business's club as the customer sees it (guests: the rules and rewards, no points). */
 export function useClub(tenantId: string | undefined, enabled = true) {
+  // A guest's answer has no points: never reuse it once signed in.
+  const signedIn = useAuthStore((s) => s.isAuthenticated)
   return useQuery({
-    queryKey: ['loyalty', 'club', tenantId],
+    queryKey: ['loyalty', 'club', tenantId, signedIn],
     queryFn: () => loyaltyService.club(tenantId!),
     enabled: enabled && !!tenantId,
   })

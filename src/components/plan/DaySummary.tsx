@@ -8,10 +8,11 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { Bookmark, CheckCircle2, PartyPopper, Star } from 'lucide-react'
+import { Bookmark, CheckCircle2, Gift, PartyPopper, Star } from 'lucide-react'
 import { useAuthStore } from '@/stores'
 import type { StopBooking } from '@/stores/day-plan-store'
 import { WriteReviewForm } from '@/components/reviews/WriteReviewForm'
+import { useMyClubs } from '@/hooks/loyalty'
 import { formatClock } from '@/lib/planner/plan'
 import { RouteSheet } from './RouteSheet'
 
@@ -31,6 +32,47 @@ const clockOf = (iso?: string) => {
   if (!iso) return null
   const d = new Date(iso)
   return Number.isNaN(d.getTime()) ? null : formatClock(d.getHours() * 60 + d.getMinutes())
+}
+
+/** When the day's points count from: the route's start, else midnight (the server looks back two days at most). */
+function pointsSince(startedAt?: string): string {
+  const start = startedAt ? new Date(startedAt) : null
+  if (start && !Number.isNaN(start.getTime()) && Date.now() - start.getTime() < 2 * 86_400_000) return start.toISOString()
+  const midnight = new Date()
+  midnight.setHours(0, 0, 0, 0)
+  return midnight.toISOString()
+}
+
+/** Club points earned on the way (the server adds them when an order or appointment is done). */
+function DayPoints({ startedAt }: { startedAt?: string }) {
+  const t = useTranslations('planner')
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const [since] = useState(() => pointsSince(startedAt))
+  const { data } = useMyClubs(isAuthenticated, since)
+  const earned = (data ?? []).filter((c) => (c.earned_since ?? 0) > 0)
+  if (earned.length === 0) return null
+  return (
+    <section className="space-y-2 rounded-2xl border border-[var(--accent-border)] bg-[var(--accent-subtle)] p-4" data-testid="summary-points">
+      <p className="flex items-center gap-2 font-semibold text-[var(--fg)]">
+        <Gift className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />
+        {t('summaryPointsTitle')}
+      </p>
+      <ul className="space-y-1">
+        {earned.map((c) => (
+          <li key={c.tenant_id} className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+            <span className="text-[var(--fg)]">{c.business_name}</span>
+            <span>
+              <span className="font-semibold text-[var(--accent-text)]">{t('summaryPointsEarned', { count: c.earned_since ?? 0 })}</span>
+              <span className="ms-2 text-xs text-[var(--fg-muted)]">{t('summaryPointsBalance', { count: c.points })}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <Link href="/dashboard/loyalty" className="inline-block text-sm font-medium text-[var(--accent-text)] underline-offset-4 hover:underline">
+        {t('summaryPointsLink')}
+      </Link>
+    </section>
+  )
 }
 
 export function DaySummary({ rows, startedAt, onSave, onFinish }: { rows: SummaryRow[]; startedAt?: string; onSave: () => void; onFinish: () => void }) {
@@ -62,6 +104,8 @@ export function DaySummary({ rows, startedAt, onSave, onFinish }: { rows: Summar
           </p>
         )}
       </div>
+
+      <DayPoints startedAt={startedAt} />
 
       <ol className="space-y-2">
         {rows.map((r) => (

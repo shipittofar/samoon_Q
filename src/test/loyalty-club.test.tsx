@@ -59,6 +59,8 @@ import { ENDPOINTS } from '@/services/endpoints'
 import { tierAllows, tierFor } from '@/types/loyalty'
 import { ClubView } from '@/components/loyalty/ClubView'
 import ConsoleLoyaltyPage from '@/app/console/loyalty/page'
+import { ClubBanner } from '@/components/loyalty/ClubBanner'
+import { CodeCheckButton } from '@/components/loyalty/CodeCheck'
 
 const MESSAGES = { en, fa, ar }
 function wrap(ui: React.ReactNode, locale: 'en' | 'fa' | 'ar' = 'en') {
@@ -254,6 +256,70 @@ describe('console page', () => {
   })
 })
 
+describe('around the club', () => {
+  it('my clubs can say the points earned since a time (the day route summary)', async () => {
+    const clubs = await loyaltyService.myClubs(new Date(Date.now() - 3 * 86_400_000).toISOString())
+    expect(clubs.find((c) => c.tenant_id === GLOW)?.earned_since).toBe(120)
+    expect((await loyaltyService.myClubs()).every((c) => c.earned_since === undefined)).toBe(true)
+  })
+
+  it('the business page invites guests to the club and shows members their points', async () => {
+    h.signedIn = false
+    const first = wrap(<ClubBanner tenantId={GLOW} href="/glow-studio/main/loyalty" />)
+    const banner = await screen.findByTestId('club-banner', {}, { timeout: 3000 })
+    expect(banner.getAttribute('href')).toBe('/glow-studio/main/loyalty')
+    expect(banner.textContent).toContain('1 point for every')
+    expect(banner.textContent).toContain('Join')
+    first.unmount()
+    h.signedIn = true
+    wrap(<ClubBanner tenantId={GLOW} href="/glow-studio/main/loyalty" />, 'fa')
+    const member = await screen.findByTestId('club-banner', {}, { timeout: 3000 })
+    expect(member.textContent).toContain('۶۴۰ امتیاز دارید')
+    expect(member.textContent).toContain('دیدن باشگاه')
+  })
+
+  it('no banner while the club or the loyalty module is off', async () => {
+    h.flags = { 'loyalty.enabled': false }
+    const spy = vi.spyOn(loyaltyService, 'club')
+    const first = wrap(<ClubBanner tenantId={GLOW} href="/x" />)
+    expect(first.container.textContent).toBe('')
+    expect(spy).not.toHaveBeenCalled()
+    first.unmount()
+    h.flags = {}
+    const program = await consoleLoyaltyService.program(GLOW)
+    await consoleLoyaltyService.saveProgram(GLOW, { ...program, enabled: false })
+    wrap(<ClubBanner tenantId={GLOW} href="/x" />)
+    await waitFor(() => expect(spy).toHaveBeenCalled())
+    await spy.mock.results[0]!.value
+    await new Promise((r) => setTimeout(r, 50))
+    expect(screen.queryByTestId('club-banner')).toBeNull()
+    spy.mockRestore()
+  })
+
+  it('staff who manage orders check a code from the order screens', async () => {
+    h.perms = new Set(['orders.create'])
+    const first = wrap(<CodeCheckButton />)
+    expect(screen.queryByTestId('code-check-button')).toBeNull()
+    first.unmount()
+    h.perms = new Set(['orders.manage'])
+    h.flags = { 'loyalty.enabled': false }
+    const second = wrap(<CodeCheckButton />)
+    expect(screen.queryByTestId('code-check-button')).toBeNull()
+    second.unmount()
+    h.flags = {}
+    const club = await loyaltyService.club(GLOW)
+    const row = await loyaltyService.redeem(GLOW, club.rewards[0]!.id)
+    const user = userEvent.setup()
+    wrap(<CodeCheckButton />)
+    await user.click(screen.getByRole('button', { name: 'Reward code' }))
+    const dialog = screen.getByRole('dialog')
+    await user.type(within(dialog).getByRole('textbox', { name: "Check a customer's code" }), row.code)
+    await user.click(within(dialog).getByRole('button', { name: 'Check' }))
+    const result = await within(dialog).findByTestId('code-result', {}, { timeout: 3000 })
+    expect(within(result).getByRole('button', { name: 'Mark used' })).toBeTruthy()
+  })
+})
+
 describe('wiring', () => {
   it('the club is open, in the customer dashboard, and refreshes live', async () => {
     const { isFeatureLocked, isLockedRoute } = await import('@/config/locked-features')
@@ -276,5 +342,10 @@ describe('wiring', () => {
       for (const lang of [fa, ar]) expect(keys((lang as Record<string, object>)[ns]).sort()).toEqual(want)
     }
     for (const lang of [en, fa, ar]) expect((lang.dashboard as Record<string, unknown>).loyaltyClubs).toBeTruthy()
+    for (const lang of [en, fa, ar]) {
+      for (const k of ['summaryPointsTitle', 'summaryPointsEarned', 'summaryPointsBalance', 'summaryPointsLink']) {
+        expect((lang.planner as Record<string, unknown>)[k]).toBeTruthy()
+      }
+    }
   })
 })

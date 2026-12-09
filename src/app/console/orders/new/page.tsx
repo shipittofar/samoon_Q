@@ -9,6 +9,7 @@ import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { TakeOrderPanel } from '@/components/admin/orders/TakeOrderPanel'
+import { CodeCheckButton } from '@/components/loyalty/CodeCheck'
 import { usePermission } from '@/hooks'
 import { useConsoleWorkspace } from '@/hooks/console-workspace'
 
@@ -42,6 +43,8 @@ function TakeOrderContent() {
               <ArrowLeft className="w-5 h-5 rtl:rotate-180" aria-hidden="true" />
             </Link>
             <h1 className="font-[var(--font-display)] text-2xl font-bold text-[var(--fg)]">{addToId ? t('addTitle') : t('title')}</h1>
+            {/* A customer may show a club reward code while ordering. */}
+            <CodeCheckButton className="ms-auto" />
           </div>
           {scope ? (
             <TakeOrderPanel

@@ -19,6 +19,7 @@ import type { PublicCTASet } from '@/utils'
 import { useTenantStore } from '@/stores'
 import { usePublicBranch, usePublicBranches, useCategories, useMenuItems, useActivePromotions, useHomepageLayout } from '@/hooks'
 import { ReviewsSection } from '@/components/reviews/ReviewsSection'
+import { ClubBanner } from '@/components/loyalty/ClubBanner'
 import { BranchHeroFeatures } from '@/components/marketplace/BranchHeroFeatures'
 import { HeroBackground } from '@/components/home/HeroBackground'
 import { resolveHeroBackgroundImages } from '@/lib/hero-background'
@@ -745,6 +746,7 @@ export default function BranchHomepageClient({
           <div className="lg:col-span-2 space-y-10">
             {/* Trust signal near top — always first */}
             <RatingSummary rating={rating} reviewCount={reviewCount} />
+            <ClubBanner tenantId={tenant.id} href={`/${tenantSlug}/${branchSlug}/loyalty`} />
 
             {/* Section component map: visibility gated by buildPublicSections(),
                 order driven by buildCustomerJourney().sectionOrder */}

@@ -20,6 +20,8 @@ const h = vi.hoisted(() => ({
   point: { lat: 35.7, lng: 51.4 },
   slots: ['12:00', '13:30', '14:00'] as string[],
   reschedule: vi.fn(),
+  clubs: [] as { tenant_id: string; business_name: string; points: number; earned_since?: number }[],
+  since: undefined as string | undefined,
 }))
 
 vi.mock('next/navigation', () => ({
@@ -54,6 +56,12 @@ vi.mock('@/hooks/appointments', () => ({
   useRescheduleAppointment: () => ({ mutate: vi.fn(), isPending: false }),
   useBookAppointment: () => ({ mutate: vi.fn(), isPending: false }),
 }))
+vi.mock('@/hooks/loyalty', () => ({
+  useMyClubs: (_enabled: boolean, since?: string) => {
+    h.since = since
+    return { data: h.clubs }
+  },
+}))
 vi.mock('@/hooks/location', () => ({ useUserLocation: () => ({ location: { point: h.point, source: 'device' } }) }))
 vi.mock('@/components/layout/Header', () => ({ Header: () => null }))
 vi.mock('@/components/layout/Footer', () => ({ Footer: () => null }))
@@ -81,6 +89,7 @@ async function page(locale: 'en' | 'fa' = 'en') {
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(NOW)
+  h.clubs = []
   h.point = { lat: 35.7, lng: 51.4 }
   h.reschedule.mockReset()
   useDayPlanStore.setState({
@@ -220,6 +229,8 @@ describe('screen 10: end of the day', () => {
     const rows = screen.getAllByTestId('summary-row')
     expect(rows[0]!.textContent).toContain('Order #3902')
     expect(rows[0]!.textContent).toContain('North')
+    // No club points earned today: no points card.
+    expect(screen.queryByTestId('summary-points')).toBeNull()
 
     await user.click(within(rows[0]!).getByRole('button', { name: 'Review Cafe Aria' }))
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'post review for aria' }))
@@ -232,9 +243,27 @@ describe('screen 10: end of the day', () => {
   })
 
   it('renders in Persian without missing strings', async () => {
+    h.clubs = [{ tenant_id: 'aria', business_name: 'Cafe Aria', points: 640, earned_since: 120 }]
     await page('fa')
     const summary = await screen.findByTestId('day-summary')
     expect(summary.textContent).not.toMatch(/planner\./)
     expect(summary.textContent).toMatch(/ایستگاه انجام شد/)
+    expect(screen.getByTestId('summary-points').textContent).toContain('+۱۲۰ امتیاز')
+  })
+
+  it('shows the club points earned on the way, counted from the start of the route', async () => {
+    h.clubs = [
+      { tenant_id: 'aria', business_name: 'Cafe Aria', points: 640, earned_since: 120 },
+      { tenant_id: 'old', business_name: 'Elsewhere', points: 90, earned_since: 0 },
+    ]
+    await page()
+    const card = await screen.findByTestId('summary-points')
+    expect(card.textContent).toContain('Cafe Aria')
+    expect(card.textContent).toContain('+120 points')
+    expect(card.textContent).toContain('Balance: 640 points')
+    expect(card.textContent).not.toContain('Elsewhere')
+    expect(within(card).getByRole('link', { name: 'See my clubs' }).getAttribute('href')).toBe('/dashboard/loyalty')
+    // The route's start when it is recent, else today's midnight; never further back.
+    expect(Date.now() - new Date(h.since!).getTime()).toBeLessThan(2 * 86_400_000)
   })
 })

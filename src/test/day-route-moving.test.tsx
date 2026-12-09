@@ -45,6 +45,7 @@ vi.mock('@/hooks/appointments', () => ({
   useRescheduleAppointment: () => ({ mutate: vi.fn(), isPending: false }),
   useBookAppointment: () => ({ mutate: vi.fn(), isPending: false }),
 }))
+vi.mock('@/hooks/loyalty', () => ({ useMyClubs: () => ({ data: [] }) }))
 vi.mock('@/hooks/location', () => ({ useUserLocation: () => ({ location: { point: HOME, source: 'device' } }) }))
 vi.mock('@/components/layout/Header', () => ({ Header: () => null }))
 vi.mock('@/components/layout/Footer', () => ({ Footer: () => null }))

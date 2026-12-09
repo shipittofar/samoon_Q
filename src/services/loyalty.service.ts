@@ -175,8 +175,11 @@ const page = <T,>(rows: T[], p = 1, size = 20): Paged<T> => ({
 // ── Customer ─────────────────────────────────────────────────────────────────
 
 export const loyaltyService = {
-  /** Clubs I belong to (businesses with the club on). */
-  async myClubs(): Promise<MyClub[]> {
+  /**
+   * Clubs I belong to (businesses with the club on). With `since` (an ISO
+   * time, at most two days back) each also says how many points I earned since.
+   */
+  async myClubs(since?: string): Promise<MyClub[]> {
     if (USE_MOCK) {
       await delay()
       Object.keys(MOCK_NAMES).forEach(seedTenant)
@@ -185,9 +188,16 @@ export const loyaltyService = {
         .map((a) => ({
           tenant_id: a.tenant_id, business_name: MOCK_NAMES[a.tenant_id]?.name ?? '', tenant_slug: MOCK_NAMES[a.tenant_id]?.slug ?? '',
           points: a.points, lifetime_points: a.lifetime_points, ...mockProgress(mockProgram(a.tenant_id), a.lifetime_points),
+          ...(since
+            ? {
+                earned_since: (store.transactions.get(a.id) ?? [])
+                  .filter((tx) => (tx.type === 'earn' || tx.type === 'reversal') && tx.created_at >= since)
+                  .reduce((n, tx) => n + tx.points, 0),
+              }
+            : {}),
         }))
     }
-    const { data } = await api.get<MyClub[]>(ENDPOINTS.LOYALTY.MINE)
+    const { data } = await api.get<MyClub[]>(ENDPOINTS.LOYALTY.MINE, since ? { params: { since } } : undefined)
     return data
   },
 
