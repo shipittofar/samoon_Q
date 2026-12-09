@@ -50,6 +50,7 @@ import {
   Plus,
   ClipboardList,
   Landmark,
+  Wallet,
 } from 'lucide-react'
 import { cn } from '@/utils'
 import { useAdminModuleNav, useLogout, usePermissions } from '@/hooks'
@@ -95,6 +96,7 @@ const ICON_MAP: Record<string, React.ElementType> = {
   Zap,
   ClipboardList,
   Landmark,
+  Wallet,
 }
 
 // ── Quick Actions ─────────────────────────────────────────────────────────────

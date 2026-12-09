@@ -1,0 +1,140 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { NextIntlClientProvider } from 'next-intl'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import api from '@/services/axios.instance'
+import { creditService, menuScanService, platformScanService, scanError, SCAN_CLOSED } from '@/services/menu-scan.service'
+import { CountrySelect } from '@/components/address/CountrySelect'
+import { getAdminNav, ADMIN_SETTLEMENT_ROUTES } from '@/modules/registry'
+import { ALL_PERMISSIONS } from '@/services/permission.service'
+import { UPLOAD_POLICIES } from '@/lib/upload-validation'
+import { UPLOAD_PURPOSE_CONTEXT } from '@/types/upload'
+import en from '@/i18n/locales/en.json'
+import fa from '@/i18n/locales/fa.json'
+import ar from '@/i18n/locales/ar.json'
+
+vi.mock('@/services/axios.instance', () => ({
+  default: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() },
+}))
+
+const src = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8')
+const keys = (o: object): string[] =>
+  Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' ? keys(v).map((s) => `${k}.${s}`) : [k]))
+
+describe('menu scan service', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('calls the branch import endpoints', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: {} })
+    vi.mocked(api.post).mockResolvedValue({ data: {} })
+    vi.mocked(api.patch).mockResolvedValue({ data: {} })
+    const b = 'b1'
+    await menuScanService.status(b)
+    await menuScanService.quote(b, 3)
+    await menuScanService.create(b, ['a1', 'a2'])
+    await menuScanService.save(b, 's1', { categories: [], items: [] } as never, 4)
+    await menuScanService.apply(b, 's1', 5, true)
+    await menuScanService.discard(b, 's1')
+    await menuScanService.retry(b, 's1')
+    expect(api.get).toHaveBeenCalledWith('/menu/branches/b1/imports/status/')
+    expect(api.get).toHaveBeenCalledWith('/menu/branches/b1/imports/quote/', { params: { pages: 3 } })
+    expect(api.post).toHaveBeenCalledWith('/menu/branches/b1/imports/', { pages: ['a1', 'a2'] })
+    expect(api.patch).toHaveBeenCalledWith('/menu/branches/b1/imports/s1/', { draft: { categories: [], items: [] }, version: 4 })
+    expect(api.post).toHaveBeenCalledWith('/menu/branches/b1/imports/s1/apply/', { version: 5, visible: true })
+    expect(api.post).toHaveBeenCalledWith('/menu/branches/b1/imports/s1/discard/')
+    expect(api.post).toHaveBeenCalledWith('/menu/branches/b1/imports/s1/retry/')
+  })
+
+  it('calls the credit and platform endpoints', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: {} })
+    vi.mocked(api.post).mockResolvedValue({ data: {} })
+    vi.mocked(api.delete).mockResolvedValue({ data: {} })
+    await creditService.overview('t1')
+    await platformScanService.providers()
+    await platformScanService.deleteProvider('p1')
+    expect(api.get).toHaveBeenCalledWith('/settlement/tenants/t1/credit/')
+    expect(api.get).toHaveBeenCalledWith('/ai/admin/providers/')
+    expect(api.delete).toHaveBeenCalledWith('/ai/admin/providers/p1/')
+  })
+
+  it('reads server errors in both DRF shapes', () => {
+    expect(scanError({ response: { status: 402, data: { code: 'credit_too_low', detail: 'Low' } } })).toEqual({
+      code: 'credit_too_low', detail: 'Low', problems: undefined, status: 402,
+    })
+    const e = scanError({ response: { status: 400, data: { code: ['draft_incomplete'], problems: [{ id: 'i1', problems: ['no_price'] }] } } })
+    expect(e.code).toBe('draft_incomplete')
+    expect(e.problems).toHaveLength(1)
+    expect(scanError({ response: { status: 400, data: { pages: ['Already used'] } } }).detail).toBe('Already used')
+    expect(scanError(new Error('net'))).toEqual({ code: '', detail: '', problems: undefined, status: undefined })
+  })
+
+  it('treats applied, failed and discarded as closed', () => {
+    expect([...SCAN_CLOSED].sort()).toEqual(['applied', 'discarded', 'failed'])
+  })
+})
+
+describe('menu scan wiring', () => {
+  it('has the same menuScan strings in every language', () => {
+    const base = keys(en.menuScan).sort()
+    expect(keys(fa.menuScan).sort()).toEqual(base)
+    expect(keys(ar.menuScan).sort()).toEqual(base)
+    for (const l of [en, fa, ar]) {
+      expect(l.console.billingNav).toBeTruthy()
+      expect(l.superadmin.nav.menuScans).toBeTruthy()
+      expect(l.superadmin.nav.ai).toBeTruthy()
+    }
+  })
+
+  it('uses only strings that exist', () => {
+    const files = [
+      'components/menu/MenuScanButton.tsx',
+      'app/console/menu/scan/[id]/page.tsx',
+      'app/console/billing/page.tsx',
+      'app/console/platform/ai/page.tsx',
+      'app/console/platform/menu-scans/page.tsx',
+    ]
+    const known = new Set(keys(en.menuScan).map((k) => `menuScan.${k}`))
+    for (const f of files) {
+      const text = src(f)
+      for (const m of text.matchAll(/useTranslations\('([\w.]+)'\)/g)) {
+        expect(known.has(m[1]) || Object.keys(en).includes(m[1]) || keys(en).some((k) => k.startsWith(`${m[1]}.`)), `${f}: ${m[1]}`).toBe(true)
+      }
+    }
+  })
+
+  it('shows the service credit page to people with billing access', () => {
+    expect(ALL_PERMISSIONS).toContain('billing.manage')
+    expect(ADMIN_SETTLEMENT_ROUTES).toContain('/console/billing')
+    const item = getAdminNav().find((n) => n.href === '/console/billing')
+    expect(item?.permissionKey).toBe('billing.manage')
+  })
+
+  it('keeps menu photos private and branch-scoped', () => {
+    expect(UPLOAD_POLICIES.menu_scan.maxBytes).toBe(20 * 1024 * 1024)
+    expect(UPLOAD_POLICIES.menu_scan.allowedMimeTypes).toContain('image/webp')
+    expect(UPLOAD_PURPOSE_CONTEXT.menu_scan).toEqual(expect.objectContaining({ tenantId: 'required', branchId: 'required' }))
+  })
+})
+
+describe('CountrySelect', () => {
+  const wrap = (value: string) =>
+    render(
+      <NextIntlClientProvider locale="en" messages={{}}>
+        <CountrySelect id="c" value={value} onChange={() => {}} />
+      </NextIntlClientProvider>,
+    )
+
+  it('saves the English country name', () => {
+    wrap('United Arab Emirates')
+    const select = screen.getByRole('combobox') as HTMLSelectElement
+    expect(select.value).toBe('United Arab Emirates')
+    expect([...select.options].some((o) => o.value === 'Turkey')).toBe(true)
+  })
+
+  it('keeps an old free-text value selectable', () => {
+    wrap('ایران')
+    const select = screen.getByRole('combobox') as HTMLSelectElement
+    expect(select.value).toBe('ایران')
+  })
+})

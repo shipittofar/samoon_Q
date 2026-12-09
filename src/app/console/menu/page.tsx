@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { MenuTemplatesButton } from '@/components/superadmin/MenuTemplatesButton'
 import { CatalogPickerButton } from '@/components/menu/CatalogPickerButton'
 import { MenuCsvButton } from '@/components/menu/MenuCsvButton'
+import { MenuScanButton } from '@/components/menu/MenuScanButton'
 import Image from 'next/image'
 import { motion } from 'framer-motion'
 import { useTranslations } from 'next-intl'
@@ -263,6 +264,7 @@ export default function AdminMenuPage() {
                   void refetch()
                 }}
               />
+              <MenuScanButton branchId={adminBranchId} tenantId={selectedBranch?.tenantId} />
               <CatalogPickerButton kind="items" branchId={adminBranchId} onAdded={() => void refetch()} />
               <MenuCsvButton
                 branchId={adminBranchId}

@@ -114,6 +114,8 @@ export type P7Permission =
   // ── Reviews (P8.8.5) ──────────────────────────────────────
   | 'reviews.view'
   | 'reviews.manage'
+  // ── Service credit ────────────────────────────────────────
+  | 'billing.manage'
   // ── Console access (legacy compat) ────────────────────────
   | 'dashboard:access'
 

@@ -183,6 +183,17 @@ const SETTLEMENT_NAV_ITEM = {
   permissionKey: 'tenant.view',
 } as const
 
+// Service credit: prepaid money for platform services such as AI menu scans.
+// The owner and staff the owner gave billing.manage (API enforces the same).
+const BILLING_NAV_ITEM = {
+  href: '/console/billing',
+  label: 'Service credit',
+  labelKey: 'billingNav',
+  icon: 'Wallet',
+  group: 'Platform',
+  permissionKey: 'billing.manage',
+} as const
+
 // P9.1.3 — Platform Configuration Console entry point. Lists every registered
 // PlatformConfigurationRegistry module (Authentication first); future modules
 // appear beside it automatically since the index page reads the registry,
@@ -377,7 +388,7 @@ export const ADMIN_SETTINGS_ROUTES: readonly string[] = [
 /** Dedicated Console QR management page — spread into each module's routes array. */
 export const ADMIN_QR_ROUTES: readonly string[] = ['/console/qr']
 
-export const ADMIN_SETTLEMENT_ROUTES: readonly string[] = ['/console/settlement']
+export const ADMIN_SETTLEMENT_ROUTES: readonly string[] = ['/console/settlement', '/console/billing']
 
 /** User management routes (P8.6) — spread into each module's routes array. */
 export const ADMIN_USERS_ROUTES: readonly string[] = ['/console/users', '/console/users/[id]']
@@ -449,6 +460,7 @@ export const RESTAURANT_MODULE: Module = {
     SETTINGS_NAV_ITEM,
     QR_NAV_ITEM,
     SETTLEMENT_NAV_ITEM,
+    BILLING_NAV_ITEM,
     PLATFORM_CONFIGURATION_NAV_ITEM,
   ],
   enabled: true,
@@ -539,6 +551,7 @@ export const CAFE_MODULE: Module = {
     SETTINGS_NAV_ITEM,
     QR_NAV_ITEM,
     SETTLEMENT_NAV_ITEM,
+    BILLING_NAV_ITEM,
     PLATFORM_CONFIGURATION_NAV_ITEM,
     PERMISSIONS_NAV_ITEM,
     ROLES_NAV_ITEM,
@@ -626,6 +639,7 @@ export const BAR_MODULE: Module = {
     SETTINGS_NAV_ITEM,
     QR_NAV_ITEM,
     SETTLEMENT_NAV_ITEM,
+    BILLING_NAV_ITEM,
     PLATFORM_CONFIGURATION_NAV_ITEM,
     PERMISSIONS_NAV_ITEM,
     ROLES_NAV_ITEM,
@@ -711,6 +725,7 @@ export const FOOD_COURT_MODULE: Module = {
     SETTINGS_NAV_ITEM,
     QR_NAV_ITEM,
     SETTLEMENT_NAV_ITEM,
+    BILLING_NAV_ITEM,
     PLATFORM_CONFIGURATION_NAV_ITEM,
     PERMISSIONS_NAV_ITEM,
     ROLES_NAV_ITEM,
@@ -796,6 +811,7 @@ export const FOOD_TRUCK_MODULE: Module = {
     SETTINGS_NAV_ITEM,
     QR_NAV_ITEM,
     SETTLEMENT_NAV_ITEM,
+    BILLING_NAV_ITEM,
     PLATFORM_CONFIGURATION_NAV_ITEM,
     PERMISSIONS_NAV_ITEM,
     ROLES_NAV_ITEM,
@@ -884,6 +900,7 @@ export const MOBILE_CAFE_MODULE: Module = {
     SETTINGS_NAV_ITEM,
     QR_NAV_ITEM,
     SETTLEMENT_NAV_ITEM,
+    BILLING_NAV_ITEM,
     PLATFORM_CONFIGURATION_NAV_ITEM,
     PERMISSIONS_NAV_ITEM,
     ROLES_NAV_ITEM,

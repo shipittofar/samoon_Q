@@ -37,6 +37,7 @@ export const UPLOAD_POLICIES: Record<UploadPurpose, UploadPolicy> = {
   website_media: IMAGE_JPEG_PNG_WEBP,
   catalog_image: IMAGE_JPEG_PNG_WEBP,
   review_photo: IMAGE_JPEG_PNG_WEBP,
+  menu_scan: { ...IMAGE_JPEG_PNG_WEBP, maxBytes: 20 * 1024 * 1024 },
 }
 
 export type UploadValidationErrorKey = 'unsupportedFileType' | 'invalidExtension' | 'fileTooLarge'

@@ -82,6 +82,8 @@ export const ALL_PERMISSIONS: readonly P7Permission[] = [
   // Reviews
   'reviews.view',
   'reviews.manage',
+  // Service credit (AI menu scans and other platform services)
+  'billing.manage',
   // Analytics
   'analytics.view',
   'analytics.export',
@@ -1011,6 +1013,10 @@ export const PERMISSION_CATEGORIES: Record<string, { label: string; permissions:
   reviews: {
     label: 'Reviews',
     permissions: ['reviews.view', 'reviews.manage'],
+  },
+  billing: {
+    label: 'Service credit',
+    permissions: ['billing.manage'],
   },
   loyalty: {
     label: 'Loyalty',

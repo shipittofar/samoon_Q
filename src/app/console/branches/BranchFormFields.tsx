@@ -11,6 +11,7 @@
 import { useTranslations } from 'next-intl'
 import { ImageUploader } from '@/components/ImageUploader'
 import { MapSelector } from '@/components/address/MapSelector'
+import { CountrySelect } from '@/components/address/CountrySelect'
 import { ServiceAreaEditor } from '@/components/console/ServiceAreaEditor'
 import { parseMapCoordinates } from '@/lib/coordinates'
 import { SelectableOptionRow } from '@/components/ui/SelectableOptionRow'
@@ -174,7 +175,7 @@ export function BranchFormFields({
             <label className="block text-sm font-medium mb-1"htmlFor="branch-country">
               {t('countryLabel')} <span className="text-[var(--danger-text)]">*</span>
             </label>
-            <input id="branch-country"type="text"value={form.country} onChange={(e) => set('country', e.target.value)} required className={inputClass} />
+            <CountrySelect id="branch-country" value={form.country} onChange={(v) => set('country', v)} required className={inputClass} />
           </div>
         </div>
 
