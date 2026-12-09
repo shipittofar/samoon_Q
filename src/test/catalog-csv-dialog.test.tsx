@@ -91,6 +91,24 @@ describe('CatalogCsvDialog', () => {
     expect(upload).toHaveBeenLastCalledWith('items', expect.any(File), { dryRun: true, onExisting: 'update' })
   })
 
+  it('works on a branch menu through the given service, with "Download my menu"', async () => {
+    const branch = { upload: vi.fn().mockResolvedValue(OK), download: vi.fn() }
+    render(
+      <NextIntlClientProvider locale="en" messages={en}>
+        <CatalogCsvDialog open onClose={vi.fn()} initialKind="items" onImported={vi.fn()} service={branch} scope="branch" />
+      </NextIntlClientProvider>,
+    )
+    expect(screen.getByText('Import your menu from a CSV file')).toBeInTheDocument()
+    expect(screen.getByText("Entries already on this branch's menu:")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Download my menu' }))
+    expect(branch.download).toHaveBeenCalledWith('items')
+    await userEvent.upload(screen.getByLabelText('CSV file'), file())
+    await userEvent.click(screen.getByRole('button', { name: 'Check file' }))
+    expect(branch.upload).toHaveBeenLastCalledWith('items', expect.any(File), { dryRun: true, onExisting: 'skip' })
+    expect(await screen.findByRole('columnheader', { name: 'Name' })).toBeInTheDocument()
+    expect(upload).not.toHaveBeenCalled()
+  })
+
   it('has the same texts in every console language', () => {
     const keys = (o: object) => Object.keys(o).sort()
     expect(keys(fa.superadmin.csv)).toEqual(keys(en.superadmin.csv))

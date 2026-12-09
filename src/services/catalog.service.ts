@@ -138,33 +138,46 @@ export interface CsvReport {
   result?: { created: number; updated: number; skipped: number; new_categories: number; new_tags: number }
 }
 
-export const catalogCsvService = {
-  /** dryRun: check only (nothing is written); otherwise import (refused if any row has an error). */
-  async upload(kind: CsvKind, file: File, options: { dryRun: boolean; onExisting: 'skip' | 'update' }) {
-    const body = new FormData()
-    body.append('file', file)
-    body.append('dry_run', options.dryRun ? 'true' : 'false')
-    body.append('on_existing', options.onExisting)
-    const { data } = await api.post<CsvReport>(`/superadmin/catalog/${kind}/import/`, body, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    })
-    return data
-  },
-  /** Save the library (or, with template, an example file) as CSV. */
-  async download(kind: CsvKind, { template = false }: { template?: boolean } = {}) {
-    const { data } = await api.get<Blob>(`/superadmin/catalog/${kind}/export/`, {
-      params: template ? { template: 1 } : undefined,
-      responseType: 'blob',
-    })
-    const url = URL.createObjectURL(data)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `menu-library-${kind}${template ? '-template' : ''}.csv`
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    URL.revokeObjectURL(url)
-  },
+/** Check / import / download CSV against `${base}/${kind}/import|export/`. */
+function makeCsvService(base: string, filePrefix: string) {
+  return {
+    /** dryRun: check only (nothing is written); otherwise import (refused if any row has an error). */
+    async upload(kind: CsvKind, file: File, options: { dryRun: boolean; onExisting: 'skip' | 'update' }) {
+      const body = new FormData()
+      body.append('file', file)
+      body.append('dry_run', options.dryRun ? 'true' : 'false')
+      body.append('on_existing', options.onExisting)
+      const { data } = await api.post<CsvReport>(`${base}/${kind}/import/`, body, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      return data
+    },
+    /** Save the current entries (or, with template, an example file) as CSV. */
+    async download(kind: CsvKind, { template = false }: { template?: boolean } = {}) {
+      const { data } = await api.get<Blob>(`${base}/${kind}/export/`, {
+        params: template ? { template: 1 } : undefined,
+        responseType: 'blob',
+      })
+      const url = URL.createObjectURL(data)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `${filePrefix}-${kind}${template ? '-template' : ''}.csv`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      URL.revokeObjectURL(url)
+    },
+  }
+}
+
+export type CsvService = ReturnType<typeof makeCsvService>
+
+/** The platform menu library (superusers). */
+export const catalogCsvService = makeCsvService('/superadmin/catalog', 'menu-library')
+
+/** A branch's own menu (menu.manage to import, menu.view to download). */
+export function branchMenuCsvService(branchId: string): CsvService {
+  return makeCsvService(`/menu/branches/${branchId}/csv`, 'menu')
 }
 
 export const catalogService = {

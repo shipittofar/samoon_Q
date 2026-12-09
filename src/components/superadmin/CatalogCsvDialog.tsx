@@ -4,6 +4,10 @@
  * Menu library — import from CSV in two steps: check the file (every row is
  * shown as new / update / already there / error, nothing is written), then
  * import. A file with any error is refused as a whole.
+ *
+ * scope "library": the platform menu library (superusers, default).
+ * scope "branch": a branch's own menu — pass branchMenuCsvService(branchId);
+ * adds "Download my menu" so an owner can edit prices in Excel and re-import.
  */
 import { useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
@@ -12,7 +16,7 @@ import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { ErrorBox, selectClass } from '@/components/superadmin/shared'
 import { apiErrorMessage } from '@/services/superadmin.service'
-import { CSV_KINDS, catalogCsvService, type CsvKind, type CsvReport } from '@/services/catalog.service'
+import { CSV_KINDS, catalogCsvService, type CsvKind, type CsvReport, type CsvService } from '@/services/catalog.service'
 
 const SHOWN_ROWS = 300
 const ACTION_STYLE: Record<string, string> = {
@@ -27,13 +31,18 @@ export function CatalogCsvDialog({
   onClose,
   initialKind,
   onImported,
+  service = catalogCsvService,
+  scope = 'library',
 }: {
   open: boolean
   onClose: () => void
   initialKind: CsvKind
   onImported: () => void
+  service?: CsvService
+  scope?: 'library' | 'branch'
 }) {
   const t = useTranslations('superadmin')
+  const branch = scope === 'branch'
   const [kind, setKind] = useState<CsvKind>(initialKind)
   const [file, setFile] = useState<File | null>(null)
   const [onExisting, setOnExisting] = useState<'skip' | 'update'>('skip')
@@ -52,7 +61,7 @@ export function CatalogCsvDialog({
     setBusy(dryRun ? 'check' : 'import')
     setError(null)
     try {
-      setReport(await catalogCsvService.upload(kind, file, { dryRun, onExisting }))
+      setReport(await service.upload(kind, file, { dryRun, onExisting }))
       if (!dryRun) onImported()
     } catch (err) {
       setError(apiErrorMessage(err, t('common.error')))
@@ -69,7 +78,7 @@ export function CatalogCsvDialog({
   const writable = report ? report.summary.create + report.summary.update : 0
 
   return (
-    <Modal open={open} onClose={onClose} title={t('csv.title')} description={t('csv.description')} size="xl">
+    <Modal open={open} onClose={onClose} title={t(branch ? 'csv.branchTitle' : 'csv.title')} description={t('csv.description')} size="xl">
       <div className="space-y-4" data-testid="catalog-csv-dialog">
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="flex flex-col gap-1.5 text-sm">
@@ -105,7 +114,7 @@ export function CatalogCsvDialog({
         </div>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-          <span className="font-medium text-[var(--fg)]">{t('csv.onExisting')}</span>
+          <span className="font-medium text-[var(--fg)]">{t(branch ? 'csv.branchOnExisting' : 'csv.onExisting')}</span>
           {(['skip', 'update'] as const).map((v) => (
             <label key={v} className="inline-flex min-h-[36px] items-center gap-2">
               <input type="radio" name="csv-existing" checked={onExisting === v} disabled={done} onChange={() => { setOnExisting(v); reset() }} />
@@ -115,10 +124,15 @@ export function CatalogCsvDialog({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--fg-muted)]">
-          <span>{t('csv.hint')}</span>
-          <Button type="button" variant="ghost" size="sm" leftIcon={<Download className="h-4 w-4" />} onClick={() => void catalogCsvService.download(kind, { template: true })}>
+          <span>{t(branch ? 'csv.branchHint' : 'csv.hint')}</span>
+          <Button type="button" variant="ghost" size="sm" leftIcon={<Download className="h-4 w-4" />} onClick={() => void service.download(kind, { template: true })}>
             {t('csv.template')}
           </Button>
+          {branch && (
+            <Button type="button" variant="ghost" size="sm" leftIcon={<Download className="h-4 w-4" />} onClick={() => void service.download(kind)}>
+              {t('csv.downloadCurrent')}
+            </Button>
+          )}
         </div>
 
         {error && <ErrorBox message={error} />}
@@ -144,7 +158,7 @@ export function CatalogCsvDialog({
                 <thead className="sticky top-0 bg-[var(--card)] text-xs text-[var(--fg-muted)]">
                   <tr>
                     <th className="px-3 py-2 text-start">{t('csv.row')}</th>
-                    <th className="px-3 py-2 text-start">{t('catalog.nameFa')}</th>
+                    <th className="px-3 py-2 text-start">{t(branch ? 'csv.name' : 'catalog.nameFa')}</th>
                     <th className="px-3 py-2 text-start">{t('csv.status')}</th>
                     <th className="px-3 py-2 text-start">{t('csv.details')}</th>
                   </tr>

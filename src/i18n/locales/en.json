@@ -6781,7 +6781,13 @@
       "action_update": "Update",
       "action_skip": "Already there",
       "action_error": "Error",
-      "moreRows": "and {count} more rows"
+      "moreRows": "and {count} more rows",
+      "branchTitle": "Import your menu from a CSV file",
+      "branchOnExisting": "Entries already on this branch's menu:",
+      "branchHint": "Excel: Save As → CSV UTF-8. Separate tags with |. Categories and tags named in the file are created. When updating, empty cells keep the current value, so a file with just category, name and price changes prices only.",
+      "downloadCurrent": "Download my menu",
+      "name": "Name",
+      "branchButton": "Import / export file"
     },
     "catalog": {
       "title": "Menu library",
