@@ -10,9 +10,11 @@ import {
   platformScanService,
   scanError,
   SCAN_CLOSED,
+  SCAN_SOURCES,
   translationService,
 } from '@/services/menu-scan.service'
 import { langParam, publicMenuLanguage } from '@/lib/menu-language'
+import { KNOWN_SCAN_ERRORS, scanUnits } from '@/components/menu/MenuScanButton'
 import { CountrySelect } from '@/components/address/CountrySelect'
 import { getAdminNav, ADMIN_SETTLEMENT_ROUTES } from '@/modules/registry'
 import { ALL_PERMISSIONS } from '@/services/permission.service'
@@ -46,8 +48,8 @@ describe('menu scan service', () => {
     await menuScanService.discard(b, 's1')
     await menuScanService.retry(b, 's1')
     expect(api.get).toHaveBeenCalledWith('/menu/branches/b1/imports/status/')
-    expect(api.get).toHaveBeenCalledWith('/menu/branches/b1/imports/quote/', { params: { pages: 3 } })
-    expect(api.post).toHaveBeenCalledWith('/menu/branches/b1/imports/', { pages: ['a1', 'a2'] })
+    expect(api.get).toHaveBeenCalledWith('/menu/branches/b1/imports/quote/', { params: { pages: 3, source: 'photos' } })
+    expect(api.post).toHaveBeenCalledWith('/menu/branches/b1/imports/', { source: 'photos', pages: ['a1', 'a2'] })
     expect(api.patch).toHaveBeenCalledWith('/menu/branches/b1/imports/s1/', { draft: { categories: [], items: [] }, version: 4 })
     expect(api.post).toHaveBeenCalledWith('/menu/branches/b1/imports/s1/apply/', { version: 5, visible: true })
     expect(api.post).toHaveBeenCalledWith('/menu/branches/b1/imports/s1/discard/')
@@ -79,6 +81,59 @@ describe('menu scan service', () => {
 
   it('treats applied, failed and discarded as closed', () => {
     expect([...SCAN_CLOSED].sort()).toEqual(['applied', 'discarded', 'failed'])
+  })
+})
+
+describe('menu sources', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('sends each source in its own shape', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: {} })
+    vi.mocked(api.post).mockResolvedValue({ data: { id: 's1' } })
+    await menuScanService.quote('b1', 2, 'voice')
+    expect(api.get).toHaveBeenCalledWith('/menu/branches/b1/imports/quote/', { params: { pages: 2, source: 'voice' } })
+    await menuScanService.create('b1', { source: 'text', text: 'Burger 250,000' })
+    expect(api.post).toHaveBeenLastCalledWith('/menu/branches/b1/imports/', { source: 'text', text: 'Burger 250,000' })
+    await menuScanService.create('b1', { source: 'link', url: 'cafe.example', ownPage: true })
+    expect(api.post).toHaveBeenLastCalledWith('/menu/branches/b1/imports/', { source: 'link', url: 'cafe.example', ownPage: true })
+    await menuScanService.create('b1', { source: 'voice', file: 'a1', seconds: 70 })
+    expect(api.post).toHaveBeenLastCalledWith('/menu/branches/b1/imports/', { source: 'voice', file: 'a1', seconds: 70 })
+  })
+
+  it('counts billed units like the server', () => {
+    const none = { photos: 0, file: false, seconds: 0, text: '', url: '' }
+    expect(scanUnits('photos', { ...none, photos: 3 })).toBe(3)
+    expect(scanUnits('voice', { ...none, file: true, seconds: 61 })).toBe(2)
+    expect(scanUnits('voice', { ...none, file: true, seconds: 60 })).toBe(1)
+    expect(scanUnits('excel', { ...none, file: true })).toBe(1)
+    expect(scanUnits('text', { ...none, text: 'short' })).toBe(0)
+    expect(scanUnits('text', { ...none, text: 'Burger 250,000' })).toBe(1)
+    expect(scanUnits('link', { ...none, url: 'cafe.example' })).toBe(1)
+    expect(scanUnits('pdf', { ...none, file: true })).toBe(0) // the server counts the pages
+  })
+
+  it('shows field errors and codes from the new sources', () => {
+    expect(scanError({ response: { status: 400, data: { file: ['Not a PDF.'], code: 'bad_file' } } })).toMatchObject({
+      code: 'bad_file', detail: 'Not a PDF.',
+    })
+  })
+
+  it('has every source, error and failure text in every locale', () => {
+    for (const l of [en, fa, ar]) {
+      const m = l.menuScan as Record<string, unknown> & { sources: Record<string, string>; errors: Record<string, string>; failure: Record<string, string> }
+      for (const source of SCAN_SOURCES) expect(m.sources[source], source).toBeTruthy()
+      for (const code of KNOWN_SCAN_ERRORS) expect(m.errors[code], code).toBeTruthy()
+      for (const code of ['bad_file', 'link_failed', 'link_login', 'link_empty', 'link_blocked', 'too_long_audio', 'audio_longer', 'no_price']) {
+        expect(m.failure[code], code).toBeTruthy()
+      }
+    }
+  })
+
+  it('keeps menu files private, branch-scoped and limited to PDF, Excel and audio', () => {
+    expect(UPLOAD_POLICIES.menu_source.allowedMimeTypes).toContain('application/pdf')
+    expect(UPLOAD_POLICIES.menu_source.allowedMimeTypes).toContain('audio/webm')
+    expect(UPLOAD_POLICIES.menu_source.allowedMimeTypes.some((m) => m.startsWith('image/'))).toBe(false)
+    expect(UPLOAD_PURPOSE_CONTEXT.menu_source).toEqual(expect.objectContaining({ tenantId: 'required', branchId: 'required' }))
   })
 })
 

@@ -8,6 +8,17 @@ import api from './axios.instance'
 import type { TopUp, TopUpInstructions, TopUpOptions, TopUpRedirect } from './wallet.service'
 
 export type ScanStatus = 'queued' | 'reading' | 'ready' | 'applied' | 'failed' | 'discarded'
+/** Where a scan's menu came from. */
+export type ScanSource = 'photos' | 'pdf' | 'text' | 'excel' | 'link' | 'voice'
+export const SCAN_SOURCES: ScanSource[] = ['photos', 'pdf', 'excel', 'text', 'link', 'voice']
+
+/** A dish picture offered for an item: cut from the menu photo, or from the platform's library. */
+export interface DraftPicture {
+  source: 'photo' | 'library'
+  asset: string
+  catalog?: string
+  accept: boolean
+}
 export type ScanAction = 'create' | 'update_price' | 'skip'
 
 /** Other languages of a name/description: { en: { name, description } }. */
@@ -57,7 +68,8 @@ export interface DraftItem {
   unclear: boolean
   translations?: TextTranslations
   tags?: string[]
-  match: { id: string; name: string; price: string | null; category: string } | null
+  picture?: DraftPicture | null
+  match: { id: string; name: string; price: string | null; category: string; image?: boolean } | null
   action: ScanAction
   action_by_user: boolean
   warnings: string[]
@@ -82,13 +94,17 @@ export interface ScanSummary {
   warnings?: number
   missing?: number
   hide?: number
+  pictures?: number
 }
 
 export interface MenuScan {
   id: string
   branchId: string
   status: ScanStatus
+  source?: ScanSource
   pagesCount: number
+  audioSeconds?: number | null
+  sourceUrl?: string
   summary: ScanSummary
   errorCode: string
   errorMessage: string
@@ -108,6 +124,7 @@ export interface MenuScan {
     size_groups?: number
     hidden?: number
     new_tags?: number
+    pictures?: number
     visible?: boolean
   }
   canRetry: boolean
@@ -117,6 +134,10 @@ export interface MenuScan {
   closedAt: string | null
   draft?: ScanDraft
   pages?: { page: number; id: string; url: string | null }[]
+  /** Short-lived links of the offered pictures, by asset id. */
+  pictures?: Record<string, string | null>
+  /** What the AI read, for text, Excel, link and voice scans. */
+  sourceText?: string
   // Platform view only
   tenant?: { id: string; name: string }
   branch?: { id: string; name: string; countryCode: string }
@@ -138,6 +159,10 @@ export interface ScanStatusInfo {
   open: number
   max_open: number
   max_pages: number
+  max_minutes?: number
+  sources?: ScanSource[]
+  pictures?: boolean
+  price_per_minute?: string | null
   price_per_image: string | null
   currency: string
   credit: string
@@ -147,6 +172,7 @@ export interface ScanStatusInfo {
 
 export interface ScanQuote {
   pages: number
+  source?: ScanSource
   free_pages: number
   paid_pages: number
   prepaid: boolean
@@ -156,6 +182,13 @@ export interface ScanQuote {
   credit: string
   can_pay: boolean
 }
+
+export type ScanStart =
+  | { source: 'photos'; pages: string[] }
+  | { source: 'pdf' | 'excel'; file: string }
+  | { source: 'voice'; file: string; seconds: number }
+  | { source: 'text'; text: string }
+  | { source: 'link'; url: string; ownPage: boolean }
 
 export interface DraftProblem {
   key: string
@@ -173,16 +206,18 @@ export const menuScanService = {
     const { data } = await api.get<ScanStatusInfo>(`${base(branchId)}/status/`)
     return data
   },
-  async quote(branchId: string, pages: number): Promise<ScanQuote> {
-    const { data } = await api.get<ScanQuote>(`${base(branchId)}/quote/`, { params: { pages } })
+  async quote(branchId: string, pages: number, source: ScanSource = 'photos'): Promise<ScanQuote> {
+    const { data } = await api.get<ScanQuote>(`${base(branchId)}/quote/`, { params: { pages, source } })
     return data
   },
   async list(branchId: string): Promise<{ results: MenuScan[]; historyVisible: boolean }> {
     const { data } = await api.get<{ results: MenuScan[]; historyVisible: boolean }>(`${base(branchId)}/`)
     return data
   },
-  async create(branchId: string, pages: string[]): Promise<MenuScan> {
-    const { data } = await api.post<MenuScan>(`${base(branchId)}/`, { pages })
+  /** Photos (upload ids) or any other source. */
+  async create(branchId: string, start: string[] | ScanStart): Promise<MenuScan> {
+    const body = Array.isArray(start) ? { source: 'photos', pages: start } : start
+    const { data } = await api.post<MenuScan>(`${base(branchId)}/`, body)
     return data
   },
   async get(branchId: string, id: string): Promise<MenuScan> {
@@ -266,6 +301,8 @@ export interface AIProvider {
   priority: number
   isActive: boolean
   options: Record<string, unknown>
+  /** Also turns speech into text (OpenAI-compatible with options.transcribe_model). */
+  canTranscribe?: boolean
   timeoutSeconds: number
   costPerImage: string | null
   costCurrency: string
@@ -273,7 +310,7 @@ export interface AIProvider {
   updatedAt: string | null
 }
 
-export type AIProviderInput = Partial<Omit<AIProvider, 'id' | 'hasApiKey' | 'apiKeyHint' | 'createdAt' | 'updatedAt'>> & {
+export type AIProviderInput = Partial<Omit<AIProvider, 'id' | 'hasApiKey' | 'apiKeyHint' | 'canTranscribe' | 'createdAt' | 'updatedAt'>> & {
   /** Write-only: never sent back by the server. */
   apiKey?: string
 }
@@ -291,6 +328,16 @@ export interface ScanSettings {
   translate_free_runs: number
   /** Price of a paid translation run, per currency. */
   translate_price: Record<string, string>
+  /** Menu sources branches may use. */
+  sources?: Record<ScanSource, boolean>
+  /** Voice: price per started minute, per currency. */
+  price_per_minute?: Record<string, string>
+  /** Longest voice recording in one scan, in minutes. */
+  max_minutes?: number
+  /** Sites never fetched for a link scan. */
+  blocked_domains?: string[] | string
+  /** Dish pictures cut from photos and suggested from the library. */
+  pictures?: boolean
 }
 
 export const platformScanService = {
@@ -334,7 +381,8 @@ export function scanError(err: unknown): { code: string; detail: string; problem
   const pick = (v: unknown) => (Array.isArray(v) ? String(v[0] ?? '') : v == null ? '' : String(v))
   return {
     code: pick(data.code),
-    detail: pick(data.detail) || pick(data.pages) || pick(data.draft),
+    detail: pick(data.detail) || pick(data.pages) || pick(data.draft) || pick(data.file) || pick(data.text)
+      || pick(data.url) || pick(data.seconds) || pick(data.own_page) || pick(data.source),
     problems: Array.isArray(data.problems) ? (data.problems as DraftProblem[]) : undefined,
     status: res?.status,
   }

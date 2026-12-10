@@ -20,6 +20,8 @@ import {
   type AIProvider,
   type AIProviderInput,
   type ScanSettings,
+  SCAN_SOURCES,
+  type ScanSource,
 } from '@/services/menu-scan.service'
 
 export default function PlatformAiPage() {
@@ -52,6 +54,7 @@ export default function PlatformAiPage() {
                 <p className="font-medium">{p.name}</p>
                 <p className="truncate text-xs text-[var(--fg-muted)]" dir="ltr">{p.kind} · {p.model}</p>
               </div>
+              {p.canTranscribe && <Badge variant="secondary">{t('voiceBadge')}</Badge>}
               <Badge variant={p.isActive ? 'success' : 'secondary'}>{p.isActive ? t('active') : t('inactive')}</Badge>
             </div>
             <p className="mt-2 text-sm">{t('countries')}: <span dir="ltr">{p.countries.join(', ') || '—'}</span></p>
@@ -186,11 +189,16 @@ function ProviderDialog({ provider, onClose, onSaved }: { provider: AIProvider |
   )
 }
 
+const ALL_SOURCES_ON = Object.fromEntries(SCAN_SOURCES.map((x) => [x, true])) as Record<ScanSource, boolean>
+
 function SettingsCard() {
   const t = useTranslations('menuScan.platform')
+  const tScan = useTranslations('menuScan')
   const [s, setS] = useState<ScanSettings | null>(null)
   const [prices, setPrices] = useState('')
   const [translatePrices, setTranslatePrices] = useState('')
+  const [minutePrices, setMinutePrices] = useState('')
+  const [blocked, setBlocked] = useState('')
   const [message, setMessage] = useState<{ tone: 'info' | 'error'; text: string } | null>(null)
 
   useEffect(() => {
@@ -198,6 +206,8 @@ function SettingsCard() {
       setS(data)
       setPrices(pricesText(data.price_per_image))
       setTranslatePrices(pricesText(data.translate_price ?? {}))
+      setMinutePrices(pricesText(data.price_per_minute ?? {}))
+      setBlocked(Array.isArray(data.blocked_domains) ? data.blocked_domains.join(', ') : data.blocked_domains ?? '')
     }).catch(() => undefined)
   }, [])
   if (!s) return null
@@ -216,6 +226,47 @@ function SettingsCard() {
       </div>
       <div className="mt-3">
         <Input label={t('settings.price_per_image')} value={prices} dir="ltr" placeholder="IRT=50000, AED=5" onChange={(e) => setPrices(e.target.value)} />
+      </div>
+      <h3 className="mb-2 mt-4 text-sm font-semibold">{t('sourcesTitle')}</h3>
+      <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+        {SCAN_SOURCES.map((source) => (
+          <label key={source} className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={s.sources?.[source] ?? true}
+              onChange={(e) => setS({ ...s, sources: { ...(s.sources ?? ALL_SOURCES_ON), [source]: e.target.checked } })}
+            />
+            {tScan(`sources.${source}`)}
+          </label>
+        ))}
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={s.pictures ?? true} onChange={(e) => setS({ ...s, pictures: e.target.checked })} />
+          {t('settings.pictures')}
+        </label>
+      </div>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        {num('max_minutes')}
+        <Input
+          label={t('settings.price_per_minute')}
+          value={minutePrices}
+          dir="ltr"
+          placeholder="IRT=30000, AED=3"
+          onChange={(e) => setMinutePrices(e.target.value)}
+        />
+      </div>
+      <p className="mt-1 text-xs text-[var(--fg-muted)]">{t('settings.voiceHint')}</p>
+      <div className="mt-3">
+        <label className="block text-sm">
+          <span>{t('settings.blocked_domains')}</span>
+          <textarea
+            value={blocked}
+            onChange={(e) => setBlocked(e.target.value)}
+            rows={3}
+            dir="ltr"
+            className="mt-1 w-full rounded-lg border border-[var(--border-input)] bg-[var(--bg)] px-3 py-2 text-sm"
+          />
+        </label>
+        <p className="text-xs text-[var(--fg-muted)]">{t('settings.blockedHint')}</p>
       </div>
       <h3 className="mb-2 mt-4 text-sm font-semibold">{t('translateTitle')}</h3>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -249,6 +300,8 @@ function SettingsCard() {
               ...s,
               price_per_image: parsePrices(prices),
               translate_price: parsePrices(translatePrices),
+              price_per_minute: parsePrices(minutePrices),
+              blocked_domains: blocked,
             }))
             setMessage({ tone: 'info', text: t('saved') })
           } catch (e) {

@@ -59,7 +59,7 @@ export default function PlatformMenuScansPage() {
               <div className="min-w-0">
                 <p className="font-medium">{s.tenant?.name} · {s.branch?.name} <span className="text-xs text-[var(--fg-muted)]">{s.branch?.countryCode}</span></p>
                 <p className="text-xs text-[var(--fg-muted)]">
-                  {s.createdAt ? new Date(s.createdAt).toLocaleString(locale) : ''} · {t('photos', { count: s.pagesCount })}
+                  {s.createdAt ? new Date(s.createdAt).toLocaleString(locale) : ''} · {sourceLabel(t, s)}
                   {s.provider ? ` · ${s.provider}` : ''}{s.readSeconds ? ` · ${s.readSeconds}s` : ''}
                 </p>
               </div>
@@ -74,6 +74,14 @@ export default function PlatformMenuScansPage() {
       {open && <ScanDetail scan={open} onClose={() => setOpen(null)} />}
     </div>
   )
+}
+
+function sourceLabel(t: ReturnType<typeof useTranslations>, scan: MenuScan): string {
+  const source = scan.source ?? 'photos'
+  if (source === 'photos') return t('photos', { count: scan.pagesCount })
+  if (source === 'pdf') return `${t('sources.pdf')} · ${t('photos', { count: scan.pagesCount })}`
+  if (source === 'voice') return t('voiceHeard', { minutes: scan.pagesCount })
+  return t(`sources.${source}`)
 }
 
 function ScanDetail({ scan, onClose }: { scan: MenuScan; onClose: () => void }) {
@@ -99,6 +107,17 @@ function ScanDetail({ scan, onClose }: { scan: MenuScan; onClose: () => void }) 
               <li key={i} dir="ltr">{a.name}: {a.ok ? 'ok' : `${a.code} ${a.message ?? ''}`} ({a.seconds}s)</li>
             ))}
           </ul>
+        )}
+        {scan.sourceUrl && (
+          <a href={scan.sourceUrl} target="_blank" rel="noreferrer noopener" className="block truncate text-[var(--accent-text)] underline" dir="ltr">
+            {scan.sourceUrl}
+          </a>
+        )}
+        {scan.sourceText && (
+          <details>
+            <summary className="cursor-pointer font-medium">{sourceLabel(t, scan)}</summary>
+            <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-[var(--border)] p-2 text-xs" dir="auto">{scan.sourceText}</pre>
+          </details>
         )}
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {scan.pages?.map((p) => (

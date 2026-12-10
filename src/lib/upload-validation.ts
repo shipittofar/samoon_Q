@@ -38,6 +38,17 @@ export const UPLOAD_POLICIES: Record<UploadPurpose, UploadPolicy> = {
   catalog_image: IMAGE_JPEG_PNG_WEBP,
   review_photo: IMAGE_JPEG_PNG_WEBP,
   menu_scan: { ...IMAGE_JPEG_PNG_WEBP, maxBytes: 20 * 1024 * 1024 },
+  menu_source: {
+    allowedMimeTypes: [
+      'application/pdf',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'audio/webm', 'audio/ogg', 'audio/mpeg', 'audio/mp4', 'audio/x-m4a', 'audio/m4a',
+      'audio/wav', 'audio/x-wav', 'audio/aac',
+    ],
+    allowedExtensions: ['.pdf', '.xlsx', '.webm', '.ogg', '.oga', '.opus', '.mp3', '.m4a', '.mp4', '.wav', '.aac'],
+    maxBytes: 25 * 1024 * 1024,
+    allowSvg: false,
+  },
 }
 
 export type UploadValidationErrorKey = 'unsupportedFileType' | 'invalidExtension' | 'fileTooLarge'

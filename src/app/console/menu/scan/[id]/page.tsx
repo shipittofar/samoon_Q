@@ -22,6 +22,7 @@ import {
   type DraftCategory,
   type DraftItem,
   type DraftMissing,
+  type DraftPicture,
   type DraftSize,
   type DraftTagOption,
   type TextTranslations,
@@ -106,7 +107,11 @@ function Reading() {
 function Failed({ scan, branchId, onChange }: { scan: MenuScan; branchId: string; onChange: () => void }) {
   const t = useTranslations('menuScan')
   const [busy, setBusy] = useState(false)
-  const known = ['not_a_menu', 'nothing_found', 'bad_photo', 'refused', 'too_long', 'bad_json', 'no_provider', 'provider_unavailable', 'internal_error']
+  const known = [
+    'not_a_menu', 'nothing_found', 'bad_photo', 'refused', 'too_long', 'bad_json', 'no_provider', 'provider_unavailable',
+    'internal_error', 'bad_file', 'link_failed', 'link_login', 'link_empty', 'link_blocked', 'link_invalid',
+    'too_long_audio', 'audio_longer', 'no_price',
+  ]
   return (
     <div className="space-y-3">
       <Notice tone="error">{known.includes(scan.errorCode) ? t(`failure.${scan.errorCode}`) : t('failure.generic')}</Notice>
@@ -147,6 +152,7 @@ function Applied({ scan }: { scan: MenuScan }) {
       </Notice>
       {(r.hidden ?? 0) > 0 && <Notice tone="info">{t('appliedHiddenMissing', { count: r.hidden ?? 0 })}</Notice>}
       {(r.new_tags ?? 0) > 0 && <Notice tone="info">{t('appliedNewTags', { count: r.new_tags ?? 0 })}</Notice>}
+      {(r.pictures ?? 0) > 0 && <Notice tone="info">{t('appliedPictures', { count: r.pictures ?? 0 })}</Notice>}
       {!r.visible && (r.created ?? 0) > 0 && <Notice tone="warn">{t('appliedHidden')}</Notice>}
       <Link href="/console/menu" className="inline-flex text-[var(--accent-text)] underline">{t('backToMenu')}</Link>
     </div>
@@ -166,6 +172,7 @@ function Editor({ scan, branchId, onChange }: { scan: MenuScan; branchId: string
   const [page, setPage] = useState(1)
   const [visible, setVisible] = useState(false)
   const [applied, setApplied] = useState<MenuScan | null>(null)
+  const [pictureUrls, setPictureUrls] = useState<Record<string, string | null>>(scan.pictures ?? {})
 
   const change = useCallback((next: ScanDraft) => {
     setDraft(next)
@@ -182,6 +189,7 @@ function Editor({ scan, branchId, onChange }: { scan: MenuScan; branchId: string
     try {
       const res = await menuScanService.save(branchId, scan.id, draft, version)
       setDraft(res.draft as ScanDraft)
+      if (res.pictures) setPictureUrls(res.pictures)
       setVersion(res.draftVersion)
       setDirty(false)
       return { draft: res.draft as ScanDraft, version: res.draftVersion }
@@ -235,8 +243,12 @@ function Editor({ scan, branchId, onChange }: { scan: MenuScan; branchId: string
       update: included.filter((i) => i.action === 'update_price').length,
       warnings: included.filter((i) => i.warnings.length).length,
       hide: (draft.missing ?? []).filter((m) => m.hide).length,
+      pictures: included.filter((i) => i.picture?.accept).length,
     }
   }, [draft])
+  const offered = draft.items.filter((i) => i.picture && i.include && i.action !== 'skip')
+  const acceptAll = (accept: boolean) =>
+    change({ ...draft, items: draft.items.map((i) => (i.picture ? { ...i, picture: { ...i.picture, accept } } : i)) })
   const setMissing = (id: string, hide: boolean) =>
     change({ ...draft, missing: (draft.missing ?? []).map((m) => (m.id === id ? { ...m, hide } : m)) })
 
@@ -247,6 +259,10 @@ function Editor({ scan, branchId, onChange }: { scan: MenuScan; branchId: string
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <aside className="lg:sticky lg:top-4 lg:self-start">
+        {scan.source && scan.source !== 'photos' && scan.source !== 'pdf' ? (
+          <SourcePanel scan={scan} />
+        ) : (
+        <>
         {pages.length > 1 && (
           <div className="mb-2 flex flex-wrap gap-1" role="tablist" aria-label={t('photosLabel')}>
             {pages.map((p) => (
@@ -271,6 +287,8 @@ function Editor({ scan, branchId, onChange }: { scan: MenuScan; branchId: string
         ) : (
           <div className="rounded-xl border border-dashed border-[var(--border)] p-8 text-center text-sm text-[var(--fg-muted)]">{t('noPhoto')}</div>
         )}
+        </>
+        )}
       </aside>
 
       <section className="space-y-4">
@@ -284,6 +302,16 @@ function Editor({ scan, branchId, onChange }: { scan: MenuScan; branchId: string
           </Notice>
         )}
 
+        {offered.length > 0 && (
+          <Notice tone="info">
+            <span className="flex flex-wrap items-center gap-2">
+              {t('picturesOffered', { count: offered.length })}
+              <button type="button" className="ms-auto underline" onClick={() => acceptAll(true)}>{t('picturesAcceptAll')}</button>
+              <button type="button" className="underline" onClick={() => acceptAll(false)}>{t('picturesNone')}</button>
+            </span>
+          </Notice>
+        )}
+
         {draft.categories.map((category) => (
           <CategoryBlock
             key={category.key}
@@ -293,6 +321,7 @@ function Editor({ scan, branchId, onChange }: { scan: MenuScan; branchId: string
             problemKeys={problemKeys}
             currency={draft.currency}
             tagOptions={draft.tag_options ?? []}
+            pictureUrls={pictureUrls}
             onCategory={(patch) => updateCategory(category.key, patch)}
             onItem={updateItem}
             onFocusItem={(item) => setPage(item.page)}
@@ -325,6 +354,7 @@ function Editor({ scan, branchId, onChange }: { scan: MenuScan; branchId: string
           <p className="text-sm text-[var(--fg-muted)] me-auto">
             {t('summaryLine', summary)}
             {summary.hide > 0 && <> · {t('hideLine', { count: summary.hide })}</>}
+            {summary.pictures > 0 && <> · {t('picturesLine', { count: summary.pictures })}</>}
           </p>
           {error && <div className="w-full"><ErrorLine error={error} /></div>}
           {error?.code === 'conflict' && (
@@ -350,7 +380,8 @@ function Editor({ scan, branchId, onChange }: { scan: MenuScan; branchId: string
 }
 
 function CategoryBlock({
-  category, items, categories, problemKeys, currency, tagOptions, onCategory, onItem, onFocusItem, onAddItem, onRemoveItem,
+  category, items, categories, problemKeys, currency, tagOptions, pictureUrls, onCategory, onItem, onFocusItem, onAddItem,
+  onRemoveItem,
 }: {
   category: DraftCategory
   items: DraftItem[]
@@ -358,6 +389,7 @@ function CategoryBlock({
   problemKeys: Set<string>
   currency: string
   tagOptions: DraftTagOption[]
+  pictureUrls: Record<string, string | null>
   onCategory: (patch: Partial<DraftCategory>) => void
   onItem: (key: string, patch: Partial<DraftItem>) => void
   onFocusItem: (item: DraftItem) => void
@@ -397,6 +429,7 @@ function CategoryBlock({
             problem={problemKeys.has(item.key)}
             currency={currency}
             tagOptions={tagOptions}
+            pictureUrl={item.picture ? pictureUrls[item.picture.asset] ?? null : null}
             onChange={(patch) => onItem(item.key, patch)}
             onFocus={() => onFocusItem(item)}
             onRemove={() => onRemoveItem(item.key)}
@@ -411,13 +444,14 @@ function CategoryBlock({
 }
 
 function ItemRow({
-  item, categories, problem, currency, tagOptions, onChange, onFocus, onRemove,
+  item, categories, problem, currency, tagOptions, pictureUrl, onChange, onFocus, onRemove,
 }: {
   item: DraftItem
   categories: DraftCategory[]
   problem: boolean
   currency: string
   tagOptions: DraftTagOption[]
+  pictureUrl: string | null
   onChange: (patch: Partial<DraftItem>) => void
   onFocus: () => void
   onRemove: () => void
@@ -477,6 +511,14 @@ function ItemRow({
         <p className="mt-1 text-xs text-[var(--fg-muted)]">
           {t('onMenu', { name: item.match.name, price: item.match.price ?? '—' })}
         </p>
+      )}
+      {item.picture && !off && (
+        <PictureChoice
+          picture={item.picture}
+          url={pictureUrl}
+          replaces={Boolean(item.match?.image)}
+          onChange={(accept) => onChange({ picture: { ...item.picture!, accept } })}
+        />
       )}
       {(item.tags ?? []).length > 0 && (
         <div className="mt-1 flex flex-wrap gap-1">
@@ -664,6 +706,56 @@ function MissingBlock({ missing, onHide }: { missing: DraftMissing[]; onHide: (i
           </li>
         ))}
       </ul>
+    </div>
+  )
+}
+
+function PictureChoice({
+  picture, url, replaces, onChange,
+}: {
+  picture: DraftPicture
+  url: string | null
+  replaces: boolean
+  onChange: (accept: boolean) => void
+}) {
+  const t = useTranslations('menuScan')
+  return (
+    <label className="mt-2 flex items-center gap-3 rounded-lg bg-[var(--bg-secondary)] p-2 text-sm">
+      {url ? (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img src={url} alt="" className="h-14 w-14 shrink-0 rounded-md object-cover" />
+      ) : (
+        <span className="h-14 w-14 shrink-0 rounded-md bg-[var(--bg)]" aria-hidden />
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="block">{picture.source === 'photo' ? t('pictureFromPhoto') : t('pictureFromLibrary')}</span>
+        {replaces && <span className="block text-xs text-[var(--fg-muted)]">{t('pictureReplaces')}</span>}
+      </span>
+      <input type="checkbox" checked={picture.accept} onChange={(e) => onChange(e.target.checked)} />
+      <span>{t('pictureAccept')}</span>
+    </label>
+  )
+}
+
+/** What the AI read for a text, Excel, link or voice scan. */
+function SourcePanel({ scan }: { scan: MenuScan }) {
+  const t = useTranslations('menuScan')
+  return (
+    <div className="rounded-xl border border-[var(--border)]">
+      <div className="border-b border-[var(--border)] px-3 py-2 text-sm">
+        <p className="font-medium">{t(`sources.${scan.source ?? 'text'}`)}</p>
+        {scan.sourceUrl && (
+          <a href={scan.sourceUrl} target="_blank" rel="noreferrer noopener" className="block truncate text-xs text-[var(--accent-text)] underline" dir="ltr">
+            {scan.sourceUrl}
+          </a>
+        )}
+        {scan.source === 'voice' && scan.audioSeconds ? (
+          <p className="text-xs text-[var(--fg-muted)]">{t('voiceHeard', { minutes: Math.ceil(scan.audioSeconds / 60) })}</p>
+        ) : null}
+      </div>
+      <pre className="max-h-[70vh] overflow-auto whitespace-pre-wrap break-words p-3 text-sm" dir="auto">
+        {scan.sourceText || t('noSourceText')}
+      </pre>
     </div>
   )
 }

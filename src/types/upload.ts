@@ -25,6 +25,8 @@ export type UploadPurpose =
   | 'review_photo'
   /** Photos of a printed menu for an AI menu scan (private, menu.manage). */
   | 'menu_scan'
+  /** A menu as a PDF, Excel file or voice recording for an AI menu scan (private, menu.manage). */
+  | 'menu_source'
 
 /** All purposes accepted by POST /api/uploads/initiate/. */
 export const UPLOAD_PURPOSES = [
@@ -43,6 +45,7 @@ export const UPLOAD_PURPOSES = [
   'catalog_image',
   'review_photo',
   'menu_scan',
+  'menu_source',
 ] as const satisfies readonly UploadPurpose[]
 
 /**
@@ -70,6 +73,7 @@ export const UPLOAD_PURPOSE_CONTEXT: Record<UploadPurpose, UploadPurposeContextR
   menu_category: { tenantId: 'required', branchId: 'required' },
   menu_tag: { tenantId: 'required', branchId: 'required' },
   menu_scan: { tenantId: 'required', branchId: 'required' },
+  menu_source: { tenantId: 'required', branchId: 'required' },
   catalog_image: { tenantId: 'forbidden', branchId: 'forbidden' },
   review_photo: { tenantId: 'forbidden', branchId: 'forbidden' },
 }
