@@ -80,32 +80,33 @@ describe('mock mode', () => {
       await import('@/services/floor-plan.service')
     resetMockFloorPlans()
     const t = 'tenant-samoon-01'
-    expect((await svc.layout(t, 'main')).version).toBe(0)
+    const [main, ...rest] = (await svc.branches(t)).map((b) => b.branch_id)
+    expect(rest.length).toBeGreaterThan(0)
+    expect((await svc.layout(t, main)).version).toBe(0)
     const { id: _id, ...newTable } = table('A-1')
     void _id
-    const saved = await svc.save(t, 'main', { version: 0, floors: [{ ...floor([]), tables: [newTable] }] })
+    const saved = await svc.save(t, main, { version: 0, floors: [{ ...floor([]), tables: [newTable] }] })
     expect(saved.version).toBe(1)
     expect(saved.floors[0].tables[0].id).toBeTruthy()
-    await expect(svc.save(t, 'main', { version: 0, floors: [] })).rejects.toSatisfy(
+    await expect(svc.save(t, main, { version: 0, floors: [] })).rejects.toSatisfy(
       (e: unknown) => floorPlanErrorCode(e) === 'floor_plan_version_conflict',
     )
 
-    await expect(svc.copy(t, 'nowhere', ['main'])).rejects.toSatisfy((e: unknown) => floorPlanErrorCode(e) === 'floor_plan_empty')
-    const others = (await svc.branches(t)).map((b) => b.branch_id).filter((id) => id !== 'main')
-    expect(others.length).toBeGreaterThan(0)
-    await svc.copy(t, 'main', [others[0]])
+    await expect(svc.copy(t, 'nowhere', [main])).rejects.toSatisfy((e: unknown) => floorPlanErrorCode(e) === 'floor_plan_empty')
+    const others = rest
+    await svc.copy(t, main, [others[0]])
     const copy = await svc.layout(t, others[0])
-    expect(copy.copied_from).toBe('main')
+    expect(copy.copied_from).toBe(main)
     expect(copy.floors[0].tables[0].code).toBe('A-1')
     expect(copy.floors[0].tables[0].id).not.toBe(saved.floors[0].tables[0].id)
 
     let refused: unknown
-    await svc.copy(t, 'main', others).catch((e) => { refused = e })
+    await svc.copy(t, main, others).catch((e) => { refused = e })
     expect(floorPlanTakenBranches(refused)).toEqual([others[0]])
-    await svc.copy(t, 'main', others, true)
-    expect((await svc.branches(t)).filter((b) => b.has_plan).length).toBe(others.length + 1)
+    await svc.copy(t, main, others, true)
+    expect((await svc.branches(t)).filter((b) => b.has_plan).length).toBe(rest.length + 1)
 
-    const pub = await floorPlanService.publicPlan('main', 3)
+    const pub = await floorPlanService.publicPlan(main, 3)
     expect(pub.suggested_table_ids).toEqual([saved.floors[0].tables[0].id])
     expect(pub.floors[0].tables[0].fits).toBe(true)
   })

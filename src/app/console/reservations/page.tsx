@@ -142,6 +142,7 @@ export default function AdminReservationsPage() {
                 </Link>
               </div>
             )}
+            <Link href="/console/reservations/floor-plan"><Button variant="secondary" size="sm">{t('floorPlan.open')}</Button></Link>
             <Link href="/console/reservations/settings"><Button variant="secondary" size="sm">{t('reservationRules.open')}</Button></Link>
             <PreviewButton href="/reservation"label={t('previewReservationPage')} size="sm"/>
             {/* Upcoming, or one day at a time */}

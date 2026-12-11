@@ -1,7 +1,7 @@
 /** Floor plans: the console's layout of each branch, and the plan guests see. */
 import api from './axios.instance'
 import { ENDPOINTS } from './endpoints'
-import { MOCK_TENANT_BRANCHES } from '@/lib/mock-data'
+import { branchManagementService } from './branch.service'
 import type {
   ConsoleFloorPlan,
   FloorPlanBranchSummary,
@@ -149,8 +149,8 @@ export const floorPlanService = {
 export const consoleFloorPlanService = {
   async branches(tenantId: string): Promise<FloorPlanBranchSummary[]> {
     if (USE_MOCK) {
-      await delay()
-      return (MOCK_TENANT_BRANCHES[tenantId] ?? []).map((b) => {
+      // The same branches the console lists.
+      return (await branchManagementService.getTenantsBranches(tenantId)).map((b) => {
         const plan = mockPlans.get(b.id) ?? emptyPlan()
         const tables = plan.floors.flatMap((f) => f.tables)
         return {
