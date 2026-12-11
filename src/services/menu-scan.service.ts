@@ -4,6 +4,7 @@
  * apply it to the branch menu. Also the business's service credit that pays
  * for scans, and the superuser's AI providers, scan settings and history.
  */
+import { isDirectUploadError } from '@/lib/upload-errors'
 import api from './axios.instance'
 import type { TopUp, TopUpInstructions, TopUpOptions, TopUpRedirect } from './wallet.service'
 
@@ -289,6 +290,15 @@ export const creditService = {
 
 // ── Platform superusers ────────────────────────────────────────────────────
 
+export interface ProviderTest {
+  ok: boolean
+  code?: string
+  message?: string
+  model?: string
+  answer?: Record<string, unknown>
+  seconds?: number
+}
+
 export interface AIProvider {
   id: string
   name: string
@@ -353,6 +363,11 @@ export const platformScanService = {
     const { data } = await api.patch<AIProvider>(`/ai/admin/providers/${id}/`, body)
     return data
   },
+  /** One small real request (a picture + JSON answer), the way menu scans call the provider. */
+  async testProvider(id: string): Promise<ProviderTest> {
+    const { data } = await api.post<ProviderTest>(`/ai/admin/providers/${id}/test/`, {})
+    return data
+  },
   async deleteProvider(id: string): Promise<void> {
     await api.delete(`/ai/admin/providers/${id}/`)
   },
@@ -375,14 +390,27 @@ export const platformScanService = {
 }
 
 /** The server's error code and message from an axios error (for scan screens). */
-export function scanError(err: unknown): { code: string; detail: string; problems?: DraftProblem[]; status?: number } {
+export function scanError(err: unknown): {
+  code: string
+  detail: string
+  problems?: DraftProblem[]
+  status?: number
+  /** A failed photo or file upload: the console upload message key and the reason. */
+  upload?: { messageKey: string; detail: string }
+} {
+  if (isDirectUploadError(err)) {
+    const u = err.uploadError
+    return { code: 'upload', detail: u.detail ?? '', status: u.httpStatus, upload: { messageKey: u.messageKey, detail: u.detail ?? '' } }
+  }
   const res = (err as { response?: { status?: number; data?: Record<string, unknown> } })?.response
-  const data = res?.data ?? {}
+  const data = res?.data && typeof res.data === 'object' ? res.data : {}
   const pick = (v: unknown) => (Array.isArray(v) ? String(v[0] ?? '') : v == null ? '' : String(v))
+  const detail = pick(data.detail) || pick(data.pages) || pick(data.draft) || pick(data.file) || pick(data.text)
+    || pick(data.url) || pick(data.seconds) || pick(data.own_page) || pick(data.source)
   return {
     code: pick(data.code),
-    detail: pick(data.detail) || pick(data.pages) || pick(data.draft) || pick(data.file) || pick(data.text)
-      || pick(data.url) || pick(data.seconds) || pick(data.own_page) || pick(data.source),
+    // Never a bare "did not work": at least the HTTP status or the network error.
+    detail: detail || (res?.status ? `HTTP ${res.status}` : err instanceof Error ? err.message : ''),
     problems: Array.isArray(data.problems) ? (data.problems as DraftProblem[]) : undefined,
     status: res?.status,
   }

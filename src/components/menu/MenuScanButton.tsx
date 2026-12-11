@@ -117,7 +117,7 @@ function MenuScanDialog({ branchId, tenantId, onClose }: { branchId: string; ten
   const [quote, setQuote] = useState<ScanQuote | null>(null)
   const [busy, setBusy] = useState<'' | 'upload' | 'start'>('')
   const [progress, setProgress] = useState(0)
-  const [error, setError] = useState<{ code: string; detail: string } | null>(null)
+  const [error, setError] = useState<ReturnType<typeof scanError> | null>(null)
   const cameraRef = useRef<HTMLInputElement>(null)
   const pickRef = useRef<HTMLInputElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -488,6 +488,11 @@ function VoiceInput({
   }
 
   const record = async () => {
+    // Browsers only offer the microphone on https pages.
+    if (typeof window !== 'undefined' && (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia)) {
+      onError('mic_insecure')
+      return
+    }
     try {
       stream.current = await navigator.mediaDevices.getUserMedia({ audio: true })
     } catch {
@@ -615,11 +620,21 @@ export const KNOWN_SCAN_ERRORS = [
   'credit_too_low', 'no_price', 'too_many_open', 'no_provider', 'no_country', 'conflict', 'draft_incomplete',
   'already_open', 'nothing_to_translate', 'too_many',
   'source_off', 'no_voice_provider', 'bad_file', 'too_many_pages', 'too_long_audio', 'own_page', 'link_invalid',
-  'link_blocked', 'mic_denied', 'audio_length_unknown', 'photo_type',
+  'link_blocked', 'mic_denied', 'audio_length_unknown', 'photo_type', 'mic_insecure',
 ]
 
-export function ErrorLine({ error }: { error: { code: string; detail: string } }) {
+export function ErrorLine({ error }: { error: { code: string; detail: string; upload?: { messageKey: string; detail: string } } }) {
   const t = useTranslations('menuScan')
+  const tConsole = useTranslations('console')
+  if (error.upload) {
+    const key = error.upload.messageKey
+    return (
+      <Notice tone="error">
+        {t('errors.upload')} {tConsole.has(key) ? tConsole(key) : ''}
+        {error.upload.detail && <span className="block text-xs opacity-80" dir="auto">{error.upload.detail}</span>}
+      </Notice>
+    )
+  }
   return (
     <Notice tone="error">
       {KNOWN_SCAN_ERRORS.includes(error.code) ? t(`errors.${error.code}`) : error.detail || t('errors.generic')}

@@ -7997,6 +7997,8 @@
       "link_invalid": "This address does not look right. Enter a full web address.",
       "link_blocked": "Pages on this site cannot be read. Use your own menu page.",
       "mic_denied": "The microphone is not available. Allow it, or choose an audio file.",
+      "mic_insecure": "Browsers only offer the microphone on secure (https) pages. Open the site over https, or choose an audio file.",
+      "upload": "The file could not be uploaded.",
       "audio_length_unknown": "This audio file's length could not be read. Choose another file or record instead.",
       "photo_type": "Only JPG, PNG or WebP photos are added. Convert other photos (such as iPhone HEIC) to JPG, or take them with the camera button."
     },
@@ -8191,6 +8193,10 @@
       "translateTitle": "Menu translation",
       "voiceBadge": "Voice to text",
       "readsBadge": "Photos, files and text",
+      "test": "Test connection",
+      "testing": "Testing…",
+      "testOk": "Connected. The model read the picture: “{text}” ({seconds} s)",
+      "testFailed": "The test failed ({code}):",
       "sourcesTitle": "Ways to add a menu"
     },
     "translationsButton": "Menu translations",

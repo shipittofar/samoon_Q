@@ -19,6 +19,7 @@ import {
   scanError,
   type AIProvider,
   type AIProviderInput,
+  type ProviderTest,
   type ScanSettings,
   SCAN_SOURCES,
   type ScanSource,
@@ -96,6 +97,16 @@ function ProviderDialog({ provider, onClose, onSaved }: { provider: AIProvider |
   })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [test, setTest] = useState<ProviderTest | 'running' | null>(null)
+  const runTest = async () => {
+    if (!provider) return
+    setTest('running')
+    try {
+      setTest(await platformScanService.testProvider(provider.id))
+    } catch (e) {
+      setTest({ ok: false, code: 'request', message: scanError(e).detail })
+    }
+  }
   const set = (k: keyof typeof form, v: string | boolean) => setForm((f) => ({ ...f, [k]: v }))
   // GapGPT is an Iranian service: a new one starts serving Iran (editable).
   const setKind = (kind: AIProvider['kind']) =>
@@ -183,6 +194,25 @@ function ProviderDialog({ provider, onClose, onSaved }: { provider: AIProvider |
           {t('active')}
         </label>
         {error && <Notice tone="error">{error}</Notice>}
+        {provider && (
+          <div className="space-y-2 rounded-lg border border-[var(--border)] p-3">
+            <Button variant="secondary" size="sm" onClick={runTest} disabled={test === 'running'}>
+              {test === 'running' ? t('testing') : t('test')}
+            </Button>
+            {test && test !== 'running' && (
+              test.ok ? (
+                <Notice tone="info">
+                  {t('testOk', { text: String(test.answer?.text ?? ''), seconds: String(test.seconds ?? '') })}
+                </Notice>
+              ) : (
+                <Notice tone="error">
+                  {t('testFailed', { code: test.code ?? '' })}
+                  <span className="mt-1 block break-words text-xs" dir="ltr">{test.message}</span>
+                </Notice>
+              )
+            )}
+          </div>
+        )}
         <div className="flex justify-between gap-2 pt-2">
           {provider ? (
             <Button

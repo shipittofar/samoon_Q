@@ -76,7 +76,7 @@ describe('menu scan service', () => {
     expect(e.code).toBe('draft_incomplete')
     expect(e.problems).toHaveLength(1)
     expect(scanError({ response: { status: 400, data: { pages: ['Already used'] } } }).detail).toBe('Already used')
-    expect(scanError(new Error('net'))).toEqual({ code: '', detail: '', problems: undefined, status: undefined })
+    expect(scanError(new Error('net'))).toEqual({ code: '', detail: 'net', problems: undefined, status: undefined })
   })
 
   it('treats applied, failed and discarded as closed', () => {
