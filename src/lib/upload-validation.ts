@@ -64,8 +64,32 @@ export function getExtension(filename: string): string {
   return filename.slice(dot).toLowerCase()
 }
 
+/** Rules from the server (GET /platform/upload-policies/), set by the
+ * upload-policies service; until they arrive the built-in rules above apply. */
+let serverPolicies: Partial<Record<UploadPurpose, UploadPolicy>> = {}
+
+export interface ServerUploadPolicy {
+  maxBytes: number
+  allowedMimeTypes: string[]
+  allowedExtensions: string[]
+}
+
+export function setServerUploadPolicies(purposes: Record<string, ServerUploadPolicy> | null | undefined): void {
+  const next: Partial<Record<UploadPurpose, UploadPolicy>> = {}
+  for (const [name, rule] of Object.entries(purposes ?? {})) {
+    if (!(name in UPLOAD_POLICIES) || !rule || typeof rule.maxBytes !== 'number') continue
+    next[name as UploadPurpose] = {
+      allowedMimeTypes: [...rule.allowedMimeTypes],
+      allowedExtensions: rule.allowedExtensions.map((ext) => (ext.startsWith('.') ? ext : `.${ext}`)),
+      maxBytes: rule.maxBytes,
+      allowSvg: false,
+    }
+  }
+  serverPolicies = next
+}
+
 export function getUploadPolicy(purpose: UploadPurpose): UploadPolicy {
-  return UPLOAD_POLICIES[purpose]
+  return serverPolicies[purpose] ?? UPLOAD_POLICIES[purpose]
 }
 
 export function acceptAttributeForPurpose(purpose: UploadPurpose): string {

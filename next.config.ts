@@ -46,6 +46,9 @@ function buildCspHeader(): string {
         apiOrigin,
         wsOrigin,
         `https://api.stripe.com`,
+        // Direct uploads PUT to Arvan object storage (any bucket/endpoint a
+        // superuser picks at /console/platform/storage).
+        `https://*.arvanstorage.ir`,
         `https://fcm.googleapis.com`,
         `https://firebaseinstallations.googleapis.com`,
         sentryOrigin,
@@ -124,6 +127,8 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: '*.amazonaws.com' },
 
       { protocol: 'https', hostname: 'samoon.s3.ir-thr-at1.arvanstorage.ir' },
+      // Another Arvan bucket/endpoint chosen at /console/platform/storage.
+      { protocol: 'https', hostname: '**.arvanstorage.ir' },
       { protocol: 'https', hostname: 'staticmap.openstreetmap.de' },
 
       { protocol: 'https', hostname: 'cdn.samoon.app' },

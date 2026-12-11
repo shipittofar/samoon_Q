@@ -8,7 +8,8 @@ import { StarRatingInput } from '@/components/ui/StarRatingInput'
 import { useCreateBusinessReview } from '@/hooks'
 import { uploadService } from '@/services/upload.service'
 import { acceptAttributeForPurpose, validateUploadFile } from '@/lib/upload-validation'
-import { MAX_REVIEW_PHOTOS, type BusinessReview } from '@/types/business-review'
+import { type BusinessReview } from '@/types/business-review'
+import { useReviewMaxPhotos } from '@/services/upload-policies.service'
 
 const PURPOSE = 'review_photo' as const
 const VISIT_TYPES: NonNullable<BusinessReview['visitType']>[] = ['dine_in', 'takeaway', 'delivery']
@@ -39,6 +40,7 @@ export function WriteReviewForm({ tenantId, branchId, onDone, onCancel }: WriteR
   const [comment, setComment] = useState('')
   const [visitType, setVisitType] = useState<BusinessReview['visitType'] | ''>('')
   const [photos, setPhotos] = useState<PendingPhoto[]>([])
+  const maxPhotos = useReviewMaxPhotos()
   const [error, setError] = useState<string | null>(null)
 
   // Free the local previews when the form goes away.
@@ -54,9 +56,9 @@ export function WriteReviewForm({ tenantId, branchId, onDone, onCancel }: WriteR
   function addFiles(files: FileList | null) {
     if (!files?.length) return
     setError(null)
-    const room = MAX_REVIEW_PHOTOS - photos.length
+    const room = maxPhotos - photos.length
     const picked = Array.from(files)
-    if (picked.length > room) setError(t('tooManyPhotos', { max: MAX_REVIEW_PHOTOS }))
+    if (picked.length > room) setError(t('tooManyPhotos', { max: maxPhotos }))
     for (const file of picked.slice(0, Math.max(room, 0))) {
       const check = validateUploadFile(file, PURPOSE)
       if (!check.valid) {
@@ -182,7 +184,7 @@ export function WriteReviewForm({ tenantId, branchId, onDone, onCancel }: WriteR
               </button>
             </div>
           ))}
-          {photos.length < MAX_REVIEW_PHOTOS && (
+          {photos.length < maxPhotos && (
             <button
               type="button"
               onClick={() => fileInput.current?.click()}
@@ -204,7 +206,7 @@ export function WriteReviewForm({ tenantId, branchId, onDone, onCancel }: WriteR
           onChange={(e) => addFiles(e.target.files)}
           data-testid="review-photo-input"
         />
-        <p className="text-xs text-[var(--fg-muted)]">{t('photosHint', { max: MAX_REVIEW_PHOTOS })}</p>
+        <p className="text-xs text-[var(--fg-muted)]">{t('photosHint', { max: maxPhotos })}</p>
       </div>
 
       {error && (

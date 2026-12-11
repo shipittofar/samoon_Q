@@ -73,6 +73,8 @@ describe('backend initiated status continues upload lifecycle', () => {
     vi.doMock('@/services/axios.instance', () => ({
       default: { post, get, patch: vi.fn() },
     }))
+    // The upload rules read (GET /platform/upload-policies/) is not part of this lifecycle.
+    vi.doMock('@/services/upload-policies.service', () => ({ loadUploadPolicies: () => Promise.resolve(null) }))
     vi.doMock('@/lib/storage-upload', () => ({
       uploadToPresignedStorage: putStorage,
     }))

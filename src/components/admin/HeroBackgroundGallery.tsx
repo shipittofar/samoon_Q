@@ -13,6 +13,7 @@ import { validateUploadFile, acceptAttributeForPurpose } from '@/lib/upload-vali
 import { DirectUploadError, toUploadError } from '@/lib/upload-errors'
 import { persistableMediaUrl } from '@/lib/image-asset-write'
 import { uploadService } from '@/services/upload.service'
+import { useUploadPoliciesLoaded } from '@/services/upload-policies.service'
 import { DEFAULT_UPLOAD_CONCURRENCY } from '@/lib/upload-concurrency'
 import type { HeroBackgroundImage, HeroObjectPosition } from '@/types/website-builder'
 
@@ -60,6 +61,7 @@ export function HeroBackgroundGallery({
   onTransitionChange,
 }: HeroBackgroundGalleryProps) {
   const t = useTranslations('console')
+  useUploadPoliciesLoaded()
   const inputRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<string | null>(null)
   const [urlValue, setUrlValue] = useState('')

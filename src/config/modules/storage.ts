@@ -1,5 +1,9 @@
 /**
  * Storage Module — P9.0 / Phase C+G
+ *
+ * Only the frontend media origin lives here. The storage connection (bucket,
+ * endpoint, public base URL) and the upload rules (sizes, file types, picture
+ * quality) are real server settings, edited at /console/platform/storage.
  */
 import { defineField } from '../field'
 import { platformConfigurationRegistry } from '../registry'
@@ -10,7 +14,7 @@ const PERMISSIONS = { view: 'settings.view', edit: 'settings.manage' }
 export const STORAGE_MODULE: ConfigModuleDefinition = {
   id: 'storage',
   name: 'Storage',
-  description: 'Media storage provider, upload limits, and CDN behavior.',
+  description: 'Media origin used by the site. Storage connection and upload limits: Console → Platform → Upload & storage.',
   category: 'infrastructure',
   group: 'Infrastructure',
   version: '1.0.0',
@@ -19,47 +23,8 @@ export const STORAGE_MODULE: ConfigModuleDefinition = {
   sections: [
     {
       id: 'storage.provider',
-      title: 'Provider',
+      title: 'Media origin',
       fields: [
-        defineField({
-          id: 'storage.provider',
-          title: 'Storage Provider',
-          category: 'infrastructure',
-          type: 'select',
-          default: 's3',
-          options: [
-            { value: 's3', label: 'Amazon S3' },
-            { value: 'gcs', label: 'Google Cloud Storage' },
-            { value: 'local', label: 'Local Disk (dev only)' },
-          ],
-          permissions: PERMISSIONS,
-          inheritance: { level: 'platform', canOverride: false, mode: 'locked', fallback: 'inherit' },
-        }),
-        defineField({
-          id: 'storage.max_upload_mb',
-          title: 'Max Upload Size (MB)',
-          category: 'infrastructure',
-          type: 'number',
-          default: 10,
-          validation: { min: 1, max: 100 },
-          permissions: PERMISSIONS,
-          inheritance: { level: 'platform', canOverride: true, mode: 'override', fallback: 'inherit' },
-        }),
-        defineField({
-          id: 'storage.allowed_mime_types',
-          title: 'Allowed File Types',
-          category: 'infrastructure',
-          type: 'multi-select',
-          default: ['image/png', 'image/jpeg', 'image/webp'],
-          options: [
-            { value: 'image/png', label: 'PNG' },
-            { value: 'image/jpeg', label: 'JPEG' },
-            { value: 'image/webp', label: 'WebP' },
-            { value: 'application/pdf', label: 'PDF' },
-          ],
-          permissions: PERMISSIONS,
-          inheritance: { level: 'platform', canOverride: true, mode: 'override', fallback: 'inherit' },
-        }),
         defineField({
           id: 'storage.cdn_base_url',
           title: 'CDN Base URL',

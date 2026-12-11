@@ -1779,6 +1779,7 @@
       "print": "Print",
       "platform": "Platform",
       "footer": "Site footer",
+      "storage": "Upload & storage",
       "appointments": "Appointments",
       "appointmentsSetup": "People and settings",
       "admin": "Admin",
@@ -7102,7 +7103,8 @@
       "platformPanel": "Platform panel",
       "platformSettings": "Platform settings",
       "registerBusiness": "Register a business",
-      "footer": "Site footer"
+      "footer": "Site footer",
+      "storage": "Upload & storage"
     },
     "mode": {
       "badge": "Superuser mode",
@@ -8025,6 +8027,87 @@
       "linkedin": "LinkedIn",
       "youtube": "YouTube",
       "aparat": "Aparat"
+    }
+  },
+  "storageSettings": {
+    "title": "Upload & storage",
+    "subtitle": "Where pictures and files are kept, and what users may upload. Saved settings apply to every upload within a few seconds.",
+    "save": "Save",
+    "reset": "Back to defaults",
+    "resetConfirm": "Go back to the built-in upload and storage settings?",
+    "resetDone": "Back to the built-in settings.",
+    "saved": "Settings saved.",
+    "saveFailed": "Could not save the settings.",
+    "loadFailed": "Could not load the settings.",
+    "loading": "Loading…",
+    "reason": "Reason for the change",
+    "reasonHint": "Optional; kept in the change log.",
+    "updatedAt": "Last saved: {date}",
+    "keys": {
+      "access": "Access key",
+      "secret": "Secret key",
+      "set": "set",
+      "missing": "not set",
+      "envOnly": "Storage keys are never shown or entered here. They live only in the server .env (ARVAN_ACCESS_KEY, ARVAN_SECRET_KEY); after changing them, restart the server."
+    },
+    "connection": {
+      "title": "Arvan storage connection",
+      "hint": "Leave a field empty to use the server .env value shown under it.",
+      "endpointUrl": "Endpoint URL",
+      "bucketName": "Bucket name",
+      "region": "Region",
+      "publicBaseUrl": "Public base URL (CDN)",
+      "inUse": "In use: {value}",
+      "none": "not set",
+      "warning": "Changing the bucket or endpoint hides pictures saved in the old bucket until they are copied over. The new bucket needs the same CORS rules (scripts/apply_arvan_bucket_cors.py) and public-read access. A new picture host may also need adding to the site's image settings.",
+      "test": "Test connection",
+      "ok": "Connected: the keys can open this bucket.",
+      "testFailed": "The connection test failed.",
+      "refused": "The new connection did not pass the test, so nothing was saved.",
+      "saveAnyway": "Save anyway",
+      "codes": {
+        "403": "The keys in .env cannot open this bucket.",
+        "404": "The bucket was not found at this endpoint.",
+        "keys_missing": "The storage keys are not set in the server .env.",
+        "bucket_missing": "Enter a bucket name.",
+        "unreachable": "The endpoint could not be reached.",
+        "NoSuchBucket": "The bucket was not found at this endpoint.",
+        "AccessDenied": "The keys in .env cannot open this bucket."
+      }
+    },
+    "pictures": {
+      "title": "Pictures",
+      "quality": "WebP quality",
+      "qualityHint": "Between {min} and {max}; applies to pictures uploaded from now on.",
+      "reviewPhotos": "Photos per review",
+      "reviewPhotosHint": "0 to {max}; 0 turns review photos off."
+    },
+    "rules": {
+      "title": "Upload rules",
+      "hint": "Empty fields use the built-in value shown in grey. Largest file: up to {max} MB.",
+      "types": "File types",
+      "maxMb": "Max size (MB)",
+      "maxDimension": "Max side (px)",
+      "fixedTypes": "PDF, Excel and voice files (fixed).",
+      "private": "Private: never public."
+    },
+    "purposes": {
+      "user_avatar": "Profile picture",
+      "review_photo": "Review photo",
+      "tenant_logo": "Business logo",
+      "tenant_discover_avatar": "Business avatar (discover)",
+      "tenant_discover_cover": "Business cover (discover)",
+      "tenant_hero": "Business hero",
+      "branch_logo": "Branch logo",
+      "branch_cover": "Branch cover",
+      "branch_hero": "Branch hero",
+      "menu_item": "Menu item picture",
+      "menu_category": "Menu category picture",
+      "menu_tag": "Menu tag picture",
+      "catalog_image": "Menu library picture",
+      "menu_scan": "Menu scan photo",
+      "menu_source": "Menu file (PDF, Excel, voice)",
+      "website_media": "Website media"
     }
   },
   "footerEditor": {

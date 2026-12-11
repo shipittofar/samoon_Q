@@ -3,6 +3,7 @@ import { ENDPOINTS } from '@/services/endpoints'
 import { uploadToPresignedStorage } from '@/lib/storage-upload'
 import { DirectUploadError, toUploadError, throwUploadError, uploadError } from '@/lib/upload-errors'
 import { assertValidUploadFile } from '@/lib/upload-validation'
+import { loadUploadPolicies } from './upload-policies.service'
 import { DEFAULT_UPLOAD_CONCURRENCY, runWithConcurrency } from '@/lib/upload-concurrency'
 import {
   createLocalUploadSession,
@@ -288,6 +289,7 @@ export const uploadService = {
   },
 
   async performUpload(request: UploadFileRequest): Promise<ReadyAsset> {
+    await loadUploadPolicies()
     assertValidUploadFile(request.file, request.purpose)
     assertNotAborted(request.signal)
     const idempotencyKey = request.idempotencyKey ?? createUploadIdempotencyKey()

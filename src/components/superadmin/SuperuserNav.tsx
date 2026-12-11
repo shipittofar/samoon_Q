@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { ArrowDownToLine, BookOpen, Bot, ScanText, Library, SlidersHorizontal, CalendarClock, Landmark, Building2, ClipboardList, Coins, Gauge, PanelBottom, Settings2, ShieldCheck, Wallet } from 'lucide-react'
+import { ArrowDownToLine, BookOpen, Bot, ScanText, Library, SlidersHorizontal, CalendarClock, Landmark, Building2, ClipboardList, Coins, Gauge, HardDrive, PanelBottom, Settings2, ShieldCheck, Wallet } from 'lucide-react'
 import { cn } from '@/utils'
 import { useAuthStore, useRbacStore } from '@/stores'
 import { isPlatformSuperuser } from '@/lib/platform-admin-access'
@@ -25,6 +25,7 @@ const LINKS = [
   { href: '/console/platform/settlement', key: 'settlement', icon: Landmark },
   { href: '/console/platform/reservations', key: 'reservations', icon: CalendarClock },
   { href: '/console/platform/footer', key: 'footer', icon: PanelBottom },
+  { href: '/console/platform/storage', key: 'storage', icon: HardDrive },
   // Platform-wide settings (languages, security, homepage…). Also linked from
   // the console header, but that link is hidden on phones.
   { href: '/platform-admin', key: 'platformSettings', icon: Settings2 },

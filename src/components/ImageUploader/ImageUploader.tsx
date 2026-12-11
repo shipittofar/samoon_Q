@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/Button'
 import { cn } from '@/utils'
 import { acceptAttributeForPurpose } from '@/lib/upload-validation'
+import { useUploadPoliciesLoaded } from '@/services/upload-policies.service'
 import { validateImageFileForPurpose } from './validation'
 import type { ImageUploaderProps } from './types'
 
@@ -29,6 +30,7 @@ export function ImageUploader({
   onCancelUpload,
 }: ImageUploaderProps) {
   const t = useTranslations('console')
+  useUploadPoliciesLoaded()
   const generatedId = useId()
   const inputId = id ?? generatedId
   const fileInputRef = useRef<HTMLInputElement>(null)

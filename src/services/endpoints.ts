@@ -281,6 +281,11 @@ export const ENDPOINTS = {
   // Site footer (public read; platform superusers save / reset)
   SITE_FOOTER: '/platform/footer/',
 
+  // Upload and storage settings (superusers) and the upload rules in use (public)
+  STORAGE_SETTINGS: '/platform/storage/',
+  STORAGE_CONNECTION_TEST: '/platform/storage/test/',
+  UPLOAD_POLICIES: '/platform/upload-policies/',
+
   // Business Reviews (tenant/branch level — P8.8.5)
   BUSINESS_REVIEWS: {
     LIST: (tenantId: string) => `/tenants/${tenantId}/reviews/`,
