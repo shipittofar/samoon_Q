@@ -96,6 +96,13 @@ export const ENDPOINTS = {
     CONFIRM: '/payments/confirm/',
   },
 
+  FLOOR_PLANS: {
+    PUBLIC: (branchId: string) => `/floor-plans/branches/${branchId}/`,
+    CONSOLE_BRANCHES: (tenantId: string) => `/floor-plans/console/tenants/${tenantId}/`,
+    CONSOLE_LAYOUT: (tenantId: string, branchId: string) => `/floor-plans/console/tenants/${tenantId}/branches/${branchId}/`,
+    CONSOLE_COPY: (tenantId: string, branchId: string) => `/floor-plans/console/tenants/${tenantId}/branches/${branchId}/copy/`,
+  },
+
   // Reservations
   APPOINTMENTS: {
     MINE: '/appointments/',
