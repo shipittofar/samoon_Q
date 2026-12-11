@@ -6,7 +6,8 @@ import { DirectUploadError, uploadError } from '@/lib/upload-errors'
 import { MOCK_BRANCHES, MOCK_TENANT_BRANCHES, MOCK_NOTIFICATIONS, MOCK_RESERVATIONS } from '@/lib/mock-data'
 import { branchBelongsToMockTenant } from '@/lib/mock-tenant-scope'
 import { normalizeDaySlots, type DaySlot } from '@/lib/reservation-slots'
-import type { Branch, Notification, PaginatedResponse, Reservation, TableInfo, UpdateProfileRequest, User } from '@/types'
+import { mockTableFor } from '@/lib/mock-reservation-tables'
+import type { Branch, Notification, PaginatedResponse, Reservation, ReservationTable, TableInfo, UpdateProfileRequest, User } from '@/types'
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true'
 const delay = (ms = 800) => new Promise((r) => setTimeout(r, ms))
@@ -20,6 +21,8 @@ export interface CreateReservationPayload {
   phone_number: string
   email?: string
   notes?: string
+  /** A table the guest chose from the free ones; left out: the best free one. */
+  table_id?: string
 }
 
 /** Reservation as the backend sends it. */
@@ -43,6 +46,8 @@ export interface ReservationApi {
   notes?: string
   status: Reservation['status']
   can_cancel?: boolean
+  can_edit?: boolean
+  tables?: ReservationTable[]
   created_at: string
 }
 
@@ -67,6 +72,8 @@ export function normalizeReservation(r: ReservationApi): Reservation {
     notes: r.notes || undefined,
     status: r.status,
     can_cancel: r.can_cancel ?? false,
+    can_edit: r.can_edit ?? false,
+    tables: r.tables ?? [],
     created_at: r.created_at,
   }
 }
@@ -80,6 +87,9 @@ export const reservationService = {
         ...payload,
         status: 'confirmed',
         confirmation_code: `SAV-${Math.floor(Math.random() * 9000) + 1000}`,
+        tables: mockTableFor(payload.guests, payload.table_id),
+        can_cancel: true,
+        can_edit: true,
         created_at: new Date().toISOString(),
       }
     }
@@ -91,6 +101,7 @@ export const reservationService = {
       guest_name: payload.name,
       guest_phone: payload.phone_number,
       notes: payload.notes ?? '',
+      ...(payload.table_id ? { table_id: payload.table_id } : {}),
     })
     return normalizeReservation(data)
   },

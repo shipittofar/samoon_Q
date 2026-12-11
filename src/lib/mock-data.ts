@@ -961,6 +961,9 @@ export const MOCK_RESERVATIONS: Reservation[] = [
     status: 'confirmed',
     confirmation_code: 'SAV-8472',
     notes: 'Window seat preferred',
+    can_cancel: true,
+    can_edit: true,
+    tables: [{ id: 'mock-table-t2', code: 'T-02', name: '', seats: 4, floor_name: 'Ground floor', area_name: 'Hall' }],
     created_at: new Date().toISOString(),
   },
 ]

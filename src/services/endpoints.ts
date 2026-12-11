@@ -137,6 +137,11 @@ export const ENDPOINTS = {
     CONSOLE_PENDING_COUNT: (tenantId: string, branchId: string) =>
       `/reservations/console-reservations/tenants/${tenantId}/branches/${branchId}/pending-count/`,
     AVAILABLE_SLOTS: '/reservations/available-slots/',
+    AVAILABLE_TABLES: '/reservations/available-tables/',
+    CHANGE_SLOTS: (id: string) => `/reservations/${id}/change-slots/`,
+    CHANGE_TABLES: (id: string) => `/reservations/${id}/change-tables/`,
+    CONSOLE_TABLES: (tenantId: string, id: string) =>
+      `/reservations/console-reservations/tenants/${tenantId}/${id}/tables/`,
     QR: (id: string) => `/qr/reservation/${id}/`,
     QR_ENABLE: (id: string) => `/qr/reservation/${id}/enable/`,
     QR_DISABLE: (id: string) => `/qr/reservation/${id}/disable/`,

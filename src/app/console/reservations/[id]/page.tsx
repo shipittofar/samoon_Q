@@ -23,6 +23,7 @@ import { Badge } from '@/components/ui'
 import { useAdminReservation } from '@/hooks'
 import { ReservationDuration } from '@/components/admin/ReservationDuration'
 import { ReservationActions } from '@/components/admin/ReservationActions'
+import { ReservationTables } from '@/components/admin/ReservationTables'
 import type { ReservationStatus } from '@/types'
 import { useDateTime } from '@/i18n/hooks'
 
@@ -111,6 +112,7 @@ function ReservationDetailContent({ id }: { id: string }) {
           <InfoRow icon={Clock} label={t('time')} value={<span dir="ltr">{reservation.end_time ? `${reservation.time}–${reservation.end_time}` : reservation.time}</span>} />
           <div className="py-2"><ReservationDuration reservation={reservation} /></div>
           <InfoRow icon={Users} label={t('reservationTableHeaders.guests')} value={reservation.guests} />
+          <div className="border-b"><ReservationTables reservation={reservation} /></div>
           <InfoRow icon={Hash} label={t('reservationTableHeaders.branch')} value={reservation.branch_name ?? reservation.branch?.name ?? reservation.branch_id} />
           {reservation.confirmation_code && (
             <InfoRow icon={CheckCircle} label={t('confirmation')} value={

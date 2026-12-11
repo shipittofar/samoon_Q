@@ -781,6 +781,25 @@
     "history": "Order History"
   },
   "reservation": {
+    "table": {
+      "heading": "Table",
+      "groupAria": "Choose a table",
+      "any": "Any free table",
+      "anyHint": "We seat you at the table that suits your party best.",
+      "seats": "{count, plural, one {# seat} other {# seats}}",
+      "label": "Table {code}",
+      "pickTimeFirst": "Choose a time to see the free tables.",
+      "tags": {
+        "window": "By the window",
+        "outdoor": "Outdoor",
+        "quiet": "Quiet",
+        "accessible": "Wheelchair access",
+        "sofa": "Sofa",
+        "private": "Private",
+        "view": "View",
+        "smoking": "Smoking"
+      }
+    },
     "pickerTitle": "Where would you like to book?",
     "pickerDesc": "Find a business that takes reservations by name, or see the ones near you.",
     "pickerTabsAria": "How to find a place",
@@ -823,6 +842,7 @@
     "slotTakenLegend": "Crossed-out times are already booked.",
     "slotsFailed": "Free times could not be loaded. Please try again.",
     "refusal": {
+      "reservation_table_unavailable": "That table was just taken. Choose another one, or any free table.",
       "reservation_time_unavailable": "This time was just taken. Please choose another one.",
       "reservation_already_booked": "You already have a reservation here around this time.",
       "party_size_exceeds_capacity": "This branch cannot seat that many guests.",
@@ -1052,6 +1072,32 @@
     }
   },
   "dashboard": {
+    "changeReservation": {
+      "open": "Change",
+      "title": "Change reservation",
+      "description": "Choose a new day, time, number of guests or table. The business is told of the change.",
+      "date": "Date",
+      "guests": "Guests",
+      "fewer": "Fewer guests",
+      "more": "More guests",
+      "time": "Time",
+      "notes": "Notes for the business",
+      "cancel": "Keep as it is",
+      "save": "Save changes",
+      "saved": "Your reservation was changed.",
+      "failed": "The reservation could not be changed. Please try again.",
+      "slotsFailed": "Free times could not be loaded.",
+      "noSlots": "No times on this day.",
+      "noFreeSlots": "Every time on this day is taken for this many guests.",
+      "refusal": {
+        "reservation_time_unavailable": "That time is no longer free for this many guests.",
+        "reservation_table_unavailable": "That table was just taken. Choose another one, or any free table.",
+        "reservation_already_booked": "You already have a reservation here at that time.",
+        "reservation_not_movable": "This reservation can no longer be changed.",
+        "party_size_exceeds_capacity": "That is more guests than this place takes.",
+        "reservations_disabled": "This place is not taking reservations right now."
+      }
+    },
     "reservationStatus": {
       "pending": "Waiting for confirmation",
       "confirmed": "Confirmed",
@@ -1344,6 +1390,30 @@
     "must_accept_terms": "You must accept the terms"
   },
   "console": {
+    "reservationTables": {
+      "label": "Table",
+      "none": "No table yet",
+      "change": "Change",
+      "choose": "Choose a table",
+      "title": "Seat at tables",
+      "description": "{count, plural, one {Party of #.} other {Party of #.}} Choose one table, or several to put together. Tables not offered online can be used too.",
+      "loading": "Loading tables…",
+      "loadFailed": "The tables could not be loaded.",
+      "retry": "Try again",
+      "noPlan": "This branch has no floor plan yet. Draw one under Reservations → Floor plan.",
+      "seats": "{count, plural, one {# seat} other {# seats}}",
+      "busy": "Taken then",
+      "partyRange": "For {min}–{max}",
+      "notOnline": "Not online",
+      "short": "{count, plural, one {# guest has no seat at these tables.} other {# guests have no seat at these tables.}}",
+      "noneChosen": "No table chosen: the reservation will have none.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saved": "Tables saved.",
+      "taken": "A chosen table was just taken at that time. The list is up to date now.",
+      "gone": "A chosen table is no longer on the floor plan.",
+      "failed": "The tables could not be saved."
+    },
     "reservationRules": {
       "open": "Reservation times",
       "title": "Reservation times",

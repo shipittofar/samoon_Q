@@ -6,7 +6,7 @@ import { motion } from 'framer-motion'
 import { useTranslations } from 'next-intl'
 import {
   Calendar, Search, Users, Clock, Phone, Mail, Check, X,
-  ChevronLeft, ChevronRight, Loader2, AlertCircle,
+  ChevronLeft, ChevronRight, Loader2, AlertCircle, Armchair,
 } from 'lucide-react'
 import { Badge } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
@@ -331,6 +331,12 @@ export default function AdminReservationsPage() {
                             <div className="flex items-center gap-1.5 text-[var(--fg)]">
                               <Users className="h-3.5 w-3.5 text-[var(--accent-text)]"/>{res.guests}
                             </div>
+                            {res.tables && res.tables.length > 0 && (
+                              <div className="flex items-center gap-1.5 text-[var(--fg-muted)] mt-0.5" data-testid="reservation-row-tables">
+                                <Armchair className="h-3.5 w-3.5" aria-hidden="true"/>
+                                <span dir="ltr">{res.tables.map((table) => table.code).join(' + ')}</span>
+                              </div>
+                            )}
                           </td>
                           <td className="px-4 py-3.5 text-[var(--fg-muted)] whitespace-nowrap">
                             {getBranchName(res.branch_id)}

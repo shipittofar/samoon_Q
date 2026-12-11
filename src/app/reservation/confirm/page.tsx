@@ -4,7 +4,7 @@ import { Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
-import { CheckCircle2, Calendar, Clock, Users, User, MapPin, Download, ExternalLink, Home, CalendarPlus } from 'lucide-react'
+import { Armchair, CheckCircle2, Calendar, Clock, Users, User, MapPin, Download, ExternalLink, Home, CalendarPlus } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
@@ -14,6 +14,7 @@ import { useDateTime } from '@/i18n/hooks'
 
 function ReservationConfirmContent() {
   const t = useTranslations('reservation')
+  const tTable = useTranslations('reservation.table')
   const dt = useDateTime()
   const params = useSearchParams()
 
@@ -25,6 +26,8 @@ function ReservationConfirmContent() {
   const branch = params.get('branch') || ''
   const status = params.get('status') || ''
   const id = params.get('id') || ''
+  // "A-01", or "A-01 + A-02" for tables put together.
+  const table = params.get('table') || ''
 
   // Graceful fallback when arriving without reservation context
   if (!code && !date) {
@@ -73,6 +76,7 @@ function ReservationConfirmContent() {
     { icon: Clock, label: t('timeLabel'), value: dt.clock(time) },
     { icon: Users, label: t('guests'), value: t('peopleSuffix', { count: Number(guests) || 0 }) },
     ...(branch ? [{ icon: MapPin, label: t('branchLabel'), value: branch }] : []),
+    ...(table ? [{ icon: Armchair, label: tTable('heading'), value: tTable('label', { code: table }) }] : []),
   ].filter((d) => d.value)
 
   return (

@@ -8,7 +8,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { motion } from 'framer-motion'
-import { Calendar, Clock, Users, User, Phone, CheckCircle2, MapPin, AlertCircle } from 'lucide-react'
+import { Armchair, Calendar, Clock, Users, User, Phone, CheckCircle2, MapPin, AlertCircle } from 'lucide-react'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { Button } from '@/components/ui/Button'
@@ -25,6 +25,8 @@ import { MapPinOff } from 'lucide-react'
 import { resolveReservationPageView } from '@/lib/reservation-page-state'
 import { ReservationPlacePicker } from '@/components/reservation/ReservationPlacePicker'
 import { ReservationSlotPicker } from '@/components/reservation/ReservationSlotPicker'
+import { TableChoice, tableLabel } from '@/components/reservation/TableChoice'
+import { useFreeTables } from '@/hooks/reservation-tables'
 import { AppointmentBooking } from '@/components/appointments/AppointmentBooking'
 import { useAppointmentCatalog } from '@/hooks/appointments'
 import { DateField } from '@/components/ui/DateField'
@@ -49,11 +51,12 @@ type ReservationFormData = z.infer<typeof reservationSchema>
 const GUEST_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8]
 
 /** Server refusals the guest can act on (core/exceptions/reservations.py). */
-const REFUSALS = ['reservation_time_unavailable', 'reservation_already_booked', 'party_size_exceeds_capacity', 'reservations_disabled']
+const REFUSALS = ['reservation_time_unavailable', 'reservation_table_unavailable', 'reservation_already_booked', 'party_size_exceeds_capacity', 'reservations_disabled']
 
 export default function ReservationPage() {
   const router = useRouter()
   const t = useTranslations('reservation')
+  const tTable = useTranslations('reservation.table')
   const dt = useDateTime()
   const tValidation = useTranslations('validation')
   const tCommon = useTranslations('common')
@@ -65,6 +68,8 @@ export default function ReservationPage() {
   const [confirmed, setConfirmed] = useState<Reservation | null>(null)
   const [selectedDate, setSelectedDate] = useState('')
   const [selectedBranch, setSelectedBranch] = useState(() => activeBranchId ?? '')
+  // A table chosen from the free ones; null: the server seats the party at the best one.
+  const [tableId, setTableId] = useState<string | null>(null)
   const { mutate: createReservation, isPending: isSubmitting } = useCreateReservation()
   const {
     data: branches,
@@ -99,6 +104,7 @@ export default function ReservationPage() {
   const { data: slots, isLoading: slotsLoading, isError: slotsError } = useDaySlots(selectedDate, selectedBranch, watchedGuests)
   // Taken and passed times stay in view, greyed out; only these can be picked.
   const freeTimes = useMemo(() => (slots ? freeSlotTimes(slots) : undefined), [slots])
+  const { data: freeTables, isLoading: tablesLoading } = useFreeTables(selectedBranch, selectedDate, watchedTime ?? '', watchedGuests)
   // A salon or clinic with people set up takes appointments, not tables.
   const tAppt = useTranslations('appointments.book')
   const appointmentBranchId = selectedBranch || activeBranchId || ''
@@ -120,8 +126,13 @@ export default function ReservationPage() {
     if (freeTimes && watchedTime && !freeTimes.includes(watchedTime)) setValue('time', '')
   }, [freeTimes, watchedTime, setValue])
 
+  // The chosen table is no longer free (or no longer suits the party) at the chosen time.
+  useEffect(() => {
+    if (tableId && (!watchedTime || (freeTables && !freeTables.some((table) => table.id === tableId)))) setTableId(null)
+  }, [freeTables, tableId, watchedTime])
+
   const onSubmit = (data: ReservationFormData) => {
-    createReservation(data, {
+    createReservation({ ...data, ...(tableId ? { table_id: tableId } : {}) }, {
       onSuccess: (res) => {
         toast.success(res.status === 'pending' ? t('requestSentToast') : t('reservationConfirmedToast'))
         const branchName = reservationBranches.find((b) => b.id === data.branch_id)?.name || ''
@@ -134,6 +145,7 @@ export default function ReservationPage() {
           branch: branchName,
           status: res.status,
           id: res.id,
+          ...(res.tables?.length ? { table: res.tables.map((table) => table.code).join(' + ') } : {}),
         })
         router.push(`/reservation/confirm?${params.toString()}`)
         setConfirmed(res)
@@ -142,6 +154,7 @@ export default function ReservationPage() {
         const code = (err as { response?: { data?: { error?: { code?: string } } } }).response?.data?.error?.code
         toast.error(code && REFUSALS.includes(code) ? t(`refusal.${code}`) : t('reservationFailed'))
         void queryClient.invalidateQueries({ queryKey: ['available-slots'] })
+        void queryClient.invalidateQueries({ queryKey: ['reservation-tables'] })
       },
     })
   }
@@ -174,6 +187,7 @@ export default function ReservationPage() {
                   { icon: Calendar, label: t('date'), value: dt.day(confirmed.date, 'dateFull') },
                   { icon: Clock, label: t('time'), value: dt.clock(confirmed.time) },
                   { icon: Users, label: t('guests'), value: t('peopleSuffix', { count: confirmed.guests }) },
+                  ...(confirmed.tables?.length ? [{ icon: Armchair, label: tTable('heading'), value: tableLabel(tTable, confirmed.tables) }] : []),
                 ].map(({ icon: Icon, label, value }) => (
                   <div key={label} className="flex items-center gap-3">
                     <div className="h-8 w-8 rounded-lg bg-[var(--accent-subtle)] flex items-center justify-center shrink-0">
@@ -456,6 +470,12 @@ export default function ReservationPage() {
                 )}
                 {errors.time && <p className="text-xs text-[var(--danger-text)] mt-2">⚠ {tValidation(errors.time.message)}</p>}
               </div>
+
+              {watchedTime && (
+                <div className="mt-6">
+                  <TableChoice tables={freeTables} loading={tablesLoading} value={tableId} onChange={setTableId} />
+                </div>
+              )}
             </div>
 
             {/* Contact */}

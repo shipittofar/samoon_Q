@@ -472,7 +472,21 @@ export interface Reservation {
   customer_id?: string | null
   /** The customer may still cancel it (server decision). */
   can_cancel?: boolean
+  /** The customer may still change its time, guests or table (server decision). */
+  can_edit?: boolean
+  /** The floor plan tables it holds; empty when the branch has no floor plan. */
+  tables?: ReservationTable[]
   created_at: string
+}
+
+/** A floor plan table a reservation holds. */
+export interface ReservationTable {
+  id: string
+  code: string
+  name: string
+  seats: number
+  floor_name: string
+  area_name: string
 }
 
 // ============================================================

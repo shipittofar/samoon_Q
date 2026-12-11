@@ -55,6 +55,7 @@ export type RichNotificationType =
   | 'order_cancelled_by_customer'
   | 'reservation_cancelled_by_customer'
   | 'reservation_moved_by_customer'
+  | 'reservation_changed_by_customer'
   | 'business_request_created'
   | 'business_request_approved'
   | 'business_request_rejected'

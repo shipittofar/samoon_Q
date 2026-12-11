@@ -8,7 +8,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
-import { Calendar, ChevronLeft, ChevronRight, Clock, MapPin, Plus, Users } from 'lucide-react'
+import { Armchair, Calendar, ChevronLeft, ChevronRight, Clock, MapPin, Pencil, Plus, Users } from 'lucide-react'
 import { Badge, Card, Skeleton } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
@@ -16,6 +16,8 @@ import { useCancelMyReservation, useReservations } from '@/hooks'
 import { apiErrorMessage } from '@/services/superadmin.service'
 import type { Reservation, ReservationStatus } from '@/types'
 import { useDateTime } from '@/i18n/hooks'
+import { ChangeReservationModal } from '@/components/reservation/ChangeReservationModal'
+import { tableLabel } from '@/components/reservation/TableChoice'
 
 
 const STATUS_BADGE: Record<ReservationStatus, 'success' | 'warning' | 'danger' | 'info' | 'secondary'> = {
@@ -38,8 +40,10 @@ export default function ReservationsPage() {
   const t = useTranslations('dashboard')
   const tn = useTranslations('notifications')
   const tCommon = useTranslations('common')
+  const tTable = useTranslations('reservation.table')
   const [page, setPage] = useState(1)
   const [cancelling, setCancelling] = useState<Reservation | null>(null)
+  const [changing, setChanging] = useState<Reservation | null>(null)
   const { data, isLoading, isError, refetch } = useReservations(page)
   const cancel = useCancelMyReservation()
   const reservations = data?.results ?? []
@@ -105,11 +109,18 @@ export default function ReservationsPage() {
                       </p>
                     )}
                   </div>
-                  {res.can_cancel && (
-                    <Button variant="ghost" size="sm" className="text-[var(--danger-text)]" onClick={() => setCancelling(res)}>
-                      {t('cancelReservation')}
-                    </Button>
-                  )}
+                  <div className="flex flex-wrap gap-1">
+                    {res.can_edit && (
+                      <Button variant="ghost" size="sm" leftIcon={<Pencil className="h-3.5 w-3.5" />} onClick={() => setChanging(res)}>
+                        {t('changeReservation.open')}
+                      </Button>
+                    )}
+                    {res.can_cancel && (
+                      <Button variant="ghost" size="sm" className="text-[var(--danger-text)]" onClick={() => setCancelling(res)}>
+                        {t('cancelReservation')}
+                      </Button>
+                    )}
+                  </div>
                 </div>
                 <div className="grid grid-cols-1 gap-3 text-sm text-[var(--fg-muted)] sm:grid-cols-4">
                   <span className="flex items-center gap-2">
@@ -124,6 +135,12 @@ export default function ReservationsPage() {
                     <Users className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
                     {t('guestsCount', { count: res.guests })}
                   </span>
+                  {res.tables && res.tables.length > 0 && (
+                    <span className="flex min-w-0 items-center gap-2" data-testid="reservation-tables">
+                      <Armchair className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
+                      <span className="truncate" dir="auto">{tableLabel(tTable, res.tables)}</span>
+                    </span>
+                  )}
                   {res.branch_name && res.branch_name !== res.business_name && (
                     <span className="flex min-w-0 items-center gap-2">
                       <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
@@ -151,6 +168,8 @@ export default function ReservationsPage() {
           </Button>
         </div>
       )}
+
+      {changing && <ChangeReservationModal key={changing.id} reservation={changing} onClose={() => setChanging(null)} />}
 
       <Modal open={cancelling !== null} onClose={() => setCancelling(null)} title={t('cancelReservation')} size="sm">
         {cancelling && (
