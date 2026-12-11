@@ -274,7 +274,7 @@ export function getMarketplaceMeta(
 /** Maps a canonical branch detail response into the public display shape. */
 export function publicBranchFromDetail(branch: Branch): PublicBranchInfo {
   const hoursStatus = branch.businessHours?.length
-    ? resolveBranchHoursStatus(branch.businessHours)
+    ? resolveBranchHoursStatus(branch.businessHours, undefined, branch.timeZone)
     : null
 
   return {

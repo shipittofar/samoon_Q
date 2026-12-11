@@ -15,7 +15,7 @@ const delay = (ms = 300) => new Promise((r) => setTimeout(r, ms))
 
 function branchEntityToDiscoverBranch(branch: Branch): DiscoverBranch {
   const hoursStatus = branch.businessHours?.length
-    ? resolveBranchHoursStatus(branch.businessHours)
+    ? resolveBranchHoursStatus(branch.businessHours, undefined, branch.timeZone)
     : { openNow: branch.status === 'active' }
 
   return {

@@ -22,8 +22,10 @@ import { PreviewButton } from '@/components/admin/PreviewButton'
 import { QrManagementPanel } from '@/components/qr/QrManagementPanel'
 import { APP_URL } from '@/constants'
 import { anyBranchTakesReservations, branchTakesReservations } from '@/lib/reservation-rule'
-import { localDay, reservationListDates, type ReservationListView } from '@/lib/reservation-list'
+import { reservationListDates, type ReservationListView } from '@/lib/reservation-list'
 import { useDateTime } from '@/i18n/hooks'
+import { branchTimeZone, todayIn } from '@/lib/datetime'
+import { addDays } from '@/lib/calendar-month'
 
 
 const STATUS_BADGE: Record<string, 'success' | 'warning' | 'danger' | 'secondary'> = {
@@ -46,22 +48,24 @@ export default function AdminReservationsPage() {
   const [branchFilter, setBranchFilter] = useState<string>('all')
   // Upcoming: from today on, so a booking for next week shows up right away.
   const [view, setView] = useState<ReservationListView>('upcoming')
-  const [currentDate, setCurrentDate] = useState(new Date())
+  const [pickedDay, setPickedDay] = useState('')
   const tenantId = useConsoleTenantId() ?? ''
   const canManageReservationQr = usePermission('reservations.manage')
   const { data: adminBranches = [] } = useAdminBranches(tenantId)
 
-  const dayStr = localDay(currentDate)
+  // "Today" is the branch's today — the chosen branch's zone, or the first branch's for all of them.
+  const today = todayIn(branchTimeZone((branchFilter !== 'all' ? adminBranches.find((b) => b.id === branchFilter) : adminBranches[0])?.timeZone))
+  const dayStr = pickedDay || today
   const [page, setPage] = useState(1)
 
   const filters = useMemo<AdminReservationFilters>(() => ({
     ...(statusFilter !== 'all' ? { status: statusFilter } : {}),
     ...(branchFilter !== 'all' ? { branch_id: branchFilter } : {}),
     ...(search ? { search } : {}),
-    ...reservationListDates(view, dayStr, localDay(new Date())),
+    ...reservationListDates(view, dayStr, today),
     page,
     page_size: PAGE_SIZE,
-  }), [statusFilter, branchFilter, search, view, dayStr, page])
+  }), [statusFilter, branchFilter, search, view, dayStr, today, page])
   useEffect(() => setPage(1), [statusFilter, branchFilter, search, view, dayStr])
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
@@ -165,21 +169,21 @@ export default function AdminReservationsPage() {
                 variant="ghost"
                 size="icon-sm"
                 aria-label={t('previousDayAria')}
-                onClick={() => setCurrentDate((d) => { const n = new Date(d); n.setDate(n.getDate() - 1); return n })}
+                onClick={() => setPickedDay(addDays(dayStr, -1))}
               >
-                <ChevronLeft className="h-4 w-4"/>
+                <ChevronLeft className="h-4 w-4 rtl:rotate-180"/>
               </Button>
               <span className="text-sm font-medium text-[var(--fg)] px-3">{dt.day(dayStr, 'dateFull')}</span>
               <Button
                 variant="ghost"
                 size="icon-sm"
                 aria-label={t('nextDayAria')}
-                onClick={() => setCurrentDate((d) => { const n = new Date(d); n.setDate(n.getDate() + 1); return n })}
+                onClick={() => setPickedDay(addDays(dayStr, 1))}
               >
-                <ChevronRight className="h-4 w-4"/>
+                <ChevronRight className="h-4 w-4 rtl:rotate-180"/>
               </Button>
-              {dayStr !== localDay(new Date()) && (
-                <Button variant="ghost" size="sm" onClick={() => setCurrentDate(new Date())}>{t('todayButton')}</Button>
+              {dayStr !== today && (
+                <Button variant="ghost" size="sm" onClick={() => setPickedDay(today)}>{t('todayButton')}</Button>
               )}
             </div>
             )}

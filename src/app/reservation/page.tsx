@@ -29,6 +29,8 @@ import { AppointmentBooking } from '@/components/appointments/AppointmentBooking
 import { useAppointmentCatalog } from '@/hooks/appointments'
 import { DateField } from '@/components/ui/DateField'
 import { useDateTime } from '@/i18n/hooks'
+import { branchTimeZone, todayIn } from '@/lib/datetime'
+import { addDays } from '@/lib/calendar-month'
 
 // Schema messages are `validation` namespace keys (Phase E), resolved via
 // `tValidation()` wherever `errors.<field>.message` is rendered below.
@@ -45,10 +47,6 @@ const reservationSchema = z.object({
 type ReservationFormData = z.infer<typeof reservationSchema>
 
 const GUEST_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8]
-
-const DAY_MS = 86_400_000
-/** yyyy-mm-dd in the visitor's calendar (toISOString would use UTC's day). */
-const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 /** Server refusals the guest can act on (core/exceptions/reservations.py). */
 const REFUSALS = ['reservation_time_unavailable', 'reservation_already_booked', 'party_size_exceeds_capacity', 'reservations_disabled']
@@ -104,6 +102,9 @@ export default function ReservationPage() {
   // A salon or clinic with people set up takes appointments, not tables.
   const tAppt = useTranslations('appointments.book')
   const appointmentBranchId = selectedBranch || activeBranchId || ''
+  // Bookable days are counted on the branch's calendar, not the visitor's.
+  const branchZone = branchTimeZone((branches ?? []).find((b) => b.id === (selectedBranch || activeBranchId))?.timeZone)
+  const branchToday = todayIn(branchZone)
   const { data: appointmentCatalog, isLoading: appointmentCatalogLoading } = useAppointmentCatalog(appointmentBranchId || undefined)
 
   // Signed in: start with the account's own name and phone.
@@ -227,7 +228,7 @@ export default function ReservationPage() {
                 ))}
               </div>
             )}
-            <AppointmentBooking key={appointmentBranchId} branchId={appointmentBranchId} catalog={appointmentCatalog} />
+            <AppointmentBooking key={appointmentBranchId} branchId={appointmentBranchId} timeZone={branchZone} catalog={appointmentCatalog} />
           </div>
         </div>
         <Footer />
@@ -378,8 +379,8 @@ export default function ReservationPage() {
                   label={t('date')}
                   required
                   value={selectedDate}
-                  min={isoDay(new Date())}
-                  max={isoDay(new Date(Date.now() + 60 * DAY_MS))}
+                  min={branchToday}
+                  max={addDays(branchToday, 60)}
                   onChange={(v) => { setSelectedDate(v); setValue('date', v, { shouldValidate: true }) }}
                   className="h-10 border-[var(--border)]"
                   error={errors.date ? tValidation(errors.date.message) : undefined}

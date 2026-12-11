@@ -17,10 +17,11 @@ import { Input, Textarea } from '@/components/ui/Input'
 import { useMoney } from '@/hooks/use-money'
 import { useAppointmentTimes, useBookAppointment } from '@/hooks/appointments'
 import { useAuthStore } from '@/stores'
-import { APPOINTMENT_REFUSALS, isoDay, refusalCode, shiftDay } from './status'
+import { APPOINTMENT_REFUSALS, refusalCode, shiftDay } from './status'
 import type { Appointment, AppointmentCatalog } from '@/types/appointment'
 import { cn } from '@/utils'
 import { useDateTime } from '@/i18n/hooks'
+import { branchTimeZone, todayIn } from '@/lib/datetime'
 
 const ANYONE = ''
 const toMin = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5))
@@ -34,6 +35,8 @@ export interface AppointmentBookingProps {
   /** Minutes past midnight the customer can be there: earlier times are hidden, the nearest is picked. */
   fromMin?: number
   onBooked?: (appointment: Appointment) => void
+  /** The branch's zone: "today" is the branch's today. Missing means the platform's zone. */
+  timeZone?: string
 }
 
 const chip = (on: boolean) =>
@@ -42,7 +45,7 @@ const chip = (on: boolean) =>
     on ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]' : 'border-[var(--border)] text-[var(--fg)] hover:bg-[var(--card-hover)]',
   )
 
-export function AppointmentBooking({ branchId, catalog, initialServiceId, day: fixedDay, fromMin, onBooked }: AppointmentBookingProps) {
+export function AppointmentBooking({ branchId, catalog, initialServiceId, day: fixedDay, fromMin, onBooked, timeZone }: AppointmentBookingProps) {
   const t = useTranslations('appointments.book')
   const tRefusal = useTranslations('appointments.refusal')
   const pathname = usePathname()
@@ -52,7 +55,7 @@ export function AppointmentBooking({ branchId, catalog, initialServiceId, day: f
   const { user, isAuthenticated, isLoading: authLoading } = useAuthStore()
   const [serviceId, setServiceId] = useState(initialServiceId && catalog.services.some((s) => s.id === initialServiceId) ? initialServiceId : '')
   const [providerId, setProviderId] = useState(ANYONE)
-  const today = useMemo(() => isoDay(new Date()), [])
+  const today = useMemo(() => todayIn(branchTimeZone(timeZone)), [timeZone])
   const [day, setDay] = useState(fixedDay ?? today)
   const [time, setTime] = useState('')
   const [name, setName] = useState('')

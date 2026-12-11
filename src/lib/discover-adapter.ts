@@ -23,7 +23,7 @@ export type DiscoverItem = {
 
 export function mapDiscoverBranchToPublicBranchInfo(branch: DiscoverBranch): PublicBranchInfo {
   const hoursStatus = branch.businessHours?.length
-    ? resolveBranchHoursStatus(branch.businessHours)
+    ? resolveBranchHoursStatus(branch.businessHours, undefined, branch.timeZone)
     : { openNow: branch.openNow, todayHours: branch.todayHours }
 
   return {

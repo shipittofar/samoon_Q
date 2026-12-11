@@ -1,5 +1,6 @@
 import type { BranchBusinessHours } from '@/types/branch'
 import type { WorkingHours } from '@/types'
+import { branchTimeZone, wallClockIn } from '@/lib/datetime'
 
 const WEEKDAYS: BranchBusinessHours['day'][] = [
   'Sunday',
@@ -32,16 +33,22 @@ function isOpenAtMinutes(
   return nowMinutes >= openMinutes && nowMinutes < closeMinutes
 }
 
-/** Computes open/closed + today's hours string from backend businessHours. */
+/**
+ * Computes open/closed + today's hours string from backend businessHours.
+ * Day and time are the branch's own (its zone, or the platform's when it
+ * has none) — not the viewer's device clock.
+ */
 export function resolveBranchHoursStatus(
   businessHours: BranchBusinessHours[] | undefined,
   now: Date = new Date(),
+  timeZone?: string | null,
 ): BranchHoursStatus {
   if (!businessHours?.length) {
     return { openNow: false }
   }
 
-  const todayName = WEEKDAYS[now.getDay()]
+  const clock = wallClockIn(branchTimeZone(timeZone), now)
+  const todayName = WEEKDAYS[clock.weekday]
   const today = businessHours.find((entry) => entry.day === todayName)
 
   if (!today || today.isClosed) {
@@ -49,7 +56,7 @@ export function resolveBranchHoursStatus(
   }
 
   const todayHours = `${today.open}–${today.close}`
-  const nowMinutes = now.getHours() * 60 + now.getMinutes()
+  const nowMinutes = clock.minutes
   const openNow = isOpenAtMinutes(
     parseTimeToMinutes(today.open),
     parseTimeToMinutes(today.close),
@@ -63,12 +70,14 @@ export function resolveBranchHoursStatus(
 export function resolveLocationHoursStatus(
   workingHours: WorkingHours[] | undefined,
   now: Date = new Date(),
+  timeZone?: string | null,
 ): BranchHoursStatus {
   if (!workingHours?.length) {
     return { openNow: false }
   }
 
-  const todayName = WEEKDAYS[now.getDay()]
+  const clock = wallClockIn(branchTimeZone(timeZone), now)
+  const todayName = WEEKDAYS[clock.weekday]
   const today = workingHours.find((entry) => entry.day === todayName)
 
   if (!today || today.is_closed) {
@@ -76,7 +85,7 @@ export function resolveLocationHoursStatus(
   }
 
   const todayHours = `${today.open}–${today.close}`
-  const nowMinutes = now.getHours() * 60 + now.getMinutes()
+  const nowMinutes = clock.minutes
   const openNow = isOpenAtMinutes(
     parseTimeToMinutes(today.open),
     parseTimeToMinutes(today.close),

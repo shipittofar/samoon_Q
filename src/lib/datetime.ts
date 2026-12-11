@@ -186,3 +186,51 @@ export function resolveTimeZone(cookieZone: string | null | undefined, languageD
   if (isValidTimeZone(cookieZone)) return cookieZone
   return isValidTimeZone(languageDefault) ? languageDefault : 'UTC'
 }
+
+/**
+ * The platform's business zone (backend BUSINESS_TIME_ZONE): where a branch
+ * with no zone of its own is taken to be.
+ */
+export const PLATFORM_TIME_ZONE = isValidTimeZone(process.env.NEXT_PUBLIC_BUSINESS_TIME_ZONE)
+  ? process.env.NEXT_PUBLIC_BUSINESS_TIME_ZONE
+  : 'Asia/Tehran'
+
+/**
+ * A branch's zone, read the way the backend reads it (reservations
+ * `branch_zone`): "UTC" is the untouched model default, not a place, so it
+ * — like a missing or unknown zone — means the platform's zone.
+ */
+export function branchTimeZone(zone: string | null | undefined): string {
+  const name = zone?.trim()
+  return name && name !== 'UTC' && isValidTimeZone(name) ? name : PLATFORM_TIME_ZONE
+}
+
+export interface WallClock {
+  /** `YYYY-MM-DD` there. */
+  date: string
+  /** 0 = Sunday … 6 = Saturday, there. */
+  weekday: number
+  /** Minutes since midnight there. */
+  minutes: number
+}
+
+/** What the calendar and the clock on the wall say in a time zone at a moment. */
+export function wallClockIn(timeZone: string, now: Date = new Date()): WallClock {
+  const parts = formatter('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(now)
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
+  const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'))
+  return {
+    date: `${get('year')}-${get('month')}-${get('day')}`,
+    weekday,
+    minutes: Number(get('hour')) * 60 + Number(get('minute')),
+  }
+}

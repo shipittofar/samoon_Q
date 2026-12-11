@@ -19,10 +19,11 @@ import { selectClass } from '@/components/superadmin/shared'
 import { usePermission } from '@/hooks'
 import { useConsoleAppointments, useProviders, useSetAppointmentStatus } from '@/hooks/appointments'
 import { useBranchChoice } from '@/components/appointments/useBranchChoice'
-import { STATUS_TONE, isoDay, refusalCode, shiftDay } from '@/components/appointments/status'
+import { STATUS_TONE, refusalCode, shiftDay } from '@/components/appointments/status'
 import { APPOINTMENT_NEXT, type Appointment, type AppointmentStatus } from '@/types/appointment'
 import { cn } from '@/utils'
 import { DateField } from '@/components/ui/DateField'
+import { branchTimeZone, todayIn } from '@/lib/datetime'
 
 const STATUSES: AppointmentStatus[] = ['pending', 'confirmed', 'arrived', 'completed', 'no_show', 'cancelled']
 const MINE = 'mine'
@@ -88,7 +89,10 @@ function Content() {
   const manageBranches = usePermission('branches.manage')
   const canSetup = manageSettings || manageBranches
   const { branches, branchId, setBranchId } = useBranchChoice()
-  const [day, setDay] = useState(() => isoDay(new Date()))
+  // "Today" is the branch's today (its zone), not the device's.
+  const today = todayIn(branchTimeZone(branches.find((b) => b.id === branchId)?.timeZone))
+  const [pickedDay, setDay] = useState('')
+  const day = pickedDay || today
   // A provider id, MINE (the providers linked to my account) or '' (everyone).
   const [provider, setProvider] = useState('')
   const [status, setStatus] = useState<AppointmentStatus | ''>('')
@@ -113,7 +117,6 @@ function Content() {
   }, [data])
   const rows = data?.results ?? []
   const total = Object.values(data?.counts ?? {}).reduce((n, c) => n + (c ?? 0), 0)
-  const today = isoDay(new Date())
 
   return (
     <div className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6">
@@ -140,11 +143,11 @@ function Content() {
           </select>
         )}
         <div className="flex items-center gap-1 rounded-xl border border-[var(--border)] p-1">
-          <button type="button" className="rounded-lg p-2 hover:bg-[var(--card-hover)]" onClick={() => setDay((d) => shiftDay(d, -1))} aria-label={t('prevDay')}>
+          <button type="button" className="rounded-lg p-2 hover:bg-[var(--card-hover)]" onClick={() => setDay(shiftDay(day, -1))} aria-label={t('prevDay')}>
             <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
           </button>
           <DateField value={day} onChange={(v) => v && setDay(v)} required className="border-0 bg-transparent px-2 py-1.5" aria-label={t('day')} />
-          <button type="button" className="rounded-lg p-2 hover:bg-[var(--card-hover)]" onClick={() => setDay((d) => shiftDay(d, 1))} aria-label={t('nextDay')}>
+          <button type="button" className="rounded-lg p-2 hover:bg-[var(--card-hover)]" onClick={() => setDay(shiftDay(day, 1))} aria-label={t('nextDay')}>
             <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
           </button>
         </div>

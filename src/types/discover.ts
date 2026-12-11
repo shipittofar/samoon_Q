@@ -34,6 +34,8 @@ export interface DiscoverBranch {
   locationVerifiedAt?: string | null
   checkout?: BranchCheckout
   businessHours?: BranchBusinessHours[]
+  /** IANA zone of the branch; missing or "UTC" means the platform's zone. */
+  timeZone?: string
   currency?: string
   marketplaceVisible?: boolean
   reservationsEnabled?: boolean
