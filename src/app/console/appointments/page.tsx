@@ -22,6 +22,7 @@ import { useBranchChoice } from '@/components/appointments/useBranchChoice'
 import { STATUS_TONE, isoDay, refusalCode, shiftDay } from '@/components/appointments/status'
 import { APPOINTMENT_NEXT, type Appointment, type AppointmentStatus } from '@/types/appointment'
 import { cn } from '@/utils'
+import { DateField } from '@/components/ui/DateField'
 
 const STATUSES: AppointmentStatus[] = ['pending', 'confirmed', 'arrived', 'completed', 'no_show', 'cancelled']
 const MINE = 'mine'
@@ -142,7 +143,7 @@ function Content() {
           <button type="button" className="rounded-lg p-2 hover:bg-[var(--card-hover)]" onClick={() => setDay((d) => shiftDay(d, -1))} aria-label={t('prevDay')}>
             <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
           </button>
-          <input type="date" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} className="bg-transparent px-2 text-sm text-[var(--fg)]" aria-label={t('day')} />
+          <DateField value={day} onChange={(v) => v && setDay(v)} required className="border-0 bg-transparent px-2 py-1.5" aria-label={t('day')} />
           <button type="button" className="rounded-lg p-2 hover:bg-[var(--card-hover)]" onClick={() => setDay((d) => shiftDay(d, 1))} aria-label={t('nextDay')}>
             <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
           </button>

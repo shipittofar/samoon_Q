@@ -8471,5 +8471,13 @@
     "pictureAccept": "Add",
     "voiceHeard": "{minutes, plural, one {# minute of voice} other {# minutes of voice}}",
     "noSourceText": "No text available."
+  },
+  "datePicker": {
+    "chooseDate": "Choose a date",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "today": "Today",
+    "clear": "Clear",
+    "time": "Time"
   }
 }

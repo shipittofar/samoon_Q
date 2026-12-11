@@ -35,6 +35,7 @@ import {
 } from '@/hooks/loyalty'
 import { LOYALTY_TIERS, type ClubMember, type ClubReward, type LoyaltyProgram, type LoyaltyTier } from '@/types/loyalty'
 import { cn } from '@/utils'
+import { DateField } from '@/components/ui/DateField'
 
 type Tab = 'overview' | 'rewards' | 'members' | 'rules'
 const TABS: Tab[] = ['overview', 'rewards', 'members', 'rules']
@@ -165,7 +166,7 @@ function RewardForm({ reward, onClose }: { reward: ClubReward | null; onClose: (
             ))}
           </select>
         </label>
-        <Input id="reward-expires" label={t('expiresAt')} type="date" value={d.expires_at} onChange={(e) => setD({ ...d, expires_at: e.target.value })} />
+        <DateField id="reward-expires" label={t('expiresAt')} value={d.expires_at} onChange={(v) => setD({ ...d, expires_at: v })} />
         <label className="flex items-center gap-2 text-sm text-[var(--fg)]">
           <input type="checkbox" checked={d.active} onChange={(e) => setD({ ...d, active: e.target.checked })} className="h-4 w-4 accent-[var(--accent)]" />
           {t('active')}

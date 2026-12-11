@@ -38,9 +38,21 @@ const logicalClasses = {
 // zone: format them with useDateTime() from '@/i18n/hooks' (or
 // src/lib/datetime.ts), never with the browser's own default locale/zone.
 const localizedDates = {
-  meta: { type: 'problem', messages: { bare: '{{what}} ignores the app language and time zone; use useDateTime() from @/i18n/hooks (dt.format / dt.day / dt.clock).' } },
+  meta: {
+    type: 'problem',
+    messages: {
+      bare: '{{what}} ignores the app language and time zone; use useDateTime() from @/i18n/hooks (dt.format / dt.day / dt.clock).',
+      nativeInput: '<input type="{{type}}"> is always Gregorian; use DateField / DateTimeField from @/components/ui/DateField.',
+    },
+  },
   create(context) {
     return {
+      JSXAttribute(node) {
+        if (node.name.name !== 'type' || node.value?.type !== 'Literal') return
+        if (node.value.value === 'date' || node.value.value === 'datetime-local') {
+          context.report({ node, messageId: 'nativeInput', data: { type: node.value.value } })
+        }
+      },
       CallExpression(node) {
         const callee = node.callee
         if (callee.type !== 'MemberExpression' || callee.property.type !== 'Identifier') return

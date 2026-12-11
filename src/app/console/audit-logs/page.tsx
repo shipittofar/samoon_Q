@@ -14,6 +14,7 @@ import { useConsoleTenantId } from '@/hooks/console-workspace'
 import { AUDIT_DOMAINS } from '@/services/audit-event-registry'
 import type { AuditFilter, AuditSeverity, AuditTargetType } from '@/types/audit-log'
 import { useDateTime } from '@/i18n/hooks'
+import { DateField } from '@/components/ui/DateField'
 
 const SEVERITY_BADGE: Record<AuditSeverity, 'info' | 'warning' | 'danger'> = {
   info: 'info',
@@ -166,18 +167,18 @@ function AuditLogsContent() {
                 ))}
               </select>
               <div className="flex gap-2">
-                <input
-                  type="date"
+                <DateField
                   value={dateFrom}
-                  onChange={(e) => { setDateFrom(e.target.value); setPage(1) }}
-                  className="h-10 px-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]/40"
+                  onChange={(v) => { setDateFrom(v); setPage(1) }}
+                  max={dateTo || undefined}
+                  className="h-10 w-44 px-3 py-0 border-[var(--border)] bg-[var(--bg)]"
                   aria-label={t('fromDateAria')}
                 />
-                <input
-                  type="date"
+                <DateField
                   value={dateTo}
-                  onChange={(e) => { setDateTo(e.target.value); setPage(1) }}
-                  className="h-10 px-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]/40"
+                  onChange={(v) => { setDateTo(v); setPage(1) }}
+                  min={dateFrom || undefined}
+                  className="h-10 w-44 px-3 py-0 border-[var(--border)] bg-[var(--bg)]"
                   aria-label={t('toDateAria')}
                 />
               </div>

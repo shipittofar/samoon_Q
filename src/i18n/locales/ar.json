@@ -8461,5 +8461,13 @@
     "pictureAccept": "إضافة",
     "voiceHeard": "{minutes} دقيقة صوت",
     "noSourceText": "لا يوجد نص متاح."
+  },
+  "datePicker": {
+    "chooseDate": "اختر تاريخًا",
+    "previousMonth": "الشهر السابق",
+    "nextMonth": "الشهر التالي",
+    "today": "اليوم",
+    "clear": "مسح",
+    "time": "الوقت"
   }
 }

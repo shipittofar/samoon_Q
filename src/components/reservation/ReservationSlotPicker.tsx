@@ -8,6 +8,7 @@
 import { useTranslations } from 'next-intl'
 import type { DaySlot } from '@/lib/reservation-slots'
 import { cn } from '@/utils'
+import { useDateTime } from '@/i18n/hooks'
 
 export function ReservationSlotPicker({
   slots,
@@ -19,6 +20,7 @@ export function ReservationSlotPicker({
   onSelect: (time: string) => void
 }) {
   const t = useTranslations('reservation')
+  const dt = useDateTime()
   const anyFull = slots.some((s) => s.status === 'full')
   return (
     <>
@@ -33,7 +35,7 @@ export function ReservationSlotPicker({
               dir="ltr"
               disabled={taken}
               aria-pressed={taken ? undefined : selected === time}
-              aria-label={taken ? t(`${label}Aria`, { time }) : undefined}
+              aria-label={taken ? t(`${label}Aria`, { time: dt.clock(time) }) : undefined}
               title={taken ? t(label) : undefined}
               onClick={() => onSelect(time)}
               className={cn(
@@ -45,7 +47,7 @@ export function ReservationSlotPicker({
                     : 'border-[var(--border)] text-[var(--fg-muted)] hover:border-[var(--accent-border)]/50',
               )}
             >
-              {time}
+              {dt.clock(time)}
             </button>
           )
         })}

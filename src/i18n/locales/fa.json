@@ -8461,5 +8461,13 @@
     "pictureAccept": "اضافه شود",
     "voiceHeard": "{minutes} دقیقه صدا",
     "noSourceText": "متنی در دسترس نیست."
+  },
+  "datePicker": {
+    "chooseDate": "انتخاب تاریخ",
+    "previousMonth": "ماه قبل",
+    "nextMonth": "ماه بعد",
+    "today": "امروز",
+    "clear": "پاک کردن",
+    "time": "ساعت"
   }
 }

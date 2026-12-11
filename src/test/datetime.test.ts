@@ -32,6 +32,12 @@ describe('formatDateTime', () => {
     expect(formatDateTime(MOMENT, { locale: 'fa', timeZone: 'Asia/Tehran' }, 'time')).toBe('۱۳:۳۰')
   })
 
+  it('uses a 24-hour clock in every language', () => {
+    expect(formatDateTime(MOMENT, { locale: 'en', timeZone: 'Asia/Tehran' }, 'time')).toBe('13:30')
+    expect(formatDateTime(MOMENT, { locale: 'en', timeZone: 'Asia/Tehran' }, 'dateTime')).toBe('Dec 11, 2026, 13:30')
+    expect(formatClock('07:05', 'en')).toBe('07:05')
+  })
+
   it('returns an empty string for missing or invalid values', () => {
     expect(formatDateTime(null, { locale: 'en' })).toBe('')
     expect(formatDateTime('', { locale: 'en' })).toBe('')
@@ -49,6 +55,13 @@ describe('formatCalendarDay', () => {
     const text = formatCalendarDay('2026-12-11', 'fa', 'dateFull')
     expect(text).toContain('جمعه')
     expect(text).toContain('آذر')
+  })
+
+  it('writes Persian dates in Persian reading order', () => {
+    expect(formatCalendarDay('2026-12-11', 'fa', 'dateFull')).toBe('جمعه ۲۰ آذر ۱۴۰۵')
+    expect(formatCalendarDay('2026-12-11', 'fa', 'monthYear')).toBe('آذر ۱۴۰۵')
+    expect(formatCalendarDay('2026-12-11', 'fa', 'weekdayDay')).toBe('جمعه ۲۰')
+    expect(formatCalendarDay('2026-12-11', 'en', 'dateFull')).toBe('Friday, December 11, 2026')
   })
 
   it('returns an empty string for a non-day value', () => {

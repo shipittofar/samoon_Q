@@ -14,6 +14,7 @@ import type { CreatePromotionPayload } from '@/services/promotion.service'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
+import { DateTimeField } from '@/components/ui/DateField'
 
 const PROMOTION_TYPES: { value: PromotionType; labelKey: string }[] = [
   { value: 'percentage_discount', labelKey: 'promoTypePercentDiscount' },
@@ -190,24 +191,16 @@ function PromotionModal({ title, form, onChange, onSubmit, onCancel, isPending, 
           )}
 
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-sm text-[var(--fg-muted)] block mb-1">{t('startLabel')}</label>
-              <input
-                type="datetime-local"
-                value={form.startAt}
-                onChange={(e) => onChange({ ...form, startAt: e.target.value })}
-                className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)]"
-              />
-            </div>
-            <div>
-              <label className="text-sm text-[var(--fg-muted)] block mb-1">{t('endOptionalLabel')}</label>
-              <input
-                type="datetime-local"
-                value={form.endAt}
-                onChange={(e) => onChange({ ...form, endAt: e.target.value })}
-                className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)]"
-              />
-            </div>
+            <DateTimeField
+              label={t('startLabel')}
+              value={form.startAt}
+              onChange={(v) => onChange({ ...form, startAt: v })}
+            />
+            <DateTimeField
+              label={t('endOptionalLabel')}
+              value={form.endAt}
+              onChange={(v) => onChange({ ...form, endAt: v })}
+            />
           </div>
 
           <div>

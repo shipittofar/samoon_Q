@@ -27,6 +27,8 @@ import { ReservationPlacePicker } from '@/components/reservation/ReservationPlac
 import { ReservationSlotPicker } from '@/components/reservation/ReservationSlotPicker'
 import { AppointmentBooking } from '@/components/appointments/AppointmentBooking'
 import { useAppointmentCatalog } from '@/hooks/appointments'
+import { DateField } from '@/components/ui/DateField'
+import { useDateTime } from '@/i18n/hooks'
 
 // Schema messages are `validation` namespace keys (Phase E), resolved via
 // `tValidation()` wherever `errors.<field>.message` is rendered below.
@@ -54,6 +56,7 @@ const REFUSALS = ['reservation_time_unavailable', 'reservation_already_booked', 
 export default function ReservationPage() {
   const router = useRouter()
   const t = useTranslations('reservation')
+  const dt = useDateTime()
   const tValidation = useTranslations('validation')
   const tCommon = useTranslations('common')
   const pathname = usePathname()
@@ -83,7 +86,7 @@ export default function ReservationPage() {
 
   const { register, handleSubmit, setValue, getValues, watch, formState: { errors } } = useForm<ReservationFormData>({
     resolver: zodResolver(reservationSchema),
-    defaultValues: { guests: 2, branch_id: activeBranchId ?? '' },
+    defaultValues: { guests: 2, branch_id: activeBranchId ?? '', date: '' },
   })
 
   useEffect(() => {
@@ -167,8 +170,8 @@ export default function ReservationPage() {
               <div className="space-y-3 text-sm">
                 {[
                   { icon: User, label: t('name'), value: confirmed.name },
-                  { icon: Calendar, label: t('date'), value: confirmed.date },
-                  { icon: Clock, label: t('time'), value: confirmed.time },
+                  { icon: Calendar, label: t('date'), value: dt.day(confirmed.date, 'dateFull') },
+                  { icon: Clock, label: t('time'), value: dt.clock(confirmed.time) },
                   { icon: Users, label: t('guests'), value: t('peopleSuffix', { count: confirmed.guests }) },
                 ].map(({ icon: Icon, label, value }) => (
                   <div key={label} className="flex items-center gap-3">
@@ -370,18 +373,17 @@ export default function ReservationPage() {
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {/* Date */}
-                <div>
-                  <label className="text-sm font-medium text-[var(--fg)] mb-1.5 block">{t('date')} <span className="text-[var(--accent-text)]">*</span></label>
-                  <input
-                    type="date"
-                    min={isoDay(new Date())}
-                    max={isoDay(new Date(Date.now() + 60 * DAY_MS))}
-                    {...register('date')}
-                    onChange={(e) => { setSelectedDate(e.target.value); register('date').onChange(e) }}
-                    className="w-full h-10 px-4 rounded-xl border border-[var(--border)] bg-[var(--input-bg)] text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]/40 focus:border-[var(--focus-ring)] transition-all"
-                  />
-                  {errors.date && <p className="text-xs text-[var(--danger-text)] mt-1">⚠ {tValidation(errors.date.message)}</p>}
-                </div>
+                <DateField
+                  id="reservation-date"
+                  label={t('date')}
+                  required
+                  value={selectedDate}
+                  min={isoDay(new Date())}
+                  max={isoDay(new Date(Date.now() + 60 * DAY_MS))}
+                  onChange={(v) => { setSelectedDate(v); setValue('date', v, { shouldValidate: true }) }}
+                  className="h-10 border-[var(--border)]"
+                  error={errors.date ? tValidation(errors.date.message) : undefined}
+                />
 
                 {/* Guests */}
                 <div>
@@ -424,7 +426,7 @@ export default function ReservationPage() {
               <div className="mt-6">
                 <label className="text-sm font-medium text-[var(--fg)] mb-3 flex items-center gap-2 block">
                   <Clock className="h-4 w-4 text-[var(--accent-text)]"/>
-                  {t('availableTimeSlots')} {selectedDate && <span className="text-[var(--fg-muted)] font-normal">{t('availableTimeSlotsFor', { date: selectedDate })}</span>}
+                  {t('availableTimeSlots')} {selectedDate && <span className="text-[var(--fg-muted)] font-normal">{t('availableTimeSlotsFor', { date: dt.day(selectedDate, 'dateFull') })}</span>}
                   <span className="text-[var(--accent-text)]">*</span>
                 </label>
                 {!selectedDate ? (

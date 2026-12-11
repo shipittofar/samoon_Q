@@ -28,9 +28,9 @@ export type DatePreset =
   | 'weekdayDay' // جمعه ۲۰ · Fri 11
   | 'monthYear' // آذر ۱۴۰۵ · December 2026
   | 'monthYearShort'
-  | 'time' // ۱۳:۳۰ · 1:30 PM
+  | 'time' // ۱۳:۳۰ · 13:30
   | 'timeSeconds'
-  | 'dateTime' // ۲۰ آذر ۱۴۰۵، ۱۳:۳۰ · Dec 11, 2026, 1:30 PM
+  | 'dateTime' // ۲۰ آذر ۱۴۰۵، ۱۳:۳۰ · Dec 11, 2026, 13:30
 
 const PRESETS: Record<DatePreset, Intl.DateTimeFormatOptions> = {
   date: { dateStyle: 'medium' },
@@ -40,9 +40,10 @@ const PRESETS: Record<DatePreset, Intl.DateTimeFormatOptions> = {
   weekdayDay: { weekday: 'short', day: 'numeric' },
   monthYear: { month: 'long', year: 'numeric' },
   monthYearShort: { month: 'short', year: 'numeric' },
-  time: { hour: '2-digit', minute: '2-digit' },
-  timeSeconds: { hour: '2-digit', minute: '2-digit', second: '2-digit' },
-  dateTime: { dateStyle: 'medium', timeStyle: 'short' },
+  // 24-hour clock everywhere, as the platform's language settings default to (hourCycle h23).
+  time: { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' },
+  timeSeconds: { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' },
+  dateTime: { dateStyle: 'medium', timeStyle: 'short', hourCycle: 'h23' },
 }
 
 export type DateFormat = DatePreset | Intl.DateTimeFormatOptions
@@ -89,7 +90,7 @@ export function formatDateTime(value: DateInput, ctx: DateTimeContext, format: D
   const d = toDate(value)
   if (!d) return ''
   const options = optionsFor(format)
-  return formatter(ctx.locale, ctx.timeZone && !options.timeZone ? { ...options, timeZone: ctx.timeZone } : options).format(d)
+  return render(d, ctx.locale, ctx.timeZone && !options.timeZone ? { ...options, timeZone: ctx.timeZone } : options, format)
 }
 
 /** `YYYY-MM-DD` (or a longer ISO string — only its day is used) as that very day, in the locale's calendar. */
@@ -97,7 +98,25 @@ export function formatCalendarDay(day: string | null | undefined, locale: string
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(day ?? '')
   if (!m) return ''
   const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12))
-  return formatter(locale, { ...optionsFor(format), timeZone: 'UTC' }).format(d)
+  return render(d, locale, { ...optionsFor(format), timeZone: 'UTC' }, format)
+}
+
+/**
+ * ICU's Persian patterns put the year first for a few styles
+ * ("۱۴۰۵ آذر ۲۰, جمعه"); Persian readers expect "جمعه ۲۰ آذر ۱۴۰۵".
+ * Those presets are built from the date's parts instead.
+ */
+const PERSIAN_ORDER: Partial<Record<DatePreset, Array<'weekday' | 'day' | 'month' | 'year'>>> = {
+  dateFull: ['weekday', 'day', 'month', 'year'],
+  monthYear: ['month', 'year'],
+  weekdayDay: ['weekday', 'day'],
+}
+
+function render(d: Date, locale: string, options: Intl.DateTimeFormatOptions, format: DateFormat): string {
+  const order = typeof format === 'string' && locale.split('-')[0] === 'fa' ? PERSIAN_ORDER[format] : undefined
+  if (!order) return formatter(locale, options).format(d)
+  const parts = formatter(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: options.timeZone }).formatToParts(d)
+  return order.map((type) => parts.find((p) => p.type === type)?.value ?? '').filter(Boolean).join(' ')
 }
 
 /** `HH:MM` or `HH:MM:SS` wall-clock time with the locale's digits and hour cycle. */

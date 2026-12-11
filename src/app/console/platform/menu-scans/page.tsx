@@ -15,6 +15,7 @@ import { PaginationControls } from '@/components/ui/PaginationControls'
 import { ErrorBox, PageHeader, selectClass } from '@/components/superadmin/shared'
 import { platformScanService, type MenuScan, type ScanStatus } from '@/services/menu-scan.service'
 import { useDateTime } from '@/i18n/hooks'
+import { DateField } from '@/components/ui/DateField'
 
 const STATUSES: ScanStatus[] = ['queued', 'reading', 'ready', 'applied', 'failed', 'discarded']
 const TONE: Record<ScanStatus, 'default' | 'success' | 'danger' | 'warning' | 'secondary' | 'info'> = {
@@ -48,8 +49,8 @@ export default function PlatformMenuScansPage() {
           <option value="">{t('platform.allStatuses')}</option>
           {STATUSES.map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}
         </select>
-        <Input type="date" aria-label={t('platform.from')} value={filters.from} onChange={(e) => { setPage(1); setFilters({ ...filters, from: e.target.value }) }} />
-        <Input type="date" aria-label={t('platform.to')} value={filters.to} onChange={(e) => { setPage(1); setFilters({ ...filters, to: e.target.value }) }} />
+        <DateField aria-label={t('platform.from')} value={filters.from} max={filters.to || undefined} onChange={(v) => { setPage(1); setFilters({ ...filters, from: v }) }} />
+        <DateField aria-label={t('platform.to')} value={filters.to} min={filters.from || undefined} onChange={(v) => { setPage(1); setFilters({ ...filters, to: v }) }} />
       </div>
       {failed && <ErrorBox message={t('platform.loadError')} onRetry={load} />}
       {data && data.results.length === 0 && <p className="text-sm text-[var(--fg-muted)]">{t('platform.empty')}</p>}

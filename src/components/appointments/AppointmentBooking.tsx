@@ -217,7 +217,7 @@ export function AppointmentBooking({ branchId, catalog, initialServiceId, day: f
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('time')}>
               {shown.map((f) => (
                 <button key={f.time} type="button" role="radio" aria-checked={time === f.time} onClick={() => setTime(f.time)} className={chip(time === f.time)}>
-                  {f.time}
+                  {dt.clock(f.time)}
                 </button>
               ))}
             </div>

@@ -23,6 +23,7 @@ import {
   type FooterDisplayMode, type FooterLang, type FooterText, type Occasion, type ReceiptLine, type ReceiptSection, type SiteFooterConfig, type TimeSlot,
 } from '@/lib/site-footer'
 import { cn } from '@/utils'
+import { DateField } from '@/components/ui/DateField'
 
 const TABS = ['receipt', 'timeOfDay', 'occasions', 'details', 'contact'] as const
 type Tab = (typeof TABS)[number]
@@ -272,10 +273,10 @@ function OccasionsEditor({ draft, lang, update }: EditorProps) {
               </select>
             </Field>
             <Field label={t('occasions.from')}>
-              <input type="date" className={cn(inputClass, 'w-40')} dir="ltr" value={o.from} onChange={(e) => setItem(i, { from: e.target.value })} />
+              <DateField value={o.from} onChange={(v) => setItem(i, { from: v })} required className="w-44" aria-label={t('occasions.from')} />
             </Field>
             <Field label={t('occasions.to')}>
-              <input type="date" className={cn(inputClass, 'w-40')} dir="ltr" value={o.to} onChange={(e) => setItem(i, { to: e.target.value })} />
+              <DateField value={o.to} onChange={(v) => setItem(i, { to: v })} min={o.from || undefined} required className="w-44" aria-label={t('occasions.to')} />
             </Field>
             <Field label={t('occasions.emoji')}>
               <input className={cn(inputClass, 'w-16 text-center')} maxLength={8} value={o.emoji} onChange={(e) => setItem(i, { emoji: e.target.value })} />
@@ -574,7 +575,7 @@ export default function FooterEditorPage() {
           </div>
           <div className="flex flex-wrap items-end gap-2">
             <Field label={t('preview.date')}>
-              <input type="date" className={cn(inputClass, 'w-40')} dir="ltr" value={previewDate} onChange={(e) => setPreviewDate(e.target.value)} />
+              <DateField value={previewDate} onChange={setPreviewDate} required className="w-44" aria-label={t('preview.date')} />
             </Field>
             <Field label={t('preview.time')}>
               <input type="time" className={cn(inputClass, 'w-28')} dir="ltr" value={previewTime} onChange={(e) => setPreviewTime(e.target.value)} />

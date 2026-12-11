@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { useAdminBranches, useTenantRoles } from '@/hooks'
 import type { AssignmentMode } from '@/types/rbac-api'
+import { DateTimeField } from '@/components/ui/DateField'
 
 export interface AssignmentFormState {
   roleId: string
@@ -136,24 +137,16 @@ export function AssignmentFormFields({
             <option value="read">{t('assignmentModeRead')}</option>
           </select>
         </div>
-        <div>
-          <label className="block text-sm font-medium mb-1">{t('validFromLabel')}</label>
-          <input
-            type="datetime-local"
-            value={form.validFrom}
-            onChange={(e) => onChange({ ...form, validFrom: e.target.value })}
-            className="w-full rounded-md border px-3 py-2 text-sm"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium mb-1">{t('validUntilLabel')}</label>
-          <input
-            type="datetime-local"
-            value={form.validUntil}
-            onChange={(e) => onChange({ ...form, validUntil: e.target.value })}
-            className="w-full rounded-md border px-3 py-2 text-sm"
-          />
-        </div>
+        <DateTimeField
+          label={t('validFromLabel')}
+          value={form.validFrom}
+          onChange={(v) => onChange({ ...form, validFrom: v })}
+        />
+        <DateTimeField
+          label={t('validUntilLabel')}
+          value={form.validUntil}
+          onChange={(v) => onChange({ ...form, validUntil: v })}
+        />
       </div>
     </div>
   )

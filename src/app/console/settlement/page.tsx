@@ -35,6 +35,7 @@ import { onLiveChange } from '@/lib/live-updates'
 import { useCurrencyStore } from '@/stores/currency'
 import { cn } from '@/utils'
 import { useDateTime } from '@/i18n/hooks'
+import { DateField } from '@/components/ui/DateField'
 
 type Money = (v: string | number, code: string) => string
 
@@ -510,8 +511,8 @@ function Statement({ tenantId, money, currencies, version }: { tenantId: string;
                 ))}
               </select>
             </label>
-            <Input label={t('from')} type="date" value={from} onChange={(e) => (setFrom(e.target.value), setPage(1))} />
-            <Input label={t('to')} type="date" value={to} onChange={(e) => (setTo(e.target.value), setPage(1))} />
+            <DateField label={t('from')} value={from} max={to || undefined} onChange={(v) => (setFrom(v), setPage(1))} />
+            <DateField label={t('to')} value={to} min={from || undefined} onChange={(v) => (setTo(v), setPage(1))} />
           </div>
           {!data || data.results.length === 0 ? (
             <p className="text-sm text-[var(--fg-muted)]">{t('empty')}</p>
