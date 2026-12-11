@@ -2179,7 +2179,6 @@
         "plant": "Plant",
         "other": "Other"
       },
-      "copy": {
       "qr": {
         "title": "QR code",
         "saveFirst": "Save the floor plan to give this table its QR code.",
@@ -2220,6 +2219,7 @@
         "scanHint": "Scan to see the menu and order",
         "qrAria": "QR code of table {code}"
       },
+      "copy": {
         "open": "Copy to other branches",
         "saveFirst": "Save first, then copy",
         "title": "Copy the floor plan",
@@ -6785,8 +6785,8 @@
     "promotionsAndOffers": "Promotions & Offers"
   },
   "qrTable": {
-    "explore": "Explore",
     "orderAtCounter": "Ordering from the table is off at this branch right now; please order from our staff.",
+    "explore": "Explore",
     "browseMenu": "Browse Menu",
     "reservations": "Reservations",
     "reviews": "Reviews",
