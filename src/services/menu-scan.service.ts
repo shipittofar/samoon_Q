@@ -292,7 +292,7 @@ export const creditService = {
 export interface AIProvider {
   id: string
   name: string
-  kind: 'anthropic' | 'openai_compatible'
+  kind: 'anthropic' | 'openai_compatible' | 'gapgpt'
   model: string
   baseUrl: string
   hasApiKey: boolean

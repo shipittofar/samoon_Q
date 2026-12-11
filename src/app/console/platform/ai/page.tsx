@@ -96,6 +96,9 @@ function ProviderDialog({ provider, onClose, onSaved }: { provider: AIProvider |
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const set = (k: keyof typeof form, v: string | boolean) => setForm((f) => ({ ...f, [k]: v }))
+  // GapGPT is an Iranian service: a new one starts serving Iran (editable).
+  const setKind = (kind: AIProvider['kind']) =>
+    setForm((f) => ({ ...f, kind, countries: !provider && kind === 'gapgpt' && !f.countries.trim() ? 'IR' : f.countries }))
 
   const submit = async () => {
     setError('')
@@ -137,14 +140,27 @@ function ProviderDialog({ provider, onClose, onSaved }: { provider: AIProvider |
         <Input label={t('name')} value={form.name} onChange={(e) => set('name', e.target.value)} />
         <label className="block text-sm">
           <span className="mb-1 block font-medium">{t('kind')}</span>
-          <select className={selectClass} value={form.kind} onChange={(e) => set('kind', e.target.value)}>
+          <select className={selectClass} value={form.kind} onChange={(e) => setKind(e.target.value as AIProvider['kind'])}>
             <option value="anthropic">Anthropic (Claude)</option>
             <option value="openai_compatible">{t('openaiCompatible')}</option>
+            <option value="gapgpt">{t('gapgpt')}</option>
           </select>
         </label>
-        <Input label={t('model')} value={form.model} dir="ltr" placeholder="claude-opus-5-5" onChange={(e) => set('model', e.target.value)} />
+        <Input
+          label={t('model')}
+          value={form.model}
+          dir="ltr"
+          placeholder={form.kind === 'gapgpt' ? 'gpt-4o' : 'claude-opus-5-5'}
+          onChange={(e) => set('model', e.target.value)}
+        />
         {form.kind === 'openai_compatible' && (
           <Input label={t('baseUrl')} value={form.baseUrl} dir="ltr" placeholder="https://api.example.com/v1" onChange={(e) => set('baseUrl', e.target.value)} />
+        )}
+        {form.kind === 'gapgpt' && (
+          <>
+            <Input label={t('baseUrlOptional')} value={form.baseUrl} dir="ltr" placeholder="https://api.gapgpt.ir/v1" onChange={(e) => set('baseUrl', e.target.value)} />
+            <Notice tone="info">{t('gapgptHint')}</Notice>
+          </>
         )}
         <Input
           label={provider?.hasApiKey ? t('apiKeyReplace', { hint: provider.apiKeyHint }) : t('apiKey')}
