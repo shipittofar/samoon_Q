@@ -11,8 +11,9 @@ import { Card } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui'
 import { Skeleton } from '@/components/ui'
-import { formatCurrency, formatDate, formatRelativeTime } from '@/utils'
+import { formatCurrency } from '@/utils'
 import { isTerminalOrderStatus, getOrderStatusLabelKey } from '@/lib/order-status'
+import { useDateTime } from '@/i18n/hooks'
 
 
 const STATUS_BADGE_MAP: Record<string, 'success' | 'warning' | 'info' | 'purple' | 'danger' | 'secondary'> = {
@@ -27,6 +28,7 @@ const STATUS_BADGE_MAP: Record<string, 'success' | 'warning' | 'info' | 'purple'
 }
 
 export default function DashboardPage() {
+  const dt = useDateTime()
   const t = useTranslations('dashboard')
   const tOrder = useTranslations('order')
   const tCommon = useTranslations('common')
@@ -154,7 +156,7 @@ export default function DashboardPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-[var(--fg)]">{order.order_number}</p>
-                    <p className="text-xs text-[var(--fg-muted)]">{formatRelativeTime(order.created_at)}</p>
+                    <p className="text-xs text-[var(--fg-muted)]">{dt.relative(order.created_at)}</p>
                   </div>
                   <div className="text-end shrink-0">
                     <Badge variant={STATUS_BADGE_MAP[order.status] || 'secondary'} className="mb-1 capitalize">
@@ -187,7 +189,7 @@ export default function DashboardPage() {
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-[var(--fg)]">{t('guestsTimeTemplate', { guests: res.guests, time: res.time })}</p>
                   <p className="text-sm text-[var(--fg-muted)]">
-                    {formatDate(`${res.date}T00:00`)}
+                    {dt.day(res.date)}
                     {res.business_name ? ` · ${res.business_name}` : ''}
                   </p>
                 </div>

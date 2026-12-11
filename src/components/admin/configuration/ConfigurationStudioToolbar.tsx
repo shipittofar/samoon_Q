@@ -27,7 +27,8 @@ import { Drawer } from '@/components/ui/Modal'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { configurationAudit, configurationService, platformConfigurationRegistry } from '@/config'
 import type { ConfigActor, ConfigModuleDefinition } from '@/config'
-import { formatTimestamp, rollbackAuditEntryWithFeedback } from './ConfigurationHistoryTimeline'
+import { rollbackAuditEntryWithFeedback } from './ConfigurationHistoryTimeline'
+import { useDateTime } from '@/i18n/hooks'
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true'
 
@@ -63,6 +64,7 @@ export function ConfigurationStudioToolbar({
   activeModule, draftStatus, actions, actor, onOpenCommandPalette, onRefresh,
 }: ConfigurationStudioToolbarProps) {
   const t = useTranslations('console')
+  const dt = useDateTime()
   const tNotifications = useTranslations('notifications')
   const [historyOpen, setHistoryOpen] = useState(false)
 
@@ -159,7 +161,7 @@ export function ConfigurationStudioToolbar({
                       <p className="text-[var(--fg)]"><span className="font-medium">{fieldTitle}</span> — {entry.actorName}</p>
                       <p className="mt-0.5 font-mono text-[var(--fg-muted)]">{JSON.stringify(entry.previousValue)} <span className="flip-rtl" aria-hidden="true">→</span> {JSON.stringify(entry.newValue)}</p>
                       {entry.reason && <p className="mt-0.5 italic text-[var(--fg-muted)]">“{entry.reason}”</p>}
-                      <p className="mt-0.5 text-[10px] text-[var(--fg-muted)] opacity-70">{formatTimestamp(entry.timestamp)}</p>
+                      <p className="mt-0.5 text-[10px] text-[var(--fg-muted)] opacity-70">{dt.format(entry.timestamp)}</p>
                     </div>
                     <Button variant="ghost"size="sm"onClick={() => void rollbackAuditEntryWithFeedback(entry, actor)} aria-label={t('rollbackAria', { field: fieldTitle })}>
                       <RotateCcw className="h-3.5 w-3.5"/>

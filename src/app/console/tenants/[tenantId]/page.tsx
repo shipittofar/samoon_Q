@@ -19,6 +19,7 @@ import {
 import { tenantStatusLabelKey } from '@/lib/provision-result-display'
 import { QrManagementPanel } from '@/components/qr/QrManagementPanel'
 import { APP_URL } from '@/constants'
+import { useDateTime } from '@/i18n/hooks'
 
 const STATUS_COLORS: Record<string, string> = {
   ACTIVE: 'text-[var(--success-text)] bg-[var(--success-subtle)]',
@@ -27,6 +28,7 @@ const STATUS_COLORS: Record<string, string> = {
 }
 
 function ProfileSection({ tenant }: { tenant: Tenant }) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const statusClass = STATUS_COLORS[tenant.status] ?? 'text-[var(--fg-muted)] bg-[var(--card-hover)]'
   return (
@@ -44,7 +46,7 @@ function ProfileSection({ tenant }: { tenant: Tenant }) {
             </span>
           </dd>
         </div>
-        <div><dt className="text-[var(--fg-muted)]">{t('createdLabel')}</dt><dd>{new Date(tenant.created_at).toLocaleDateString()}</dd></div>
+        <div><dt className="text-[var(--fg-muted)]">{t('createdLabel')}</dt><dd>{dt.format(tenant.created_at, 'date')}</dd></div>
       </dl>
     </section>
   )

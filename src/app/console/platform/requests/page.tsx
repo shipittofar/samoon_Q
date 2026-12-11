@@ -14,7 +14,6 @@ import {
   ErrorBox,
   PageHeader,
   StatusBadge,
-  formatDate,
 } from '@/components/superadmin/shared'
 import {
   apiErrorMessage,
@@ -22,6 +21,7 @@ import {
   type Paginated,
   type PlatformBusinessRequest,
 } from '@/services/superadmin.service'
+import { useDateTime } from '@/i18n/hooks'
 
 const PAGE_SIZE = 20
 const TABS = ['pending', 'approved', 'rejected', 'all'] as const
@@ -30,6 +30,7 @@ type Tab = (typeof TABS)[number]
 export default function PlatformRequestsPage() {
   const t = useTranslations('superadmin')
   const locale = useLocale()
+  const dt = useDateTime()
   const [tab, setTab] = useState<Tab>('pending')
   const [page, setPage] = useState(1)
   const [data, setData] = useState<Paginated<PlatformBusinessRequest> | null>(null)
@@ -173,7 +174,7 @@ export default function PlatformRequestsPage() {
                       {t('requests.radius')}: {t('requests.km', { km: item.service_radius_km })}
                     </span>
                   ) : null}
-                  <span>{formatDate(item.created_at, locale)}</span>
+                  <span>{dt.format(item.created_at, 'date')}</span>
                 </div>
                 {item.status === 'rejected' && item.rejection_reason && (
                   <p className="text-xs text-[var(--danger-text)]">
@@ -185,7 +186,7 @@ export default function PlatformRequestsPage() {
                     {t('requests.decidedBy', {
                       name: item.decided_by.full_name || item.decided_by.phone_number || '—',
                     })}{' '}
-                    · {formatDate(item.decided_at, locale)}
+                    · {dt.format(item.decided_at, 'date')}
                   </p>
                 )}
               </div>

@@ -23,6 +23,7 @@ import {
 import { tenantStatusLabelKey } from '@/lib/provision-result-display'
 import { useAuthStore, useRbacStore } from '@/stores'
 import { isPlatformSuperuser } from '@/lib/platform-admin-access'
+import { useDateTime } from '@/i18n/hooks'
 
 const STATUS_COLORS: Record<string, string> = {
   ACTIVE: 'text-[var(--success-text)] bg-[var(--success-subtle)]',
@@ -70,6 +71,7 @@ function TenantAnalyticsSummary({ tenants }: { tenants: Tenant[] }) {
 }
 
 function TenantRow({ tenant }: { tenant: Tenant }) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const activate = useActivateTenant()
   const suspend = useSuspendTenant()
@@ -105,7 +107,7 @@ function TenantRow({ tenant }: { tenant: Tenant }) {
         </span>
       </td>
       <td className="px-4 py-3 text-sm text-[var(--fg-muted)]">
-        {tenant.created_at ? new Date(tenant.created_at).toLocaleDateString() : '—'}
+        {tenant.created_at ? dt.format(tenant.created_at, 'date') : '—'}
       </td>
       <td className="px-4 py-3 text-sm space-x-2">
         {!operational && (

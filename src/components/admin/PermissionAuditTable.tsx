@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import type { PermissionAuditEntry } from '@/types/rbac-api'
+import { useDateTime } from '@/i18n/hooks'
 
 export interface PermissionAuditTableProps {
   entries: PermissionAuditEntry[]
@@ -9,16 +10,9 @@ export interface PermissionAuditTableProps {
   compact?: boolean
 }
 
-function formatWhen(iso: string): string {
-  if (!iso) return '—'
-  try {
-    return new Date(iso).toLocaleString()
-  } catch {
-    return iso
-  }
-}
 
 export function PermissionAuditTable({ entries, loading = false, compact = false }: PermissionAuditTableProps) {
+  const dt = useDateTime()
   const t = useTranslations('console')
 
   if (loading) {
@@ -57,7 +51,7 @@ export function PermissionAuditTable({ entries, loading = false, compact = false
           {entries.map((entry) => (
             <tr key={entry.id} className="hover:bg-[var(--card-hover)]">
               <td className="px-4 py-2 text-xs text-[var(--fg-muted)] whitespace-nowrap">
-                {formatWhen(entry.timestamp)}
+                {(dt.format(entry.timestamp) || '—')}
               </td>
               <td className="px-4 py-2 text-xs">
                 {entry.actorName ?? entry.actorId ?? '—'}

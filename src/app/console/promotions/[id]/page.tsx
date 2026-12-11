@@ -10,8 +10,9 @@ import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { PreviewButton } from '@/components/admin/PreviewButton'
 import { usePromotion } from '@/hooks'
-import { formatDate } from '@/utils'
+
 import type { PromotionType } from '@/types'
+import { useDateTime } from '@/i18n/hooks'
 
 const TYPE_LABEL_KEY: Record<PromotionType, string> = {
   percentage_discount: 'promoTypePercentDiscount',
@@ -21,6 +22,7 @@ const TYPE_LABEL_KEY: Record<PromotionType, string> = {
 }
 
 function PromotionDetailContent({ id }: { id: string }) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const { data: promotion, isLoading, isError } = usePromotion(id)
 
@@ -101,7 +103,7 @@ function PromotionDetailContent({ id }: { id: string }) {
             <dt className="text-[var(--fg-subtle)] text-xs mb-0.5">{t('startsLabel')}</dt>
             <dd className="font-medium text-[var(--fg)] flex items-center gap-1">
               <Calendar className="w-3 h-3 text-[var(--fg-subtle)]"/>
-              {formatDate(promotion.schedule.startAt)}
+              {dt.format(promotion.schedule.startAt, 'date')}
             </dd>
           </div>
           {promotion.schedule.endAt && (
@@ -109,7 +111,7 @@ function PromotionDetailContent({ id }: { id: string }) {
               <dt className="text-[var(--fg-subtle)] text-xs mb-0.5">{t('endsLabel')}</dt>
               <dd className="font-medium text-[var(--fg)] flex items-center gap-1">
                 <Calendar className="w-3 h-3 text-[var(--fg-subtle)]"/>
-                {formatDate(promotion.schedule.endAt)}
+                {dt.format(promotion.schedule.endAt, 'date')}
               </dd>
             </div>
           )}
@@ -119,7 +121,7 @@ function PromotionDetailContent({ id }: { id: string }) {
           </div>
           <div>
             <dt className="text-[var(--fg-subtle)] text-xs mb-0.5">{t('created')}</dt>
-            <dd className="font-medium text-[var(--fg)]">{formatDate(promotion.created_at)}</dd>
+            <dd className="font-medium text-[var(--fg)]">{dt.format(promotion.created_at, 'date')}</dd>
           </div>
         </dl>
 

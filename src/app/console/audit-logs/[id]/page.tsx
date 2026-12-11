@@ -14,6 +14,7 @@ import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { useAuditLog, useAuditTimeline } from '@/hooks'
 import { useConsoleTenantId } from '@/hooks/console-workspace'
 import type { AuditSeverity } from '@/types/audit-log'
+import { useDateTime } from '@/i18n/hooks'
 
 const SEVERITY_ICON: Record<AuditSeverity, React.ElementType> = {
   info:     Info,
@@ -49,6 +50,7 @@ function TargetLink({ type, id }: { type: string; id: string }) {
 }
 
 function AuditLogDetailContent({ id }: { id: string }) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const tenantId = useConsoleTenantId()
   const { data: log, isLoading, isError } = useAuditLog(id)
@@ -109,7 +111,7 @@ function AuditLogDetailContent({ id }: { id: string }) {
             <Clock className="w-4 h-4 text-[var(--fg-subtle)] mt-0.5 shrink-0"/>
             <div>
               <p className="text-[var(--fg-subtle)] text-xs">{t('timestampLabel')}</p>
-              <p className="font-medium text-[var(--fg)]">{new Date(log.timestamp).toLocaleString()}</p>
+              <p className="font-medium text-[var(--fg)]">{dt.format(log.timestamp)}</p>
             </div>
           </div>
           <div className="flex items-start gap-2">
@@ -180,7 +182,7 @@ function AuditLogDetailContent({ id }: { id: string }) {
                   <Badge variant={SEVERITY_BADGE[event.severity]} className="text-xs capitalize">{event.severity}</Badge>
                   <span className="text-[var(--fg-secondary)]">{event.action}</span>
                 </div>
-                <span className="text-[var(--fg-subtle)] text-xs">{new Date(event.timestamp).toLocaleTimeString()}</span>
+                <span className="text-[var(--fg-subtle)] text-xs">{dt.format(event.timestamp, 'timeSeconds')}</span>
               </div>
             ))}
           </div>

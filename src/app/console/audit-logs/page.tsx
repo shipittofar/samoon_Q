@@ -13,6 +13,7 @@ import { useAuditLogs, useAuditTimeline, useAuditStatistics, useExportAuditLogs 
 import { useConsoleTenantId } from '@/hooks/console-workspace'
 import { AUDIT_DOMAINS } from '@/services/audit-event-registry'
 import type { AuditFilter, AuditSeverity, AuditTargetType } from '@/types/audit-log'
+import { useDateTime } from '@/i18n/hooks'
 
 const SEVERITY_BADGE: Record<AuditSeverity, 'info' | 'warning' | 'danger'> = {
   info: 'info',
@@ -28,6 +29,7 @@ const VIEW_MODE_KEY: Record<ViewMode, string> = {
 }
 
 function AuditLogsContent() {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const [view, setView] = useState<ViewMode>('timeline')
   const [search, setSearch] = useState('')
@@ -239,7 +241,7 @@ function AuditLogsContent() {
                     {logs.map((log) => (
                       <tr key={log.id} className="hover:bg-[var(--card-hover)] transition-colors">
                         <td className="px-4 py-3 text-xs text-[var(--fg-muted)] whitespace-nowrap">
-                          {new Date(log.timestamp).toLocaleString()}
+                          {dt.format(log.timestamp)}
                         </td>
                         <td className="px-4 py-3 font-mono text-xs text-[var(--fg)]">{log.action}</td>
                         <td className="px-4 py-3">

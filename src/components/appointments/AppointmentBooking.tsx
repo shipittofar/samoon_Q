@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
 import { useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, Clock, UserRound, Users } from 'lucide-react'
@@ -20,6 +20,7 @@ import { useAuthStore } from '@/stores'
 import { APPOINTMENT_REFUSALS, isoDay, refusalCode, shiftDay } from './status'
 import type { Appointment, AppointmentCatalog } from '@/types/appointment'
 import { cn } from '@/utils'
+import { useDateTime } from '@/i18n/hooks'
 
 const ANYONE = ''
 const toMin = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5))
@@ -45,7 +46,7 @@ export function AppointmentBooking({ branchId, catalog, initialServiceId, day: f
   const t = useTranslations('appointments.book')
   const tRefusal = useTranslations('appointments.refusal')
   const pathname = usePathname()
-  const locale = useLocale()
+  const dt = useDateTime()
   const qc = useQueryClient()
   const { format } = useMoney()
   const { user, isAuthenticated, isLoading: authLoading } = useAuthStore()
@@ -88,8 +89,7 @@ export function AppointmentBooking({ branchId, catalog, initialServiceId, day: f
   const dayLabel = (iso: string) => {
     if (iso === today) return t('today')
     if (iso === shiftDay(today, 1)) return t('tomorrow')
-    const [y, m, d] = iso.split('-').map(Number)
-    return new Date(y, m - 1, d).toLocaleDateString(locale, { weekday: 'short', day: 'numeric' })
+    return dt.day(iso, 'weekdayDay')
   }
   const nameOf = (id: string) => catalog.providers.find((p) => p.id === id)?.name ?? ''
 

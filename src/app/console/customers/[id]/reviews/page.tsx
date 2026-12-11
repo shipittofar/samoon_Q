@@ -9,7 +9,8 @@ import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { useAdminCustomer, useAdminCustomerReviews } from '@/hooks'
-import { formatDate } from '@/utils'
+import { useDateTime } from '@/i18n/hooks'
+
 
 function StarRating({ rating }: { rating: number }) {
   return (
@@ -25,6 +26,7 @@ function StarRating({ rating }: { rating: number }) {
 }
 
 function ReviewsContent({ id }: { id: string }) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const { data: customer, isLoading: customerLoading, isError: customerError } = useAdminCustomer(id)
   const { data: reviews = [], isLoading: reviewsLoading } = useAdminCustomerReviews(id)
@@ -113,7 +115,7 @@ function ReviewsContent({ id }: { id: string }) {
             >
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <StarRating rating={review.rating} />
-                <span className="text-xs text-[var(--fg-muted)]">{formatDate(review.created_at)}</span>
+                <span className="text-xs text-[var(--fg-muted)]">{dt.format(review.created_at, 'date')}</span>
               </div>
               {review.comment && (
                 <p className="text-sm text-[var(--fg)]">{review.comment}</p>

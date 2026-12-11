@@ -18,6 +18,7 @@ import { ConfigurationFieldBadges } from './ConfigurationFieldBadges'
 import { ConfigurationFieldPreview } from './ConfigurationFieldPreview'
 import { ConfigurationCollectionTable } from './ConfigurationCollectionTable'
 import { deriveFieldState } from './configUiHelpers'
+import { useDateTime } from '@/i18n/hooks'
 
 export interface ConfigurationFieldRowProps {
   field: ConfigFieldDefinition
@@ -33,17 +34,11 @@ export interface ConfigurationFieldRowProps {
   onInspect?: (fieldId: string) => void
 }
 
-function formatTimestamp(iso: string): string {
-  try {
-    return new Date(iso).toLocaleString()
-  } catch {
-    return iso
-  }
-}
 
 export function ConfigurationFieldRow({
   field, resolved, currentValue, isDirty, canEdit, enabled, onChange, onReset, auditEntries, onInspect,
 }: ConfigurationFieldRowProps) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const tFields = useTranslations('configFields')
   const [showInspector, setShowInspector] = useState(false)
@@ -167,7 +162,7 @@ export function ConfigurationFieldRow({
                 {auditEntries.slice(0, 5).map((entry) => (
                   <li key={entry.id} className="text-[var(--fg)]">
                     <span className="font-medium">{entry.actorName}</span> {t('changedThisTo')}{' '}
-                    <span className="font-mono">{JSON.stringify(entry.newValue)}</span> {t('onDateLabel', { date: formatTimestamp(entry.timestamp) })}
+                    <span className="font-mono">{JSON.stringify(entry.newValue)}</span> {t('onDateLabel', { date: dt.format(entry.timestamp) })}
                     {entry.reason && <span className="text-[var(--fg-muted)]"> — &ldquo;{entry.reason}&rdquo;</span>}
                   </li>
                 ))}
@@ -175,7 +170,7 @@ export function ConfigurationFieldRow({
             )}
             {lastEntry && (
               <p className="mt-1 text-[var(--fg-muted)] opacity-70">
-                {t('lastModifiedByOn', { actor: lastEntry.actorName, date: formatTimestamp(lastEntry.timestamp) })}
+                {t('lastModifiedByOn', { actor: lastEntry.actorName, date: dt.format(lastEntry.timestamp) })}
               </p>
             )}
           </div>

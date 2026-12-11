@@ -34,6 +34,27 @@ const logicalClasses = {
   },
 }
 
+// Dates must follow the viewer's language (Persian calendar for fa) and time
+// zone: format them with useDateTime() from '@/i18n/hooks' (or
+// src/lib/datetime.ts), never with the browser's own default locale/zone.
+const localizedDates = {
+  meta: { type: 'problem', messages: { bare: '{{what}} ignores the app language and time zone; use useDateTime() from @/i18n/hooks (dt.format / dt.day / dt.clock).' } },
+  create(context) {
+    return {
+      CallExpression(node) {
+        const callee = node.callee
+        if (callee.type !== 'MemberExpression' || callee.property.type !== 'Identifier') return
+        const name = callee.property.name
+        if (name === 'toLocaleDateString' || name === 'toLocaleTimeString') {
+          context.report({ node, messageId: 'bare', data: { what: `${name}()` } })
+        } else if (name === 'toLocaleString' && callee.object.type === 'NewExpression' && callee.object.callee.name === 'Date') {
+          context.report({ node, messageId: 'bare', data: { what: 'new Date().toLocaleString()' } })
+        }
+      },
+    }
+  },
+}
+
 const eslintConfig = [
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
   {
@@ -74,8 +95,8 @@ eslintConfig.push({
   files: ['src/**/*.{ts,tsx}'],
   // Modal picks physical sides on purpose (side="left"/"right"); tests may assert class names.
   ignores: ['src/components/ui/Modal.tsx', 'src/test/**'],
-  plugins: { samoon: { rules: { 'logical-classes': logicalClasses } } },
-  rules: { 'samoon/logical-classes': 'error' },
+  plugins: { samoon: { rules: { 'logical-classes': logicalClasses, 'localized-dates': localizedDates } } },
+  rules: { 'samoon/logical-classes': 'error', 'samoon/localized-dates': 'error' },
 })
 
 export default eslintConfig

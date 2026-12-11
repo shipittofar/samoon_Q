@@ -12,12 +12,14 @@ import { Badge } from '@/components/ui'
 import { Skeleton } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import { useOrder } from '@/hooks'
-import { formatDate, formatTime } from '@/utils'
+
 import { useMoney } from '@/hooks/use-money'
 import { getOrderStatusBadgeVariant, getOrderStatusLabelKey, isTerminalOrderStatus } from '@/lib/order-status'
 import type { OrderStatus } from '@/types'
+import { useDateTime } from '@/i18n/hooks'
 
 export default function OrderPage({ params }: { params: Promise<{ orderId: string }> }) {
+  const dt = useDateTime()
   const t = useTranslations('orderDetail')
   const tCurrency = useTranslations('currencyDisplay')
   const money = useMoney()
@@ -63,7 +65,7 @@ export default function OrderPage({ params }: { params: Promise<{ orderId: strin
             </Link>
             <div>
               <h1 className="font-[var(--font-display)] text-2xl font-bold text-[var(--fg)]">{tOrder('orderNumber', { number: order.order_number })}</h1>
-              <p className="text-sm text-[var(--fg-muted)]">{t('dateAtTime', { date: formatDate(order.created_at), time: formatTime(order.created_at) })}</p>
+              <p className="text-sm text-[var(--fg-muted)]">{t('dateAtTime', { date: dt.format(order.created_at, 'date'), time: dt.format(order.created_at, 'time') })}</p>
             </div>
             <Badge variant={getOrderStatusBadgeVariant(order.status as OrderStatus)} className="ms-auto capitalize text-sm py-1.5 px-3">
               {tOrder(`status.${getOrderStatusLabelKey(order.status)}`)}

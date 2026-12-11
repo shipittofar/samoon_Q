@@ -8,8 +8,9 @@ import { useTranslations } from 'next-intl'
 import { Badge, Skeleton } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import { useOrders, useCreateReview } from '@/hooks'
-import { formatCurrency, formatDate } from '@/utils'
+import { formatCurrency } from '@/utils'
 import { getOrderStatusLabelKey } from '@/lib/order-status'
+import { useDateTime } from '@/i18n/hooks'
 
 const STATUS_BADGE_MAP: Record<string, 'success' | 'warning' | 'info' | 'purple' | 'danger' | 'secondary'> = {
   delivered: 'success',
@@ -77,6 +78,7 @@ function WriteReviewButton({ orderId, itemId }: { orderId: string; itemId: strin
 }
 
 export default function OrdersPage() {
+  const dt = useDateTime()
   const { data, isLoading, refetch } = useOrders()
   const [search, setSearch] = useState('')
   const t = useTranslations('dashboard')
@@ -145,7 +147,7 @@ export default function OrdersPage() {
                         </Badge>
                       </div>
                       <p className="text-sm text-[var(--fg-muted)]">
-                        {formatDate(order.created_at)} · {order.order_type?.replace('_', ' ')} · {formatCurrency(order.total)}
+                        {dt.format(order.created_at, 'date')} · {order.order_type?.replace('_', ' ')} · {formatCurrency(order.total)}
                       </p>
                     </div>
                     <ArrowRight className="h-4 w-4 text-[var(--fg-subtle)] group-hover:text-[var(--accent-text)] transition-colors shrink-0"/>

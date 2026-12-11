@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
-import { formatCurrency, formatRelativeTime, getDiscountedPrice, truncate, cn, debounce, isRTL } from '@/utils'
+import { formatCurrency, getDiscountedPrice, truncate, cn, debounce, isRTL } from '@/utils'
 import { useCartStore } from '@/stores'
 import { MOCK_MENU_ITEMS } from '@/lib/mock-data'
 
@@ -57,16 +57,6 @@ describe('isRTL', () => {
     expect(isRTL('ar')).toBe(true)
     expect(isRTL('en')).toBe(false)
     expect(isRTL('de')).toBe(false)
-  })
-})
-
-describe('formatRelativeTime', () => {
-  it('returns "just now" for recent timestamps', () => {
-    expect(formatRelativeTime(new Date().toISOString())).toBe('just now')
-  })
-  it('returns minutes ago', () => {
-    const fiveMinAgo = new Date(Date.now() - 5 * 60 * 1000).toISOString()
-    expect(formatRelativeTime(fiveMinAgo)).toBe('5m ago')
   })
 })
 

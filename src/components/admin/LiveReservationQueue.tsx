@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import type { LiveReservation, OperationsScope } from '@/types/realtime-operations'
 import { useLiveReservations } from '@/hooks'
+import { useDateTime } from '@/i18n/hooks'
 
 const STATUS_COLUMNS: LiveReservation['status'][] = ['upcoming', 'confirmed', 'checked_in', 'completed', 'cancelled', 'no_show']
 
@@ -30,8 +31,8 @@ interface ReservationCardProps {
 
 function ReservationCard({ reservation: r }: ReservationCardProps) {
   const t = useTranslations('console')
-  const scheduled = new Date(r.scheduledAt)
-  const timeStr = scheduled.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  const dt = useDateTime()
+  const timeStr = dt.format(r.scheduledAt, 'time')
   return (
     <div
       className={`rounded border p-3 mb-2 text-sm ${STATUS_COLOR[r.status]} ${r.isOverdue ? 'ring-2 ring-[var(--focus-ring)]' : ''}`}

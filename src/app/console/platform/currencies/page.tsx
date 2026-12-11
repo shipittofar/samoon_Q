@@ -6,7 +6,7 @@
  * enabled. Every rate change is logged with an optional reason.
  */
 import { useCallback, useEffect, useState } from 'react'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
 import { Plus } from 'lucide-react'
 import api from '@/services/axios.instance'
@@ -14,10 +14,11 @@ import { ENDPOINTS } from '@/services/endpoints'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Badge, Card } from '@/components/ui'
-import { ErrorBox, PageHeader, formatDate } from '@/components/superadmin/shared'
+import { ErrorBox, PageHeader } from '@/components/superadmin/shared'
 import { apiErrorMessage } from '@/services/superadmin.service'
 import { useCurrencyStore } from '@/stores/currency'
 import type { CurrencyInfo } from '@/lib/currency'
+import { useDateTime } from '@/i18n/hooks'
 
 interface AdminCurrency extends CurrencyInfo {
   sortOrder: number
@@ -44,8 +45,8 @@ const toDraft = (c: AdminCurrency): Draft => ({
 })
 
 function CurrencyRow({ currency, onSaved }: { currency: AdminCurrency; onSaved: () => void }) {
+  const dt = useDateTime()
   const t = useTranslations('currencyDisplay.admin')
-  const locale = useLocale()
   const [draft, setDraft] = useState<Draft>(() => toDraft(currency))
   const [saving, setSaving] = useState(false)
   useEffect(() => setDraft(toDraft(currency)), [currency])
@@ -84,7 +85,7 @@ function CurrencyRow({ currency, onSaved }: { currency: AdminCurrency; onSaved: 
         {!currency.isBase && !currency.rate && <Badge variant="warning">{t('noRate')}</Badge>}
         {currency.rateUpdatedAt && (
           <span className="text-xs text-[var(--fg-muted)] ms-auto">
-            {t('lastUpdated', { date: formatDate(currency.rateUpdatedAt, locale) })}
+            {t('lastUpdated', { date: dt.format(currency.rateUpdatedAt, 'date') })}
           </span>
         )}
       </div>
@@ -142,8 +143,8 @@ function CurrencyRow({ currency, onSaved }: { currency: AdminCurrency; onSaved: 
 }
 
 export default function PlatformCurrenciesPage() {
+  const dt = useDateTime()
   const t = useTranslations('currencyDisplay.admin')
-  const locale = useLocale()
   const [rows, setRows] = useState<AdminCurrency[] | null>(null)
   const [history, setHistory] = useState<RateChange[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -212,7 +213,7 @@ export default function PlatformCurrenciesPage() {
                 </span>
                 {h.reason && <span>“{h.reason}”</span>}
                 <span>{h.changedBy}</span>
-                <span>{formatDate(h.changedAt, locale)}</span>
+                <span>{dt.format(h.changedAt, 'date')}</span>
               </li>
             ))}
           </ul>

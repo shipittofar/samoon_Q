@@ -19,6 +19,7 @@ import { apiErrorMessage } from '@/services/superadmin.service'
 import { walletService, type AdminTopUp, type Paged, type TopUpStatus } from '@/services/wallet.service'
 import { formatMoney } from '@/lib/currency'
 import { useCurrencyStore } from '@/stores/currency'
+import { useDateTime } from '@/i18n/hooks'
 
 const BADGE: Record<TopUpStatus, 'success' | 'warning' | 'danger' | 'secondary'> = {
   created: 'secondary',
@@ -68,6 +69,7 @@ function Review({ topup, onDone }: { topup: AdminTopUp; onDone: () => void }) {
 }
 
 export default function PlatformTopUpsPage() {
+  const dt = useDateTime()
   const t = useTranslations('wallet.topupAdmin')
   const locale = useLocale()
   const table = useCurrencyStore((s) => s.table)
@@ -172,7 +174,7 @@ export default function PlatformTopUpsPage() {
                         ? t('filterReview')
                         : t(`status.${tp.status}`)}
                     </Badge>
-                    <span className="text-xs text-[var(--fg-muted)]">{new Date(tp.createdAt).toLocaleString(locale)}</span>
+                    <span className="text-xs text-[var(--fg-muted)]">{dt.format(tp.createdAt)}</span>
                   </span>
                 </button>
                 {open === tp.id && (

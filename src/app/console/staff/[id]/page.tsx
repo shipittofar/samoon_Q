@@ -11,6 +11,7 @@ import { StaffPermissionOverridesSection } from '@/components/admin/StaffPermiss
 import { StaffEffectivePermissionsSection } from '@/components/admin/StaffEffectivePermissionsSection'
 import { StaffPermissionAuditSection } from '@/components/admin/StaffPermissionAuditSection'
 import Link from 'next/link'
+import { useDateTime } from '@/i18n/hooks'
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -35,6 +36,7 @@ export default function StaffDetailPage({ params }: PageProps) {
 }
 
 function StaffDetailContent({ id }: { id: string }) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const { data: member, isLoading } = useStaffMember(id)
 
@@ -89,17 +91,17 @@ function StaffDetailContent({ id }: { id: string }) {
             </Link>
           </dd>
           <dt className="text-[var(--fg-muted)]">{t('invitedLabel')}</dt>
-          <dd>{new Date(member.invitedAt).toLocaleDateString()}</dd>
+          <dd>{dt.format(member.invitedAt, 'date')}</dd>
           {member.activatedAt && (
             <>
               <dt className="text-[var(--fg-muted)]">{t('activatedLabel')}</dt>
-              <dd>{new Date(member.activatedAt).toLocaleDateString()}</dd>
+              <dd>{dt.format(member.activatedAt, 'date')}</dd>
             </>
           )}
           {member.lastSeenAt && (
             <>
               <dt className="text-[var(--fg-muted)]">{t('lastSeenLabel')}</dt>
-              <dd>{new Date(member.lastSeenAt).toLocaleDateString()}</dd>
+              <dd>{dt.format(member.lastSeenAt, 'date')}</dd>
             </>
           )}
         </dl>

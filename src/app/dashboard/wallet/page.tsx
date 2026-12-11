@@ -19,6 +19,7 @@ import { formatMoney } from '@/lib/currency'
 import { useCurrencyStore } from '@/stores/currency'
 import { walletService, type TopUp, type TopUpStatus } from '@/services/wallet.service'
 import { cn } from '@/utils'
+import { useDateTime } from '@/i18n/hooks'
 
 type Money = (amount: string | number, code: string) => string
 
@@ -116,8 +117,8 @@ function ReturnBanner({ money }: { money: Money }) {
 }
 
 function RecentTopUps({ money }: { money: Money }) {
+  const dt = useDateTime()
   const t = useTranslations('wallet.topup')
-  const locale = useLocale()
   const queryClient = useQueryClient()
   const [open, setOpen] = useState<string | null>(null)
   const { data } = useQuery({ queryKey: ['wallet', 'topups'], queryFn: () => walletService.topups.list() })
@@ -139,7 +140,7 @@ function RecentTopUps({ money }: { money: Money }) {
                 <span className="text-[var(--fg-muted)]">
                   {t(`provider.${tp.provider}`)}
                   {tp.asset ? ` · ${tp.asset.replace('_', ' ')}` : ''} · #{tp.orderNumber} ·{' '}
-                  {new Date(tp.createdAt).toLocaleString(locale)}
+                  {dt.format(tp.createdAt)}
                 </span>
                 <span className="ms-auto flex items-center gap-2">
                   <Badge variant={STATUS_BADGE[tp.status]}>
@@ -184,6 +185,7 @@ function RecentTopUps({ money }: { money: Money }) {
 }
 
 export default function WalletPage() {
+  const dt = useDateTime()
   const t = useTranslations('wallet')
   const locale = useLocale()
   const table = useCurrencyStore((s) => s.table)
@@ -294,7 +296,7 @@ export default function WalletPage() {
                         line.description
                       )}
                       {' · '}
-                      {new Date(line.createdAt).toLocaleString(locale)}
+                      {dt.format(line.createdAt)}
                     </p>
                   </div>
                   <div className="text-end">

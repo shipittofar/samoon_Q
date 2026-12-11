@@ -8,6 +8,7 @@ import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { useSelectedBranch, useBranchState, useIsBranchReady, useConsoleTenantId } from '@/hooks'
 import { Maximize2, Minimize2, RefreshCw, Wifi, WifiOff } from 'lucide-react'
+import { useDateTime } from '@/i18n/hooks'
 
 const REFRESH_OPTIONS = [
   { key: 'refresh5s',  ms: 5_000  },
@@ -27,6 +28,7 @@ function ConnectionStatus({ connected }: { connected: boolean }) {
 }
 
 function KitchenPageContent() {
+  const dt = useDateTime()
   const t = useTranslations('console')
   // Phase 3 — the console's Kitchen Display is admin-context, not
   // customer-storefront: it must read the branch the AdminBranchSwitcher
@@ -122,7 +124,7 @@ function KitchenPageContent() {
         </div>
 
         <p className="text-xs text-[var(--fg-muted)] mb-4">
-          {t('lastUpdatedLabel', { time: new Date(lastRefresh).toLocaleTimeString() })}
+          {t('lastUpdatedLabel', { time: dt.format(lastRefresh, 'timeSeconds') })}
           {selectedBranch ? ` · ${selectedBranch.name}` : ` · ${t('allBranches')}`}
         </p>
 

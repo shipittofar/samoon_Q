@@ -16,6 +16,7 @@ import { useTranslations } from 'next-intl'
 import { ArrowLeftRight } from 'lucide-react'
 import { CONFIG_INHERITANCE_CHAIN, configurationAudit, configurationService } from '@/config'
 import type { ConfigFieldDefinition, ConfigResolutionScope } from '@/config'
+import { useDateTime, type DateTimeFormatter } from '@/i18n/hooks'
 
 interface CompareSnapshot {
   id: string
@@ -23,19 +24,13 @@ interface CompareSnapshot {
   value: unknown
 }
 
-function formatTimestamp(iso: string): string {
-  try {
-    return new Date(iso).toLocaleString()
-  } catch {
-    return iso
-  }
-}
 
 function buildSnapshots(
   field: ConfigFieldDefinition,
   scope: ConfigResolutionScope,
   draftValue: unknown | undefined,
   t: (key: string, values?: Record<string, string | number>) => string,
+  dt: DateTimeFormatter,
 ): CompareSnapshot[] {
   const LEVEL_LABEL: Record<string, string> = { platform: t('levelPlatform'), tenant: t('levelTenant'), branch: t('levelBranch'), user: t('levelUser') }
   const snapshots: CompareSnapshot[] = []
@@ -50,14 +45,15 @@ function buildSnapshots(
   snapshots.push({ id: 'default', label: t('schemaDefault'), value: field.default })
 
   for (const entry of configurationAudit.listForField(field.id)) {
-    snapshots.push({ id: `audit-${entry.id}`, label: `${formatTimestamp(entry.timestamp)} — ${entry.actorName}`, value: entry.newValue })
+    snapshots.push({ id: `audit-${entry.id}`, label: `${dt.format(entry.timestamp)} — ${entry.actorName}`, value: entry.newValue })
   }
   return snapshots
 }
 
 export function ConfigurationCompareView({ field, scope, draftValue }: { field: ConfigFieldDefinition; scope: ConfigResolutionScope; draftValue?: unknown }) {
   const t = useTranslations('console')
-  const snapshots = useMemo(() => buildSnapshots(field, scope, draftValue, t), [field, scope, draftValue, t])
+  const dt = useDateTime()
+  const snapshots = useMemo(() => buildSnapshots(field, scope, draftValue, t, dt), [field, scope, draftValue, t, dt])
   const [leftId, setLeftId] = useState(snapshots[0]?.id)
   const [rightId, setRightId] = useState(snapshots[1]?.id ?? snapshots[0]?.id)
 

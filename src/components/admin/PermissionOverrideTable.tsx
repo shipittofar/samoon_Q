@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import type { PermissionOverride } from '@/types/rbac-api'
+import { useDateTime } from '@/i18n/hooks'
 
 export interface PermissionOverrideTableProps {
   overrides: PermissionOverride[]
@@ -12,14 +13,6 @@ export interface PermissionOverrideTableProps {
   onDelete?: (override: PermissionOverride) => void
 }
 
-function formatWhen(iso: string): string {
-  if (!iso) return '—'
-  try {
-    return new Date(iso).toLocaleString()
-  } catch {
-    return iso
-  }
-}
 
 export function PermissionOverrideTable({
   overrides,
@@ -29,6 +22,7 @@ export function PermissionOverrideTable({
   onEdit,
   onDelete,
 }: PermissionOverrideTableProps) {
+  const dt = useDateTime()
   const t = useTranslations('console')
 
   if (loading) {
@@ -82,7 +76,7 @@ export function PermissionOverrideTable({
                       {o.effect === 'allow' ? t('allowEffectLabel') : t('denyEffectLabel')}
                     </span>
                   </td>
-                  <td className="px-4 py-2 text-[var(--fg-muted)] text-xs">{formatWhen(o.createdAt)}</td>
+                  <td className="px-4 py-2 text-[var(--fg-muted)] text-xs">{(dt.format(o.createdAt) || '—')}</td>
                   <td className="px-4 py-2 text-[var(--fg-muted)] text-xs">{o.createdBy || '—'}</td>
                   {canManage && (
                     <td className="px-4 py-2 text-end">

@@ -30,18 +30,12 @@ import { ConfigurationFieldPreview } from './ConfigurationFieldPreview'
 import { ConfigurationInheritanceTree } from './ConfigurationInheritanceTree'
 import { ConfigurationHistoryTimeline } from './ConfigurationHistoryTimeline'
 import { deriveFieldState, evaluateCondition } from './configUiHelpers'
+import { useDateTime } from '@/i18n/hooks'
 
 type InspectorTab = 'overview' | 'inheritance' | 'dependencies' | 'validation' | 'audit' | 'history' | 'preview' | 'statistics' | 'documentation'
 
 const TAB_IDS: InspectorTab[] = ['overview', 'inheritance', 'dependencies', 'validation', 'audit', 'history', 'preview', 'statistics', 'documentation']
 
-function formatTimestamp(iso: string): string {
-  try {
-    return new Date(iso).toLocaleString()
-  } catch {
-    return iso
-  }
-}
 
 export interface ConfigurationInspectorProps {
   fieldId: string | null
@@ -50,6 +44,7 @@ export interface ConfigurationInspectorProps {
 }
 
 export function ConfigurationInspector({ fieldId, actor, permissionContext = 'tenant' }: ConfigurationInspectorProps) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const tFields = useTranslations('configFields')
   const TABS: { id: InspectorTab; label: string }[] = TAB_IDS.map((id) => ({ id, label: t(`inspectorTab_${id}`) }))
@@ -179,7 +174,7 @@ export function ConfigurationInspector({ fieldId, actor, permissionContext = 'te
             <ul className="space-y-1.5 text-xs">
               {auditEntries.slice(0, 5).map((e) => (
                 <li key={e.id} className="text-[var(--fg)]">
-                  <span className="font-medium">{e.actorName}</span> — {formatTimestamp(e.timestamp)}
+                  <span className="font-medium">{e.actorName}</span> — {dt.format(e.timestamp)}
                   {e.reason && <span className="text-[var(--fg-muted)]"> — “{e.reason}”</span>}
                 </li>
               ))}

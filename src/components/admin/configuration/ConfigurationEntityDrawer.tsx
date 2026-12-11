@@ -21,6 +21,7 @@ import { ConfigurationFieldControl } from './ConfigurationFieldControl'
 import { ConfigurationFieldBadges } from './ConfigurationFieldBadges'
 import { ConfigurationFieldPreview } from './ConfigurationFieldPreview'
 import { evaluateCondition } from './configUiHelpers'
+import { useDateTime } from '@/i18n/hooks'
 
 export interface ConfigurationEntityDrawerProps {
   field: ConfigFieldDefinition
@@ -34,15 +35,9 @@ type DrawerTab = 'configuration' | 'overrides' | 'dependencies' | 'audit' | 'sta
 
 const TAB_IDS: DrawerTab[] = ['configuration', 'overrides', 'dependencies', 'audit', 'statistics', 'inheritance', 'preview']
 
-function formatTimestamp(iso: string): string {
-  try {
-    return new Date(iso).toLocaleString()
-  } catch {
-    return iso
-  }
-}
 
 export function ConfigurationEntityDrawer({ field, entry, canEdit, onClose, onChangeEntity }: ConfigurationEntityDrawerProps) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const tFields = useTranslations('configFields')
   // P9.5.7D.1 — collection schema property ids (e.g. 'enabled', 'status')
@@ -193,7 +188,7 @@ export function ConfigurationEntityDrawer({ field, entry, canEdit, onClose, onCh
               <ul className="space-y-1">
                 {auditEntries.slice(0, 10).map((e) => (
                   <li key={e.id} className="text-[var(--fg)]">
-                    <span className="font-medium">{e.actorName}</span> {t('updatedThisOn', { date: formatTimestamp(e.timestamp) })}
+                    <span className="font-medium">{e.actorName}</span> {t('updatedThisOn', { date: dt.format(e.timestamp) })}
                     {e.reason && <span className="text-[var(--fg-muted)]"> — “{e.reason}”</span>}
                   </li>
                 ))}

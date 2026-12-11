@@ -17,6 +17,7 @@ import {
   useArchiveNotification,
 } from '@/hooks'
 import type { NotificationPriority } from '@/types/notification'
+import { useDateTime } from '@/i18n/hooks'
 
 const PRIORITY_ICON: Record<NotificationPriority, React.ElementType> = {
   low:    Info,
@@ -47,6 +48,7 @@ const PRIORITY_COLOR: Record<NotificationPriority, string> = {
 }
 
 function NotificationDetailContent({ id }: { id: string }) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const { data: notification, isLoading, isError } = useNotification(id)
   const markRead = useMarkNotificationRead()
@@ -111,7 +113,7 @@ function NotificationDetailContent({ id }: { id: string }) {
             <Clock className="w-4 h-4 text-[var(--fg-subtle)] mt-0.5 shrink-0"/>
             <div>
               <p className="text-[var(--fg-subtle)] text-xs">{t('receivedLabel')}</p>
-              <p className="font-medium text-[var(--fg)]">{new Date(notification.created_at).toLocaleString()}</p>
+              <p className="font-medium text-[var(--fg)]">{dt.format(notification.created_at)}</p>
             </div>
           </div>
           {notification.readAt && (
@@ -119,7 +121,7 @@ function NotificationDetailContent({ id }: { id: string }) {
               <Clock className="w-4 h-4 text-[var(--fg-subtle)] mt-0.5 shrink-0"/>
               <div>
                 <p className="text-[var(--fg-subtle)] text-xs">{t('readOption')}</p>
-                <p className="font-medium text-[var(--fg)]">{new Date(notification.readAt).toLocaleString()}</p>
+                <p className="font-medium text-[var(--fg)]">{dt.format(notification.readAt)}</p>
               </div>
             </div>
           )}
@@ -128,7 +130,7 @@ function NotificationDetailContent({ id }: { id: string }) {
               <Zap className="w-4 h-4 text-[var(--fg-subtle)] mt-0.5 shrink-0"/>
               <div>
                 <p className="text-[var(--fg-subtle)] text-xs">{t('expiresLabel')}</p>
-                <p className="font-medium text-[var(--fg)]">{new Date(notification.expiresAt).toLocaleString()}</p>
+                <p className="font-medium text-[var(--fg)]">{dt.format(notification.expiresAt)}</p>
               </div>
             </div>
           )}

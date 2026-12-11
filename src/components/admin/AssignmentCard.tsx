@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import type { RbacAssignment } from '@/types/rbac-api'
+import { useDateTime } from '@/i18n/hooks'
 
 const STATUS_STYLES: Record<RbacAssignment['status'], string> = {
   active: 'bg-[var(--success-subtle)] text-[var(--success-text)] border-[var(--success-border)]',
@@ -10,14 +11,6 @@ const STATUS_STYLES: Record<RbacAssignment['status'], string> = {
   future: 'bg-[var(--info-subtle)] text-[var(--info-text)] border-[var(--info-border)]',
 }
 
-function formatWhen(iso: string | null | undefined): string {
-  if (!iso) return '—'
-  try {
-    return new Date(iso).toLocaleString()
-  } catch {
-    return iso
-  }
-}
 
 export interface AssignmentCardProps {
   assignment: RbacAssignment
@@ -27,6 +20,7 @@ export interface AssignmentCardProps {
 }
 
 export function AssignmentCard({ assignment, onEdit, onRevoke, revoking }: AssignmentCardProps) {
+  const dt = useDateTime()
   const t = useTranslations('console')
 
   const statusKey =
@@ -111,19 +105,19 @@ export function AssignmentCard({ assignment, onEdit, onRevoke, revoking }: Assig
 
       <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
         <dt className="text-[var(--fg-muted)]">{t('validFromLabel')}</dt>
-        <dd>{formatWhen(assignment.validFrom)}</dd>
+        <dd>{(dt.format(assignment.validFrom) || '—')}</dd>
         <dt className="text-[var(--fg-muted)]">{t('validUntilLabel')}</dt>
-        <dd>{formatWhen(assignment.validUntil)}</dd>
+        <dd>{(dt.format(assignment.validUntil) || '—')}</dd>
         <dt className="text-[var(--fg-muted)]">{t('grantedByLabel')}</dt>
         <dd>{assignment.grantedBy || '—'}</dd>
         <dt className="text-[var(--fg-muted)]">{t('grantedAtLabel')}</dt>
-        <dd>{formatWhen(assignment.grantedAt)}</dd>
+        <dd>{(dt.format(assignment.grantedAt) || '—')}</dd>
         {assignment.revokedBy && (
           <>
             <dt className="text-[var(--fg-muted)]">{t('revokedByLabel')}</dt>
             <dd>{assignment.revokedBy}</dd>
             <dt className="text-[var(--fg-muted)]">{t('revokedAtLabel')}</dt>
-            <dd>{formatWhen(assignment.revokedAt)}</dd>
+            <dd>{(dt.format(assignment.revokedAt) || '—')}</dd>
           </>
         )}
       </dl>

@@ -26,12 +26,13 @@ import {
   useAdminCustomerReviews,
 } from '@/hooks'
 import { useLoyaltyProgram } from '@/hooks/loyalty'
-import { formatCurrency, formatDate } from '@/utils'
+import { formatCurrency } from '@/utils'
 import { getOrderStatusLabelKey } from '@/lib/order-status'
 import type {
   AdminCustomerTier, CustomerTimelineEvent, CustomerNote,
   CustomerTagColor, CustomerPayment, OrderType, PaymentMethod,
 } from '@/types'
+import { useDateTime } from '@/i18n/hooks'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -184,6 +185,7 @@ function EmptyState({ message }: { message: string }) {
 // ── Tab panels ─────────────────────────────────────────────────────────────────
 
 function OverviewPanel({ id }: { id: string }) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const { data: stats }   = useAdminCustomerStats(id)
   const { data: bc }      = useBusinessCustomer(id)
@@ -214,7 +216,7 @@ function OverviewPanel({ id }: { id: string }) {
             {stats.last_order_at && (
               <div>
                 <dt className="text-[var(--fg-muted)] text-xs mb-0.5">{t('lastOrder')}</dt>
-                <dd className="font-medium text-[var(--fg)]">{formatDate(stats.last_order_at)}</dd>
+                <dd className="font-medium text-[var(--fg)]">{dt.format(stats.last_order_at, 'date')}</dd>
               </div>
             )}
             <div>
@@ -231,11 +233,11 @@ function OverviewPanel({ id }: { id: string }) {
           <dl className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
             <div>
               <dt className="text-[var(--fg-muted)] text-xs mb-0.5">{t('firstInteraction')}</dt>
-              <dd className="font-medium text-[var(--fg)]">{formatDate(bc.firstInteractionAt)}</dd>
+              <dd className="font-medium text-[var(--fg)]">{dt.format(bc.firstInteractionAt, 'date')}</dd>
             </div>
             <div>
               <dt className="text-[var(--fg-muted)] text-xs mb-0.5">{t('lastInteraction')}</dt>
-              <dd className="font-medium text-[var(--fg)]">{formatDate(bc.lastInteractionAt)}</dd>
+              <dd className="font-medium text-[var(--fg)]">{dt.format(bc.lastInteractionAt, 'date')}</dd>
             </div>
             {analytics && (
               <div>
@@ -278,7 +280,7 @@ function OverviewPanel({ id }: { id: string }) {
                     {brc.favoriteBranch && <Star className="h-3 w-3 text-[var(--rating)] shrink-0"/>}
                   </div>
                   {brc.lastVisit && (
-                    <p className="text-xs text-[var(--fg-muted)] mt-0.5 ps-5">{t('lastVisitLabel', { date: formatDate(brc.lastVisit) })}</p>
+                    <p className="text-xs text-[var(--fg-muted)] mt-0.5 ps-5">{t('lastVisitLabel', { date: dt.format(brc.lastVisit, 'date') })}</p>
                   )}
                 </div>
                 <div className="text-end shrink-0">
@@ -322,6 +324,7 @@ function OverviewPanel({ id }: { id: string }) {
 }
 
 function TimelinePanel({ id }: { id: string }) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const tNotifications = useTranslations('notifications')
   const tLoyalty = useTranslations('loyalty')
@@ -336,7 +339,7 @@ function TimelinePanel({ id }: { id: string }) {
 
   // Group by date
   const grouped = filtered.reduce<Record<string, CustomerTimelineEvent[]>>((acc, e) => {
-    const day = e.created_at.slice(0, 10)
+    const day = dt.dayOf(e.created_at)
     if (!acc[day]) acc[day] = []
     acc[day].push(e)
     return acc
@@ -368,7 +371,7 @@ function TimelinePanel({ id }: { id: string }) {
         {Object.entries(grouped).map(([day, dayEvents]) => (
           <div key={day}>
             <p className="text-xs font-medium text-[var(--fg-muted)] mb-3 sticky top-0 bg-[var(--bg)] py-1">
-              {formatDate(day)}
+              {dt.day(day, 'dateFull')}
             </p>
             <div className="space-y-0 relative">
               <div className="absolute start-4 top-2 bottom-2 w-px bg-[var(--border)]"/>
@@ -393,7 +396,7 @@ function TimelinePanel({ id }: { id: string }) {
                         </div>
                         <div className="text-end shrink-0">
                           <p className="text-xs text-[var(--fg-muted)]">
-                            {new Date(event.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            {dt.format(event.created_at, 'time')}
                           </p>
                           {event.amount !== undefined && event.amount > 0 && (
                             <p className="text-xs font-medium text-[var(--success-text)]">{formatCurrency(event.amount)}</p>
@@ -422,6 +425,7 @@ function TimelinePanel({ id }: { id: string }) {
 }
 
 function OrdersPanel({ id }: { id: string }) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const tOrder = useTranslations('order')
   const tCheckout = useTranslations('checkout')
@@ -461,7 +465,7 @@ function OrdersPanel({ id }: { id: string }) {
                 </p>
               )}
               {order.created_at && (
-                <p className="text-xs text-[var(--fg-muted)] mt-1">{formatDate(order.created_at)}</p>
+                <p className="text-xs text-[var(--fg-muted)] mt-1">{dt.format(order.created_at, 'date')}</p>
               )}
             </div>
             <div className="text-end shrink-0">
@@ -588,6 +592,7 @@ function LoyaltyPanel({ id }: { id: string }) {
 }
 
 function ReviewsPanel({ id }: { id: string }) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const { data: reviews, isLoading } = useAdminCustomerReviews(id)
 
@@ -618,7 +623,7 @@ function ReviewsPanel({ id }: { id: string }) {
                   <Star key={s} className={`h-3.5 w-3.5 ${s <= rev.rating ? 'text-[var(--rating)] fill-[var(--rating)]' : 'text-[var(--border)]'}`} />
                 ))}
               </div>
-              <span className="text-xs text-[var(--fg-muted)]">{formatDate(rev.created_at)}</span>
+              <span className="text-xs text-[var(--fg-muted)]">{dt.format(rev.created_at, 'date')}</span>
             </div>
             {rev.comment && <p className="text-sm text-[var(--fg)]">{rev.comment}</p>}
           </div>
@@ -629,6 +634,7 @@ function ReviewsPanel({ id }: { id: string }) {
 }
 
 function NotesPanel({ id }: { id: string }) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const { data: notes, isLoading } = useCustomerNotes(id)
   const createNote = useCreateCustomerNote(id)
@@ -723,7 +729,7 @@ function NotesPanel({ id }: { id: string }) {
               <p className="text-sm text-[var(--fg)] whitespace-pre-wrap">{note.content}</p>
               <div className="flex items-center justify-between mt-3">
                 <div className="text-xs text-[var(--fg-muted)]">
-                  {note.authorName} · {formatDate(note.created_at)}
+                  {note.authorName} · {dt.format(note.created_at, 'date')}
                   {note.updated_at !== note.created_at && ` ${t('editedParen')}`}
                 </div>
                 <div className="flex gap-2">
@@ -825,6 +831,7 @@ function TagsPanel({ id }: { id: string }) {
 }
 
 function MarketingPanel({ id }: { id: string }) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const { data: marketing, isLoading } = useCustomerMarketing(id)
   const { data: coupons } = useCustomerCoupons(id)
@@ -860,7 +867,7 @@ function MarketingPanel({ id }: { id: string }) {
       <KpiRow items={[
         { label: t('couponsReceived'), value: marketing.couponsReceived.toString() },
         { label: t('couponsRedeemed'), value: marketing.couponsRedeemed.toString() },
-        { label: t('lastCampaign'),    value: marketing.lastCampaignAt ? formatDate(marketing.lastCampaignAt) : t('never') },
+        { label: t('lastCampaign'),    value: marketing.lastCampaignAt ? dt.format(marketing.lastCampaignAt, 'date') : t('never') },
         { label: t('campaignHistory'), value: marketing.campaigns.length.toString() },
       ]} />
 
@@ -872,7 +879,7 @@ function MarketingPanel({ id }: { id: string }) {
               <div key={camp.id} className="py-3 first:pt-0 last:pb-0 flex items-start justify-between gap-3 text-sm">
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-[var(--fg)] truncate">{camp.name}</p>
-                  <p className="text-xs text-[var(--fg-muted)] mt-0.5 capitalize">{camp.channel} · {formatDate(camp.sentAt)}</p>
+                  <p className="text-xs text-[var(--fg-muted)] mt-0.5 capitalize">{camp.channel} · {dt.format(camp.sentAt, 'date')}</p>
                 </div>
                 <div className="flex gap-2 shrink-0 text-xs">
                   <span className={camp.opened ? 'text-[var(--success-text)]' : 'text-[var(--fg-muted)]'}>{t('opened')}</span>
@@ -896,7 +903,7 @@ function MarketingPanel({ id }: { id: string }) {
                     <span className={`text-xs capitalize ${couponStatusColor[coup.status]}`}>{t(couponStatusKey[coup.status])}</span>
                   </div>
                   <p className="text-xs text-[var(--fg-muted)] mt-1">{coup.description}</p>
-                  {coup.expiresAt && <p className="text-xs text-[var(--fg-muted)]">{t('expiresLabel', { date: formatDate(coup.expiresAt) })}</p>}
+                  {coup.expiresAt && <p className="text-xs text-[var(--fg-muted)]">{t('expiresLabel', { date: dt.format(coup.expiresAt, 'date') })}</p>}
                 </div>
                 <div className="text-end shrink-0">
                   <p className="font-semibold text-[var(--fg)]">
@@ -913,6 +920,7 @@ function MarketingPanel({ id }: { id: string }) {
 }
 
 function AnalyticsPanel({ id }: { id: string }) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const { data: analytics, isLoading } = useCustomerAnalytics(id)
   const { data: payments } = useCustomerPayments(id)
@@ -1019,7 +1027,7 @@ function AnalyticsPanel({ id }: { id: string }) {
               <div key={pay.id} className="py-3 first:pt-0 last:pb-0 flex justify-between items-center text-sm">
                 <div>
                   <p className="font-medium text-[var(--fg)]">{formatCurrency(pay.amount)}</p>
-                  <p className="text-xs text-[var(--fg-muted)] capitalize">{pay.method} · {formatDate(pay.processedAt)}</p>
+                  <p className="text-xs text-[var(--fg-muted)] capitalize">{pay.method} · {dt.format(pay.processedAt, 'date')}</p>
                 </div>
                 <span className={`text-xs capitalize ${pay.status === 'completed' ? 'text-[var(--success-text)]' : 'text-[var(--warning-text)]'}`}>{t(PAYMENT_STATUS_KEY[pay.status] ?? pay.status)}</span>
               </div>
@@ -1034,6 +1042,7 @@ function AnalyticsPanel({ id }: { id: string }) {
 // ── Main page ─────────────────────────────────────────────────────────────────
 
 function CustomerDetailContent({ id }: { id: string }) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const tLoyalty = useTranslations('loyalty')
   const { data: customer, isLoading, isError } = useAdminCustomer(id)
@@ -1125,7 +1134,7 @@ function CustomerDetailContent({ id }: { id: string }) {
               )}
               <div className="flex items-center gap-2 text-sm text-[var(--fg-muted)]">
                 <Calendar className="h-3.5 w-3.5 shrink-0"/>
-                <span>{t('customerSinceLabel', { date: formatDate(customer.created_at) })}</span>
+                <span>{t('customerSinceLabel', { date: dt.format(customer.created_at, 'date') })}</span>
               </div>
             </div>
           </div>

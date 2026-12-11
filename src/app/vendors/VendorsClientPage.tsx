@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { CapabilityGuard, CapabilityNotAvailable } from '@/components/guards/CapabilityGuard'
 import { useVendors, useVendorStats, useVendorSettlements } from '@/hooks'
 import type { Vendor, VendorCategory, VendorStatus } from '@/types'
+import { useDateTime } from '@/i18n/hooks'
 
 const CATEGORY_KEYS: Record<VendorCategory, string> = {
   asian:         'asian',
@@ -84,6 +85,7 @@ function VendorCard({ vendor, onSelect }: { vendor: Vendor; onSelect: (v: Vendor
 }
 
 function VendorProfile({ vendor, onBack }: { vendor: Vendor; onBack: () => void }) {
+  const dt = useDateTime()
   const t = useTranslations('vendorsPage')
   const { data: stats } = useVendorStats(vendor.id)
   const { data: settlements } = useVendorSettlements(vendor.id)
@@ -152,7 +154,7 @@ function VendorProfile({ vendor, onBack }: { vendor: Vendor; onBack: () => void 
               {settlements.slice(0, 3).map((s) => (
                 <li key={s.id} className="flex justify-between text-sm">
                   <span className="text-[var(--fg-muted)]">
-                    {new Date(s.settlementDate).toLocaleDateString()}
+                    {dt.format(s.settlementDate, 'date')}
                   </span>
                   <span className={`font-medium ${
                     s.status === 'paid' ? 'text-[var(--success-text)]' :

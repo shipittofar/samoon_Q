@@ -26,11 +26,13 @@ import {
 } from '@/hooks'
 import { handleAddressMutationError } from '@/lib/address-errors'
 import { ENABLE_DELETED_ADDRESSES } from '@/lib/address-features'
-import { formatDate } from '@/utils'
+
 import { MapViewLazy } from '@/components/maps'
 import { isValidGeoPoint } from '@/lib/geo'
+import { useDateTime } from '@/i18n/hooks'
 
 export default function AddressDetailPage() {
+  const dt = useDateTime()
   const params = useParams()
   const id = params.id as string
   const t = useTranslations('address')
@@ -135,14 +137,14 @@ export default function AddressDetailPage() {
             <Calendar className="h-4 w-4"/>
             <div>
               <p className="text-xs">{t('createdAt')}</p>
-              <p className="text-[var(--fg)]">{formatDate(address.created_at)}</p>
+              <p className="text-[var(--fg)]">{dt.format(address.created_at, 'date')}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <Calendar className="h-4 w-4"/>
             <div>
               <p className="text-xs">{t('updatedAt')}</p>
-              <p className="text-[var(--fg)]">{formatDate(address.updated_at)}</p>
+              <p className="text-[var(--fg)]">{dt.format(address.updated_at, 'date')}</p>
             </div>
           </div>
         </div>

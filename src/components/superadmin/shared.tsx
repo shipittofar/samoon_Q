@@ -51,15 +51,6 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
   )
 }
 
-export function formatDate(value: string | null | undefined, locale: string): string {
-  if (!value) return '—'
-  try {
-    return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(value))
-  } catch {
-    return value.slice(0, 10)
-  }
-}
-
 /**
  * Open a business in the console as a platform superuser: point the session
  * at it, then reload the console so the workspace boots from /auth/me (which

@@ -12,7 +12,7 @@ import { Modal } from '@/components/ui/Modal'
 import { Input, Textarea } from '@/components/ui/Input'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Table, TableHead, TableBody, TableRow, TableHeader, TableCell } from '@/components/ui/Table'
-import { formatDate, slugify } from '@/utils'
+import { slugify } from '@/utils'
 import { getTotalPages } from '@/utils/pagination'
 import {
   useConsoleMenuTags,
@@ -37,6 +37,7 @@ import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { CatalogPickerButton } from '@/components/menu/CatalogPickerButton'
+import { useDateTime } from '@/i18n/hooks'
 
 const EMPTY_FORM: TagFormInput = {
   name: '',
@@ -76,6 +77,7 @@ function extractApiError(error: unknown, fallback: string): string {
 }
 
 export default function AdminTagsPage() {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const tCommon = useTranslations('common')
   const [search, setSearch] = useState('')
@@ -388,7 +390,7 @@ export default function AdminTagsPage() {
                           </TableCell>
                           <TableCell>{tag.display_order}</TableCell>
                           <TableCell>{tag.item_count ?? 0}</TableCell>
-                          <TableCell>{formatDate(tag.created_at)}</TableCell>
+                          <TableCell>{dt.format(tag.created_at, 'date')}</TableCell>
                           <TableCell>
                             <div className="flex gap-1">
                               {canUpdate && (

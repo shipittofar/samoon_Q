@@ -30,6 +30,7 @@ import { ConfigurationFieldRow } from './ConfigurationFieldRow'
 import { ConfigurationSaveBar } from './ConfigurationSaveBar'
 import { ProviderNotice } from '@/components/admin/platform-admin/ProviderNotice'
 import { isFieldEnabled, isFieldVisible, matchesSearch } from './configUiHelpers'
+import { useDateTime } from '@/i18n/hooks'
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true'
 
@@ -63,6 +64,7 @@ export function ConfigurationModulePage({
   onActionsReady,
   permissionContext = 'tenant',
 }: ConfigurationModulePageProps) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const tFields = useTranslations('configFields')
   // P9.1.3 Phase N — seeds a handful of real (not merely displayed) config
@@ -220,7 +222,7 @@ export function ConfigurationModulePage({
               <Badge variant="secondary">v{configModule.version}</Badge>
               {lastModified && (
                 <span className="text-[var(--fg-muted)]">
-                  {t('lastModifiedBy', { date: new Date(lastModified.timestamp).toLocaleDateString(), actor: lastModified.actorName })}
+                  {t('lastModifiedBy', { date: dt.format(lastModified.timestamp, 'date'), actor: lastModified.actorName })}
                 </span>
               )}
             </div>

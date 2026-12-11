@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { Star, ThumbsUp, ChevronDown, ChevronUp, BadgeCheck, MessageSquare, Camera, Eye, EyeOff, X, ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn } from '@/utils'
 import type { BusinessReview, ReviewPhoto } from '@/types/business-review'
+import { useDateTime } from '@/i18n/hooks'
 
 interface ReviewCardProps {
   review: BusinessReview
@@ -148,14 +149,13 @@ export function ReviewCard({ review, onMarkHelpful, onReply, showModActions = fa
   const viewable = photos.filter((p) => !p.hidden)
   const TRUNCATE_AT = 220
   const shouldTruncate = review.comment.length > TRUNCATE_AT
+  const dt = useDateTime()
 
   const visibleComment = shouldTruncate && !expanded
     ? `${review.comment.slice(0, TRUNCATE_AT)}…`
     : review.comment
 
-  const dateStr = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' }).format(
-    new Date(review.created_at),
-  )
+  const dateStr = dt.format(review.created_at, 'monthYear')
 
   return (
     <article
@@ -265,9 +265,7 @@ export function ReviewCard({ review, onMarkHelpful, onReply, showModActions = fa
             <span className="text-xs font-semibold text-[var(--fg)]">{review.ownerReply.authorName}</span>
             <span className="text-xs text-[var(--fg-muted)]">·</span>
             <span className="text-xs text-[var(--fg-muted)]">
-              {new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric' }).format(
-                new Date(review.ownerReply.created_at),
-              )}
+              {dt.format(review.ownerReply.created_at, 'monthYearShort')}
             </span>
           </div>
           <p className="text-sm text-[var(--fg-muted)] leading-relaxed">{review.ownerReply.text}</p>

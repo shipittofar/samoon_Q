@@ -16,6 +16,7 @@ import type { CreateVendorPayload } from '@/services/vendor.service'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
+import { useDateTime } from '@/i18n/hooks'
 
 const CATEGORIES: VendorCategory[] = [
   'asian', 'western', 'mediterranean', 'mexican', 'indian',
@@ -136,6 +137,7 @@ function VendorFormModal({ title, form, onChange, onSubmit, onCancel, isPending,
 }
 
 function VendorStatsPanel({ vendorId, onClose }: { vendorId: string; onClose: () => void }) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const tVendorsPage = useTranslations('vendorsPage')
   const { data: stats, isLoading: statsLoading } = useVendorStats(vendorId)
@@ -178,7 +180,7 @@ function VendorStatsPanel({ vendorId, onClose }: { vendorId: string; onClose: ()
                 <li key={s.id} className="flex items-center justify-between text-sm border-b border-[var(--border)] pb-2">
                   <div>
                     <span className="text-[var(--fg)]">${s.amount.toLocaleString()}</span>
-                    <span className="text-[var(--fg-muted)] ms-2">{new Date(s.settlementDate).toLocaleDateString()}</span>
+                    <span className="text-[var(--fg-muted)] ms-2">{dt.format(s.settlementDate, 'date')}</span>
                     {s.payoutReference && <span className="text-xs text-[var(--fg-muted)] ms-2">{s.payoutReference}</span>}
                   </div>
                   <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${

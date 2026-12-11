@@ -7,7 +7,7 @@ import { Search, Package, RefreshCw, AlertCircle, Loader2, Plus } from 'lucide-r
 import { useTranslations } from 'next-intl'
 import { Badge } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
-import { formatCurrency, formatRelativeTime } from '@/utils'
+import { formatCurrency } from '@/utils'
 import { cn } from '@/utils'
 import { useAdminOrders, useUpdateOrderStatus, useAdminBranches, useBulkUpdateOrderStatus, useBulkCancelOrders, usePermission } from '@/hooks'
 import { ADMIN_ORDERS_PAGE_SIZE } from '@/services/admin.service'
@@ -20,6 +20,7 @@ import { AccessDenied } from '@/components/admin/AccessDenied'
 import { BulkActionBar } from '@/components/admin/BulkActionBar'
 import { PreviewButton } from '@/components/admin/PreviewButton'
 import { CodeCheckButton } from '@/components/loyalty/CodeCheck'
+import { useDateTime } from '@/i18n/hooks'
 
 
 const ORDER_TYPE_KEY: Record<OrderType, string> = {
@@ -38,6 +39,7 @@ function orderItemNames(order: Order): string[] {
 }
 
 export default function AdminOrdersPage() {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const tOrder = useTranslations('order')
   const tCheckout = useTranslations('checkout')
@@ -306,7 +308,7 @@ export default function AdminOrdersPage() {
                             </Badge>
                             {order.ready_at && (
                               <span className="ms-1.5 whitespace-nowrap text-xs text-[var(--warning-text)]" data-testid="order-ready-at">
-                                {t('readyByTime', { time: new Date(order.ready_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) })}
+                                {t('readyByTime', { time: dt.format(order.ready_at, 'time') })}
                               </span>
                             )}
                           </td>
@@ -318,7 +320,7 @@ export default function AdminOrdersPage() {
                             </Badge>
                           </td>
                           <td className="px-4 py-3.5 text-[var(--fg-muted)] whitespace-nowrap">
-                            {formatRelativeTime(order.created_at)}
+                            {dt.relative(order.created_at)}
                           </td>
                           <td className="px-4 py-3.5">
                             {nextStatus && canManage && (

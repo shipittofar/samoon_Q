@@ -9,8 +9,9 @@ import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { useVendor, useVendorStats } from '@/hooks'
-import { formatCurrency, formatDate } from '@/utils'
+import { formatCurrency } from '@/utils'
 import type { VendorStatus } from '@/types'
+import { useDateTime } from '@/i18n/hooks'
 
 const STATUS_BADGE: Record<VendorStatus, 'success' | 'warning' | 'secondary'> = {
   active: 'success',
@@ -27,6 +28,7 @@ const STATUS_KEY: Record<VendorStatus, string> = {
 }
 
 function VendorDetailContent({ id }: { id: string }) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const { data: vendor, isLoading, isError } = useVendor(id)
   const { data: stats } = useVendorStats(id)
@@ -115,7 +117,7 @@ function VendorDetailContent({ id }: { id: string }) {
           </div>
           <div>
             <p className="text-[var(--fg-subtle)] text-xs">{t('memberSinceLabel')}</p>
-            <p className="text-[var(--fg-secondary)] mt-0.5">{formatDate(vendor.created_at)}</p>
+            <p className="text-[var(--fg-secondary)] mt-0.5">{dt.format(vendor.created_at, 'date')}</p>
           </div>
         </div>
       </div>

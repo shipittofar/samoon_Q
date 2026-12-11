@@ -24,6 +24,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { staffOrderService } from '@/services/staff-order.service'
 import { ORDER_STATUS_CONFIG, getOrderStatusMeta } from '@/lib/order-status'
 import type { OrderStatusHistory, OrderType, PaymentMethod, PaymentStatus } from '@/types'
+import { useDateTime } from '@/i18n/hooks'
 
 const ORDER_TYPE_KEY: Record<OrderType, string> = { delivery: 'delivery', pickup: 'pickup', dine_in: 'dineIn' }
 const PAYMENT_METHOD_KEY: Record<PaymentMethod, string> = { card: 'card', cash: 'cash', online: 'online', wallet: 'wallet' }
@@ -35,6 +36,7 @@ const PAYMENT_STATUS_KEY: Record<PaymentStatus, string> = {
 }
 
 function TimelineItem({ entry, isLast }: { entry: OrderStatusHistory; isLast: boolean }) {
+  const dt = useDateTime()
   const tOrder = useTranslations('order')
   const meta = getOrderStatusMeta(entry.status)
   const label = tOrder(`status.${meta.labelKey}`)
@@ -49,7 +51,7 @@ function TimelineItem({ entry, isLast }: { entry: OrderStatusHistory; isLast: bo
       </div>
       <div className="pb-4">
         <div className="font-medium text-sm">{label}</div>
-        <div className="text-xs text-[var(--fg-muted)]">{new Date(entry.timestamp).toLocaleString()}</div>
+        <div className="text-xs text-[var(--fg-muted)]">{dt.format(entry.timestamp)}</div>
         {entry.note && <div className="text-xs text-[var(--fg-muted)] mt-1">{entry.note}</div>}
       </div>
     </div>
@@ -75,6 +77,7 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 function OrderDetailContent({ id }: { id: string }) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const tOrder = useTranslations('order')
   const tCheckout = useTranslations('checkout')
@@ -136,7 +139,7 @@ function OrderDetailContent({ id }: { id: string }) {
             <h1 className="text-lg font-semibold">{t('orderNumberHeading', { number: order.order_number })}</h1>
             <Badge variant={statusMeta.badge}>{statusLabel}</Badge>
           </div>
-          <span className="text-xs text-[var(--fg-subtle)]">{new Date(order.created_at).toLocaleString()}</span>
+          <span className="text-xs text-[var(--fg-subtle)]">{dt.format(order.created_at)}</span>
         </div>
       </div>
 
@@ -171,11 +174,11 @@ function OrderDetailContent({ id }: { id: string }) {
           {order.table_number != null && <Row label={t('table')} value={order.table_number} />}
           {order.guest_name && <Row label={tTake('guestRow')} value={order.guest_name} />}
           {order.taken_by_name && <Row label={tTake('takenByRow')} value={order.taken_by_name} />}
-          <Row label={t('created')} value={new Date(order.created_at).toLocaleString()} />
-          <Row label={t('updated')} value={new Date(order.updated_at).toLocaleString()} />
+          <Row label={t('created')} value={dt.format(order.created_at)} />
+          <Row label={t('updated')} value={dt.format(order.updated_at)} />
           {order.estimated_time != null && <Row label={t('estPrepTime')} value={t('minutesShort', { minutes: order.estimated_time })} />}
           {order.ready_at && (
-            <Row label={t('readyAt')} value={new Date(order.ready_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} />
+            <Row label={t('readyAt')} value={dt.format(order.ready_at, 'time')} />
           )}
           {order.notes && <Row label={t('notes')} value={order.notes} />}
         </Section>

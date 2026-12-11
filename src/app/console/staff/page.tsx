@@ -28,6 +28,7 @@ import { StaffInviteModal } from '@/components/admin/StaffInviteModal'
 import { StaffRoleBadges } from '@/components/admin/StaffRoleBadges'
 import { groupAssignmentsByUserId, userHasLocationAccess } from '@/lib/assignments'
 import type { StaffMember } from '@/types/staff'
+import { useDateTime } from '@/i18n/hooks'
 
 export default function StaffManagementPage() {
   return (
@@ -40,6 +41,7 @@ export default function StaffManagementPage() {
 }
 
 function StaffManagementContent() {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const tenantId = useConsoleTenantId() ?? ''
   // Phase 3.2 — this page previously read `activeBranch` (the unrelated,
@@ -188,7 +190,7 @@ function StaffManagementContent() {
               <div>
                 <p className="font-medium">{invite.email}</p>
                 <p className="text-sm text-[var(--fg-muted)]">
-                  {t('expiresDateLabel', { date: new Date(invite.expiresAt).toLocaleDateString() })}
+                  {t('expiresDateLabel', { date: dt.format(invite.expiresAt, 'date') })}
                 </p>
               </div>
               <PermissionGuard permission="staff.manage">

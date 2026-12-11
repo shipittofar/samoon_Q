@@ -8,9 +8,12 @@
  */
 import { useTranslations } from 'next-intl'
 import type { ConfigFieldDefinition } from '@/config'
+import { useDateTime } from '@/i18n/hooks'
+import { formatDateTime, isValidTimeZone } from '@/lib/datetime'
 
 export function ConfigurationFieldPreview({ field, value }: { field: ConfigFieldDefinition; value: unknown }) {
   const t = useTranslations('console')
+  const dt = useDateTime()
   const kind = field.preview.kind
 
   if (kind === 'swatch') {
@@ -48,7 +51,7 @@ export function ConfigurationFieldPreview({ field, value }: { field: ConfigField
   if (kind === 'datetime') {
     const raw = String(value ?? '')
     if (!raw) return null
-    const formatted = formatDateTimePreview(raw)
+    const formatted = formatDateTimePreview(raw, dt.locale)
     return (
       <p className="rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-sm text-[var(--fg)]">
         {formatted}
@@ -72,13 +75,7 @@ export function ConfigurationFieldPreview({ field, value }: { field: ConfigField
 }
 
 /** Renders an IANA timezone name as its current local time, or an ISO timestamp as a localized date/time — whichever `value` looks like. */
-function formatDateTimePreview(raw: string): string {
-  try {
-    if (/^[+-]?\d/.test(raw) || raw.includes('T')) {
-      return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(raw))
-    }
-    return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short', timeZone: raw }).format(new Date())
-  } catch {
-    return raw
-  }
+function formatDateTimePreview(raw: string, locale: string): string {
+  if (/^[+-]?\d/.test(raw) || raw.includes('T')) return formatDateTime(raw, { locale }) || raw
+  return isValidTimeZone(raw) ? formatDateTime(new Date(), { locale, timeZone: raw }) : raw
 }

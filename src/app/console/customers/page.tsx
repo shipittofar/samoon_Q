@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl'
 import { Search, Users, Mail, Phone, ShoppingBag, Star, TrendingUp, Loader2, AlertCircle, RefreshCw } from 'lucide-react'
 import { Avatar, PaginationControls } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
-import { formatDate, cn } from '@/utils'
+import { cn } from '@/utils'
 import { getTotalPages } from '@/utils/pagination'
 import { useAdminCustomers, useBulkExportCustomers } from '@/hooks'
 import { useConsoleWorkspace } from '@/hooks/console-workspace'
@@ -17,6 +17,7 @@ import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { BulkActionBar } from '@/components/admin/BulkActionBar'
+import { useDateTime } from '@/i18n/hooks'
 
 const TIER_KEY: Record<AdminCustomerTier, string> = {
   vip: 'tierVip', regular: 'tierRegular', new: 'tierNew',
@@ -29,6 +30,7 @@ function customerRowId(customer: ConsoleCustomer): string {
 }
 
 export default function AdminCustomersPage() {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const tCommon = useTranslations('common')
   const [search, setSearch] = useState('')
@@ -290,7 +292,7 @@ export default function AdminCustomersPage() {
                         </td>
                         <td className="px-4 py-3 font-medium text-[var(--fg)]">{c.orders_count}</td>
                         <td className="px-4 py-3 font-medium text-[var(--fg)]">{c.reservations_count}</td>
-                        <td className="px-4 py-3 text-[var(--fg-muted)]">{c.last_activity_at ? formatDate(c.last_activity_at) : '—'}</td>
+                        <td className="px-4 py-3 text-[var(--fg-muted)]">{c.last_activity_at ? dt.format(c.last_activity_at, 'date') : '—'}</td>
                       </motion.tr>
                       )
                     })}

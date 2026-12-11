@@ -12,10 +12,10 @@ import {
   ErrorBox,
   PageHeader,
   StatusBadge,
-  formatDate,
   openBusinessInConsole,
 } from '@/components/superadmin/shared'
 import { superadminService, type PlatformTenantDetail } from '@/services/superadmin.service'
+import { useDateTime } from '@/i18n/hooks'
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -27,6 +27,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export default function PlatformBusinessDetailPage() {
+  const dt = useDateTime()
   const t = useTranslations('superadmin')
   const locale = useLocale()
   const { id } = useParams<{ id: string }>()
@@ -117,7 +118,7 @@ export default function PlatformBusinessDetailPage() {
         ))}
         {data.registration_request && <Badge variant="info">{t('detail.fromRequest')}</Badge>}
         <span className="text-xs text-[var(--fg-muted)]">
-          {t('detail.createdAt')}: {formatDate(data.created_at, locale)}
+          {t('detail.createdAt')}: {dt.format(data.created_at, 'date')}
         </span>
       </div>
 
@@ -145,7 +146,7 @@ export default function PlatformBusinessDetailPage() {
               <StatusBadge status={data.owner.status} />
             </Field>
             {data.owner.plan && <Field label={t('detail.plan')}>{data.owner.plan}</Field>}
-            <Field label={t('detail.ownerSince')}>{formatDate(data.owner.since, locale)}</Field>
+            <Field label={t('detail.ownerSince')}>{dt.format(data.owner.since, 'date')}</Field>
             {data.owner.other_tenants.length > 0 && (
               <Field label={t('detail.otherBusinesses')}>
                 <ul className="space-y-1">

@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Table, TableHead, TableBody, TableRow, TableHeader, TableCell } from '@/components/ui/Table'
-import { formatDate } from '@/utils'
+
 import {
   useConsoleCategories, useUpdateCategory, useDeleteCategory, useReorderCategories,
   usePermission, useSelectedBranch, useBranchState, useIsBranchReady,
@@ -32,12 +32,14 @@ import { CategoryCreateModal } from '@/components/console/CategoryCreateModal'
 import { CategoryFormFields } from '@/components/console/CategoryFormFields'
 import { EMPTY_CATEGORY_FORM, validateCategoryForm } from '@/lib/category-form'
 import { CatalogPickerButton } from '@/components/menu/CatalogPickerButton'
+import { useDateTime } from '@/i18n/hooks'
 
 // ── Form state shape ──────────────────────────────────────────────────────────
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function AdminCategoriesPage() {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const { vertical: catalogVertical, term: catalogTerm } = useCatalogTerms()
   const tCommon = useTranslations('common')
@@ -311,7 +313,7 @@ export default function AdminCategoriesPage() {
                         </Badge>
                       </button>
                     </TableCell>
-                    <TableCell>{formatDate(category.created_at)}</TableCell>
+                    <TableCell>{dt.format(category.created_at, 'date')}</TableCell>
                     <TableCell>
                       <div className="flex gap-1">
                         {canUpdate && (

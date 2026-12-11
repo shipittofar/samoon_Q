@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { getLocale, getMessages } from 'next-intl/server'
+import { getLocale, getMessages, getTimeZone } from 'next-intl/server'
 import { headers } from 'next/headers'
 import localFont from 'next/font/local'
 import { Providers } from '@/providers'
@@ -9,7 +9,7 @@ import { PlatformConfigHydrator } from '@/components/PlatformConfigHydrator'
 import { getDirection } from '@/i18n/runtime'
 import { ClientIntlProvider } from '@/i18n/ClientIntlProvider'
 import { getLocalizedPageMetadata } from '@/lib/seo'
-import { getLanguageMetadata } from '@/i18n/language-registry'
+import { TimeZoneSync } from '@/components/TimeZoneSync'
 import './globals.css'
 
 // Self-hosted latin variable faces (same families as next/font/google).
@@ -81,7 +81,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const locale = await getLocale()
   const messages = await getMessages()
   const direction = getDirection(locale)
-  const timeZone = getLanguageMetadata(locale)?.defaultTimezone ?? 'UTC'
+  const timeZone = await getTimeZone()
   // P1B.3 — Read tenant slug injected by middleware and expose it to the client
   // bootstrapper via a <meta> tag. The bootstrapper calls readTenantSlug() which
   // queries this tag, so it knows which tenant to load without re-parsing the host.
@@ -98,6 +98,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body className="antialiased">
         <ClientIntlProvider locale={locale} messages={messages} timeZone={timeZone}>
+          <TimeZoneSync serverTimeZone={timeZone} />
           <PlatformConfigHydrator overrides={platformOverrides}>
             <Providers>{children}</Providers>
           </PlatformConfigHydrator>

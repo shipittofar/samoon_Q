@@ -34,7 +34,8 @@ import { ServiceItemFacts, useCatalogPriceLabel } from '@/components/menu/Servic
 import type { MenuItem } from '@/types'
 import type { CartOwnershipInput } from '@/lib/active-cart'
 import toast from 'react-hot-toast'
-import { useTranslations, useLocale } from 'next-intl'
+import { useTranslations } from 'next-intl'
+import { useDateTime } from '@/i18n/hooks'
 
 export interface ProductDetailViewProps {
   item: MenuItem
@@ -53,10 +54,10 @@ export function ProductDetailView({
   onOpenRelated,
   orderingContext,
 }: ProductDetailViewProps) {
+  const dt = useDateTime()
   const t = useTranslations('menu')
   const tCommon = useTranslations('common')
   const tNotifications = useTranslations('notifications')
-  const locale = useLocale()
   const scrollRef = useRef<HTMLDivElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
   const liveRef = useRef<HTMLDivElement>(null)
@@ -407,7 +408,7 @@ export function ProductDetailView({
                           </span>
                           <RatingStars rating={review.rating} size="sm"/>
                           <span className="text-[10px] text-[var(--fg-muted)] ms-auto">
-                            {new Date(review.created_at).toLocaleDateString(locale)}
+                            {dt.format(review.created_at, 'date')}
                           </span>
                         </div>
                         {review.comment && (
@@ -441,7 +442,7 @@ export function ProductDetailView({
                           </span>
                           <RatingStars rating={review.rating} size="sm"/>
                           <span className="text-[10px] text-[var(--fg-muted)] ms-auto">
-                            {new Date(review.created_at).toLocaleDateString(locale)}
+                            {dt.format(review.created_at, 'date')}
                           </span>
                         </div>
                         {review.comment && (

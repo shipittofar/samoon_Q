@@ -28,6 +28,7 @@ import {
 import type { Paged } from '@/services/wallet.service'
 import { formatMoney } from '@/lib/currency'
 import { useCurrencyStore } from '@/stores/currency'
+import { useDateTime } from '@/i18n/hooks'
 
 type Money = (v: string | number, code: string) => string
 
@@ -71,8 +72,8 @@ function Totals({ data, money }: { data: PlatformSettlementOverview; money: Mone
 }
 
 function PayoutRow({ payout, money, onDone }: { payout: Payout; money: Money; onDone: () => void }) {
+  const dt = useDateTime()
   const t = useTranslations('settlement')
-  const locale = useLocale()
   const [open, setOpen] = useState(false)
   const [reference, setReference] = useState('')
   const [note, setNote] = useState('')
@@ -105,7 +106,7 @@ function PayoutRow({ payout, money, onDone }: { payout: Payout; money: Money; on
         {payout.automatic && <Badge variant="secondary">{t('automatic')}</Badge>}
         <span className="ms-auto flex items-center gap-2">
           <Badge variant={PAYOUT_BADGE[payout.status]}>{t(`payoutStatus.${payout.status}`)}</Badge>
-          <span className="text-xs text-[var(--fg-muted)]">{new Date(payout.createdAt).toLocaleString(locale)}</span>
+          <span className="text-xs text-[var(--fg-muted)]">{dt.format(payout.createdAt)}</span>
         </span>
       </button>
       {open && (

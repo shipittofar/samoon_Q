@@ -3,6 +3,7 @@
 import { useMemo } from 'react'
 import { useTranslations } from 'next-intl'
 import type { AuditLog, AuditTimelineItem, AuditSeverity } from '@/types/audit-log'
+import { useDateTime } from '@/i18n/hooks'
 
 const SEVERITY_STYLES: Record<AuditSeverity, string> = {
   info:     'bg-[var(--info-subtle)] text-[var(--info-text)]',
@@ -27,6 +28,7 @@ interface AuditLogEntryProps {
 }
 
 function AuditLogEntry({ log }: AuditLogEntryProps) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const changedFields = log.changeset.changedFields ?? []
   return (
@@ -69,7 +71,7 @@ function AuditLogEntry({ log }: AuditLogEntryProps) {
             </span>
           )}
           <span className="text-xs text-[var(--fg-subtle)]">
-            {new Date(log.timestamp).toLocaleTimeString()}
+            {dt.format(log.timestamp, 'timeSeconds')}
           </span>
           {log.metadata.correlationId && (
             <span className="text-xs font-mono text-[var(--fg-subtle)]">
@@ -89,6 +91,7 @@ interface AuditTimelineProps {
 }
 
 export function AuditTimeline({ items, isLoading = false, emptyMessage }: AuditTimelineProps) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const totalEvents = useMemo(() => items.reduce((n, g) => n + g.events.length, 0), [items])
 
@@ -121,7 +124,7 @@ export function AuditTimeline({ items, isLoading = false, emptyMessage }: AuditT
       {items.map((group) => (
         <div key={group.date}>
           <h3 className="text-xs font-semibold text-[var(--fg-muted)] uppercase tracking-wider mb-3">
-            {new Date(group.date).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+            {dt.day(group.date, 'dateFull')}
             <span className="ms-2 normal-case font-normal">{t('eventsCountParen', { count: group.events.length })}</span>
           </h3>
           <div>

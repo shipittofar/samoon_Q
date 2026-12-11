@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 import { Badge } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
-import { formatDate } from '@/utils'
+
 import { useAdminReservations, useConfirmReservation, useCancelReservation, useAdminBranches, useBulkConfirmReservations, useBulkCancelReservations, useConsoleTenantId, usePermission } from '@/hooks'
 import type { AdminReservationFilters, ReservationStatus } from '@/types'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
@@ -23,6 +23,7 @@ import { QrManagementPanel } from '@/components/qr/QrManagementPanel'
 import { APP_URL } from '@/constants'
 import { anyBranchTakesReservations, branchTakesReservations } from '@/lib/reservation-rule'
 import { localDay, reservationListDates, type ReservationListView } from '@/lib/reservation-list'
+import { useDateTime } from '@/i18n/hooks'
 
 
 const STATUS_BADGE: Record<string, 'success' | 'warning' | 'danger' | 'secondary'> = {
@@ -37,6 +38,7 @@ const STATUS_KEY: Record<string, string> = {
 const PAGE_SIZE = 50
 
 export default function AdminReservationsPage() {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const tCommon = useTranslations('common')
   const [search, setSearch] = useState('')
@@ -166,7 +168,7 @@ export default function AdminReservationsPage() {
               >
                 <ChevronLeft className="h-4 w-4"/>
               </Button>
-              <span className="text-sm font-medium text-[var(--fg)] px-3">{formatDate(currentDate.toISOString())}</span>
+              <span className="text-sm font-medium text-[var(--fg)] px-3">{dt.day(dayStr, 'dateFull')}</span>
               <Button
                 variant="ghost"
                 size="icon-sm"

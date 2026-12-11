@@ -34,6 +34,7 @@ import {
   GALLERY_TEMPLATE_LABELS, REVIEWS_TEMPLATE_LABELS,
   CONTACT_TEMPLATE_LABELS, ABOUT_TEMPLATE_LABELS,
 } from '@/types/website-builder'
+import { useDateTime } from '@/i18n/hooks'
 
 // ── Tab config ────────────────────────────────────────────────────────────────
 
@@ -693,6 +694,7 @@ function VersionsTab({
   tenantSlug: string
   onRestore: (versionId: string) => void
 }) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const versions = layout.versions ?? []
   return (
@@ -707,13 +709,13 @@ function VersionsTab({
         <div className="p-3 rounded-xl border border-[var(--border)] bg-[var(--card)]">
           <p className="text-xs text-[var(--fg-muted)] mb-1">{t('lastSavedLabel')}</p>
           <p className="font-medium text-[var(--fg)]">
-            {layout.lastSavedAt ? new Date(layout.lastSavedAt).toLocaleString() : '—'}
+            {layout.lastSavedAt ? dt.format(layout.lastSavedAt) : '—'}
           </p>
         </div>
         {layout.lastPublishedAt && (
           <div className="col-span-2 p-3 rounded-xl border border-[var(--border)] bg-[var(--card)]">
             <p className="text-xs text-[var(--fg-muted)] mb-1">{t('lastPublishedLabel')}</p>
-            <p className="font-medium text-[var(--fg)]">{new Date(layout.lastPublishedAt).toLocaleString()}</p>
+            <p className="font-medium text-[var(--fg)]">{dt.format(layout.lastPublishedAt)}</p>
           </div>
         )}
       </div>
@@ -727,7 +729,7 @@ function VersionsTab({
             <div key={v.id} className="flex items-center justify-between p-3 rounded-xl border border-[var(--border)] bg-[var(--card)]">
               <div>
                 <p className="text-sm font-medium text-[var(--fg)]">{v.label ?? t('versionNumberLabel', { id: v.id })}</p>
-                <p className="text-xs text-[var(--fg-muted)]">{new Date(v.savedAt).toLocaleString()}</p>
+                <p className="text-xs text-[var(--fg-muted)]">{dt.format(v.savedAt)}</p>
               </div>
               <button
                 type="button"

@@ -20,14 +20,8 @@ import type { ConfigActor, ConfigAuditEntry } from '@/config'
 import toast from 'react-hot-toast'
 import { saveConfigChanges } from '@/config/platform-overrides-client'
 import { apiErrorMessage } from '@/services/superadmin.service'
+import { useDateTime } from '@/i18n/hooks'
 
-export function formatTimestamp(iso: string): string {
-  try {
-    return new Date(iso).toLocaleString()
-  } catch {
-    return iso
-  }
-}
 
 /**
  * Writes an audit entry's `previousValue` back through
@@ -38,7 +32,7 @@ export function formatTimestamp(iso: string): string {
  * changes and the promise rejects.
  */
 export async function rollbackAuditEntry(entry: ConfigAuditEntry, actor: ConfigActor): Promise<void> {
-  const reason = `Rollback to the value before ${formatTimestamp(entry.timestamp)}`
+  const reason = `Rollback to the value before ${entry.timestamp}`
   if (entry.level === 'platform' || entry.level === 'tenant') {
     await saveConfigChanges([{ fieldId: entry.fieldId, value: entry.previousValue }], reason, {
       tenantId: entry.scope.tenantId,
@@ -73,6 +67,7 @@ export interface ConfigurationHistoryTimelineProps {
 }
 
 export function ConfigurationHistoryTimeline({ fieldId, actor, canEdit, onRolledBack }: ConfigurationHistoryTimelineProps) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const [query, setQuery] = useState('')
   const [rollingBackId, setRollingBackId] = useState<string | null>(null)
@@ -137,7 +132,7 @@ export function ConfigurationHistoryTimeline({ fieldId, actor, canEdit, onRolled
                     {JSON.stringify(entry.previousValue)} <span className="flip-rtl" aria-hidden="true">→</span> {JSON.stringify(entry.newValue)}
                   </p>
                   {entry.reason && <p className="mt-0.5 italic text-[var(--fg-muted)]">“{entry.reason}”</p>}
-                  <p className="mt-0.5 text-[10px] text-[var(--fg-muted)] opacity-70">{formatTimestamp(entry.timestamp)}</p>
+                  <p className="mt-0.5 text-[10px] text-[var(--fg-muted)] opacity-70">{dt.format(entry.timestamp)}</p>
                 </div>
                 {canEdit && (
                   <Button
@@ -145,7 +140,7 @@ export function ConfigurationHistoryTimeline({ fieldId, actor, canEdit, onRolled
                     size="sm"
                     onClick={() => rollback(entry)}
                     disabled={rollingBackId === entry.id}
-                    aria-label={t('rollbackToValueFromAria', { date: formatTimestamp(entry.timestamp) })}
+                    aria-label={t('rollbackToValueFromAria', { date: dt.format(entry.timestamp) })}
                     className="shrink-0"
                   >
                     <RotateCcw className="h-3.5 w-3.5"/>

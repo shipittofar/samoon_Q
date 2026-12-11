@@ -34,6 +34,7 @@ import { formatMoney } from '@/lib/currency'
 import { onLiveChange } from '@/lib/live-updates'
 import { useCurrencyStore } from '@/stores/currency'
 import { cn } from '@/utils'
+import { useDateTime } from '@/i18n/hooks'
 
 type Money = (v: string | number, code: string) => string
 
@@ -57,8 +58,8 @@ function useMoney(): Money {
 }
 
 function Balances({ overview, money }: { overview: SettlementOverview; money: Money }) {
+  const dt = useDateTime()
   const t = useTranslations('settlement')
-  const locale = useLocale()
   if (overview.balances.length === 0) {
     return (
       <Card padding="md">
@@ -96,7 +97,7 @@ function Balances({ overview, money }: { overview: SettlementOverview; money: Mo
             </dl>
             {b.nextRelease && (
               <p className="mt-2 text-xs text-[var(--fg-muted)]">
-                {t('nextRelease', { date: new Date(b.nextRelease).toLocaleString(locale) })}
+                {t('nextRelease', { date: dt.format(b.nextRelease) })}
               </p>
             )}
           </Card>
@@ -376,8 +377,8 @@ function RequestPayout({
 }
 
 function Payouts({ tenantId, money, version, reload }: { tenantId: string; money: Money; version: number; reload: () => void }) {
+  const dt = useDateTime()
   const t = useTranslations('settlement')
-  const locale = useLocale()
   const [data, setData] = useState<Paged<Payout> | null>(null)
   useEffect(() => {
     settlementService.payouts(tenantId).then(setData).catch(() => setData(null))
@@ -405,7 +406,7 @@ function Payouts({ tenantId, money, version, reload }: { tenantId: string; money
               </span>
               {p.automatic && <Badge variant="secondary">{t('automatic')}</Badge>}
               <Badge variant={PAYOUT_BADGE[p.status]}>{t(`payoutStatus.${p.status}`)}</Badge>
-              <span className="text-xs text-[var(--fg-muted)]">{new Date(p.createdAt).toLocaleDateString(locale)}</span>
+              <span className="text-xs text-[var(--fg-muted)]">{dt.format(p.createdAt, 'date')}</span>
               {p.status === 'requested' && (
                 <button type="button" className="text-xs text-[var(--fg-muted)] underline min-h-[24px] px-1" onClick={() => cancel(p.id)}>
                   {t('cancelRequest')}
@@ -426,8 +427,8 @@ function Payouts({ tenantId, money, version, reload }: { tenantId: string; money
 }
 
 function Statement({ tenantId, money, currencies, version }: { tenantId: string; money: Money; currencies: string[]; version: number }) {
+  const dt = useDateTime()
   const t = useTranslations('settlement')
-  const locale = useLocale()
   const [currency, setCurrency] = useState('')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
@@ -526,7 +527,7 @@ function Statement({ tenantId, money, currencies, version }: { tenantId: string;
                         {line.orderNumber ? ` · #${line.orderNumber}` : ''}
                       </p>
                       <p className="text-xs text-[var(--fg-muted)]">
-                        {t(`bucket.${line.bucket}`)} · {new Date(line.createdAt).toLocaleString(locale)}
+                        {t(`bucket.${line.bucket}`)} · {dt.format(line.createdAt)}
                       </p>
                     </div>
                     <div className="text-end">

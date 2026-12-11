@@ -6,10 +6,11 @@ import { useTranslations } from 'next-intl'
 import { Bell, Check, CheckCheck, Package, Calendar, Tag, Info, Trash2 } from 'lucide-react'
 import { useNotificationStore } from '@/stores'
 import { notificationService } from '@/services/combined.service'
-import { cn, formatRelativeTime } from '@/utils'
+import { cn } from '@/utils'
 import { Badge } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import type { Notification, NotificationType } from '@/types'
+import { useDateTime } from '@/i18n/hooks'
 
 const TYPE_CONFIG: Record<NotificationType, { icon: React.ElementType; color: string; label: string }> = {
   order_update: { icon: Package, color: 'text-[var(--info-text)]', label: 'Order' },
@@ -19,6 +20,7 @@ const TYPE_CONFIG: Record<NotificationType, { icon: React.ElementType; color: st
 }
 
 function NotificationItem({ notification, onRead }: { notification: Notification; onRead: (id: string) => void }) {
+  const dt = useDateTime()
   const { icon: Icon, color } = TYPE_CONFIG[notification.type]
 
   return (
@@ -46,7 +48,7 @@ function NotificationItem({ notification, onRead }: { notification: Notification
           )}
         </div>
         <p className="text-xs text-[var(--fg-muted)] line-clamp-2 mt-0.5">{notification.message}</p>
-        <p className="text-xs text-[var(--fg-subtle)] mt-1">{formatRelativeTime(notification.created_at)}</p>
+        <p className="text-xs text-[var(--fg-subtle)] mt-1">{dt.relative(notification.created_at)}</p>
       </div>
     </motion.div>
   )

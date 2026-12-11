@@ -11,6 +11,7 @@ import { useStaffPage, useTenantRoles, useAssignments, useConsoleTenantId } from
 import { StaffRoleBadges } from '@/components/admin/StaffRoleBadges'
 import { groupAssignmentsByUserId } from '@/lib/assignments'
 import type { StaffStatus } from '@/types/staff'
+import { useDateTime } from '@/i18n/hooks'
 
 const STAFF_STATUS_KEY: Record<StaffStatus, string> = {
   active: 'statusActive',
@@ -19,16 +20,9 @@ const STAFF_STATUS_KEY: Record<StaffStatus, string> = {
   pending: 'statusPending',
 }
 
-function formatDate(iso: string | undefined): string {
-  if (!iso) return '—'
-  try {
-    return new Date(iso).toLocaleDateString()
-  } catch {
-    return iso
-  }
-}
 
 function UsersContent() {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const tenantId = useConsoleTenantId() ?? ''
   const [search, setSearch] = useState('')
@@ -195,7 +189,7 @@ function UsersContent() {
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-[var(--fg-muted)] text-xs">{formatDate(member.lastSeenAt)}</td>
+                  <td className="px-4 py-3 text-[var(--fg-muted)] text-xs">{(dt.format(member.lastSeenAt, 'date') || '—')}</td>
                   <td className="px-4 py-3">
                     <div className="flex flex-col gap-2 items-start">
                       <Link

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { ExternalLink, Search } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
@@ -13,7 +13,6 @@ import {
   ErrorBox,
   PageHeader,
   StatusBadge,
-  formatDate,
   openBusinessInConsole,
   selectClass,
 } from '@/components/superadmin/shared'
@@ -23,12 +22,13 @@ import {
   type Paginated,
   type PlatformTenantRow,
 } from '@/services/superadmin.service'
+import { useDateTime } from '@/i18n/hooks'
 
 const PAGE_SIZE = 20
 
 function BusinessesList() {
+  const dt = useDateTime()
   const t = useTranslations('superadmin')
-  const locale = useLocale()
   const params = useSearchParams()
   const [search, setSearch] = useState('')
   const [query, setQuery] = useState('')
@@ -212,7 +212,7 @@ function BusinessesList() {
                     <StatusBadge status={row.status} />
                   </td>
                   <td className="px-4 py-3 text-[var(--fg-muted)] whitespace-nowrap">
-                    {formatDate(row.created_at, locale)}
+                    {dt.format(row.created_at, 'date')}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-2">

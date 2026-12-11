@@ -10,9 +10,11 @@ import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { downloadIcs, buildGoogleCalendarUrl } from '@/lib/calendar'
 import { useTranslations } from 'next-intl'
+import { useDateTime } from '@/i18n/hooks'
 
 function ReservationConfirmContent() {
   const t = useTranslations('reservation')
+  const dt = useDateTime()
   const params = useSearchParams()
 
   const code = params.get('code') || ''
@@ -63,14 +65,12 @@ function ReservationConfirmContent() {
     downloadIcs(calendarEvent, `reservation-${code || 'samoon'}.ics`)
   }
 
-  const displayDate = date
-    ? new Date(`${date}T00:00:00`).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
-    : ''
+  const displayDate = dt.day(date, 'dateFull')
 
   const details = [
     { icon: User, label: t('nameLabel'), value: name },
     { icon: Calendar, label: t('dateLabel'), value: displayDate || date },
-    { icon: Clock, label: t('timeLabel'), value: time },
+    { icon: Clock, label: t('timeLabel'), value: dt.clock(time) },
     { icon: Users, label: t('guests'), value: t('peopleSuffix', { count: Number(guests) || 0 }) },
     ...(branch ? [{ icon: MapPin, label: t('branchLabel'), value: branch }] : []),
   ].filter((d) => d.value)

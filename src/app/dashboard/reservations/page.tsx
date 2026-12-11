@@ -6,7 +6,7 @@
  */
 import { useState } from 'react'
 import Link from 'next/link'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
 import { Calendar, ChevronLeft, ChevronRight, Clock, MapPin, Plus, Users } from 'lucide-react'
 import { Badge, Card, Skeleton } from '@/components/ui'
@@ -15,7 +15,8 @@ import { Modal } from '@/components/ui/Modal'
 import { useCancelMyReservation, useReservations } from '@/hooks'
 import { apiErrorMessage } from '@/services/superadmin.service'
 import type { Reservation, ReservationStatus } from '@/types'
-import { formatDate } from '@/utils'
+import { useDateTime } from '@/i18n/hooks'
+
 
 const STATUS_BADGE: Record<ReservationStatus, 'success' | 'warning' | 'danger' | 'info' | 'secondary'> = {
   pending: 'warning',
@@ -31,13 +32,12 @@ const PAGE_SIZE = 20
 /** "Business · Branch", once when both have the same name. */
 const place = (r: Reservation) => [...new Set([r.business_name, r.branch_name].filter(Boolean))].join(' · ')
 // Without a time, a bare date would be read as UTC and could shift a day.
-const day = (r: Reservation) => `${r.date}T00:00`
 
 export default function ReservationsPage() {
+  const dt = useDateTime()
   const t = useTranslations('dashboard')
   const tn = useTranslations('notifications')
   const tCommon = useTranslations('common')
-  const locale = useLocale()
   const [page, setPage] = useState(1)
   const [cancelling, setCancelling] = useState<Reservation | null>(null)
   const { data, isLoading, isError, refetch } = useReservations(page)
@@ -114,7 +114,7 @@ export default function ReservationsPage() {
                 <div className="grid grid-cols-1 gap-3 text-sm text-[var(--fg-muted)] sm:grid-cols-4">
                   <span className="flex items-center gap-2">
                     <Calendar className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
-                    {formatDate(day(res), locale)}
+                    {dt.day(res.date)}
                   </span>
                   <span className="flex items-center gap-2">
                     <Clock className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
@@ -158,7 +158,7 @@ export default function ReservationsPage() {
             <p className="text-sm text-[var(--fg)]">
               {t('cancelReservationConfirm', {
                 place: place(cancelling) || cancelling.name,
-                when: `${formatDate(day(cancelling), locale)} ${cancelling.time}`,
+                when: `${dt.day(cancelling.date)} ${dt.clock(cancelling.time)}`,
               })}
             </p>
             <div className="flex justify-end gap-2">

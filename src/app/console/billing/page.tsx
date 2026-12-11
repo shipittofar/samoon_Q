@@ -18,10 +18,12 @@ import { useConsoleTenantId } from '@/hooks/console-workspace'
 import { formatMoney } from '@/lib/currency'
 import { creditService, scanError, type CreditOverview } from '@/services/menu-scan.service'
 import { goToGateway } from '@/services/wallet.service'
+import { useDateTime } from '@/i18n/hooks'
 
 const KINDS = ['topup', 'service_fee', 'credit_transfer', 'reversal']
 
 export default function BillingPage() {
+  const dt = useDateTime()
   const t = useTranslations('menuScan.billing')
   const locale = useLocale()
   const tenantId = useConsoleTenantId()
@@ -69,7 +71,7 @@ export default function BillingPage() {
                   <li key={e.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                     <div className="min-w-0">
                       <p className="truncate">{KINDS.includes(e.kind) ? t(`kinds.${e.kind}`) : e.description}</p>
-                      <p className="text-xs text-[var(--fg-muted)]">{new Date(e.createdAt).toLocaleString(locale)}</p>
+                      <p className="text-xs text-[var(--fg-muted)]">{dt.format(e.createdAt)}</p>
                     </div>
                     <span className={`tabular-nums ${Number(e.amount) < 0 ? 'text-[var(--danger-text)]' : 'text-[var(--success-text)]'}`} dir="ltr">
                       {Number(e.amount) > 0 ? '+' : ''}{formatMoney(e.amount, e.currency, locale)}

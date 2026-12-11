@@ -5,6 +5,7 @@ import { CapabilityGuard, CapabilityNotAvailable } from '@/components/guards/Cap
 import { usePromotions, useActivePromotions } from '@/hooks'
 import { promotionService } from '@/services/promotion.service'
 import type { PromotionRule, PromotionType } from '@/types'
+import { useDateTime, type DateTimeFormatter } from '@/i18n/hooks'
 
 const TYPE_KEYS: Record<PromotionType, string> = {
   percentage_discount: 'percentageDiscount',
@@ -24,7 +25,7 @@ function formatDiscount(p: PromotionRule, t: ReturnType<typeof useTranslations>)
   return ''
 }
 
-function formatScheduleSummary(p: PromotionRule, t: ReturnType<typeof useTranslations>): string {
+function formatScheduleSummary(p: PromotionRule, t: ReturnType<typeof useTranslations>, dt: DateTimeFormatter): string {
   const { schedule } = p
   const parts: string[] = []
   if (schedule.weekdays?.length) {
@@ -34,13 +35,14 @@ function formatScheduleSummary(p: PromotionRule, t: ReturnType<typeof useTransla
     parts.push(`${schedule.timeWindowStart}–${schedule.timeWindowEnd}`)
   }
   if (schedule.endAt) {
-    parts.push(t('untilDate', { date: new Date(schedule.endAt).toLocaleDateString() }))
+    parts.push(t('untilDate', { date: dt.format(schedule.endAt, 'date') }))
   }
   return parts.join(' · ') || t('allDayEveryDay')
 }
 
 function PromotionCard({ promo }: { promo: PromotionRule }) {
   const t = useTranslations('promotionsPage')
+  const dt = useDateTime()
   const isActive = promotionService.isPromotionActive(promo)
   return (
     <li className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
@@ -58,7 +60,7 @@ function PromotionCard({ promo }: { promo: PromotionRule }) {
           </div>
           <p className="font-semibold text-[var(--fg)] mt-2">{promo.name}</p>
           <p className="text-sm text-[var(--fg-muted)] mt-0.5">{promo.description}</p>
-          <p className="text-xs text-[var(--fg-muted)] mt-2">{formatScheduleSummary(promo, t)}</p>
+          <p className="text-xs text-[var(--fg-muted)] mt-2">{formatScheduleSummary(promo, t, dt)}</p>
         </div>
         <div className="shrink-0 text-end">
           <p className="text-lg font-bold text-[var(--accent-text)]">{formatDiscount(promo, t)}</p>

@@ -24,6 +24,7 @@ import { useAdminReservation } from '@/hooks'
 import { ReservationDuration } from '@/components/admin/ReservationDuration'
 import { ReservationActions } from '@/components/admin/ReservationActions'
 import type { ReservationStatus } from '@/types'
+import { useDateTime } from '@/i18n/hooks'
 
 const STATUS_CONFIG: Partial<Record<
   ReservationStatus,
@@ -57,6 +58,7 @@ function InfoRow({ icon: Icon, label, value }: { icon: React.ElementType; label:
 }
 
 function ReservationDetailContent({ id }: { id: string }) {
+  const dt = useDateTime()
   const t = useTranslations('console')
   const { data: reservation, isLoading, isError } = useAdminReservation(id)
 
@@ -96,7 +98,7 @@ function ReservationDetailContent({ id }: { id: string }) {
             <h1 className="text-lg font-semibold">{t('breadcrumbs.reservation')}</h1>
             <Badge variant={statusCfg?.badge ?? 'info'}>{statusLabel}</Badge>
           </div>
-          <span className="text-xs text-[var(--fg-subtle)]">{new Date(reservation.created_at).toLocaleString()}</span>
+          <span className="text-xs text-[var(--fg-subtle)]">{dt.format(reservation.created_at)}</span>
         </div>
       </div>
 

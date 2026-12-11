@@ -4,14 +4,14 @@ import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { CheckCircle2, Clock, MapPin, XCircle } from 'lucide-react'
 import { AuthGuard } from '@/components/auth/AuthGuard'
 import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
 import { Card } from '@/components/ui'
 import { MapViewLazy } from '@/components/maps'
-import { ErrorBox, StatusBadge, formatDate, selectClass } from '@/components/superadmin/shared'
+import { ErrorBox, StatusBadge, selectClass } from '@/components/superadmin/shared'
 import {
   BUSINESS_TYPE_VALUES,
   apiErrorMessage,
@@ -21,6 +21,7 @@ import {
 } from '@/services/superadmin.service'
 import { onLiveChange, refreshSession } from '@/lib/live-updates'
 import type { GeoPoint } from '@/types/branch'
+import { useDateTime } from '@/i18n/hooks'
 
 /** Tehran: where the map starts before the applicant picks a point. */
 const DEFAULT_CENTER: GeoPoint = { lat: 35.6892, lng: 51.389 }
@@ -48,8 +49,8 @@ const EMPTY_FORM: FormState = {
 }
 
 function RequestStatusCard({ item }: { item: BusinessRequest }) {
+  const dt = useDateTime()
   const t = useTranslations('superadmin')
-  const locale = useLocale()
   const router = useRouter()
   const queryClient = useQueryClient()
   const openConsole = async () => {
@@ -73,7 +74,7 @@ function RequestStatusCard({ item }: { item: BusinessRequest }) {
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-semibold text-[var(--fg)]">{item.name}</span>
             <StatusBadge status={item.status} />
-            <span className="text-xs text-[var(--fg-muted)]">{formatDate(item.created_at, locale)}</span>
+            <span className="text-xs text-[var(--fg-muted)]">{dt.format(item.created_at, 'date')}</span>
           </div>
           {item.status === 'pending' && (
             <>

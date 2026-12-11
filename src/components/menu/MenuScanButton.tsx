@@ -40,6 +40,7 @@ import {
   type ScanStart,
   type ScanStatusInfo,
 } from '@/services/menu-scan.service'
+import { useDateTime } from '@/i18n/hooks'
 
 const ACCEPT = 'image/jpeg,image/png,image/webp'
 const FILE_ACCEPT = {
@@ -103,6 +104,7 @@ export function scanUnits(
 }
 
 function MenuScanDialog({ branchId, tenantId, onClose }: { branchId: string; tenantId: string; onClose: () => void }) {
+  const dt = useDateTime()
   const t = useTranslations('menuScan')
   const router = useRouter()
   const [status, setStatus] = useState<ScanStatusInfo | null>(null)
@@ -237,7 +239,7 @@ function MenuScanDialog({ branchId, tenantId, onClose }: { branchId: string; ten
                 <li key={s.id}>
                   <Link href={`/console/menu/scan/${s.id}`} className="text-sm text-[var(--accent-text)] hover:underline">
                     {t(`status.${s.status}`)} · {t(`sources.${s.source ?? 'photos'}`)}
-                    {s.createdAt ? ` · ${new Date(s.createdAt).toLocaleString()}` : ''}
+                    {s.createdAt ? ` · ${dt.format(s.createdAt)}` : ''}
                   </Link>
                 </li>
               ))}

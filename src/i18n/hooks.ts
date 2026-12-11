@@ -10,7 +10,17 @@
  * `docs/P9.5.0_DEVELOPER_GUIDE.md` §6's "what doesn't change" guarantee.
  */
 import { useMemo } from 'react'
-import { useLocale as useNextIntlLocale, useTranslations, useFormatter as useNextIntlFormatter } from 'next-intl'
+import { useLocale as useNextIntlLocale, useTranslations, useFormatter as useNextIntlFormatter, useTimeZone } from 'next-intl'
+import {
+  calendarDayOf,
+  formatCalendarDay,
+  formatClock,
+  formatDateTime,
+  formatRelative,
+  todayIn,
+  type DateFormat,
+  type DateInput,
+} from '@/lib/datetime'
 import { useLangStore } from '@/stores'
 import {
   getDirection,
@@ -67,6 +77,38 @@ export function useLocalizedDate() {
   return (value: Date | number | string, options?: Intl.DateTimeFormatOptions) =>
     formatDate(locale, value, options)
 }
+
+/**
+ * Dates and times for the viewer: calendar from the locale (Persian for
+ * `fa`), time zone from the device (see `src/lib/datetime.ts`).
+ *
+ *   const dt = useDateTime()
+ *   dt.format(order.created_at)            // moment → date + time
+ *   dt.format(order.created_at, 'time')    // preset or Intl options
+ *   dt.day('2026-12-11', 'dateFull')       // a calendar day, never shifted
+ *   dt.clock('19:30')                      // a wall-clock time
+ *   dt.relative(n.created_at)              // "5 minutes ago"
+ */
+export function useDateTime() {
+  const locale = useLocale()
+  const timeZone = useTimeZone()
+  return useMemo(() => {
+    const ctx = { locale, timeZone }
+    return {
+      locale,
+      timeZone,
+      format: (value: DateInput, format: DateFormat = 'dateTime') => formatDateTime(value, ctx, format),
+      day: (day: string | null | undefined, format: DateFormat = 'date') => formatCalendarDay(day, locale, format),
+      clock: (clock: string | null | undefined) => formatClock(clock, locale),
+      relative: (value: DateInput) => formatRelative(value, ctx),
+      today: () => todayIn(timeZone),
+      /** The viewer's calendar day (`YYYY-MM-DD`) a moment falls on — for grouping by day. */
+      dayOf: (value: DateInput) => calendarDayOf(value, timeZone),
+    }
+  }, [locale, timeZone])
+}
+
+export type DateTimeFormatter = ReturnType<typeof useDateTime>
 
 /** Locale-bound `Intl.NumberFormat`/`Intl.RelativeTimeFormat`/`Intl.ListFormat` wrappers (Phase H). */
 export function useLocalizedNumber() {

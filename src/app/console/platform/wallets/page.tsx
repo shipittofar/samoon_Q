@@ -24,6 +24,7 @@ import {
 } from '@/services/wallet.service'
 import { formatMoney } from '@/lib/currency'
 import { useCurrencyStore } from '@/stores/currency'
+import { useDateTime } from '@/i18n/hooks'
 
 const newKey = () =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`
@@ -118,6 +119,7 @@ function LimitsCard({ currencies }: { currencies: string[] }) {
 }
 
 function UserPanel({ userId, currencies }: { userId: string; currencies: string[] }) {
+  const dt = useDateTime()
   const t = useTranslations('wallet.admin')
   const tw = useTranslations('wallet')
   const locale = useLocale()
@@ -221,7 +223,7 @@ function UserPanel({ userId, currencies }: { userId: string; currencies: string[
                 {money(Math.abs(parseFloat(line.amount)), line.currency)}
               </span>
               {' '}<span className="flip-rtl" aria-hidden="true">→</span>{' '}
-              {money(line.balanceAfter, line.currency)} · {new Date(line.createdAt).toLocaleString(locale)}
+              {money(line.balanceAfter, line.currency)} · {dt.format(line.createdAt)}
             </span>
           </li>
         ))}

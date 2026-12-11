@@ -25,35 +25,6 @@ export function formatCurrency(
   return formatMoney(parseDecimal(amount), currency || 'IRT', pageLocale)
 }
 
-export function formatDate(date: string | Date, locale = 'en-US'): string {
-  return new Intl.DateTimeFormat(locale, {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  }).format(new Date(date))
-}
-
-export function formatTime(date: string | Date, locale = 'en-US'): string {
-  return new Intl.DateTimeFormat(locale, {
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(date))
-}
-
-export function formatRelativeTime(date: string | Date): string {
-  const diff = Date.now() - new Date(date).getTime()
-  const seconds = Math.floor(diff / 1000)
-  const minutes = Math.floor(seconds / 60)
-  const hours = Math.floor(minutes / 60)
-  const days = Math.floor(hours / 24)
-
-  if (seconds < 60) return 'just now'
-  if (minutes < 60) return `${minutes}m ago`
-  if (hours < 24) return `${hours}h ago`
-  if (days < 7) return `${days}d ago`
-  return formatDate(date)
-}
-
 export function slugify(text: string): string {
   return text
     .toLowerCase()

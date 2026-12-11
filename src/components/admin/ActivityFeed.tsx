@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import type { OperationsEvent, OperationsScope, OperationsEventPriority } from '@/types/realtime-operations'
 import { useOperationsStream } from '@/hooks'
+import { useDateTime } from '@/i18n/hooks'
 
 const PRIORITY_BADGE: Record<OperationsEventPriority, string> = {
   low: 'bg-[var(--info-subtle)] text-[var(--info-text)]',
@@ -79,6 +80,7 @@ interface ActivityItemProps {
 function ActivityItem({ event }: ActivityItemProps) {
   const t = useTranslations('console')
   const tNotifications = useTranslations('notifications')
+  const dt = useDateTime()
   const occurred = new Date(event.occurredAt)
   const minutesAgo = Math.round((Date.now() - occurred.getTime()) / 60_000)
   const timeStr =
@@ -86,7 +88,7 @@ function ActivityItem({ event }: ActivityItemProps) {
       ? t('justNow')
       : minutesAgo < 60
       ? t('minutesAgoShort', { minutes: minutesAgo })
-      : occurred.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      : dt.format(occurred, 'time')
 
   const deepLink = resolveDeepLink(event)
   const eventTypeKey = EVENT_TYPE_KEY[event.type]

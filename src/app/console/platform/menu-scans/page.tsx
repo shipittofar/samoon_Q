@@ -7,13 +7,14 @@
  * platform turns that on (AI settings).
  */
 import { useCallback, useEffect, useState } from 'react'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { Badge, Card } from '@/components/ui'
 import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
 import { PaginationControls } from '@/components/ui/PaginationControls'
 import { ErrorBox, PageHeader, selectClass } from '@/components/superadmin/shared'
 import { platformScanService, type MenuScan, type ScanStatus } from '@/services/menu-scan.service'
+import { useDateTime } from '@/i18n/hooks'
 
 const STATUSES: ScanStatus[] = ['queued', 'reading', 'ready', 'applied', 'failed', 'discarded']
 const TONE: Record<ScanStatus, 'default' | 'success' | 'danger' | 'warning' | 'secondary' | 'info'> = {
@@ -21,8 +22,8 @@ const TONE: Record<ScanStatus, 'default' | 'success' | 'danger' | 'warning' | 's
 }
 
 export default function PlatformMenuScansPage() {
+  const dt = useDateTime()
   const t = useTranslations('menuScan')
-  const locale = useLocale()
   const [filters, setFilters] = useState({ search: '', status: '', from: '', to: '' })
   const [page, setPage] = useState(1)
   const [data, setData] = useState<{ results: MenuScan[]; count: number; pageSize: number } | null>(null)
@@ -59,7 +60,7 @@ export default function PlatformMenuScansPage() {
               <div className="min-w-0">
                 <p className="font-medium">{s.tenant?.name} · {s.branch?.name} <span className="text-xs text-[var(--fg-muted)]">{s.branch?.countryCode}</span></p>
                 <p className="text-xs text-[var(--fg-muted)]">
-                  {s.createdAt ? new Date(s.createdAt).toLocaleString(locale) : ''} · {sourceLabel(t, s)}
+                  {s.createdAt ? dt.format(s.createdAt) : ''} · {sourceLabel(t, s)}
                   {s.provider ? ` · ${s.provider}` : ''}{s.readSeconds ? ` · ${s.readSeconds}s` : ''}
                 </p>
               </div>
