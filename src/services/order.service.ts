@@ -26,6 +26,8 @@ export interface CreateOrderPayload {
   /** Per-order overrides when using address_id */
   delivery_address_override?: DeliveryAddressOverride
   table_number?: number
+  /** A floor plan table (scanned from its QR code). */
+  table_id?: string
   discount_code?: string
   notes?: string
   payment_intent_id?: string
@@ -79,6 +81,8 @@ export const orderService = {
         branch_id: payload.branch_id,
         notes: payload.notes,
         table_number: payload.table_number,
+        table_code: payload.table_number ? String(payload.table_number) : '',
+        table_id: payload.table_id ?? null,
         subtotal: 0,
         discount_amount: 0,
         tax: 0,

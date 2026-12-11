@@ -302,8 +302,8 @@ export default function AdminOrdersPage() {
                           </td>
                           <td className="px-4 py-3.5">
                             <Badge variant="secondary"className="capitalize text-xs">
-                              {order.order_type === 'dine_in' && order.table_number
-                                ? t('tableNumberLabel', { number: order.table_number })
+                              {order.order_type === 'dine_in' && (order.table_code || order.table_number)
+                                ? t('tableNumberLabel', { number: order.table_code || order.table_number! })
                                 : tCheckout(ORDER_TYPE_KEY[order.order_type])}
                             </Badge>
                             {order.ready_at && (

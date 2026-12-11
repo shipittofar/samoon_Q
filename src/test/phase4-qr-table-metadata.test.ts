@@ -191,8 +191,8 @@ describe('table/[tableId]/page.tsx — P4.4 source structure', () => {
     expect(hookIdx).toBeLessThan(earlyReturnIdx)
   })
 
-  it('passes null for invalid tables', () => {
-    expect(src()).toContain('isValid ? tableId : null')
+  it('passes null for invalid tables (and floor plan tables, looked up by id instead)', () => {
+    expect(src()).toContain('isValid && !isPlanTable ? tableId : null')
   })
 
   it('shows loading state', () => {

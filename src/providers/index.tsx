@@ -143,8 +143,10 @@ function makeQueryClient() {
       // Ignored: cancelled requests (name === 'CancelledError' or status === 0)
       // and 401s (handled by auth flow). Deduplication is handled by react-hot-toast's
       // id-based deduplication: one toast per error message per window.
-      onError(error: unknown) {
+      onError(error: unknown, query) {
         const err = error as any
+        // A query that shows its own error state (meta.silent) gets no toast.
+        if (query.meta?.silent) return
         if (err?.name === 'CancelledError') return
         if (err?.response?.status === 401) return
         if (err?.response?.status === 0) return

@@ -694,6 +694,8 @@
     }
   },
   "checkout": {
+    "scannedTable": "Table {code}",
+    "notThisTable": "Not at this table?",
     "title": "Checkout",
     "orderType": "Order Type",
     "delivery": "Delivery",
@@ -1773,6 +1775,8 @@
     "breadcrumbAria": "Breadcrumb",
     "adminConsoleAria": "Admin console",
     "breadcrumbs": {
+      "floorPlan": "Floor plan",
+      "print": "Print",
       "platform": "Platform",
       "footer": "Site footer",
       "appointments": "Appointments",
@@ -2175,6 +2179,46 @@
         "other": "Other"
       },
       "copy": {
+      "qr": {
+        "title": "QR code",
+        "saveFirst": "Save the floor plan to give this table its QR code.",
+        "unavailable": "The QR code could not be loaded.",
+        "imageAria": "QR code of table {code}",
+        "explain": "Guests scan it to see the menu and order to this table. It keeps working when you rename or move the table.",
+        "printedCode": "Printed under the code: {code}",
+        "download": "Download SVG",
+        "print": "Print",
+        "regenerate": "New code",
+        "regenerateConfirm": "Give table {code} a new QR code? The one already printed stops working, so you will need to print and replace it.",
+        "cancel": "Cancel",
+        "regenerated": "The table has a new QR code. Print it and replace the old one.",
+        "regenerateFailed": "A new QR code could not be made.",
+        "printAll": "Print QR codes",
+        "printSelected": "{count, plural, one {Print # QR code} other {Print # QR codes}}",
+        "printsSaved": "Prints the saved floor plan; save first to include your changes."
+      },
+      "print": {
+        "back": "Floor plan",
+        "title": "Print table QR codes",
+        "subtitle": "One card per table: cut along the dashed lines and put each on its table. Guests scan it to see the menu and order to that table.",
+        "which": "Tables",
+        "allFloors": "All floors",
+        "picked": "{count, plural, one {# chosen table} other {# chosen tables}}",
+        "size": "Card size",
+        "sizes": {
+          "small": "Small (9 per page)",
+          "medium": "Medium (4 per page)",
+          "large": "Large (1 per page)"
+        },
+        "print": "Print",
+        "noBranch": "Open this page from a branch's floor plan.",
+        "loadFailed": "The QR codes could not be loaded.",
+        "retry": "Try again",
+        "empty": "No tables to print. Add tables to the floor plan and save it.",
+        "count": "{count, plural, one {# card} other {# cards}}",
+        "scanHint": "Scan to see the menu and order",
+        "qrAria": "QR code of table {code}"
+      },
         "open": "Copy to other branches",
         "saveFirst": "Save first, then copy",
         "title": "Copy the floor plan",
@@ -6741,6 +6785,7 @@
   },
   "qrTable": {
     "explore": "Explore",
+    "orderAtCounter": "Ordering from the table is off at this branch right now; please order from our staff.",
     "browseMenu": "Browse Menu",
     "reservations": "Reservations",
     "reviews": "Reviews",

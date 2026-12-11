@@ -17,9 +17,19 @@ import { chairSpots, clampToFloor, corners, nextCode, normalizeAngle, snap, toLo
 import { clearDraft, readDraft, writeDraft } from '@/lib/floor-plan/draft'
 import { FLOOR_PLAN_CHOICES, FLOOR_PLAN_LIMITS } from '@/services/floor-plan.service'
 
-const h = vi.hoisted(() => ({ wide: true, copyOpen: 0 }))
+const h = vi.hoisted(() => ({ wide: true, copyOpen: 0, regenerate: vi.fn() }))
 vi.mock('@/hooks/client', () => ({ useMediaQuery: () => h.wide }))
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() } }))
+vi.mock('@/hooks/floor-plans', () => ({
+  useTableQrCodes: (_branch: string, enabled: boolean) => ({
+    isLoading: false,
+    data: enabled ? [{
+      table_id: 'id-A1', code: 'A1', name: '', kind: 'table', seats: 4, floor_id: 'f1', floor_name: 'Ground', area_name: '',
+      qr: { code: 'qa1', url: 'https://api.example.com/qr/qa1' },
+    }] : undefined,
+  }),
+  useRegenerateTableQr: () => ({ mutate: h.regenerate, isPending: false, variables: undefined }),
+}))
 vi.mock('@/components/floor-plan/CopyLayoutDialog', () => ({
   CopyLayoutDialog: ({ open }: { open: boolean }) => (open ? <div data-testid="copy-dialog" /> : null),
 }))
@@ -280,6 +290,19 @@ describe('FloorPlanEditor', () => {
     expect(screen.getByText(en.console.floorPlan.unsaved)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: en.console.floorPlan.undo }))
     expect(screen.getAllByTestId('plan-table')).toHaveLength(1)
+  })
+
+  it('prints the saved tables, and shows a saved table’s QR code', async () => {
+    mount(plan([floor([table('A1')])]))
+    const print = screen.getByRole('link', { name: en.console.floorPlan.qr.printAll })
+    expect(print).toHaveAttribute('href', '/console/reservations/floor-plan/print?branch=b1&floor=f1')
+    fireEvent.pointerDown(screen.getByTestId('plan-table'), { button: 0 })
+    expect(screen.getByRole('link', { name: 'Print 1 QR code' }))
+      .toHaveAttribute('href', '/console/reservations/floor-plan/print?branch=b1&tables=id-A1')
+    expect(screen.getByRole('img', { name: 'QR code of table A1' })).toBeInTheDocument()
+    // A table added since the save has no code yet.
+    fireEvent.keyDown(window, { key: 'd', ctrlKey: true })
+    expect(screen.getByText(en.console.floorPlan.qr.saveFirst)).toBeInTheDocument()
   })
 
   it('reads in Persian', () => {

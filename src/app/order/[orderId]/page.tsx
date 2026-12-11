@@ -159,10 +159,10 @@ export default function OrderPage({ params }: { params: Promise<{ orderId: strin
                       </span>
                     </div>
                   )}
-                  {order.table_number && (
+                  {(order.table_code || order.table_number) && (
                     <div className="flex items-center gap-2 text-[var(--fg-muted)]">
                       <CheckCircle2 className="h-4 w-4 text-[var(--accent-text)]"/>
-                      <span>{t('tableNumber', { number: order.table_number })}</span>
+                      <span>{t('tableNumber', { number: order.table_code || order.table_number! })}</span>
                     </div>
                   )}
                 </div>

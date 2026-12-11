@@ -134,3 +134,31 @@ export interface PublicFloorPlan {
   /** With ?guests=: bookable tables for that party, best fit first. */
   suggested_table_ids?: string[]
 }
+
+/** A table's printed QR code (console): it opens the table's page for guests. */
+export interface TableQrCode {
+  table_id: string
+  code: string
+  name: string
+  kind: TableKind
+  seats: number
+  floor_id: string
+  floor_name: string
+  area_name: string
+  qr: { code: string; url: string }
+}
+
+/** The table a guest scanned, and its branch. */
+export interface PublicFloorTable {
+  id: string
+  code: string
+  name: string
+  kind: TableKind
+  seats: number
+  floor_name: string
+  area_name: string
+  branch_id: string
+  branch_slug: string
+  tenant_slug: string
+  table_ordering_enabled: boolean
+}

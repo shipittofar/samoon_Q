@@ -110,9 +110,19 @@ function CheckoutContent() {
 
   // P4.4 — Fallback: persisted table number from dine-in store when URL param absent
   const persistedTableNumber = useDineInStore((s) => s.tableNumber)
-  const initialTableNumber = paramTable && /^\d+$/.test(paramTable)
-    ? paramTable
-    : persistedTableNumber !== null ? String(persistedTableNumber) : ''
+  // A table scanned from its QR code counts only for an order at its own branch.
+  const scannedTableId = useDineInStore((s) => s.tableId)
+  const scannedTableCode = useDineInStore((s) => s.tableCode)
+  const scannedTableBranchId = useDineInStore((s) => s.tableBranchId)
+  const clearScannedTable = useDineInStore((s) => s.clearTable)
+  const scannedTable = scannedTableId && scannedTableBranchId === cartBranchId
+    ? { id: scannedTableId, code: scannedTableCode ?? '' }
+    : null
+  const initialTableNumber = scannedTable
+    ? scannedTable.code
+    : paramTable && /^\d+$/.test(paramTable)
+      ? paramTable
+      : persistedTableNumber !== null ? String(persistedTableNumber) : ''
 
   const paymentMethodOptions = useMemo(
     () =>
@@ -355,7 +365,9 @@ function CheckoutContent() {
       order_type: orderType,
       payment_method: paymentMethod as PaymentMethod,
       notes: data.notes,
-      table_number: data.table_number ? parseInt(data.table_number) : undefined,
+      ...(scannedTable && selectedOrderOption?.requiresTableNumber
+        ? { table_id: scannedTable.id }
+        : { table_number: data.table_number ? parseInt(data.table_number) : undefined }),
       ...(selectedOrderOption?.requiresDeliveryAddress && addressPicker.mode === 'saved' && addressPicker.addressId
         ? {
             address_id: addressPicker.addressId,
@@ -551,7 +563,19 @@ function CheckoutContent() {
                       {selectedOrderOption?.requiresTableNumber && (
                         <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="bg-[var(--card)] rounded-2xl border border-[var(--border)] p-6">
                           <h2 className="font-semibold text-[var(--fg)] mb-4">{t('tableNumber')}</h2>
-                          <Input label={t('tableNumber')} type="number" {...register('table_number')} placeholder={t('tableNumberPlaceholder')} />
+                          {scannedTable ? (
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                              <p className="text-sm text-[var(--fg)]" data-testid="scanned-table">
+                                {t('scannedTable', { code: scannedTable.code })}
+                              </p>
+                              <button type="button" className="text-sm text-[var(--accent-text)] underline-offset-2 hover:underline"
+                                onClick={clearScannedTable}>
+                                {t('notThisTable')}
+                              </button>
+                            </div>
+                          ) : (
+                            <Input label={t('tableNumber')} type="number" {...register('table_number')} placeholder={t('tableNumberPlaceholder')} />
+                          )}
                         </motion.div>
                       )}
                     </AnimatePresence>

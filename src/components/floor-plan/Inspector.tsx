@@ -1,7 +1,7 @@
 'use client'
 
 /** Side panel: what is selected (or the floor itself), and its settings. */
-import type { Dispatch } from 'react'
+import type { Dispatch, ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { ArrowDown, ArrowUp, Copy, RotateCw, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -10,7 +10,7 @@ import { FLOOR_PLAN_CHOICES } from '@/services/floor-plan.service'
 import { findItem, floorStats, type EditorAction, type EditorState, type ItemPatch, type ItemRef, type LayoutIssue } from '@/lib/floor-plan/editor'
 import { CheckField, NumberField, SelectField, TextField } from './fields'
 
-export function Inspector({ state, floor, dispatch, readOnly, limits, issues, onRemoveFloor }: {
+export function Inspector({ state, floor, dispatch, readOnly, limits, issues, onRemoveFloor, tableExtra }: {
   state: EditorState
   floor: PlanFloor
   dispatch: Dispatch<EditorAction>
@@ -18,6 +18,8 @@ export function Inspector({ state, floor, dispatch, readOnly, limits, issues, on
   limits: FloorPlanLimits
   issues: LayoutIssue[]
   onRemoveFloor: () => void
+  /** Shown under a selected table's settings (its QR code). */
+  tableExtra?: (table: PlanTable) => ReactNode
 }) {
   const t = useTranslations('console.floorPlan')
   const update = (ref: ItemRef, patch: ItemPatch) => dispatch({ type: 'update', ref, patch })
@@ -116,6 +118,7 @@ export function Inspector({ state, floor, dispatch, readOnly, limits, issues, on
         </fieldset>
         {sizeFields(table, ref)}
         {actions}
+        {tableExtra?.(table)}
       </div>
     )
   }

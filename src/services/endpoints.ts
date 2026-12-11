@@ -101,6 +101,11 @@ export const ENDPOINTS = {
     CONSOLE_BRANCHES: (tenantId: string) => `/floor-plans/console/tenants/${tenantId}/`,
     CONSOLE_LAYOUT: (tenantId: string, branchId: string) => `/floor-plans/console/tenants/${tenantId}/branches/${branchId}/`,
     CONSOLE_COPY: (tenantId: string, branchId: string) => `/floor-plans/console/tenants/${tenantId}/branches/${branchId}/copy/`,
+    CONSOLE_QR_CODES: (tenantId: string, branchId: string) =>
+      `/floor-plans/console/tenants/${tenantId}/branches/${branchId}/qr-codes/`,
+    CONSOLE_QR_REGENERATE: (tenantId: string, branchId: string, tableId: string) =>
+      `/floor-plans/console/tenants/${tenantId}/branches/${branchId}/tables/${tableId}/qr-code/regenerate/`,
+    PUBLIC_TABLE: (tableId: string) => `/floor-plans/tables/${tableId}/`,
   },
 
   // Reservations

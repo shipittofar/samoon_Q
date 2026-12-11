@@ -1328,16 +1328,30 @@ export const useRbacStore = create<RbacStoreState>()(
 // → /menu → /checkout without requiring the ?table= URL param to be carried through.
 interface DineInState {
   tableNumber: number | null
+  /** A floor plan table scanned from its QR code, and the branch it is in. */
+  tableId: string | null
+  tableCode: string | null
+  tableBranchId: string | null
   setTableNumber: (n: number | null) => void
+  setScannedTable: (table: { id: string; code: string; branchId: string }) => void
   clearTable: () => void
 }
+
+const NO_TABLE = { tableNumber: null, tableId: null, tableCode: null, tableBranchId: null }
 
 export const useDineInStore = create<DineInState>()(
   persist(
     (set) => ({
-      tableNumber: null,
-      setTableNumber: (tableNumber) => set({ tableNumber }),
-      clearTable: () => set({ tableNumber: null }),
+      ...NO_TABLE,
+      setTableNumber: (tableNumber) => set({ ...NO_TABLE, tableNumber }),
+      setScannedTable: ({ id, code, branchId }) => set({
+        tableId: id,
+        tableCode: code,
+        tableBranchId: branchId,
+        // Screens that only know numbers still get one for a numeric code.
+        tableNumber: /^\d+$/.test(code) ? Number(code) : null,
+      }),
+      clearTable: () => set(NO_TABLE),
     }),
     { name: DINE_IN_KEY },
   ),

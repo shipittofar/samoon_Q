@@ -11,13 +11,16 @@ import type {
   PlanFloor,
   PlanTable,
   PublicFloorPlan,
+  PublicFloorTable,
+  TableQrCode,
 } from '@/types/floor-plan'
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true'
 const delay = (ms = 300) => new Promise<void>((r) => setTimeout(r, ms))
 
-/** Error codes the server answers a save or copy with. */
-export type FloorPlanErrorCode = 'floor_plan_version_conflict' | 'floor_plan_exists' | 'floor_plan_empty'
+/** Error codes the server answers floor plan calls with. */
+const ERROR_CODES = ['floor_plan_version_conflict', 'floor_plan_exists', 'floor_plan_empty', 'table_not_found'] as const
+export type FloorPlanErrorCode = (typeof ERROR_CODES)[number]
 
 interface ApiErrorShape {
   response?: { status?: number; data?: { error?: { code?: string; diagnostics?: { branch_ids?: string[] } } } }
@@ -25,9 +28,7 @@ interface ApiErrorShape {
 
 export function floorPlanErrorCode(err: unknown): FloorPlanErrorCode | undefined {
   const code = (err as ApiErrorShape)?.response?.data?.error?.code
-  return code === 'floor_plan_version_conflict' || code === 'floor_plan_exists' || code === 'floor_plan_empty'
-    ? code
-    : undefined
+  return (ERROR_CODES as readonly string[]).includes(code ?? '') ? (code as FloorPlanErrorCode) : undefined
 }
 
 /** The branches that already had a layout, when a copy was refused for them. */
@@ -121,9 +122,28 @@ export function rankTablesForParty(floors: PlanFloor[], guests: number): PlanTab
     .map(({ t }) => t)
 }
 
+// Printed codes per table id (mock): kept across edits, like the server.
+const mockQr = new Map<string, string>()
+const mockQrCode = () => Math.random().toString(36).slice(2, 10)
+
+function mockQrRows(branchId: string): TableQrCode[] {
+  const plan = mockPlans.get(branchId)
+  if (!plan) return []
+  return plan.floors.flatMap((f) => f.tables.map((t) => {
+    if (!mockQr.has(t.id)) mockQr.set(t.id, mockQrCode())
+    const code = mockQr.get(t.id)!
+    return {
+      table_id: t.id, code: t.code, name: t.name, kind: t.kind, seats: t.seats, floor_id: f.id, floor_name: f.name,
+      area_name: f.areas.find((a) => a.id === t.area_id)?.name ?? '',
+      qr: { code, url: `https://api.example.com/qr/${code}` },
+    }
+  }))
+}
+
 /** Test hook: forget the mock layouts. */
 export function resetMockFloorPlans() {
   mockPlans.clear()
+  mockQr.clear()
 }
 
 // ── API ──────────────────────────────────────────────────────────────────────
@@ -142,6 +162,28 @@ export const floorPlanService = {
     const { data } = await api.get<PublicFloorPlan>(ENDPOINTS.FLOOR_PLANS.PUBLIC(branchId), {
       params: guests === undefined ? {} : { guests },
     })
+    return data
+  },
+
+  /** The table a guest scanned (rejects with table_not_found once it is off the plan). */
+  async table(tableId: string): Promise<PublicFloorTable> {
+    if (USE_MOCK) {
+      await delay()
+      for (const [branchId, plan] of mockPlans) {
+        for (const f of plan.floors) {
+          const t = f.tables.find((x) => x.id === tableId)
+          if (t) {
+            return {
+              id: t.id, code: t.code, name: t.name, kind: t.kind, seats: t.seats, floor_name: f.name,
+              area_name: f.areas.find((a) => a.id === t.area_id)?.name ?? '',
+              branch_id: branchId, branch_slug: '', tenant_slug: '', table_ordering_enabled: true,
+            }
+          }
+        }
+      }
+      throw mockError(400, 'table_not_found')
+    }
+    const { data } = await api.get<PublicFloorTable>(ENDPOINTS.FLOOR_PLANS.PUBLIC_TABLE(tableId))
     return data
   },
 }
@@ -186,6 +228,29 @@ export const consoleFloorPlanService = {
       return consoleOut(next)
     }
     const { data } = await api.put<ConsoleFloorPlan>(ENDPOINTS.FLOOR_PLANS.CONSOLE_LAYOUT(tenantId, branchId), body)
+    return data
+  },
+
+  /** Every saved table with its printed QR code (one is made for a table that has none). */
+  async qrCodes(tenantId: string, branchId: string): Promise<TableQrCode[]> {
+    if (USE_MOCK) {
+      await delay()
+      return mockQrRows(branchId)
+    }
+    const { data } = await api.get<TableQrCode[]>(ENDPOINTS.FLOOR_PLANS.CONSOLE_QR_CODES(tenantId, branchId))
+    return data
+  },
+
+  /** A new code for one table; the old printed one stops working. */
+  async regenerateQr(tenantId: string, branchId: string, tableId: string): Promise<TableQrCode> {
+    if (USE_MOCK) {
+      await delay()
+      const row = mockQrRows(branchId).find((r) => r.table_id === tableId)
+      if (!row) throw mockError(400, 'table_not_found')
+      mockQr.set(tableId, mockQrCode())
+      return mockQrRows(branchId).find((r) => r.table_id === tableId)!
+    }
+    const { data } = await api.post<TableQrCode>(ENDPOINTS.FLOOR_PLANS.CONSOLE_QR_REGENERATE(tenantId, branchId, tableId))
     return data
   },
 

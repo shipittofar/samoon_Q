@@ -406,6 +406,9 @@ export interface Order {
   payment_status: PaymentStatus
   delivery_address?: DeliveryAddress
   table_number?: number
+  /** The table's code ("A-01") when the order was for a floor plan table, or the typed number. */
+  table_code?: string
+  table_id?: string | null
   subtotal: number
   discount_amount: number
   tax: number

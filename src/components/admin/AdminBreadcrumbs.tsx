@@ -49,6 +49,8 @@ const SEGMENT_KEYS: Record<string, string> = {
   cafe:         'cafe',
   platform:     'platform',
   footer:       'footer',
+  'floor-plan': 'floorPlan',
+  print:        'print',
 }
 
 function isId(segment: string): boolean {

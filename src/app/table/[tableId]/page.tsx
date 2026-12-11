@@ -13,6 +13,7 @@ import { Footer } from '@/components/layout/Footer'
 import { Button } from '@/components/ui/Button'
 import { AuthModal } from '@/components/auth/AuthModal'
 import { useTableInfo, useQRExperience } from '@/hooks'
+import { usePublicFloorTable } from '@/hooks/floor-plans'
 import { useCheckoutAuthGate } from '@/hooks/use-checkout-auth-gate'
 import { useBranchStore, useDineInStore, useTenantStore } from '@/stores'
 import { branchTakesReservations } from '@/lib/reservation-rule'
@@ -58,14 +59,21 @@ function QRExperienceQuickLinks({ experience }: { experience: QRExperience }) {
   )
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 export default function TablePage({ params }: { params: Promise<{ tableId: string }> }) {
   const t = useTranslations('qrTable')
   const { tableId } = use(params)
-  const tableNumber = parseInt(tableId, 10) || 0
-  const isValid = !(tableNumber < 1 || tableNumber > 100)
+  // A floor plan table's QR code carries its id; older codes carry a number.
+  const isPlanTable = UUID.test(tableId)
+  const { data: planTable, isLoading: planTableLoading, isError: planTableMissing } = usePublicFloorTable(
+    isPlanTable ? tableId : null,
+  )
+  const tableNumber = isPlanTable ? 0 : parseInt(tableId, 10) || 0
+  const isValid = isPlanTable ? !planTableMissing : !(tableNumber < 1 || tableNumber > 100)
 
-  const { data: tableInfo, isLoading: tableLoading } = useTableInfo(isValid ? tableId : null)
-  const { setTableNumber, clearTable } = useDineInStore()
+  const { data: tableInfo, isLoading: tableLoading } = useTableInfo(isValid && !isPlanTable ? tableId : null)
+  const { setTableNumber, setScannedTable, clearTable } = useDineInStore()
 
   const tenant = useTenantStore((s) => s.tenant)
   const primaryBusinessType = tenant?.businessTypes?.[0]
@@ -81,16 +89,30 @@ export default function TablePage({ params }: { params: Promise<{ tableId: strin
     handleAuthSuccess,
     handleAuthClose,
   } = useCheckoutAuthGate()
-  const checkoutHref = `/checkout?orderType=dine_in&table=${tableNumber}`
+  const checkoutHref = isPlanTable ? '/checkout?orderType=dine_in' : `/checkout?orderType=dine_in&table=${tableNumber}`
+  const tableLabel = planTable?.code ?? tableInfo?.number ?? tableNumber
+  const canOrderHere = !isPlanTable || planTable?.table_ordering_enabled !== false
 
-  // Persist table number so checkout can read it even after navigating away
+  // Persist the table so checkout can read it even after navigating away
   useEffect(() => {
-    if (isValid) {
+    if (isPlanTable) {
+      if (planTable) setScannedTable({ id: planTable.id, code: planTable.code, branchId: planTable.branch_id })
+      else if (planTableMissing) clearTable()
+    } else if (isValid) {
       setTableNumber(tableNumber)
     } else {
       clearTable()
     }
-  }, [isValid, tableNumber, setTableNumber, clearTable])
+  }, [isPlanTable, planTable, planTableMissing, isValid, tableNumber, setTableNumber, setScannedTable, clearTable])
+
+  if (isPlanTable && planTableLoading) {
+    return (
+      <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center gap-2 text-sm text-[var(--fg-muted)]">
+        <Loader2 className="h-4 w-4 animate-spin" />
+        <span>{t('loadingTableInfoEllipsis')}</span>
+      </div>
+    )
+  }
 
   if (!isValid) {
     return (
@@ -123,19 +145,23 @@ export default function TablePage({ params }: { params: Promise<{ tableId: strin
               </div>
               <div>
                 <p className="font-semibold text-lg">
-                  {t('tableNumberLabel', { number: tableInfo?.number ?? tableNumber })}
-                  {tableInfo?.section && <span className="font-normal text-white/80 text-sm ms-2">· {tableInfo.section}</span>}
+                  {t('tableNumberLabel', { number: tableLabel })}
+                  {(planTable?.area_name || planTable?.name || tableInfo?.section) && (
+                    <span className="font-normal text-white/80 text-sm ms-2">· {planTable?.name || planTable?.area_name || tableInfo?.section}</span>
+                  )}
                 </p>
                 <p className="text-white/80 text-sm">{t('dineInNoLoginRequired')}</p>
               </div>
             </div>
-            <Button
-              type="button"
-              className="bg-[var(--card)] text-[var(--accent-text)] hover:bg-[var(--accent-subtle)] border-transparent shrink-0"
-              onClick={() => requestCheckout(checkoutHref)}
-            >
-              {t('checkout')} <ArrowRight className="h-4 w-4 ms-1"/>
-            </Button>
+            {canOrderHere && (
+              <Button
+                type="button"
+                className="bg-[var(--card)] text-[var(--accent-text)] hover:bg-[var(--accent-subtle)] border-transparent shrink-0"
+                onClick={() => requestCheckout(checkoutHref)}
+              >
+                {t('checkout')} <ArrowRight className="h-4 w-4 ms-1"/>
+              </Button>
+            )}
           </div>
         </motion.div>
 
@@ -144,7 +170,22 @@ export default function TablePage({ params }: { params: Promise<{ tableId: strin
           <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }} className="bg-[var(--card)] rounded-3xl border border-[var(--border)] p-10 max-w-md mx-auto">
             <span className="text-6xl block mb-4">🍽️</span>
             <h2 className="font-[var(--font-display)] text-2xl font-bold text-[var(--fg)] mb-2">{t('welcome')}</h2>
-            <p className="text-[var(--fg-muted)] mb-6">{t('welcomeDesc', { number: tableInfo?.number ?? tableNumber })}</p>
+            <p className="text-[var(--fg-muted)] mb-6">{t('welcomeDesc', { number: tableLabel })}</p>
+            {!canOrderHere && <p className="text-sm text-[var(--fg-muted)] mb-6">{t('orderAtCounter')}</p>}
+            {planTable && (
+              <div className="flex flex-wrap justify-center gap-3 mb-6">
+                <div className="flex items-center gap-1.5 text-sm text-[var(--fg-muted)] bg-[var(--bg)] rounded-xl px-3 py-1.5">
+                  <Users className="h-3.5 w-3.5 text-[var(--accent-text)]"/>
+                  <span>{t('seatsCount', { count: planTable.seats })}</span>
+                </div>
+                {(planTable.area_name || planTable.floor_name) && (
+                  <div className="flex items-center gap-1.5 text-sm text-[var(--fg-muted)] bg-[var(--bg)] rounded-xl px-3 py-1.5">
+                    <MapPin className="h-3.5 w-3.5 text-[var(--accent-text)]"/>
+                    <span>{[planTable.area_name, planTable.floor_name].filter(Boolean).join(' · ')}</span>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Table metadata */}
             {tableLoading ? (

@@ -171,7 +171,7 @@ function OrderDetailContent({ id }: { id: string }) {
           <Row label={t('tableHeaders.order')} value={`#${order.order_number}`} />
           <Row label={t('orderType')} value={<span className="capitalize">{tCheckout(ORDER_TYPE_KEY[order.order_type])}</span>} />
           <Row label={t('breadcrumbs.branches')} value={order.branch?.name ?? (order as { branch_name?: string }).branch_name ?? order.branch_id} />
-          {order.table_number != null && <Row label={t('table')} value={order.table_number} />}
+          {(order.table_code || order.table_number != null) && <Row label={t('table')} value={order.table_code || order.table_number} />}
           {order.guest_name && <Row label={tTake('guestRow')} value={order.guest_name} />}
           {order.taken_by_name && <Row label={tTake('takenByRow')} value={order.taken_by_name} />}
           <Row label={t('created')} value={dt.format(order.created_at)} />

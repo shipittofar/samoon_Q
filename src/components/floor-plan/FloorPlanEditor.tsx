@@ -10,8 +10,9 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, u
 import { useLocale, useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
 import {
-  AlertTriangle, Copy, Grid3x3, Layers, Maximize2, Plus, Redo2, RotateCw, Save, Trash2, Undo2, ZoomIn, ZoomOut,
+  AlertTriangle, Copy, Grid3x3, Layers, Maximize2, Plus, Printer, Redo2, RotateCw, Save, Trash2, Undo2, ZoomIn, ZoomOut,
 } from 'lucide-react'
+import Link from 'next/link'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { cn } from '@/utils'
@@ -25,6 +26,8 @@ import { FloorCanvas } from './FloorCanvas'
 import { Inspector } from './Inspector'
 import { Palette } from './Palette'
 import { CopyLayoutDialog } from './CopyLayoutDialog'
+import { TableQrSection } from './TableQr'
+import { useRegenerateTableQr, useTableQrCodes } from '@/hooks/floor-plans'
 
 const GRIDS = [10, 25, 50, 100]
 const ZOOM_MIN = 0.05
@@ -56,6 +59,8 @@ export function FloorPlanEditor({ branchId, branchName, plan, save, onDirtyChang
   const locale = useLocale()
   const [state, dispatch] = useReducer(editorReducer, plan.floors, initialState)
   const [version, setVersion] = useState(plan.version)
+  // The tables as last saved: only those have a printed code.
+  const [savedFloors, setSavedFloors] = useState(plan.floors)
   const [saving, setSaving] = useState(false)
   const [conflict, setConflict] = useState(false)
   const [copyOpen, setCopyOpen] = useState(false)
@@ -69,6 +74,14 @@ export function FloorPlanEditor({ branchId, branchName, plan, save, onDirtyChang
   const floor = currentFloor(state)
   const issues = useMemo(() => layoutIssues(state.floors, plan.limits.tables), [state.floors, plan.limits.tables])
   const scroller = useRef<HTMLDivElement>(null)
+  const savedTableIds = useMemo(() => new Set(savedFloors.flatMap((f) => f.tables.map((x) => x.id))), [savedFloors])
+  const qrCodes = useTableQrCodes(branchId, savedTableIds.size > 0)
+  const regenerate = useRegenerateTableQr(branchId)
+  const printHref = (query: string) => `/console/reservations/floor-plan/print?branch=${encodeURIComponent(branchId)}&${query}`
+  const selectedSavedTables = state.selection.filter((s) => s.kind === 'table' && savedTableIds.has(s.id)).map((s) => s.id)
+  const toolbarPrintHref = selectedSavedTables.length
+    ? printHref(`tables=${selectedSavedTables.join(',')}`)
+    : printHref(floor && savedFloors.some((f) => f.id === floor.id) ? `floor=${floor.id}` : 'floor=all')
 
   useEffect(() => onDirtyChange?.(state.dirty), [state.dirty, onDirtyChange])
   // Read only in the browser (no storage on the server render).
@@ -136,6 +149,7 @@ export function FloorPlanEditor({ branchId, branchName, plan, save, onDirtyChang
     try {
       const saved = await save(toSaveBody(version, state.floors))
       setVersion(saved.version)
+      setSavedFloors(saved.floors)
       dispatch({ type: 'saved', floors: saved.floors })
       clearDraft(branchId)
       toast.success(t('saved'))
@@ -289,6 +303,13 @@ export function FloorPlanEditor({ branchId, branchName, plan, save, onDirtyChang
           <span className="text-xs text-[var(--fg-muted)]" aria-live="polite">
             {state.dirty ? t('unsaved') : savedAt ? t('savedAt', { when: savedAt }) : version === 0 ? t('notSavedYet') : t('allSaved')}
           </span>
+          {savedTableIds.size > 0 && (
+            <Link href={toolbarPrintHref} title={state.dirty ? t('qr.printsSaved') : undefined}>
+              <Button size="sm" variant="secondary" leftIcon={<Printer className="h-4 w-4" />}>
+                {selectedSavedTables.length ? t('qr.printSelected', { count: selectedSavedTables.length }) : t('qr.printAll')}
+              </Button>
+            </Link>
+          )}
           {plan.can_edit && (
             <Button size="sm" variant="secondary" leftIcon={<Layers className="h-4 w-4" />}
               disabled={state.dirty || version === 0 || !state.floors.length}
@@ -357,7 +378,22 @@ export function FloorPlanEditor({ branchId, branchName, plan, save, onDirtyChang
           </div>
           <aside className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 lg:max-h-[72vh] lg:overflow-y-auto" aria-label={t('inspector')}>
             <Inspector state={state} floor={floor} dispatch={dispatch} readOnly={readOnly} limits={plan.limits} issues={issues}
-              onRemoveFloor={() => setConfirmRemove(true)} />
+              onRemoveFloor={() => setConfirmRemove(true)}
+              tableExtra={(table) => (
+                <TableQrSection
+                  key={table.id}
+                  row={qrCodes.data?.find((r) => r.table_id === table.id)}
+                  saved={savedTableIds.has(table.id)}
+                  loading={qrCodes.isLoading}
+                  canManage={plan.can_edit}
+                  printHref={printHref(`tables=${table.id}`)}
+                  regenerating={regenerate.isPending && regenerate.variables === table.id}
+                  onRegenerate={() => regenerate.mutate(table.id, {
+                    onSuccess: () => toast.success(t('qr.regenerated')),
+                    onError: (err) => toast.error(apiErrorMessage(err, t('qr.regenerateFailed'))),
+                  })}
+                />
+              )} />
           </aside>
         </div>
       )}
