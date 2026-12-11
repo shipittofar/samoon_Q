@@ -91,7 +91,7 @@ function Content() {
         ) : (
           <>
             {canEdit && <PresetPicker kind="reservation_rules" onApply={(preset) => setValues({ ...values, ...preset.data })} />}
-            <ReservationRulesForm values={values} inherited={data.inherited} limits={data.limits} disabled={!canEdit} onChange={setValues} />
+            <ReservationRulesForm values={values} inherited={data.inherited} limits={data.limits} disabled={!canEdit} maxCapacity={data.max_capacity} onChange={setValues} />
             <p className="text-xs text-[var(--fg-muted)]">
               {data.max_capacity === null ? t('capacityNone') : t('capacity', { count: data.max_capacity })}
             </p>

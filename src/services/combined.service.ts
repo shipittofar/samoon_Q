@@ -5,6 +5,7 @@ import { uploadService, type UploadFileRequest } from '@/services/upload.service
 import { DirectUploadError, uploadError } from '@/lib/upload-errors'
 import { MOCK_BRANCHES, MOCK_TENANT_BRANCHES, MOCK_NOTIFICATIONS, MOCK_RESERVATIONS } from '@/lib/mock-data'
 import { branchBelongsToMockTenant } from '@/lib/mock-tenant-scope'
+import { normalizeDaySlots, type DaySlot } from '@/lib/reservation-slots'
 import type { Branch, Notification, PaginatedResponse, Reservation, TableInfo, UpdateProfileRequest, User } from '@/types'
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true'
@@ -154,15 +155,19 @@ export const reservationService = {
     return normalizeReservation(data)
   },
 
-  async getAvailableSlots(date: string, branchId: string, guests = 1): Promise<string[]> {
+  /** Every time of one day with its status; taken ones too, so they can be shown as taken. */
+  async getDaySlots(date: string, branchId: string, guests = 1): Promise<DaySlot[]> {
     if (USE_MOCK) {
       await delay(500)
-      return ['12:00', '12:30', '13:00', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00']
+      return normalizeDaySlots([
+        '12:00', '12:30', '13:00', { time: '13:30', status: 'full' }, '18:00', '18:30',
+        { time: '19:00', status: 'full' }, '19:30', '20:00', '20:30', '21:00',
+      ])
     }
-    const { data } = await api.get<string[]>(ENDPOINTS.RESERVATIONS.AVAILABLE_SLOTS, {
-      params: { date, branch_id: branchId, guests },
+    const { data } = await api.get<unknown>(ENDPOINTS.RESERVATIONS.AVAILABLE_SLOTS, {
+      params: { date, branch_id: branchId, guests, detail: 1 },
     })
-    return data
+    return normalizeDaySlots(data)
   },
 }
 

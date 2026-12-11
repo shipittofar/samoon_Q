@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import { useRouter } from 'next/navigation'
 import { menuService } from '@/services/menu.service'
 import { publicMenuLanguage } from '@/lib/menu-language'
+import { freeSlotTimes } from '@/lib/reservation-slots'
 import { orderService } from '@/services/order.service'
 import { adminService } from '@/services/admin.service'
 export { useCustomerLoyalty } from '@/hooks/loyalty'
@@ -1614,13 +1615,23 @@ export function useCreateReservation() {
   })
 }
 
-export function useAvailableSlots(date: string, branchId: string, guests = 1) {
-  return useQuery({
+function daySlotsQuery(date: string, branchId: string, guests: number) {
+  return {
     queryKey: ['available-slots', date, branchId, guests],
-    queryFn: () => reservationService.getAvailableSlots(date, branchId, guests),
+    queryFn: () => reservationService.getDaySlots(date, branchId, guests),
     enabled: !!date && !!branchId,
     staleTime: 15_000,
-  })
+  }
+}
+
+/** Every time of the day with its status (available, full, past), to show taken times as taken. */
+export function useDaySlots(date: string, branchId: string, guests = 1) {
+  return useQuery(daySlotsQuery(date, branchId, guests))
+}
+
+/** Only the bookable times; shares one request with useDaySlots. */
+export function useAvailableSlots(date: string, branchId: string, guests = 1) {
+  return useQuery({ ...daySlotsQuery(date, branchId, guests), select: freeSlotTimes })
 }
 
 // ── Health Check Hook — P4.9.6 ────────────────────────────────────────────────

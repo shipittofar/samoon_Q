@@ -75,6 +75,7 @@ vi.mock('@/hooks', () => ({
   useConsoleBranchId: () => 'glow',
   useConsoleTenantId: () => 't1',
   useAvailableSlots: () => ({ data: [], isLoading: false }),
+  useDaySlots: () => ({ data: [], isLoading: false, isError: false }),
   useRescheduleReservation: () => ({ mutate: vi.fn(), isPending: false }),
   useCreateReservation: () => ({ mutate: vi.fn(), isPending: false }),
 }))

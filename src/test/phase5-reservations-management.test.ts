@@ -139,8 +139,8 @@ describe('Admin reservations page — filter state → query params', () => {
     expect(page).toMatch(/search/)
   })
 
-  it('G: date wired from date navigator', () => {
-    expect(page).toMatch(/todayStr|date.*todayStr|date:/)
+  it('G: dates wired from the upcoming/day view', () => {
+    expect(page).toMatch(/reservationListDates\(view, dayStr/)
   })
 
   it('G: filters object passed to useAdminReservations', () => {

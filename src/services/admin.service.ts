@@ -207,6 +207,8 @@ function applyReservationFilters(
   if (filters.status) result = result.filter((r) => r.status === filters.status)
   if (filters.branch_id) result = result.filter((r) => r.branch_id === filters.branch_id)
   if (filters.date) result = result.filter((r) => r.date === filters.date)
+  if (filters.date_from) result = result.filter((r) => r.date >= filters.date_from!)
+  if (filters.date_to) result = result.filter((r) => r.date <= filters.date_to!)
   if (filters.search) {
     const q = filters.search.toLowerCase()
     result = result.filter(

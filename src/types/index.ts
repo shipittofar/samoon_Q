@@ -1189,7 +1189,10 @@ export interface AdminReservationFilters {
   tenantId?: string
   status?: ReservationStatus
   branch_id?: string
+  /** One day, or a range (both ends included); YYYY-MM-DD in the business's calendar. */
   date?: string
+  date_from?: string
+  date_to?: string
   search?: string
   page?: number
   page_size?: number

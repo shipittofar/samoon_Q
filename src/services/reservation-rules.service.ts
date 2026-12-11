@@ -18,6 +18,9 @@ export type RuleField = (typeof RULE_FIELDS)[number]
 export type RuleValues = Partial<Record<RuleField, number | null>>
 export type RuleLimits = Record<RuleField, [number, number]>
 
+/** Reservations at once when a branch set neither max_concurrent nor a guest capacity (backend slots.py). */
+export const DEFAULT_MAX_CONCURRENT = 1
+
 export interface BranchRules {
   own: RuleValues
   inherited: RuleValues

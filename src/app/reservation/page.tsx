@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
@@ -14,7 +14,8 @@ import { Footer } from '@/components/layout/Footer'
 import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
 import { Skeleton } from '@/components/ui'
-import { useCreateReservation, useAvailableSlots, useTenantsBranches } from '@/hooks'
+import { useCreateReservation, useDaySlots, useTenantsBranches } from '@/hooks'
+import { freeSlotTimes } from '@/lib/reservation-slots'
 import { useAuthStore, useBranchStore, useTenantStore } from '@/stores'
 import { cn } from '@/utils'
 import toast from 'react-hot-toast'
@@ -23,6 +24,7 @@ import type { Reservation } from '@/types'
 import { MapPinOff } from 'lucide-react'
 import { resolveReservationPageView } from '@/lib/reservation-page-state'
 import { ReservationPlacePicker } from '@/components/reservation/ReservationPlacePicker'
+import { ReservationSlotPicker } from '@/components/reservation/ReservationSlotPicker'
 import { AppointmentBooking } from '@/components/appointments/AppointmentBooking'
 import { useAppointmentCatalog } from '@/hooks/appointments'
 
@@ -93,7 +95,9 @@ export default function ReservationPage() {
 
   const watchedGuests = watch('guests')
   const watchedTime = watch('time')
-  const { data: slots, isLoading: slotsLoading, isError: slotsError } = useAvailableSlots(selectedDate, selectedBranch, watchedGuests)
+  const { data: slots, isLoading: slotsLoading, isError: slotsError } = useDaySlots(selectedDate, selectedBranch, watchedGuests)
+  // Taken and passed times stay in view, greyed out; only these can be picked.
+  const freeTimes = useMemo(() => (slots ? freeSlotTimes(slots) : undefined), [slots])
   // A salon or clinic with people set up takes appointments, not tables.
   const tAppt = useTranslations('appointments.book')
   const appointmentBranchId = selectedBranch || activeBranchId || ''
@@ -109,8 +113,8 @@ export default function ReservationPage() {
 
   // The chosen time is gone for this branch, day or number of guests.
   useEffect(() => {
-    if (slots && watchedTime && !slots.includes(watchedTime)) setValue('time', '')
-  }, [slots, watchedTime, setValue])
+    if (freeTimes && watchedTime && !freeTimes.includes(watchedTime)) setValue('time', '')
+  }, [freeTimes, watchedTime, setValue])
 
   const onSubmit = (data: ReservationFormData) => {
     createReservation(data, {
@@ -431,27 +435,21 @@ export default function ReservationPage() {
                   </div>
                 ) : slotsError ? (
                   <p className="text-sm text-[var(--danger-text)]">{t('slotsFailed')}</p>
-                ) : (slots ?? []).length === 0 ? (
+                ) : !slots?.length ? (
                   <p className="text-sm text-[var(--fg-muted)]">{t('noSlots')}</p>
                 ) : (
-                  <div className="flex flex-wrap gap-2">
-                    {(slots || []).map((slot) => (
-                      <button
-                        key={slot}
-                        type="button"
-                        aria-pressed={watchedTime === slot}
-                        onClick={() => setValue('time', slot, { shouldValidate: true })}
-                        className={cn(
-                          'h-9 px-4 rounded-xl border-2 text-sm font-medium transition-all',
-                          watchedTime === slot
-                            ? 'border-[var(--accent-border)] bg-[var(--accent)] text-[var(--accent-fg)] shadow-lg shadow-[var(--accent)]/30'
-                            : 'border-[var(--border)] text-[var(--fg-muted)] hover:border-[var(--accent-border)]/50',
-                        )}
-                      >
-                        {slot}
-                      </button>
-                    ))}
-                  </div>
+                  <>
+                    {!freeTimes?.length && (
+                      <p className="mb-3 text-sm text-[var(--fg-muted)]">
+                        {t(slots.some((s) => s.status === 'full') ? 'noFreeSlots' : 'noSlots')}
+                      </p>
+                    )}
+                    <ReservationSlotPicker
+                      slots={slots}
+                      selected={watchedTime}
+                      onSelect={(time) => setValue('time', time, { shouldValidate: true })}
+                    />
+                  </>
                 )}
                 {errors.time && <p className="text-xs text-[var(--danger-text)] mt-2">⚠ {tValidation(errors.time.message)}</p>}
               </div>

@@ -22,6 +22,7 @@ import { PreviewButton } from '@/components/admin/PreviewButton'
 import { QrManagementPanel } from '@/components/qr/QrManagementPanel'
 import { APP_URL } from '@/constants'
 import { anyBranchTakesReservations, branchTakesReservations } from '@/lib/reservation-rule'
+import { localDay, reservationListDates, type ReservationListView } from '@/lib/reservation-list'
 
 
 const STATUS_BADGE: Record<string, 'success' | 'warning' | 'danger' | 'secondary'> = {
@@ -41,24 +42,25 @@ export default function AdminReservationsPage() {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<ReservationStatus | 'all'>('all')
   const [branchFilter, setBranchFilter] = useState<string>('all')
+  // Upcoming: from today on, so a booking for next week shows up right away.
+  const [view, setView] = useState<ReservationListView>('upcoming')
   const [currentDate, setCurrentDate] = useState(new Date())
   const tenantId = useConsoleTenantId() ?? ''
   const canManageReservationQr = usePermission('reservations.manage')
   const { data: adminBranches = [] } = useAdminBranches(tenantId)
 
-  // The business's calendar day, not UTC's.
-  const todayStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(currentDate.getDate()).padStart(2, '0')}`
+  const dayStr = localDay(currentDate)
   const [page, setPage] = useState(1)
 
   const filters = useMemo<AdminReservationFilters>(() => ({
     ...(statusFilter !== 'all' ? { status: statusFilter } : {}),
     ...(branchFilter !== 'all' ? { branch_id: branchFilter } : {}),
     ...(search ? { search } : {}),
-    date: todayStr,
+    ...reservationListDates(view, dayStr, localDay(new Date())),
     page,
     page_size: PAGE_SIZE,
-  }), [statusFilter, branchFilter, search, todayStr, page])
-  useEffect(() => setPage(1), [statusFilter, branchFilter, search, todayStr])
+  }), [statusFilter, branchFilter, search, view, dayStr, page])
+  useEffect(() => setPage(1), [statusFilter, branchFilter, search, view, dayStr])
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const { data, isLoading, isError, refetch } = useAdminReservations(filters)
@@ -140,11 +142,26 @@ export default function AdminReservationsPage() {
             )}
             <Link href="/console/reservations/settings"><Button variant="secondary" size="sm">{t('reservationRules.open')}</Button></Link>
             <PreviewButton href="/reservation"label={t('previewReservationPage')} size="sm"/>
-            {/* Date navigator */}
+            {/* Upcoming, or one day at a time */}
+            <div role="group" aria-label={t('reservationListViewAria')} className="flex items-center gap-1 bg-[var(--card)] border border-[var(--border)] rounded-xl p-1">
+              {(['upcoming', 'day'] as const).map((v) => (
+                <Button
+                  key={v}
+                  variant={view === v ? 'default' : 'ghost'}
+                  size="sm"
+                  aria-pressed={view === v}
+                  onClick={() => setView(v)}
+                >
+                  {t(v === 'upcoming' ? 'reservationListUpcoming' : 'reservationListDay')}
+                </Button>
+              ))}
+            </div>
+            {view === 'day' && (
             <div className="flex items-center gap-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-1">
               <Button
                 variant="ghost"
                 size="icon-sm"
+                aria-label={t('previousDayAria')}
                 onClick={() => setCurrentDate((d) => { const n = new Date(d); n.setDate(n.getDate() - 1); return n })}
               >
                 <ChevronLeft className="h-4 w-4"/>
@@ -153,11 +170,16 @@ export default function AdminReservationsPage() {
               <Button
                 variant="ghost"
                 size="icon-sm"
+                aria-label={t('nextDayAria')}
                 onClick={() => setCurrentDate((d) => { const n = new Date(d); n.setDate(n.getDate() + 1); return n })}
               >
                 <ChevronRight className="h-4 w-4"/>
               </Button>
+              {dayStr !== localDay(new Date()) && (
+                <Button variant="ghost" size="sm" onClick={() => setCurrentDate(new Date())}>{t('todayButton')}</Button>
+              )}
             </div>
+            )}
           </div>
 
           {tenantId ? (
