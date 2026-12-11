@@ -7997,7 +7997,8 @@
       "link_invalid": "This address does not look right. Enter a full web address.",
       "link_blocked": "Pages on this site cannot be read. Use your own menu page.",
       "mic_denied": "The microphone is not available. Allow it, or choose an audio file.",
-      "audio_length_unknown": "This audio file's length could not be read. Choose another file or record instead."
+      "audio_length_unknown": "This audio file's length could not be read. Choose another file or record instead.",
+      "photo_type": "Only JPG, PNG or WebP photos are added. Convert other photos (such as iPhone HEIC) to JPG, or take them with the camera button."
     },
     "loading": "Loading",
     "notFound": "This draft was not found.",
@@ -8189,6 +8190,7 @@
       "items": "{count} items read",
       "translateTitle": "Menu translation",
       "voiceBadge": "Voice to text",
+      "readsBadge": "Photos, files and text",
       "sourcesTitle": "Ways to add a menu"
     },
     "translationsButton": "Menu translations",

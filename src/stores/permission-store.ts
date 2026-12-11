@@ -51,7 +51,14 @@ export const usePermissionStore = create<PermissionStoreState>((set, get) => ({
     }),
 
   fetchPermissions: async (tenantSlug, tenantId) => {
-    set({ loading: true, error: null })
+    // A re-read for the business already loaded (returning to the tab, a live
+    // session change) keeps the current list on screen until the new one
+    // arrives: flipping to "loading" would unmount every PermissionGuard page
+    // and lose what the person was doing (an open dialog, picked photos).
+    const current = get()
+    const refresh = tenantId != null && current.tenantId === tenantId && current.permissions.length > 0
+    if (refresh) set({ error: null })
+    else set({ loading: true, error: null })
     try {
       const permissions = await fetchMePermissionKeys(tenantSlug)
       set({
@@ -63,6 +70,11 @@ export const usePermissionStore = create<PermissionStoreState>((set, get) => ({
       return permissions
     } catch (e) {
       const message = getApiErrorMessage(e, 'Failed to load permissions')
+      if (refresh) {
+        // A failed background re-read keeps what was loaded; the next one retries.
+        set({ loading: false, error: message })
+        throw e
+      }
       set({
         loading: false,
         error: message,

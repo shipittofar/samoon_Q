@@ -12,7 +12,6 @@ import { useConsoleWorkspaceStore } from '@/stores/console-workspace'
 import { authService } from '@/services/auth.service'
 import { hasAnyMembership } from '@/services/permission.service'
 import { applyTenantSessionRbac } from '@/lib/auth-session-rbac'
-import { clearPermissionCache } from '@/lib/permission-cache'
 
 export type LiveTopic = 'session' | 'orders' | 'reservations' | 'appointments' | 'loyalty' | 'wallet' | 'settlement' | 'business_requests' | 'reviews'
 
@@ -64,7 +63,8 @@ async function doRefreshSession(queryClient: QueryClient): Promise<void> {
   // Signed out, or another account signed in, while the request was running.
   if (!now.isAuthenticated || now.user?.id !== data.user.id || useConsoleWorkspaceStore.getState()._switching) return
 
-  clearPermissionCache()
+  // No clearing first: the permissions are re-read below and replace the
+  // current ones when they arrive (clearing unmounted the open page).
   now.setUser(data.user)
   queryClient.setQueryData(['me'], data)
   const rbac = useRbacStore.getState()

@@ -1,4 +1,4 @@
-import { permissionStore } from '@/stores/permission-store'
+import { permissionStore, usePermissionStore } from '@/stores/permission-store'
 import { useRbacStore, useTenantStore } from '@/stores'
 import { normalizeTenantPermissions } from '@/services/permission.service'
 import { setActiveTenantSlugForRequests } from '@/lib/tenant-request-context'
@@ -77,7 +77,8 @@ export async function refreshPermissionCache(input: RefreshPermissionCacheInput 
       })
       permissionStore.setPermissions(seeded, tenantId)
       syncSessionPermissionsFromApi(tenantId, input.explicitPermissions)
-    } else {
+    } else if (usePermissionStore.getState().tenantId !== tenantId) {
+      // Same business: keep its list until the fetch below replaces it.
       permissionStore.clear()
     }
 

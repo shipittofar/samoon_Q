@@ -54,6 +54,7 @@ export default function PlatformAiPage() {
                 <p className="font-medium">{p.name}</p>
                 <p className="truncate text-xs text-[var(--fg-muted)]" dir="ltr">{p.kind} · {p.model}</p>
               </div>
+              <Badge variant="secondary">{t('readsBadge')}</Badge>
               {p.canTranscribe && <Badge variant="secondary">{t('voiceBadge')}</Badge>}
               <Badge variant={p.isActive ? 'success' : 'secondary'}>{p.isActive ? t('active') : t('inactive')}</Badge>
             </div>

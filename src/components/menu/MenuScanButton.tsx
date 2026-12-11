@@ -157,8 +157,11 @@ function MenuScanDialog({ branchId, tenantId, onClose }: { branchId: string; ten
   const maxMinutes = status?.max_minutes ?? 10
   const add = (list: FileList | null) => {
     if (!list) return
-    setError(null)
-    setFiles((prev) => [...prev, ...Array.from(list).filter((f) => ACCEPT.includes(f.type))].slice(0, maxPages))
+    const picked = Array.from(list)
+    const usable = picked.filter((f) => f.type && ACCEPT.split(',').includes(f.type))
+    // Say why a photo did not appear (e.g. an iPhone HEIC photo) instead of dropping it silently.
+    setError(usable.length < picked.length ? { code: 'photo_type', detail: '' } : null)
+    setFiles((prev) => [...prev, ...usable].slice(0, maxPages))
   }
   const pickSource = (next: ScanSource) => {
     if (busy) return
@@ -612,7 +615,7 @@ export const KNOWN_SCAN_ERRORS = [
   'credit_too_low', 'no_price', 'too_many_open', 'no_provider', 'no_country', 'conflict', 'draft_incomplete',
   'already_open', 'nothing_to_translate', 'too_many',
   'source_off', 'no_voice_provider', 'bad_file', 'too_many_pages', 'too_long_audio', 'own_page', 'link_invalid',
-  'link_blocked', 'mic_denied', 'audio_length_unknown',
+  'link_blocked', 'mic_denied', 'audio_length_unknown', 'photo_type',
 ]
 
 export function ErrorLine({ error }: { error: { code: string; detail: string } }) {
