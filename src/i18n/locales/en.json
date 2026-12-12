@@ -8304,7 +8304,19 @@
       "secret": "Secret key",
       "set": "set",
       "missing": "not set",
-      "envOnly": "Storage keys are never shown or entered here. They live only in the server .env (ARVAN_ACCESS_KEY, ARVAN_SECRET_KEY); after changing them, restart the server."
+      "title": "Storage keys",
+      "hint": "Enter both keys to replace the ones in use. They are tested against the bucket, stored encrypted, and never shown again. Without keys here, the server .env keys are used.",
+      "fromPanel": "In use: entered here (access key ••••{hint})",
+      "fromEnv": "In use: server .env",
+      "none": "No keys set",
+      "unreadable": "Keys were saved here but the server can no longer read them (its encryption key changed). Enter them again.",
+      "save": "Save keys",
+      "saved": "Keys saved.",
+      "saveFailed": "Could not save the keys.",
+      "remove": "Remove keys entered here",
+      "removeConfirm": "Remove the keys entered here? The server .env keys will be used again.",
+      "removed": "Keys removed; the server .env keys are in use.",
+      "refused": "The keys were not saved: {reason}"
     },
     "connection": {
       "title": "Arvan storage connection",
@@ -8322,13 +8334,15 @@
       "refused": "The new connection did not pass the test, so nothing was saved.",
       "saveAnyway": "Save anyway",
       "codes": {
-        "403": "The keys in .env cannot open this bucket.",
+        "403": "The keys cannot open this bucket.",
         "404": "The bucket was not found at this endpoint.",
-        "keys_missing": "The storage keys are not set in the server .env.",
+        "keys_missing": "The storage keys are not set: enter them below or in the server .env.",
         "bucket_missing": "Enter a bucket name.",
         "unreachable": "The endpoint could not be reached.",
         "NoSuchBucket": "The bucket was not found at this endpoint.",
-        "AccessDenied": "The keys in .env cannot open this bucket."
+        "AccessDenied": "The keys cannot open this bucket.",
+        "InvalidAccessKeyId": "The access key is not valid.",
+        "SignatureDoesNotMatch": "The secret key does not match the access key."
       }
     },
     "pictures": {

@@ -5,9 +5,10 @@
  * (GET/PUT/DELETE /platform/storage/, POST /platform/storage/test/).
  *
  * - Connection: Arvan endpoint, bucket, region and public base URL (empty =
- *   the server .env value). The access and secret keys are never shown or
- *   typed here: they stay in the server .env, and the page only says whether
- *   each one is set. A new bucket/endpoint/region must pass a connection test
+ *   the server .env value).
+ * - Keys: the access and secret keys can be entered here (write-only: sent
+ *   once, stored encrypted on the server, never shown again; only the access
+ *   key's last four characters are). Without them the server .env keys apply. A new bucket/endpoint/region must pass a connection test
  *   before it is saved (or be saved anyway on purpose).
  * - Upload rules per purpose: largest file, file types, largest picture side.
  * - Pictures: WebP quality and how many photos a review may carry.
@@ -118,6 +119,116 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
       {children}
       {hint && <span className="block text-[11px] text-[var(--fg-subtle)]">{hint}</span>}
     </label>
+  )
+}
+
+/** Enter or remove the storage keys. Write-only: the fields start empty and are cleared after saving. */
+function KeysForm({ view, onSaved }: { view: StorageAdminView; onSaved: (view: StorageAdminView) => void }) {
+  const t = useTranslations('storageSettings')
+  const [accessKey, setAccessKey] = useState('')
+  const [secretKey, setSecretKey] = useState('')
+  const [busy, setBusy] = useState<'save' | 'clear' | null>(null)
+  const [refused, setRefused] = useState<string | null>(null)
+  const k = view.keys
+  const ready = accessKey.trim().length >= 8 && secretKey.trim().length >= 8
+
+  async function save(force = false) {
+    setBusy('save')
+    setRefused(null)
+    try {
+      const next = await storageSettingsService.saveKeys(accessKey.trim(), secretKey.trim(), { force })
+      setAccessKey('')
+      setSecretKey('')
+      onSaved(next)
+      toast.success(t('keys.saved'))
+    } catch (err) {
+      const body = (err as { response?: { data?: { keys?: unknown; code?: unknown } } })?.response?.data
+      if (body && body.keys) {
+        const code = Array.isArray(body.code) ? String(body.code[0]) : String(body.code ?? '')
+        const msg = Array.isArray(body.keys) ? String(body.keys[0]) : String(body.keys)
+        setRefused(t.has(`connection.codes.${code}`) ? t(`connection.codes.${code}`) : msg)
+      } else {
+        toast.error(apiErrorMessage(err, t('keys.saveFailed')))
+      }
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function clear() {
+    if (!window.confirm(t('keys.removeConfirm'))) return
+    setBusy('clear')
+    try {
+      onSaved(await storageSettingsService.clearKeys())
+      toast.success(t('keys.removed'))
+    } catch (err) {
+      toast.error(apiErrorMessage(err, t('keys.saveFailed')))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  return (
+    <div className="space-y-3 rounded-xl border border-[var(--border)] p-3 sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold text-[var(--fg)]">{t('keys.title')}</h3>
+        <span className="text-xs text-[var(--fg-muted)]">
+          {k.source === 'panel'
+            ? t('keys.fromPanel', { hint: k.accessKeyHint || '—' })
+            : k.source === 'env'
+              ? t('keys.fromEnv')
+              : t('keys.none')}
+        </span>
+      </div>
+      {k.panelKeysUnreadable && (
+        <p role="alert" className="rounded-lg bg-[var(--danger-subtle)] p-2 text-xs text-[var(--danger-text)]">{t('keys.unreadable')}</p>
+      )}
+      <p className="text-[11px] text-[var(--fg-subtle)]">{t('keys.hint')}</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label={t('keys.access')}>
+          <input
+            type="password"
+            className={inputClass}
+            dir="ltr"
+            autoComplete="new-password"
+            spellCheck={false}
+            value={accessKey}
+            placeholder={k.source === 'panel' && k.accessKeyHint ? `••••${k.accessKeyHint}` : ''}
+            onChange={(e) => setAccessKey(e.target.value)}
+          />
+        </Field>
+        <Field label={t('keys.secret')}>
+          <input
+            type="password"
+            className={inputClass}
+            dir="ltr"
+            autoComplete="new-password"
+            spellCheck={false}
+            value={secretKey}
+            placeholder={k.source === 'panel' ? '••••••••' : ''}
+            onChange={(e) => setSecretKey(e.target.value)}
+          />
+        </Field>
+      </div>
+      {refused && (
+        <div role="alert" className="space-y-2 rounded-lg bg-[var(--danger-subtle)] p-3 text-xs text-[var(--danger-text)]">
+          <p>{t('keys.refused', { reason: refused })}</p>
+          <Button variant="secondary" size="sm" disabled={!!busy} onClick={() => save(true)}>
+            {t('connection.saveAnyway')}
+          </Button>
+        </div>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <Button leftIcon={<KeyRound className="h-4 w-4" />} loading={busy === 'save'} disabled={!!busy || !ready} onClick={() => save(false)}>
+          {t('keys.save')}
+        </Button>
+        {k.panelKeysSaved && (
+          <Button variant="secondary" loading={busy === 'clear'} disabled={!!busy} onClick={clear}>
+            {t('keys.remove')}
+          </Button>
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -263,7 +374,7 @@ export default function PlatformStoragePage() {
                 <KeyStatus label={t('keys.secret')} set={data.keys.secretKeySet} />
               </div>
             </div>
-            <p className="rounded-xl bg-[var(--bg-secondary)] p-3 text-xs text-[var(--fg-muted)]">{t('keys.envOnly')}</p>
+            <KeysForm view={data} onSaved={applyView} />
             <div className="grid gap-3 sm:grid-cols-2">
               {CONNECTION_FIELDS.map((key) => (
                 <Field key={key} label={t(`connection.${key}`)} hint={t('connection.inUse', { value: data.connection[key] || '—' })}>

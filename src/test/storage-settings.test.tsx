@@ -15,7 +15,7 @@ import { getUploadPolicy, setServerUploadPolicies, validateUploadFile } from '@/
 import type { StorageAdminView } from '@/services/storage-settings.service'
 
 const { service } = vi.hoisted(() => ({
-  service: { get: vi.fn(), save: vi.fn(), reset: vi.fn(), testConnection: vi.fn() },
+  service: { get: vi.fn(), save: vi.fn(), reset: vi.fn(), testConnection: vi.fn(), saveKeys: vi.fn(), clearKeys: vi.fn() },
 }))
 vi.mock('@/services/storage-settings.service', () => ({
   STORAGE_SETTINGS_QUERY_KEY: ['platform', 'storage-settings'],
@@ -31,7 +31,10 @@ const VIEW: StorageAdminView = {
   updatedAt: null,
   connection: { endpointUrl: 'https://samoon.s3.ir-thr-at1.arvanstorage.ir', bucketName: 'samoon', region: 'default', publicBaseUrl: '' },
   envConnection: { endpointUrl: 'https://samoon.s3.ir-thr-at1.arvanstorage.ir', bucketName: 'samoon', region: 'default', publicBaseUrl: '' },
-  keys: { accessKeySet: true, secretKeySet: false },
+  keys: {
+    accessKeySet: true, secretKeySet: false, source: 'env', accessKeyHint: '',
+    panelKeysSaved: false, panelKeysUnreadable: false, updatedAt: null,
+  },
   uploadsDirect: true,
   defaults: {
     purposes: {
@@ -81,12 +84,46 @@ describe('storage settings page', { timeout: 30_000 }, () => {
     service.get.mockResolvedValue(VIEW)
   })
 
-  it('shows whether each key is set, never a key field', async () => {
+  it('shows whether each key is set; key fields start empty and are password fields', async () => {
     wrap(<PlatformStoragePage />)
     expect(await screen.findByText('Access key: set')).toBeTruthy()
     expect(screen.getByText('Secret key: not set')).toBeTruthy()
-    expect(screen.queryByLabelText(/secret/i)).toBeNull()
-    expect(document.querySelector('input[type="password"]')).toBeNull()
+    expect(screen.getByText('In use: server .env')).toBeTruthy()
+    const fields = document.querySelectorAll<HTMLInputElement>('input[type="password"]')
+    expect(fields).toHaveLength(2)
+    fields.forEach((f) => expect(f.value).toBe(''))
+    expect(screen.getByRole('button', { name: 'Save keys' }).hasAttribute('disabled')).toBe(true)
+    expect(screen.queryByRole('button', { name: 'Remove keys entered here' })).toBeNull()
+  })
+
+  it('saves both keys, clears the fields, and shows only the hint', async () => {
+    service.saveKeys.mockResolvedValue({
+      ...VIEW,
+      keys: { ...VIEW.keys, secretKeySet: true, source: 'panel', accessKeyHint: '1234', panelKeysSaved: true },
+    })
+    wrap(<PlatformStoragePage />)
+    fireEvent.change(await screen.findByLabelText('Access key'), { target: { value: 'NEWACCESS1234' } })
+    fireEvent.change(screen.getByLabelText('Secret key'), { target: { value: 'new-secret-value' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save keys' }))
+    await waitFor(() => expect(service.saveKeys).toHaveBeenCalledWith('NEWACCESS1234', 'new-secret-value', { force: false }))
+    expect(await screen.findByText('In use: entered here (access key ••••1234)')).toBeTruthy()
+    expect((screen.getByLabelText('Access key') as HTMLInputElement).value).toBe('')
+    expect((screen.getByLabelText('Secret key') as HTMLInputElement).value).toBe('')
+    expect(document.body.textContent).not.toContain('new-secret-value')
+    expect(screen.getByRole('button', { name: 'Remove keys entered here' })).toBeTruthy()
+  })
+
+  it('offers to save keys that failed the test on purpose', async () => {
+    service.saveKeys
+      .mockRejectedValueOnce({ response: { data: { keys: ['bad key'], code: 'InvalidAccessKeyId' } } })
+      .mockResolvedValueOnce(VIEW)
+    wrap(<PlatformStoragePage />)
+    fireEvent.change(await screen.findByLabelText('Access key'), { target: { value: 'NEWACCESS1234' } })
+    fireEvent.change(screen.getByLabelText('Secret key'), { target: { value: 'new-secret-value' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save keys' }))
+    expect(await screen.findByText('The keys were not saved: The access key is not valid.')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Save anyway' }))
+    await waitFor(() => expect(service.saveKeys).toHaveBeenLastCalledWith('NEWACCESS1234', 'new-secret-value', { force: true }))
   })
 
   it('saves only what changed', async () => {
