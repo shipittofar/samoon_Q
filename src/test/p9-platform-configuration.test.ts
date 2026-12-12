@@ -27,7 +27,7 @@ describe('PlatformConfigurationRegistry (P9.0 Phase C)', () => {
     expect(ids).toEqual(
       expect.arrayContaining([
         'countries', 'languages', 'typography', 'themes', 'authentication',
-        'feature_flags', 'subscriptions', 'payments', 'storage', 'monitoring',
+        'feature_flags', 'subscriptions', 'payments', 'monitoring',
         'notifications', 'website_builder', 'rbac', 'system', 'api',
       ]),
     )

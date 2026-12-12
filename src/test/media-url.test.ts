@@ -21,7 +21,7 @@ describe('resolveMediaUrl', () => {
     )
   })
 
-  it('resolves storage keys against platform config when env is unset', () => {
+  it('resolves storage keys against the default origin when env is unset', () => {
     vi.stubEnv('NEXT_PUBLIC_MEDIA_BASE_URL', '')
     expect(resolveMediaUrl('menu_items/test.webp')).toBe(
       'https://cdn.samoon.app/menu_items/test.webp',

@@ -194,7 +194,7 @@ const BILLING_NAV_ITEM = {
   permissionKey: 'billing.manage',
 } as const
 
-// P9.1.3 — Platform Configuration Console entry point. Lists every registered
+// P9.1.3 — Platform Configuration Console entry point (platform superusers only). Lists every registered
 // PlatformConfigurationRegistry module (Authentication first); future modules
 // appear beside it automatically since the index page reads the registry,
 // not a hardcoded list (see src/app/console/settings/configuration/page.tsx).
@@ -204,6 +204,7 @@ const PLATFORM_CONFIGURATION_NAV_ITEM = {
   icon: 'SlidersHorizontal',
   group: 'System',
   permissionKey: 'settings.view',
+  superuserOnly: true,
 } as const
 
 // P8.5 — Enterprise RBAC management nav items

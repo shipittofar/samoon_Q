@@ -12,7 +12,7 @@
  */
 import { useParams, useRouter } from 'next/navigation'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
-import { PermissionGuard } from '@/components/auth/PermissionGuard'
+import { PlatformSuperuserGuard } from '@/components/auth/PlatformSuperuserGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ConfigurationStudioLayout } from '@/components/admin/configuration/ConfigurationStudioLayout'
 
@@ -23,12 +23,13 @@ export default function ConfigurationModuleRoute() {
 
   return (
     <ErrorBoundary feature={`Platform Configuration — ${moduleId}`}>
-      <PermissionGuard permission="settings.view" fallback={<AccessDenied />}>
+      {/* Platform configuration is for platform superusers only. */}
+      <PlatformSuperuserGuard loadingFallback={null} fallback={<AccessDenied />}>
         <ConfigurationStudioLayout
           activeModuleId={moduleId}
           onNavigate={(nextModuleId) => router.push(`/console/settings/configuration/${nextModuleId}`)}
         />
-      </PermissionGuard>
+      </PlatformSuperuserGuard>
     </ErrorBoundary>
   )
 }

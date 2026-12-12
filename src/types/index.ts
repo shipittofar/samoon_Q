@@ -821,6 +821,8 @@ export interface NavItem {
    * Items without this field are always shown.
    */
   permissionKey?: import('./rbac').P7Permission
+  /** Shown to platform superusers only (Django is_superuser). */
+  superuserOnly?: boolean
   /**
    * Sidebar group label (P8.9.4).
    * Items with the same group label are rendered under a shared section header.

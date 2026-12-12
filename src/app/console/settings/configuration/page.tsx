@@ -12,7 +12,7 @@
  */
 import { useRouter } from 'next/navigation'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
-import { PermissionGuard } from '@/components/auth/PermissionGuard'
+import { PlatformSuperuserGuard } from '@/components/auth/PlatformSuperuserGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ConfigurationStudioLayout } from '@/components/admin/configuration/ConfigurationStudioLayout'
 
@@ -28,9 +28,10 @@ function ConfigurationIndexContent() {
 export default function ConfigurationIndexPage() {
   return (
     <ErrorBoundary feature="Platform Configuration">
-      <PermissionGuard permission="settings.view" fallback={<AccessDenied />}>
+      {/* Platform configuration is for platform superusers only. */}
+      <PlatformSuperuserGuard loadingFallback={null} fallback={<AccessDenied />}>
         <ConfigurationIndexContent />
-      </PermissionGuard>
+      </PlatformSuperuserGuard>
     </ErrorBoundary>
   )
 }

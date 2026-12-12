@@ -570,6 +570,7 @@ export function useAdminModuleNav(): NavItem[] {
   const storeTenantId = usePermissionStore((s) => s.tenantId)
   const alignedTenant = tenantId && tenant?.id === tenantId ? tenant : null
   const permissions = usePermissions()
+  const isSuperuser = useAuthStore((s) => s.user?.is_superuser === true)
   // Reservations: shown when any branch has its own switch on, whatever the
   // business type. While the branch list loads it stays hidden; if the list
   // fails, it stays reachable (the permission check still applies).
@@ -589,6 +590,7 @@ export function useAdminModuleNav(): NavItem[] {
     if (isLockedRoute(item.href)) return false
     if (item.featureFlagKey && featureFlags[item.featureFlagKey] === false) return false
     if (item.permissionKey && !permissions.includes(item.permissionKey)) return false
+    if (item.superuserOnly && !isSuperuser) return false
     return true
   })
 }

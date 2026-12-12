@@ -1,20 +1,20 @@
-import { configurationService } from '@/config'
+/**
+ * Origin joined to bare storage keys when NEXT_PUBLIC_MEDIA_BASE_URL is unset.
+ * The storage connection itself (bucket, public base URL) is a server setting
+ * edited by superusers at /console/platform/storage.
+ */
+const DEFAULT_MEDIA_BASE_URL = 'https://cdn.samoon.app'
 
 function trimTrailingSlash(value: string): string {
   return value.replace(/\/$/, '')
 }
 
-/** Resolved media/CDN origin for storage keys — env first, then platform config. */
+/** Resolved media/CDN origin for storage keys — env first, then the default. */
 export function getMediaBaseUrl(): string {
   const fromEnv = process.env.NEXT_PUBLIC_MEDIA_BASE_URL?.trim()
   if (fromEnv) return trimTrailingSlash(fromEnv)
 
-  const fromConfig = configurationService.resolveField('storage.cdn_base_url', {}).value
-  if (typeof fromConfig === 'string' && fromConfig.trim()) {
-    return trimTrailingSlash(fromConfig.trim())
-  }
-
-  return ''
+  return DEFAULT_MEDIA_BASE_URL
 }
 
 function isPassThroughMediaUrl(value: string): boolean {
