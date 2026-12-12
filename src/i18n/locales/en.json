@@ -789,6 +789,20 @@
       "seats": "{count, plural, one {# seat} other {# seats}}",
       "label": "Table {code}",
       "pickTimeFirst": "Choose a time to see the free tables.",
+      "viewAria": "Show tables as",
+      "viewMap": "Map",
+      "viewList": "List",
+      "mapHint": "Lit tables are free at your time and suit your party. Tap one to choose it.",
+      "mapAria": "{floor}: choose a free table",
+      "floors": "Floors",
+      "freeCount": "{count, plural, =0 {none free} one {# free} other {# free}}",
+      "noneChosen": "No table chosen: we seat you at the best free one.",
+      "legend": "Map key",
+      "legendItems": {
+        "free": "Free",
+        "chosen": "Your table",
+        "taken": "Taken or not for your party"
+      },
       "tags": {
         "window": "By the window",
         "outdoor": "Outdoor",

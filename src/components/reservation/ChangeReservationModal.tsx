@@ -132,7 +132,7 @@ export function ChangeReservationModal({ reservation, onClose }: { reservation: 
         </div>
 
         {time && (
-          <TableChoice tables={tables} loading={tablesLoading} value={tableId} onChange={setTableId} />
+          <TableChoice tables={tables} loading={tablesLoading} value={tableId} onChange={setTableId} branchId={reservation.branch_id} />
         )}
         {!time && reservation.tables && reservation.tables.length > 0 && (
           <p className="text-xs text-[var(--fg-muted)]">{tTable('pickTimeFirst')}</p>

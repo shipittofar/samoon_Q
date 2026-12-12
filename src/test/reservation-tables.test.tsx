@@ -2,11 +2,12 @@
  * Phase 4: reservations booked by floor plan table. The free tables guests may
  * choose, the customer changing their own reservation, and staff seating it.
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest'
 import { render, screen, within, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { NextIntlClientProvider } from 'next-intl'
 import React from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import en from '@/i18n/locales/en.json'
 import type { Reservation } from '@/types'
 import type { FreeTable, TableOption } from '@/services/reservation-tables.service'
@@ -20,7 +21,12 @@ vi.mock('@/services/axios.instance', () => ({ default: { get: h.get, put: h.put,
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() } }))
 
 function withIntl(ui: React.ReactNode) {
-  return <NextIntlClientProvider locale="en" messages={en} timeZone="Asia/Tehran">{ui}</NextIntlClientProvider>
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return (
+    <QueryClientProvider client={qc}>
+      <NextIntlClientProvider locale="en" messages={en} timeZone="Asia/Tehran">{ui}</NextIntlClientProvider>
+    </QueryClientProvider>
+  )
 }
 
 const free = (code: string, over: Partial<FreeTable> = {}): FreeTable => ({
@@ -80,6 +86,9 @@ describe('reservation tables API', () => {
 })
 
 describe('what the customer changed', () => {
+  // A cold import of the modal (and the map it brings) can outlast the test timeout.
+  beforeAll(async () => { await import('@/components/reservation/ChangeReservationModal') }, 120_000)
+
   it('sends only the differences, and a table only when another one is chosen', async () => {
     const { reservationChanges } = await import('@/components/reservation/ChangeReservationModal')
     const r = reservation()

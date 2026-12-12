@@ -56,6 +56,8 @@ export function AreaShape({ area }: { area: PlanArea }) {
 export interface TableTone {
   fill: string
   stroke: string
+  /** Text colour on this fill; default the normal text colours. */
+  ink?: string
 }
 
 export function TableShape({ table, highlight, dim, tone, caption }: {
@@ -86,9 +88,9 @@ export function TableShape({ table, highlight, dim, tone, caption }: {
         <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={8} fill={fill} stroke={stroke} strokeWidth={highlight ? 5 : 3}
           strokeDasharray={table.bookable ? undefined : '10 7'} />
       )}
-      <Label text={table.code} rotation={table.rotation} size={size} y={table.kind === 'seat' ? 0 : -size * 0.35} />
+      <Label text={table.code} rotation={table.rotation} size={size} y={table.kind === 'seat' ? 0 : -size * 0.35} fill={tone?.ink} />
       {table.kind !== 'seat' && (
-        <Label text={caption ?? `${table.seats}`} rotation={table.rotation} size={size * 0.7} y={size * 0.6} weight={400} fill="var(--fg-muted)" />
+        <Label text={caption ?? `${table.seats}`} rotation={table.rotation} size={size * 0.7} y={size * 0.6} weight={400} fill={tone?.ink ?? 'var(--fg-muted)'} />
       )}
     </g>
   )

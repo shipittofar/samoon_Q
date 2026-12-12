@@ -2,6 +2,7 @@
 import api from './axios.instance'
 import { ENDPOINTS } from './endpoints'
 import { branchManagementService } from './branch.service'
+import { MOCK_TABLES } from '@/lib/mock-reservation-tables'
 import type {
   ConsoleFloorPlan,
   FloorPlanBranchSummary,
@@ -67,7 +68,50 @@ interface MockPlan {
   floors: PlanFloor[]
 }
 
-const mockPlans = new Map<string, MockPlan>()
+/**
+ * The mock restaurant branches start with a small plan holding the fixed mock
+ * tables (same ids), so booking, changing and seating by table, and choosing
+ * a table on the map, can be tried offline. Other branches start empty.
+ */
+function starterPlan(): MockPlan {
+  const spots: Record<string, Pick<PlanTable, 'shape' | 'x' | 'y' | 'width' | 'height'>> = {
+    'T-01': { shape: 'square', x: 160, y: 160, width: 70, height: 70 },
+    'T-02': { shape: 'square', x: 420, y: 300, width: 90, height: 90 },
+    'T-03': { shape: 'rectangle', x: 960, y: 380, width: 180, height: 90 },
+    VIP: { shape: 'rectangle', x: 360, y: 610, width: 240, height: 90 },
+  }
+  const areas = [
+    { id: 'mock-area-hall', name: 'Hall', color: '', x: 360, y: 400, width: 680, height: 760 },
+    { id: 'mock-area-terrace', name: 'Terrace', color: '#16a34a', x: 960, y: 400, width: 440, height: 760 },
+  ]
+  const tables: PlanTable[] = MOCK_TABLES.map((t) => ({
+    id: t.id, area_id: t.area_name === 'Terrace' ? 'mock-area-terrace' : t.area_name === 'Hall' ? 'mock-area-hall' : null,
+    kind: t.kind, code: t.code, name: t.name, seats: t.seats, min_party: t.min_party, max_party: t.max_party,
+    bookable: t.bookable, tags: [...t.tags] as PlanTable['tags'], rotation: 0, ...spots[t.code],
+  }))
+  return {
+    version: 1, updated_at: null, copied_from: null,
+    floors: [{
+      id: 'mock-floor-1', name: 'Ground floor', level: 0, width_cm: 1200, height_cm: 800, areas, tables,
+      fixtures: [
+        { id: 'mock-fx-window', kind: 'window', label: '', x: 300, y: 8, width: 400, height: 15, rotation: 0 },
+        { id: 'mock-fx-door', kind: 'door', label: '', x: 700, y: 650, width: 90, height: 20, rotation: 90 },
+        { id: 'mock-fx-entrance', kind: 'entrance', label: '', x: 600, y: 790, width: 160, height: 20, rotation: 0 },
+        { id: 'mock-fx-plant', kind: 'plant', label: '', x: 1120, y: 120, width: 50, height: 50, rotation: 0 },
+      ],
+    }],
+  }
+}
+
+class MockPlans extends Map<string, MockPlan> {
+  /** Off after a reset: tests start from no plans at all. */
+  starters = true
+  get(branchId: string): MockPlan | undefined {
+    if (this.starters && !super.has(branchId) && branchId.startsWith('branch-rest')) super.set(branchId, starterPlan())
+    return super.get(branchId)
+  }
+}
+const mockPlans = new MockPlans()
 const emptyPlan = (): MockPlan => ({ version: 0, updated_at: null, copied_from: null, floors: [] })
 const newId = () => (globalThis.crypto?.randomUUID?.() ?? `id-${Math.random().toString(36).slice(2)}`)
 
@@ -122,6 +166,33 @@ export function rankTablesForParty(floors: PlanFloor[], guests: number): PlanTab
     .map(({ t }) => t)
 }
 
+/**
+ * Mock mode: the tables a party may book on the branch's mock floor plan,
+ * best first, as guests are offered them; null when it has none, so the
+ * fixed mock tables apply instead.
+ */
+export function mockPlanTablesFor(branchId: string | undefined, guests: number) {
+  const floors = (branchId && mockPlans.get(branchId)?.floors) || []
+  if (!floors.some((f) => f.tables.some((t) => t.bookable))) return null
+  return rankTablesForParty(floors, guests).map((t) => {
+    const floor = floors.find((f) => f.tables.includes(t))!
+    return {
+      id: t.id, code: t.code, name: t.name, kind: t.kind, seats: t.seats, tags: [...t.tags],
+      floor_name: floor.name, area_name: floor.areas.find((a) => a.id === t.area_id)?.name ?? '',
+    }
+  })
+}
+
+/** Mock mode: the table a booking gets on the branch's mock plan (the chosen one, else the best); null without a plan. */
+export function mockPlanTableFor(branchId: string | undefined, guests: number, tableId?: string | null) {
+  const offered = mockPlanTablesFor(branchId, guests)
+  if (!offered) return null
+  const table = tableId ? offered.find((t) => t.id === tableId) : offered[0]
+  if (!table) return []
+  const { id, code, name, seats, floor_name, area_name } = table
+  return [{ id, code, name, seats, floor_name, area_name }]
+}
+
 // Printed codes per table id (mock): kept across edits, like the server.
 const mockQr = new Map<string, string>()
 const mockQrCode = () => Math.random().toString(36).slice(2, 10)
@@ -141,8 +212,10 @@ function mockQrRows(branchId: string): TableQrCode[] {
 }
 
 /** Test hook: forget the mock layouts. */
+/** Tests: forget every mock plan, the restaurants' starter plans included. */
 export function resetMockFloorPlans() {
   mockPlans.clear()
+  mockPlans.starters = false
   mockQr.clear()
 }
 

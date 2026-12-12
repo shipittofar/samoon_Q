@@ -8,6 +8,7 @@ import { branchBelongsToMockTenant } from '@/lib/mock-tenant-scope'
 import { normalizeDaySlots, type DaySlot } from '@/lib/reservation-slots'
 import { mockTableFor } from '@/lib/mock-reservation-tables'
 import { mockFloorLive } from '@/lib/mock-floor-live'
+import { mockPlanTableFor } from './floor-plan.service'
 import type { Branch, Notification, PaginatedResponse, Reservation, ReservationTable, TableInfo, UpdateProfileRequest, User } from '@/types'
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true'
@@ -90,7 +91,7 @@ export const reservationService = {
         ...payload,
         status: 'confirmed',
         confirmation_code: `SAV-${Math.floor(Math.random() * 9000) + 1000}`,
-        tables: mockTableFor(payload.guests, payload.table_id),
+        tables: mockPlanTableFor(payload.branch_id, payload.guests, payload.table_id) ?? mockTableFor(payload.guests, payload.table_id),
         can_cancel: true,
         can_edit: true,
         created_at: new Date().toISOString(),

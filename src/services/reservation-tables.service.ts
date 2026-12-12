@@ -10,6 +10,7 @@ import { normalizeDaySlots, type DaySlot } from '@/lib/reservation-slots'
 import { MOCK_TABLES, mockTableFor, mockTablesFor } from '@/lib/mock-reservation-tables'
 import { MOCK_RESERVATIONS } from '@/lib/mock-data'
 import { mockFloorLive } from '@/lib/mock-floor-live'
+import { mockPlanTableFor, mockPlanTablesFor } from './floor-plan.service'
 import type { Reservation } from '@/types'
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true'
@@ -83,7 +84,7 @@ export const reservationTablesService = {
   async freeTables(branchId: string, date: string, time: string, guests: number): Promise<FreeTable[]> {
     if (USE_MOCK) {
       await delay()
-      return mockTablesFor(guests).map(freeRow)
+      return mockPlanTablesFor(branchId, guests) ?? mockTablesFor(guests).map(freeRow)
     }
     const { data } = await api.get<FreeTable[]>(ENDPOINTS.RESERVATIONS.AVAILABLE_TABLES, {
       params: { branch_id: branchId, date, time, guests },
@@ -105,7 +106,8 @@ export const reservationTablesService = {
   async changeTables(id: string, date: string, time: string, guests: number): Promise<FreeTable[]> {
     if (USE_MOCK) {
       await delay()
-      return mockTablesFor(guests).map(freeRow)
+      const branchId = MOCK_RESERVATIONS.find((r) => r.id === id)?.branch_id
+      return mockPlanTablesFor(branchId, guests) ?? mockTablesFor(guests).map(freeRow)
     }
     const { data } = await api.get<FreeTable[]>(ENDPOINTS.RESERVATIONS.CHANGE_TABLES(id), {
       params: { date, time, guests },
@@ -126,7 +128,7 @@ export const reservationTablesService = {
         ...(changes.time ? { time: changes.time } : {}),
         ...(changes.notes !== undefined ? { notes: changes.notes } : {}),
         guests,
-        tables: mockTableFor(guests, changes.table_id),
+        tables: mockPlanTableFor(base.branch_id, guests, changes.table_id) ?? mockTableFor(guests, changes.table_id),
       }
     }
     const { guests, ...rest } = changes

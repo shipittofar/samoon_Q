@@ -473,7 +473,7 @@ export default function ReservationPage() {
 
               {watchedTime && (
                 <div className="mt-6">
-                  <TableChoice tables={freeTables} loading={tablesLoading} value={tableId} onChange={setTableId} />
+                  <TableChoice tables={freeTables} loading={tablesLoading} value={tableId} onChange={setTableId} branchId={selectedBranch} />
                 </div>
               )}
             </div>
