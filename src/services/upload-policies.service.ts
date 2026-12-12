@@ -9,11 +9,14 @@ import { useQuery } from '@tanstack/react-query'
 import api from './axios.instance'
 import { ENDPOINTS } from './endpoints'
 import { setServerUploadPolicies, type ServerUploadPolicy } from '@/lib/upload-validation'
+import { setServerMediaBaseUrl } from '@/utils/media-url'
 import { MAX_REVIEW_PHOTOS } from '@/types/business-review'
 
 export interface UploadPoliciesResponse {
   purposes: Record<string, ServerUploadPolicy & { maxDimension?: number }>
   reviewMaxPhotos: number
+  /** Where stored files are served from (the console's storage connection). */
+  mediaBaseUrl?: string
 }
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true'
@@ -33,6 +36,7 @@ export function loadUploadPolicies(force = false): Promise<UploadPoliciesRespons
     .get<UploadPoliciesResponse>(ENDPOINTS.UPLOAD_POLICIES)
     .then(({ data }) => {
       setServerUploadPolicies(data?.purposes)
+      setServerMediaBaseUrl(data?.mediaBaseUrl)
       last = { at: Date.now(), value: data ?? null }
       return last.value
     })

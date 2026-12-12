@@ -1,16 +1,26 @@
 /**
- * Origin joined to bare storage keys when NEXT_PUBLIC_MEDIA_BASE_URL is unset.
- * The storage connection itself (bucket, public base URL) is a server setting
- * edited by superusers at /console/platform/storage.
+ * Origin joined to bare storage keys. The storage connection (bucket, endpoint,
+ * public base URL) is a server setting edited by superusers at
+ * /console/platform/storage; the server sends the resulting origin with the
+ * upload rules (GET /platform/upload-policies/ → mediaBaseUrl) and that wins.
+ * NEXT_PUBLIC_MEDIA_BASE_URL and the default are used only until it arrives.
  */
 const DEFAULT_MEDIA_BASE_URL = 'https://cdn.samoon.app'
+
+let serverMediaBaseUrl = ''
+
+/** The origin the server reports for stored files (from the console's storage settings). */
+export function setServerMediaBaseUrl(value: string | null | undefined): void {
+  serverMediaBaseUrl = typeof value === 'string' ? trimTrailingSlash(value.trim()) : ''
+}
 
 function trimTrailingSlash(value: string): string {
   return value.replace(/\/$/, '')
 }
 
-/** Resolved media/CDN origin for storage keys — env first, then the default. */
+/** Resolved media/CDN origin for storage keys — the console's setting, then env, then the default. */
 export function getMediaBaseUrl(): string {
+  if (serverMediaBaseUrl) return serverMediaBaseUrl
   const fromEnv = process.env.NEXT_PUBLIC_MEDIA_BASE_URL?.trim()
   if (fromEnv) return trimTrailingSlash(fromEnv)
 

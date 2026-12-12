@@ -10,6 +10,7 @@ import { authService } from '@/services/auth.service'
 import { getAccessToken, syncAccessTokenCookieFromStorage } from '@/services/axios.instance'
 import { prefetchFavoritesList, useFavoritesSync } from '@/hooks/favorites'
 import { featureFlagsService } from '@/services/feature-flags.service'
+import { loadUploadPolicies } from '@/services/upload-policies.service'
 import { useNotificationWebSocket, useFcmRegistration } from '@/hooks/client'
 import { STALE_TIME, CACHE_TIME, DEFAULT_TENANT } from '@/constants'
 import { ServiceWorkerUpdateBanner } from '@/components/pwa/ServiceWorkerUpdateBanner'
@@ -42,6 +43,8 @@ import { readPublicPathTenantSlug } from '@/lib/public-tenant-resolution'
 function CartHydrationBootstrapper({ children }: { children: ReactNode }) {
   useEffect(() => {
     void useCartStore.persist.rehydrate()
+    // Upload rules + media origin from the console's storage settings.
+    void loadUploadPolicies()
   }, [])
   return <>{children}</>
 }

@@ -2,7 +2,7 @@
  * Canonical media URL resolution for backend storage keys.
  */
 import { afterEach, describe, it, expect, vi } from 'vitest'
-import { resolveMediaUrl, getMediaBaseUrl } from '@/utils/media-url'
+import { resolveMediaUrl, getMediaBaseUrl, setServerMediaBaseUrl } from '@/utils/media-url'
 import { normalizeMenuItem } from '@/lib/menu-normalizers'
 import { normalizeCartItem } from '@/lib/cart-normalizers'
 import { normalizeOrderItem } from '@/lib/order-normalizers'
@@ -127,5 +127,27 @@ describe('normalization integration', () => {
     })
     expect(item!.menu_item.image).toBe(`https://cdn.test.app/${STORAGE_KEY}`)
     expect(item!.image).toBe(`https://cdn.test.app/${STORAGE_KEY}`)
+  })
+})
+
+describe('media origin from the console storage settings', () => {
+  afterEach(() => {
+    setServerMediaBaseUrl('')
+    vi.unstubAllEnvs()
+  })
+
+  it('the server-reported origin wins over env and the default', () => {
+    vi.stubEnv('NEXT_PUBLIC_MEDIA_BASE_URL', 'https://media.example.com')
+    setServerMediaBaseUrl('https://stsamoon.hot.ir-central1.arvanstorage.ir/')
+    expect(getMediaBaseUrl()).toBe('https://stsamoon.hot.ir-central1.arvanstorage.ir')
+    expect(resolveMediaUrl(STORAGE_KEY)).toBe(
+      `https://stsamoon.hot.ir-central1.arvanstorage.ir/${STORAGE_KEY}`,
+    )
+  })
+
+  it('falls back to env when the server sends nothing', () => {
+    vi.stubEnv('NEXT_PUBLIC_MEDIA_BASE_URL', 'https://media.example.com')
+    setServerMediaBaseUrl('')
+    expect(getMediaBaseUrl()).toBe('https://media.example.com')
   })
 })
