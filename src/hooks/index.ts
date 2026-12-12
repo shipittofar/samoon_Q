@@ -1993,6 +1993,7 @@ export function useUpdateReservationStatus() {
     mutationFn: ({ id, status }: { id: string; status: ReservationStatus }) => reservationService.updateStatus(id, status),
     // Also after a refusal: someone else may have changed it meanwhile.
     onSettled: () => {
+      qc.invalidateQueries({ queryKey: ['floor-live'] })
       qc.invalidateQueries({ queryKey: ['admin-reservations'] })
       qc.invalidateQueries({ queryKey: ['admin-reservation'] })
       qc.invalidateQueries({ queryKey: ['reservations'] })

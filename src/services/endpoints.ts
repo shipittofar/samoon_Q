@@ -106,6 +106,8 @@ export const ENDPOINTS = {
     CONSOLE_QR_REGENERATE: (tenantId: string, branchId: string, tableId: string) =>
       `/floor-plans/console/tenants/${tenantId}/branches/${branchId}/tables/${tableId}/qr-code/regenerate/`,
     PUBLIC_TABLE: (tableId: string) => `/floor-plans/tables/${tableId}/`,
+    CONSOLE_LIVE: (tenantId: string, branchId: string) =>
+      `/floor-plans/console/tenants/${tenantId}/branches/${branchId}/live/`,
   },
 
   // Reservations
@@ -142,6 +144,8 @@ export const ENDPOINTS = {
     CHANGE_TABLES: (id: string) => `/reservations/${id}/change-tables/`,
     CONSOLE_TABLES: (tenantId: string, id: string) =>
       `/reservations/console-reservations/tenants/${tenantId}/${id}/tables/`,
+    CONSOLE_WALK_INS: (tenantId: string, branchId: string) =>
+      `/reservations/console-reservations/tenants/${tenantId}/branches/${branchId}/walk-ins/`,
     QR: (id: string) => `/qr/reservation/${id}/`,
     QR_ENABLE: (id: string) => `/qr/reservation/${id}/enable/`,
     QR_DISABLE: (id: string) => `/qr/reservation/${id}/disable/`,

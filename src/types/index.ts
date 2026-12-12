@@ -444,6 +444,7 @@ export interface OrderStatusHistory {
 // RESERVATION TYPES
 // ============================================================
 export type ReservationStatus = 'pending' | 'confirmed' | 'seated' | 'cancelled' | 'completed' | 'no_show'
+export type ReservationSource = 'online' | 'walk_in'
 
 export interface Reservation {
   id: string
@@ -458,6 +459,8 @@ export interface Reservation {
   phone_number: string
   email?: string
   status: ReservationStatus
+  /** walk_in: guests seated by staff without a booking (no name or phone needed). */
+  source?: ReservationSource
   confirmation_code?: string
   /** Exact time (ISO), when the backend sends one. */
   reserved_at?: string

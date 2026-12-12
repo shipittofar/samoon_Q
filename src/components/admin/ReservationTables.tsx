@@ -28,7 +28,7 @@ export function seatsShort(options: TableOption[], chosen: Set<string>, guests: 
   return Math.max(0, guests - seats)
 }
 
-function TablePickerModal({ reservation, onClose }: { reservation: Reservation; onClose: () => void }) {
+export function TablePickerModal({ reservation, onClose }: { reservation: Reservation; onClose: () => void }) {
   const t = useTranslations('console.reservationTables')
   const { data: options, isLoading, isError, refetch } = useReservationTableOptions(reservation.id)
   const save = useSetReservationTables()

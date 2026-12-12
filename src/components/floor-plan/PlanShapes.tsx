@@ -50,11 +50,24 @@ export function AreaShape({ area }: { area: PlanArea }) {
   )
 }
 
-export function TableShape({ table, highlight, dim }: { table: PlanTable; highlight?: boolean; dim?: boolean }) {
+/** Colours for a table's state (the live floor view). */
+export interface TableTone {
+  fill: string
+  stroke: string
+}
+
+export function TableShape({ table, highlight, dim, tone, caption }: {
+  table: PlanTable
+  highlight?: boolean
+  dim?: boolean
+  tone?: TableTone
+  /** Shown under the code in place of its seats (e.g. a reservation's time). */
+  caption?: string
+}) {
   const { width: w, height: h } = table
   const round = table.shape === 'round' || table.shape === 'oval' || table.kind === 'seat'
-  const stroke = highlight ? 'var(--accent)' : 'var(--border-strong)'
-  const fill = highlight ? 'var(--accent-subtle)' : 'var(--card)'
+  const stroke = highlight ? 'var(--accent)' : tone?.stroke ?? 'var(--border-strong)'
+  const fill = tone?.fill ?? (highlight ? 'var(--accent-subtle)' : 'var(--card)')
   const size = Math.max(12, Math.min(36, Math.min(w, h) * 0.26))
   return (
     <g transform={transform(table)} opacity={dim ? 0.45 : 1}>
@@ -73,7 +86,7 @@ export function TableShape({ table, highlight, dim }: { table: PlanTable; highli
       )}
       <Label text={table.code} rotation={table.rotation} size={size} y={table.kind === 'seat' ? 0 : -size * 0.35} />
       {table.kind !== 'seat' && (
-        <Label text={`${table.seats}`} rotation={table.rotation} size={size * 0.7} y={size * 0.6} weight={400} fill="var(--fg-muted)" />
+        <Label text={caption ?? `${table.seats}`} rotation={table.rotation} size={size * 0.7} y={size * 0.6} weight={400} fill="var(--fg-muted)" />
       )}
     </g>
   )

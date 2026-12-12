@@ -74,6 +74,7 @@ export function useSetReservationTables() {
     onSettled: () => {
       qc.invalidateQueries({ queryKey: ['admin-reservations'] })
       qc.invalidateQueries({ queryKey: ['admin-reservation'] })
+      qc.invalidateQueries({ queryKey: ['floor-live'] })
       refreshAfterChange(qc)
     },
   })

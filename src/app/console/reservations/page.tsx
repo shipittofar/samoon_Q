@@ -146,6 +146,7 @@ export default function AdminReservationsPage() {
                 </Link>
               </div>
             )}
+            <Link href="/console/reservations/live"><Button variant="secondary" size="sm">{t('floorLive.open')}</Button></Link>
             <Link href="/console/reservations/floor-plan"><Button variant="secondary" size="sm">{t('floorPlan.open')}</Button></Link>
             <Link href="/console/reservations/settings"><Button variant="secondary" size="sm">{t('reservationRules.open')}</Button></Link>
             <PreviewButton href="/reservation"label={t('previewReservationPage')} size="sm"/>
@@ -309,14 +310,14 @@ export default function AdminReservationsPage() {
                           <td className="px-4 py-3.5">
                             <input
                               type="checkbox"
-                              aria-label={t('selectReservationForAria', { name: res.name })}
+                              aria-label={t('selectReservationForAria', { name: res.name || t('floorLive.walkIn') })}
                               checked={selectedIds.has(res.id)}
                               onChange={() => toggleSelect(res.id)}
                               className="rounded border-[var(--border)]"
                             />
                           </td>
                           <td className="px-4 py-3.5">
-                            <Link href={`/console/reservations/${res.id}`} className="font-medium text-[var(--fg)] hover:underline">{res.name}</Link>
+                            <Link href={`/console/reservations/${res.id}`} className="font-medium text-[var(--fg)] hover:underline">{res.name || t('floorLive.walkIn')}</Link>
                             {res.confirmation_code && <p className="text-xs text-[var(--accent-text)] font-mono">{res.confirmation_code}</p>}
                           </td>
                           <td className="px-4 py-3.5 whitespace-nowrap">

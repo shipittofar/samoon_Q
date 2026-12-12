@@ -7,6 +7,7 @@ import { MOCK_BRANCHES, MOCK_TENANT_BRANCHES, MOCK_NOTIFICATIONS, MOCK_RESERVATI
 import { branchBelongsToMockTenant } from '@/lib/mock-tenant-scope'
 import { normalizeDaySlots, type DaySlot } from '@/lib/reservation-slots'
 import { mockTableFor } from '@/lib/mock-reservation-tables'
+import { mockFloorLive } from '@/lib/mock-floor-live'
 import type { Branch, Notification, PaginatedResponse, Reservation, ReservationTable, TableInfo, UpdateProfileRequest, User } from '@/types'
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true'
@@ -45,6 +46,7 @@ export interface ReservationApi {
   customer_id?: string | null
   notes?: string
   status: Reservation['status']
+  source?: Reservation['source']
   can_cancel?: boolean
   can_edit?: boolean
   tables?: ReservationTable[]
@@ -71,6 +73,7 @@ export function normalizeReservation(r: ReservationApi): Reservation {
     phone_number: r.guest_phone,
     notes: r.notes || undefined,
     status: r.status,
+    source: r.source ?? 'online',
     can_cancel: r.can_cancel ?? false,
     can_edit: r.can_edit ?? false,
     tables: r.tables ?? [],
@@ -152,6 +155,8 @@ export const reservationService = {
   async updateStatus(id: string, status: Reservation['status']): Promise<Reservation> {
     if (USE_MOCK) {
       await delay(400)
+      const live = mockFloorLive.setStatus(id, status)
+      if (live) return live
       const res = MOCK_RESERVATIONS.find((r) => r.id === id)
       if (!res) throw new Error(`Reservation ${id} not found`)
       return { ...res, status }

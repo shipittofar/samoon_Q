@@ -126,7 +126,7 @@ function ReservationDetailContent({ id }: { id: string }) {
 
         {/* Guest Info */}
         <Section title={t('guestInformation')}>
-          <InfoRow icon={User} label={t('name')} value={reservation.name} />
+          <InfoRow icon={User} label={t('name')} value={reservation.name || (reservation.source === 'walk_in' ? t('floorLive.walkIn') : '—')} />
           <InfoRow icon={Phone} label={t('phone_number')} value={reservation.phone_number} />
           {reservation.email && <InfoRow icon={Mail} label={t('email')} value={reservation.email} />}
           {(reservation.customer_id ?? reservation.user?.id) && (
