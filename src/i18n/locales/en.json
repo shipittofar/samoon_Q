@@ -1442,6 +1442,52 @@
       "chooseTable": "Choose table",
       "openReservation": "Open"
     },
+    "tableStats": {
+      "open": "Table stats",
+      "back": "Back to reservations",
+      "title": "Table stats",
+      "subtitle": "How each table was used: guests seated, how often it turned over, how much of the opening hours it was taken and how many seats were filled.",
+      "branch": "Branch",
+      "pickBranch": "Choose a branch to see its tables.",
+      "range": "Period",
+      "lastDays": "Last {count} days",
+      "loadFailed": "The stats could not be loaded.",
+      "retry": "Try again",
+      "noPlan": "This branch has no floor plan yet",
+      "noPlanHint": "Draw its tables in the floor plan editor; their stats show here.",
+      "openEditor": "Open floor plan",
+      "rangeNote": "{from} – {to} · {days, plural, one {# open day} other {# open days}}",
+      "tiles": {
+        "occupancy": "Tables taken",
+        "visits": "Visits",
+        "guests": "Guests",
+        "averageParty": "Average party",
+        "walkIns": "Walk-ins",
+        "noShows": "No-shows"
+      },
+      "planTitle": "Busy and quiet tables",
+      "planAria": "{floor}: tables shaded by how much they were taken",
+      "tableAria": "Table {code}: taken {share} of opening hours, {visits, plural, one {# visit} other {# visits}}",
+      "scale": "of opening hours",
+      "floors": "Floors",
+      "hoursTitle": "Arrivals by hour",
+      "hoursHint": "Guests who came, by the hour their reservation started.",
+      "hourTip": "{hour}: {visits, plural, one {# visit} other {# visits}}, {guests, plural, one {# guest} other {# guests}}",
+      "noArrivals": "No guests came in this period.",
+      "tablesTitle": "Every table",
+      "tableCaption": "Each table's numbers for the period",
+      "seats": "{count, plural, one {# seat} other {# seats}}",
+      "columns": {
+        "code": "Table",
+        "visits": "Visits",
+        "guests": "Guests",
+        "turns_per_day": "Turns a day",
+        "occupancy": "Taken",
+        "seat_fill": "Seats filled",
+        "no_shows": "No-shows"
+      },
+      "footnote": "Counted: reservations whose guests came, walk-ins included, within opening hours. A party at joined tables counts at each of them. Reservations without a table count in the totals only."
+    },
     "reservationTables": {
       "label": "Table",
       "none": "No table yet",
@@ -1898,6 +1944,8 @@
     "adminConsoleAria": "Admin console",
     "breadcrumbs": {
       "floorPlan": "Floor plan",
+      "liveFloor": "Live floor",
+      "tableStats": "Table stats",
       "print": "Print",
       "platform": "Platform",
       "footer": "Site footer",
@@ -2300,6 +2348,43 @@
         "stage": "Stage",
         "plant": "Plant",
         "other": "Other"
+      },
+      "templates": {
+        "open": "Templates",
+        "start": "Start from a template",
+        "title": "Ready-made layouts",
+        "subtitle": "Start from a layout and change it to fit: move, add or remove anything before you save.",
+        "addsFloor": "The layout is added as another floor; change it to fit before you save.",
+        "full": "The plan already has as many floors as it can.",
+        "use": "Use this layout",
+        "counts": "{tables} tables · {seats} seats",
+        "areas": {
+          "hall": "Hall",
+          "terrace": "Terrace",
+          "vip": "VIP room"
+        },
+        "items": {
+          "cafe": {
+            "name": "Small café",
+            "description": "Two-seaters by the window, a few tables for four and stools at the bar."
+          },
+          "restaurant": {
+            "name": "Restaurant hall",
+            "description": "One hall with window tables, tables for four and six, kitchen, bar and toilets."
+          },
+          "terrace": {
+            "name": "Restaurant with terrace",
+            "description": "An indoor hall and an outdoor terrace with round tables for four."
+          },
+          "fineDining": {
+            "name": "Fine dining with private room",
+            "description": "A quiet hall and a VIP room with a table for ten and one for eight."
+          },
+          "banquet": {
+            "name": "Banquet hall",
+            "description": "Rows of long tables for eight facing a stage, for events and parties."
+          }
+        }
       },
       "qr": {
         "title": "QR code",
@@ -7207,6 +7292,40 @@
       "skipped": "{count} were already there",
       "branches": "in {count} branches"
     },
+    "floorPlanDefaults": {
+      "title": "Floor plan defaults",
+      "subtitle": "What every business's floor plan editor offers, and how table QR cards are printed.",
+      "failed": "The defaults could not be loaded.",
+      "retry": "Try again",
+      "save": "Save",
+      "saved": "Defaults saved.",
+      "saveFailed": "The defaults could not be saved.",
+      "builtIn": "Use built-in values",
+      "fixturesTitle": "Fixed things in the palette",
+      "fixturesHint": "Only the ticked ones are offered when drawing. Plans that already have the others keep them and can still edit them.",
+      "all": "Tick all",
+      "fixturesCount": "{count} of {total} offered",
+      "printTitle": "Table QR card",
+      "printHint": "Used on every business's print sheet. Owners can still pick another size there.",
+      "size": "Card size",
+      "showBranch": "Print the branch name",
+      "showDetails": "Print the table's name, area and floor",
+      "hintTitle": "Line under the QR",
+      "hintHelp": "Leave empty to use the built-in wording in that language.",
+      "hintPlaceholder": "Built-in wording",
+      "chars": "{count} / {max}",
+      "languages": {
+        "fa": "Persian",
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "preview": "Preview",
+      "previewQr": "Sample QR code",
+      "previewNote": "Shown small; printed at the chosen size ({size}).",
+      "sampleName": "By the window",
+      "sampleArea": "Hall",
+      "sampleBranch": "Sample branch"
+    },
     "nav": {
       "group": "Platform",
       "overview": "Platform overview",
@@ -7226,7 +7345,8 @@
       "platformSettings": "Platform settings",
       "registerBusiness": "Register a business",
       "footer": "Site footer",
-      "storage": "Upload & storage"
+      "storage": "Upload & storage",
+      "floorPlans": "Floor plans"
     },
     "mode": {
       "badge": "Superuser mode",

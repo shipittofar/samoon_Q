@@ -8,7 +8,7 @@
 import { Suspense, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { ArrowLeft, Printer } from 'lucide-react'
 import { Skeleton } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
@@ -18,7 +18,8 @@ import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { selectClass } from '@/components/superadmin/shared'
 import { CARD_SIZES, QrCard, SHEET_GRID, pickTables, type CardSize } from '@/components/floor-plan/QrSheet'
 import { useAdminBranches, useConsoleTenantId } from '@/hooks'
-import { useTableQrCodes } from '@/hooks/floor-plans'
+import { useFloorPlanDefaults, useTableQrCodes } from '@/hooks/floor-plans'
+import { printHint } from '@/services/floor-plan-defaults.service'
 import { cn } from '@/utils'
 
 function Sheet() {
@@ -29,7 +30,12 @@ function Sheet() {
   const { data: branches = [] } = useAdminBranches(tenantId)
   const branchName = branches.find((b) => b.id === branchId)?.name ?? ''
   const { data: rows, isLoading, isError, refetch } = useTableQrCodes(branchId || undefined)
-  const [size, setSize] = useState<CardSize>('medium')
+  const { print: template } = useFloorPlanDefaults()
+  const locale = useLocale()
+  // The platform's card size until the owner picks another.
+  const [pickedSize, setSize] = useState<CardSize | null>(null)
+  const size = pickedSize ?? template.size
+  const hint = printHint(template, locale) || t('scanHint')
   const [floor, setFloor] = useState(params.get('tables') ? 'picked' : params.get('floor') ?? 'all')
   const floors = useMemo(() => {
     const seen = new Map<string, string>()
@@ -93,7 +99,8 @@ function Sheet() {
           <p className="text-sm text-[var(--fg-muted)]" aria-live="polite">{t('count', { count: shown.length })}</p>
           <div id="qr-print-sheet" className={cn('grid gap-4 rounded-xl bg-white p-4', SHEET_GRID[size])}>
             {shown.map((row) => (
-              <QrCard key={row.table_id} row={row} size={size} branchName={branchName} hint={t('scanHint')}
+              <QrCard key={row.table_id} row={row} size={size} branchName={branchName} hint={hint}
+                showBranch={template.show_branch} showDetails={template.show_details}
                 qrLabel={t('qrAria', { code: row.code })} />
             ))}
           </div>

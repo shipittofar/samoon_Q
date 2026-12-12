@@ -69,6 +69,8 @@ export type EditorAction =
   | { type: 'replace'; floors: PlanFloor[] }
   | { type: 'selectFloor'; floorId: string }
   | { type: 'addFloor'; name: string; width_cm?: number; height_cm?: number }
+  /** A ready-made floor (lib/floor-plan/templates), added after the others and opened. */
+  | { type: 'addTemplate'; floor: PlanFloor }
   | { type: 'updateFloor'; patch: Partial<Pick<PlanFloor, 'name' | 'level' | 'width_cm' | 'height_cm'>> }
   | { type: 'moveFloor'; by: -1 | 1 }
   | { type: 'removeFloor' }
@@ -231,6 +233,8 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       }
       return edit(state, [...state.floors, added], { floorId: added.id, selection: [] })
     }
+    case 'addTemplate':
+      return edit(state, [...state.floors, action.floor], { floorId: action.floor.id, selection: [] })
     case 'updateFloor': {
       if (!floor) return state
       return edit(state, mapFloor(state, (f) => {

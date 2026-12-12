@@ -42,7 +42,9 @@ export function AreaShape({ area }: { area: PlanArea }) {
       />
       <text
         x={-area.width / 2 + 12} y={-area.height / 2 + 10 + size} fontSize={size} fontWeight={600} fill={color}
-        style={{ pointerEvents: 'none', userSelect: 'none' }}
+        // The plan is not mirrored in right-to-left pages, so the name always grows
+        // rightwards from the corner; plaintext keeps Persian/Arabic names in order.
+        style={{ pointerEvents: 'none', userSelect: 'none', direction: 'ltr', unicodeBidi: 'plaintext' }}
       >
         {area.name}
       </text>

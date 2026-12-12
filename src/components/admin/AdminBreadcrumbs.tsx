@@ -50,6 +50,8 @@ const SEGMENT_KEYS: Record<string, string> = {
   platform:     'platform',
   footer:       'footer',
   'floor-plan': 'floorPlan',
+  live:         'liveFloor',
+  'table-stats':'tableStats',
   print:        'print',
 }
 

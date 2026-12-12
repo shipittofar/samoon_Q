@@ -3,7 +3,7 @@
  * codes and chairs, the checks before saving, and the editor screen itself.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, within, fireEvent } from '@testing-library/react'
+import { render, screen, within, fireEvent, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { NextIntlClientProvider } from 'next-intl'
 import React from 'react'
@@ -17,7 +17,13 @@ import { chairSpots, clampToFloor, corners, nextCode, normalizeAngle, snap, toLo
 import { clearDraft, readDraft, writeDraft } from '@/lib/floor-plan/draft'
 import { FLOOR_PLAN_CHOICES, FLOOR_PLAN_LIMITS } from '@/services/floor-plan.service'
 
-const h = vi.hoisted(() => ({ wide: true, copyOpen: 0, regenerate: vi.fn() }))
+const h = vi.hoisted(() => ({
+  wide: true, copyOpen: 0, regenerate: vi.fn(),
+  defaults: {
+    fixture_kinds: ['entrance', 'wc', 'kitchen'],
+    print: { size: 'medium', show_branch: true, show_details: true, hint: { fa: '', en: '', ar: '' } },
+  },
+}))
 vi.mock('@/hooks/client', () => ({ useMediaQuery: () => h.wide }))
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() } }))
 vi.mock('@/hooks/floor-plans', () => ({
@@ -29,6 +35,7 @@ vi.mock('@/hooks/floor-plans', () => ({
     }] : undefined,
   }),
   useRegenerateTableQr: () => ({ mutate: h.regenerate, isPending: false, variables: undefined }),
+  useFloorPlanDefaults: () => h.defaults,
 }))
 vi.mock('@/components/floor-plan/CopyLayoutDialog', () => ({
   CopyLayoutDialog: ({ open }: { open: boolean }) => (open ? <div data-testid="copy-dialog" /> : null),
@@ -227,6 +234,29 @@ describe('FloorPlanEditor', () => {
     expect(body.version).toBe(0)
     expect(body.floors[0]).toMatchObject({ name: 'Ground floor', tables: [{ code: 'T-01', seats: 4, shape: 'round' }] })
     expect(await screen.findByText(en.console.floorPlan.allSaved)).toBeInTheDocument()
+  })
+
+  it('starts from a ready-made layout, offering only the platform fixtures', async () => {
+    const save = vi.fn().mockImplementation(async (body) => plan(body.floors, { version: 1 }))
+    mount(plan([]), save)
+    await userEvent.click(screen.getByRole('button', { name: en.console.floorPlan.templates.start }))
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getAllByRole('button', { name: en.console.floorPlan.templates.use })).toHaveLength(5)
+    await userEvent.click(within(dialog).getByTestId('template-terrace'))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByRole('tab', { name: en.console.floorPlan.groundFloor })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getAllByTestId('plan-table')).toHaveLength(22)
+    // The palette lists only what the platform offers.
+    const palette = screen.getByRole('complementary', { name: en.console.floorPlan.palette })
+    expect(within(palette).getByRole('button', { name: en.console.floorPlan.fixtures.kitchen })).toBeInTheDocument()
+    expect(within(palette).queryByRole('button', { name: en.console.floorPlan.fixtures.stage })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: en.console.floorPlan.save }))
+    const body = save.mock.calls[0][0]
+    expect(body.floors[0].areas.map((a: { name: string }) => a.name)).toEqual(['Hall', 'Terrace'])
+    // Another floor can come from a template too.
+    await userEvent.click(screen.getByRole('button', { name: en.console.floorPlan.templates.open }))
+    await userEvent.click(within(screen.getByRole('dialog')).getByTestId('template-cafe'))
+    expect(screen.getByRole('tab', { name: 'Floor 2' })).toHaveAttribute('aria-selected', 'true')
   })
 
   it('blocks saving with a duplicate code and points at the table', async () => {

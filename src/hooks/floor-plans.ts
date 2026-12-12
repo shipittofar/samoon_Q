@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { consoleFloorPlanService, floorPlanService } from '@/services/floor-plan.service'
+import { BUILT_IN_DEFAULTS, floorPlanDefaultsService, type FloorPlanDefaults } from '@/services/floor-plan-defaults.service'
 import { useConsoleTenantId } from '@/hooks/console-workspace'
 import type { FloorPlanSave, TableQrCode } from '@/types/floor-plan'
 
@@ -48,6 +49,9 @@ export function useSaveFloorPlan(branchId: string | undefined) {
       qc.invalidateQueries({ queryKey: [KEY, 'branches'] })
       qc.invalidateQueries({ queryKey: [KEY, 'public', branchId] })
       qc.invalidateQueries({ queryKey: [KEY, 'qr', tenantId, branchId] })
+      // Tables added or removed show at once on the live floor and in the stats.
+      qc.invalidateQueries({ queryKey: ['floor-live', tenantId, branchId] })
+      qc.invalidateQueries({ queryKey: ['table-stats', tenantId, branchId] })
     },
   })
 }
@@ -93,5 +97,33 @@ export function usePublicFloorTable(tableId: string | null) {
     retry: false,
     // The table page shows "invalid table" itself.
     meta: { silent: true },
+  })
+}
+
+/**
+ * Palette fixtures and QR card template set by the platform. Until they load
+ * (or if they cannot), the built-in ones apply, so nothing waits on them.
+ */
+export function useFloorPlanDefaults(): FloorPlanDefaults {
+  const { data } = useQuery({
+    queryKey: [KEY, 'defaults'],
+    queryFn: () => floorPlanDefaultsService.current(),
+    staleTime: 10 * 60_000,
+  })
+  return data ?? BUILT_IN_DEFAULTS
+}
+
+export function usePlatformFloorPlanDefaults() {
+  return useQuery({ queryKey: [KEY, 'platform-defaults'], queryFn: () => floorPlanDefaultsService.platform() })
+}
+
+export function useSavePlatformFloorPlanDefaults() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: FloorPlanDefaults) => floorPlanDefaultsService.savePlatform(body),
+    onSuccess: (data) => {
+      qc.setQueryData([KEY, 'platform-defaults'], data)
+      qc.invalidateQueries({ queryKey: [KEY, 'defaults'] })
+    },
   })
 }

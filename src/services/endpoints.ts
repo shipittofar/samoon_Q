@@ -108,6 +108,10 @@ export const ENDPOINTS = {
     PUBLIC_TABLE: (tableId: string) => `/floor-plans/tables/${tableId}/`,
     CONSOLE_LIVE: (tenantId: string, branchId: string) =>
       `/floor-plans/console/tenants/${tenantId}/branches/${branchId}/live/`,
+    CONSOLE_STATS: (tenantId: string, branchId: string) =>
+      `/floor-plans/console/tenants/${tenantId}/branches/${branchId}/stats/`,
+    CONSOLE_DEFAULTS: '/floor-plans/console/defaults/',
+    PLATFORM_DEFAULTS: '/floor-plans/platform-defaults/',
   },
 
   // Reservations

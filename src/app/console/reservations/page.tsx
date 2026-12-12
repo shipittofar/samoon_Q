@@ -147,6 +147,7 @@ export default function AdminReservationsPage() {
               </div>
             )}
             <Link href="/console/reservations/live"><Button variant="secondary" size="sm">{t('floorLive.open')}</Button></Link>
+            <Link href="/console/reservations/table-stats"><Button variant="secondary" size="sm">{t('tableStats.open')}</Button></Link>
             <Link href="/console/reservations/floor-plan"><Button variant="secondary" size="sm">{t('floorPlan.open')}</Button></Link>
             <Link href="/console/reservations/settings"><Button variant="secondary" size="sm">{t('reservationRules.open')}</Button></Link>
             <PreviewButton href="/reservation"label={t('previewReservationPage')} size="sm"/>

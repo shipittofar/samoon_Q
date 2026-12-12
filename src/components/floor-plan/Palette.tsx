@@ -4,7 +4,7 @@
 import type { Dispatch } from 'react'
 import { useTranslations } from 'next-intl'
 import { Square } from 'lucide-react'
-import { FLOOR_PLAN_CHOICES } from '@/services/floor-plan.service'
+import { useFloorPlanDefaults } from '@/hooks/floor-plans'
 import { TABLE_PRESETS, type EditorAction } from '@/lib/floor-plan/editor'
 import { TableShape } from './PlanShapes'
 
@@ -12,6 +12,7 @@ const tile = 'flex flex-col items-center gap-1 rounded-lg border border-[var(--b
 
 export function Palette({ dispatch, disabled }: { dispatch: Dispatch<EditorAction>; disabled: boolean }) {
   const t = useTranslations('console.floorPlan')
+  const { fixture_kinds: fixtureKinds } = useFloorPlanDefaults()
   return (
     <div className="grid gap-4 lg:grid-cols-[auto_1fr] xl:grid-cols-1">
       <section>
@@ -38,7 +39,7 @@ export function Palette({ dispatch, disabled }: { dispatch: Dispatch<EditorActio
       <section>
         <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]">{t('addFixtures')}</h3>
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-2">
-          {FLOOR_PLAN_CHOICES.fixture_kinds.map((kind) => (
+          {fixtureKinds.map((kind) => (
             <button key={kind} type="button" disabled={disabled}
               className="rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1.5 text-start text-xs text-[var(--fg-secondary)] hover:border-[var(--accent-border)] hover:bg-[var(--accent-subtle)] disabled:opacity-50"
               onClick={() => dispatch({ type: 'addFixture', fixture: kind })}>

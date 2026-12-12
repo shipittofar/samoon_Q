@@ -10,7 +10,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, u
 import { useLocale, useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
 import {
-  AlertTriangle, Copy, Grid3x3, Layers, Maximize2, Plus, Printer, Redo2, RotateCw, Save, Trash2, Undo2, ZoomIn, ZoomOut,
+  AlertTriangle, Copy, Grid3x3, LayoutTemplate, Layers, Maximize2, Plus, Printer, Redo2, RotateCw, Save, Trash2, Undo2,
+  ZoomIn, ZoomOut,
 } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/Button'
@@ -26,6 +27,7 @@ import { FloorCanvas } from './FloorCanvas'
 import { Inspector } from './Inspector'
 import { Palette } from './Palette'
 import { CopyLayoutDialog } from './CopyLayoutDialog'
+import { TemplatePicker } from './TemplatePicker'
 import { TableQrSection } from './TableQr'
 import { useRegenerateTableQr, useTableQrCodes } from '@/hooks/floor-plans'
 
@@ -64,6 +66,7 @@ export function FloorPlanEditor({ branchId, branchName, plan, save, onDirtyChang
   const [saving, setSaving] = useState(false)
   const [conflict, setConflict] = useState(false)
   const [copyOpen, setCopyOpen] = useState(false)
+  const [templatesOpen, setTemplatesOpen] = useState(false)
   const [confirmRemove, setConfirmRemove] = useState(false)
   const [grid, setGrid] = useState(50)
   const [snapOn, setSnapOn] = useState(true)
@@ -353,6 +356,11 @@ export function FloorPlanEditor({ branchId, branchName, plan, save, onDirtyChang
             {t('addFloor')}
           </Button>
         )}
+        {!readOnly && state.floors.length > 0 && state.floors.length < plan.limits.floors && (
+          <Button size="sm" variant="ghost" leftIcon={<LayoutTemplate className="h-4 w-4" />} onClick={() => setTemplatesOpen(true)}>
+            {t('templates.open')}
+          </Button>
+        )}
       </div>
 
       {!floor ? (
@@ -360,9 +368,14 @@ export function FloorPlanEditor({ branchId, branchName, plan, save, onDirtyChang
           <Layers className="h-8 w-8 text-[var(--fg-muted)]" aria-hidden="true" />
           <p className="max-w-md text-sm text-[var(--fg-muted)]">{readOnly ? t('emptyReadOnly') : t('empty')}</p>
           {!readOnly && (
-            <Button size="sm" leftIcon={<Plus className="h-4 w-4" />} onClick={() => dispatch({ type: 'addFloor', name: t('groundFloor') })}>
-              {t('addFirstFloor')}
-            </Button>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button size="sm" leftIcon={<Plus className="h-4 w-4" />} onClick={() => dispatch({ type: 'addFloor', name: t('groundFloor') })}>
+                {t('addFirstFloor')}
+              </Button>
+              <Button size="sm" variant="secondary" leftIcon={<LayoutTemplate className="h-4 w-4" />} onClick={() => setTemplatesOpen(true)}>
+                {t('templates.start')}
+              </Button>
+            </div>
           )}
         </div>
       ) : (
@@ -410,6 +423,13 @@ export function FloorPlanEditor({ branchId, branchName, plan, save, onDirtyChang
       </Modal>
       {plan.can_edit && (
         <CopyLayoutDialog open={copyOpen} onClose={() => setCopyOpen(false)} branchId={branchId} branchName={branchName} />
+      )}
+      {!readOnly && (
+        <TemplatePicker
+          open={templatesOpen} onClose={() => setTemplatesOpen(false)} floors={state.floors}
+          canAdd={state.floors.length < plan.limits.floors}
+          onPick={(floor) => dispatch({ type: 'addTemplate', floor })}
+        />
       )}
     </div>
   )

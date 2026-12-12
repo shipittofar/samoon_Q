@@ -7,6 +7,7 @@ import { ArrowDown, ArrowUp, Copy, RotateCw, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import type { FloorPlanLimits, PlanArea, PlanFixture, PlanFloor, PlanTable, TableKind } from '@/types/floor-plan'
 import { FLOOR_PLAN_CHOICES } from '@/services/floor-plan.service'
+import { useFloorPlanDefaults } from '@/hooks/floor-plans'
 import { findItem, floorStats, type EditorAction, type EditorState, type ItemPatch, type ItemRef, type LayoutIssue } from '@/lib/floor-plan/editor'
 import { CheckField, NumberField, SelectField, TextField } from './fields'
 
@@ -22,6 +23,7 @@ export function Inspector({ state, floor, dispatch, readOnly, limits, issues, on
   tableExtra?: (table: PlanTable) => ReactNode
 }) {
   const t = useTranslations('console.floorPlan')
+  const { fixture_kinds: fixtureKinds } = useFloorPlanDefaults()
   const update = (ref: ItemRef, patch: ItemPatch) => dispatch({ type: 'update', ref, patch })
   const [size0, size1] = limits.shape_size
 
@@ -129,7 +131,10 @@ export function Inspector({ state, floor, dispatch, readOnly, limits, issues, on
       <div className="space-y-3">
         <p className="text-sm font-semibold text-[var(--fg)]">{t(`fixtures.${fixture.kind}`)}</p>
         <SelectField label={t('kind')} value={fixture.kind} disabled={readOnly} onChange={(kind) => update(ref, { kind })}
-          options={FLOOR_PLAN_CHOICES.fixture_kinds.map((k) => ({ value: k, label: t(`fixtures.${k}`) }))} />
+          options={FLOOR_PLAN_CHOICES.fixture_kinds
+            // What the platform offers, plus this fixture's own kind if it no longer does.
+            .filter((k) => k === fixture.kind || fixtureKinds.includes(k))
+            .map((k) => ({ value: k, label: t(`fixtures.${k}`) }))} />
         <TextField label={t('label')} value={fixture.label} maxLength={60} disabled={readOnly} onCommit={(label) => update(ref, { label })} />
         {sizeFields(fixture, ref)}
         {actions}
