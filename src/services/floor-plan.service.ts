@@ -2,9 +2,11 @@
 import api from './axios.instance'
 import { ENDPOINTS } from './endpoints'
 import { branchManagementService } from './branch.service'
+import { uploadService } from './upload.service'
 import { MOCK_TABLES } from '@/lib/mock-reservation-tables'
 import type {
   ConsoleFloorPlan,
+  FloorBackground,
   FloorPlanBranchSummary,
   FloorPlanChoices,
   FloorPlanLimits,
@@ -138,6 +140,8 @@ function freshIds(floors: PlanFloor[]): PlanFloor[] {
     return {
       ...f,
       id: newId(),
+      // A floor's picture stays with its branch, as on the server.
+      background: null,
       areas: f.areas.map((a) => ({ ...a, id: areaIds.get(a.id)! })),
       tables: f.tables.map((t) => ({ ...t, id: newId(), area_id: t.area_id ? areaIds.get(t.area_id) ?? null : null })),
       fixtures: f.fixtures.map((x) => ({ ...x, id: newId() })),
@@ -221,12 +225,34 @@ export function resetMockFloorPlans() {
 
 // ── API ──────────────────────────────────────────────────────────────────────
 
+/** A floor's picture as guests get it: only when shown to them, without the upload's id. */
+function guestBackground(bg: FloorBackground | null | undefined): FloorBackground | null {
+  if (!bg?.public) return null
+  const guest = { ...bg }
+  delete guest.asset_id
+  return guest
+}
+
+/**
+ * Upload a picture for a floor of a branch's plan; it is kept once the layout
+ * is saved with it. Mock mode keeps the file in the browser.
+ */
+export async function uploadFloorBackground(file: File, tenantId: string, branchId: string): Promise<{ asset_id: string; url: string }> {
+  if (USE_MOCK) {
+    await delay()
+    return { asset_id: newId(), url: URL.createObjectURL(file) }
+  }
+  const asset = await uploadService.uploadFile({ file, purpose: 'floor_plan_background', tenantId, branchId })
+  return { asset_id: String(asset.assetId), url: asset.url }
+}
+
 export const floorPlanService = {
   /** The plan as guests see it; with `guests`, which tables suit the party. */
   async publicPlan(branchId: string, guests?: number): Promise<PublicFloorPlan> {
     if (USE_MOCK) {
       await delay()
       const plan = structuredClone(mockPlans.get(branchId) ?? emptyPlan())
+      plan.floors = plan.floors.map((f) => ({ ...f, background: guestBackground(f.background) }))
       if (guests === undefined) return { version: plan.version, updated_at: plan.updated_at, floors: plan.floors }
       const suggested = rankTablesForParty(plan.floors, guests).map((t) => t.id)
       for (const t of plan.floors.flatMap((f) => f.tables)) t.fits = suggested.includes(t.id)

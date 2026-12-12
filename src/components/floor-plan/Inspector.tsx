@@ -11,7 +11,7 @@ import { useFloorPlanDefaults } from '@/hooks/floor-plans'
 import { findItem, floorStats, type EditorAction, type EditorState, type ItemPatch, type ItemRef, type LayoutIssue } from '@/lib/floor-plan/editor'
 import { CheckField, NumberField, SelectField, TextField } from './fields'
 
-export function Inspector({ state, floor, dispatch, readOnly, limits, issues, onRemoveFloor, tableExtra }: {
+export function Inspector({ state, floor, dispatch, readOnly, limits, issues, onRemoveFloor, tableExtra, floorExtra }: {
   state: EditorState
   floor: PlanFloor
   dispatch: Dispatch<EditorAction>
@@ -21,6 +21,8 @@ export function Inspector({ state, floor, dispatch, readOnly, limits, issues, on
   onRemoveFloor: () => void
   /** Shown under a selected table's settings (its QR code). */
   tableExtra?: (table: PlanTable) => ReactNode
+  /** Shown under the floor's own settings (its picture). */
+  floorExtra?: ReactNode
 }) {
   const t = useTranslations('console.floorPlan')
   const { fixture_kinds: fixtureKinds } = useFloorPlanDefaults()
@@ -194,6 +196,7 @@ export function Inspector({ state, floor, dispatch, readOnly, limits, issues, on
           </div>
         ))}
       </dl>
+      {floorExtra}
       {!readOnly && (
         <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="secondary" leftIcon={<ArrowUp className="h-4 w-4" />} disabled={i <= 0} onClick={() => dispatch({ type: 'moveFloor', by: -1 })}>{t('moveFloorUp')}</Button>

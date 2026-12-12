@@ -28,7 +28,7 @@ export function guestName(r: Pick<LiveReservation, 'guest_name' | 'source'>, wal
   return r.guest_name || (r.source === 'walk_in' ? walkIn : '—')
 }
 
-function ReservationCard({ r, branchId, canManage }: { r: LiveReservation; branchId: string; canManage: boolean }) {
+export function ReservationCard({ r, branchId, canManage }: { r: LiveReservation; branchId: string; canManage: boolean }) {
   const t = useTranslations('console.floorLive')
   const [moving, setMoving] = useState(false)
   const reservation = asReservation(r, branchId)

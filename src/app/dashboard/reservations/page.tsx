@@ -18,6 +18,7 @@ import type { Reservation, ReservationStatus } from '@/types'
 import { useDateTime } from '@/i18n/hooks'
 import { ChangeReservationModal } from '@/components/reservation/ChangeReservationModal'
 import { tableLabel } from '@/components/reservation/TableChoice'
+import { MyWaitlist } from '@/components/reservation/MyWaitlist'
 
 
 const STATUS_BADGE: Record<ReservationStatus, 'success' | 'warning' | 'danger' | 'info' | 'secondary'> = {
@@ -69,6 +70,8 @@ export default function ReservationsPage() {
           <Button leftIcon={<Plus className="h-4 w-4" />}>{t('newReservation')}</Button>
         </Link>
       </div>
+
+      <MyWaitlist />
 
       {isLoading ? (
         <div className="space-y-4">

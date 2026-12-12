@@ -71,7 +71,7 @@ export type EditorAction =
   | { type: 'addFloor'; name: string; width_cm?: number; height_cm?: number }
   /** A ready-made floor (lib/floor-plan/templates), added after the others and opened. */
   | { type: 'addTemplate'; floor: PlanFloor }
-  | { type: 'updateFloor'; patch: Partial<Pick<PlanFloor, 'name' | 'level' | 'width_cm' | 'height_cm'>> }
+  | { type: 'updateFloor'; patch: Partial<Pick<PlanFloor, 'name' | 'level' | 'width_cm' | 'height_cm' | 'background'>> }
   | { type: 'moveFloor'; by: -1 | 1 }
   | { type: 'removeFloor' }
   | { type: 'addTable'; preset: TablePreset; at?: { x: number; y: number }; prefix?: string }

@@ -11,7 +11,7 @@ import { useTranslations } from 'next-intl'
 import type { PlanFixture, PlanFloor, PlanTable } from '@/types/floor-plan'
 import type { FreeTable } from '@/services/reservation-tables.service'
 import { contentBox } from '@/components/floor-plan/LiveFloorCanvas'
-import { AreaShape, FixtureShape, TableShape, type TableTone } from '@/components/floor-plan/PlanShapes'
+import { AreaShape, FixtureShape, FloorBackdrop, TableShape, type TableTone } from '@/components/floor-plan/PlanShapes'
 import { cn } from '@/utils'
 
 const TONE_FREE: TableTone = { fill: 'color-mix(in oklab, var(--accent) 14%, var(--card))', stroke: 'var(--accent)' }
@@ -105,6 +105,7 @@ export function TableMap({ floors, free, value, onChange, describe }: {
           aria-label={t('mapAria', { floor: floor.name })}
         >
           <rect width={floor.width_cm} height={floor.height_cm} fill="var(--bg)" stroke="var(--border-strong)" strokeWidth={3} />
+          <FloorBackdrop background={floor.background} onlyPublic />
           {floor.areas.map((a) => <AreaShape key={a.id} area={a} />)}
           {floor.fixtures.map((f) => <FixtureShape key={f.id} fixture={f} label={fixtureLabel(f)} />)}
           {floor.tables.map((table) => {

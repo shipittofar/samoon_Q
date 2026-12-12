@@ -110,6 +110,8 @@ export const ENDPOINTS = {
       `/floor-plans/console/tenants/${tenantId}/branches/${branchId}/live/`,
     CONSOLE_STATS: (tenantId: string, branchId: string) =>
       `/floor-plans/console/tenants/${tenantId}/branches/${branchId}/stats/`,
+    CONSOLE_TIMELINE: (tenantId: string, branchId: string) =>
+      `/floor-plans/console/tenants/${tenantId}/branches/${branchId}/timeline/`,
     CONSOLE_DEFAULTS: '/floor-plans/console/defaults/',
     PLATFORM_DEFAULTS: '/floor-plans/platform-defaults/',
   },
@@ -150,6 +152,12 @@ export const ENDPOINTS = {
       `/reservations/console-reservations/tenants/${tenantId}/${id}/tables/`,
     CONSOLE_WALK_INS: (tenantId: string, branchId: string) =>
       `/reservations/console-reservations/tenants/${tenantId}/branches/${branchId}/walk-ins/`,
+    WAITLIST: '/reservations/waitlist/',
+    WAITLIST_LEAVE: (id: string) => `/reservations/waitlist/${id}/leave/`,
+    CONSOLE_WAITLIST: (tenantId: string, branchId: string) =>
+      `/reservations/console-reservations/tenants/${tenantId}/branches/${branchId}/waitlist/`,
+    CONSOLE_WAITLIST_ACTION: (tenantId: string, id: string, action: 'call' | 'seat' | 'book' | 'remove') =>
+      `/reservations/console-reservations/tenants/${tenantId}/waitlist/${id}/${action}/`,
     QR: (id: string) => `/qr/reservation/${id}/`,
     QR_ENABLE: (id: string) => `/qr/reservation/${id}/enable/`,
     QR_DISABLE: (id: string) => `/qr/reservation/${id}/disable/`,

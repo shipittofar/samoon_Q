@@ -20,7 +20,8 @@ export const ALL_TOPICS: LiveTopic[] = ['session', 'orders', 'reservations', 'ap
 export const TOPIC_QUERY_KEYS: Record<LiveTopic, readonly (readonly string[])[]> = {
   session: [],
   orders: [['orders'], ['order']],
-  reservations: [['reservations'], ['admin-reservations'], ['admin-reservation'], ['available-slots']],
+  // Waitlist changes come under reservations too (called, booked, a place in line).
+  reservations: [['reservations'], ['admin-reservations'], ['admin-reservation'], ['available-slots'], ['my-waitlist']],
   appointments: [['appointments'], ['console-appointments'], ['appointment-times']],
   // Points earned or spent, a code used at the counter.
   loyalty: [['loyalty'], ['loyalty-console'], ['customer-loyalty']],

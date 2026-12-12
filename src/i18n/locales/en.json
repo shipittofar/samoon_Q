@@ -781,6 +781,21 @@
     "history": "Order History"
   },
   "reservation": {
+    "waitlist": {
+      "offer": "A time you want is full? Join the waitlist",
+      "title": "Join the waitlist",
+      "hint": "Pick a full time. If a table frees up then, the business can book it for you and you'll be told. Nothing is booked until then.",
+      "pickTime": "Full times",
+      "join": "Join the waitlist",
+      "joinAt": "Join the waitlist for {time}",
+      "cancel": "Cancel",
+      "signIn": "Sign in to join the waitlist.",
+      "contactFirst": "Enter your name and phone number below first.",
+      "failed": "You could not be added to the waitlist.",
+      "joined": "You're on the waitlist for {time}, number {place} in line.",
+      "joinedHint": "We'll tell you if a table frees up. You can leave the list any time.",
+      "seeMine": "See my waitlists"
+    },
     "table": {
       "heading": "Table",
       "groupAria": "Choose a table",
@@ -1086,6 +1101,16 @@
     }
   },
   "dashboard": {
+    "waitlist": {
+      "title": "Waitlists",
+      "guests": "{count, plural, one {# guest} other {# guests}}",
+      "place": "Number {place} in line",
+      "ready": "Your table is ready: please see the host.",
+      "readyAt": "Your table {table} is ready: please see the host.",
+      "leave": "Leave",
+      "left": "You left the waitlist.",
+      "leaveFailed": "Could not leave the waitlist."
+    },
     "changeReservation": {
       "open": "Change",
       "title": "Change reservation",
@@ -1404,6 +1429,46 @@
     "must_accept_terms": "You must accept the terms"
   },
   "console": {
+    "waitlist": {
+      "title": "Waitlist",
+      "addGuests": "Add guests",
+      "guests": "Guests",
+      "fewer": "Fewer guests",
+      "more": "More guests",
+      "nameOptional": "Name (optional)",
+      "phoneOptional": "Phone (optional)",
+      "add": "Add to waitlist",
+      "cancel": "Cancel",
+      "added": "Added to the waitlist.",
+      "failed": "That did not work. Try again.",
+      "loadFailed": "The waitlist could not be loaded.",
+      "retry": "Try again",
+      "empty": "Nobody is waiting.",
+      "guestsNoName": "Guests",
+      "guestCount": "{count, plural, one {# guest} other {# guests}}",
+      "online": "Online",
+      "onlineFor": "Online · {time}",
+      "waitingFor": "Waiting {minutes, plural, =0 {just now} one {# min} other {# min}}",
+      "called": "Called {minutes, plural, =0 {just now} one {# min ago} other {# min ago}}",
+      "calledAt": "Called {minutes, plural, =0 {just now} one {# min ago} other {# min ago}} · {table}",
+      "fitsNow": "Fits now:",
+      "fitsThen": "Free then:",
+      "noFit": "No table fits yet.",
+      "ready": "A table is free for {name}: {table}.",
+      "call": "Call",
+      "seatAt": "Seat at {table}",
+      "bookAt": "Book {table} at {time}",
+      "remove": "Remove",
+      "calledToast": "{name} called.",
+      "seatedToast": "{name} seated at {table}.",
+      "bookedToast": "{table} booked for {name}; they have been told.",
+      "removedToast": "{name} taken off the waitlist.",
+      "done": {
+        "seated": "{count} seated",
+        "booked": "{count} booked",
+        "left": "{count} left"
+      }
+    },
     "floorLive": {
       "open": "Live floor",
       "back": "Back to reservations",
@@ -1454,6 +1519,30 @@
       "tooSoon": "Booked at {time}: too soon to seat walk-ins.",
       "unplaced": "Waiting for a table",
       "chooseTable": "Choose table",
+      "view": "View",
+      "views": { "floor": "Floor", "timeline": "Timeline" },
+      "timeline": {
+        "aria": "Reservations on {date} by table",
+        "legend": "Reservation states",
+        "kinds": {
+          "upcoming": "Booked",
+          "due": "Guests due",
+          "late": "Late",
+          "seated": "Seated",
+          "done": "Finished",
+          "noShow": "No-show"
+        },
+        "now": "Now",
+        "closed": "Closed on this day: the usual hours are shown.",
+        "empty": "No reservations on this day.",
+        "day": "Day",
+        "previousDay": "Previous day",
+        "nextDay": "Next day",
+        "today": "Today",
+        "loadFailed": "The timeline could not be loaded.",
+        "pickBooking": "Pick a reservation on the timeline.",
+        "unplaced": "Without a table"
+      },
       "openReservation": "Open"
     },
     "tableStats": {
@@ -2313,6 +2402,22 @@
       "color": "Colour",
       "defaultColor": "Default colour",
       "areaTables": "{count, plural, =0 {No tables in this area yet.} one {# table in this area.} other {# tables in this area.}}",
+      "background": {
+        "title": "Background picture",
+        "hint": "Put your architect's plan or a photo from above under the drawing, and draw the tables over it.",
+        "add": "Add a picture",
+        "replace": "Replace",
+        "fit": "Fit to floor",
+        "remove": "Remove",
+        "previewAlt": "Background picture of {floor}",
+        "opacity": "Visibility",
+        "x": "From the left",
+        "y": "From the top",
+        "width": "Width",
+        "height": "Depth",
+        "public": "Show to guests and on the live floor",
+        "publicHint": "Off: only you see it, here in the editor."
+      },
       "floorSettings": "Floor",
       "floorName": "Floor name",
       "level": "Level",

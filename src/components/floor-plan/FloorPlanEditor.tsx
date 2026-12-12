@@ -29,6 +29,7 @@ import { Palette } from './Palette'
 import { CopyLayoutDialog } from './CopyLayoutDialog'
 import { TemplatePicker } from './TemplatePicker'
 import { TableQrSection } from './TableQr'
+import { FloorBackgroundSection } from './FloorBackgroundSection'
 import { useRegenerateTableQr, useTableQrCodes } from '@/hooks/floor-plans'
 
 const GRIDS = [10, 25, 50, 100]
@@ -392,6 +393,7 @@ export function FloorPlanEditor({ branchId, branchName, plan, save, onDirtyChang
           <aside className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 lg:max-h-[72vh] lg:overflow-y-auto" aria-label={t('inspector')}>
             <Inspector state={state} floor={floor} dispatch={dispatch} readOnly={readOnly} limits={plan.limits} issues={issues}
               onRemoveFloor={() => setConfirmRemove(true)}
+              floorExtra={<FloorBackgroundSection floor={floor} branchId={branchId} dispatch={dispatch} readOnly={readOnly} limits={plan.limits} />}
               tableExtra={(table) => (
                 <TableQrSection
                   key={table.id}

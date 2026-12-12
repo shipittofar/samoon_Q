@@ -58,6 +58,23 @@ export interface LiveFloor {
   unplaced: LiveReservation[]
 }
 
+/** A branch's local day, table by table (the staff's timeline). */
+export interface FloorTimeline {
+  /** The branch's local day (YYYY-MM-DD). */
+  date: string
+  /** The day has no opening hours (the default hours are shown). */
+  closed: boolean
+  /** The branch's time zone: the axis hours are read there. */
+  zone: string
+  /** Whole hours spanning the opening hours and every reservation of the day. */
+  start: string
+  end: string
+  now: string
+  tables: { id: string; bookings: LiveReservation[] }[]
+  /** The day's reservations without a table. */
+  unplaced: LiveReservation[]
+}
+
 export interface WalkIn {
   tableIds: string[]
   guests: number
@@ -110,6 +127,18 @@ export const floorLiveService = {
       return mockFloorLive.live(branchId, plan.floors.flatMap((f) => f.tables))
     }
     const { data } = await api.get<LiveFloor>(ENDPOINTS.FLOOR_PLANS.CONSOLE_LIVE(tenantId, branchId))
+    return data
+  },
+
+  /** ``date``: the branch's local day; omitted, today. */
+  async timeline(tenantId: string, branchId: string, date?: string): Promise<FloorTimeline> {
+    if (USE_MOCK) {
+      const plan = await consoleFloorPlanService.layout(tenantId, branchId)
+      return mockFloorLive.timeline(branchId, plan.floors.flatMap((f) => f.tables), date)
+    }
+    const { data } = await api.get<FloorTimeline>(ENDPOINTS.FLOOR_PLANS.CONSOLE_TIMELINE(tenantId, branchId), {
+      params: date ? { date } : undefined,
+    })
     return data
   },
 

@@ -101,9 +101,18 @@ export function attachConsolePendingCountHandlers(opts: {
     invalidatePendingReservationsCountQueries(qc, tenantId, branchId)
     qc.invalidateQueries({ queryKey: ['live-reservations', tenantId, branchId] })
     qc.invalidateQueries({ queryKey: ['floor-live', tenantId, branchId] })
+    qc.invalidateQueries({ queryKey: ['floor-timeline', tenantId, branchId] })
+    // Tables freed or taken change who on the waitlist fits where.
+    qc.invalidateQueries({ queryKey: ['waitlist', tenantId, branchId] })
     qc.invalidateQueries({ queryKey: ['admin-reservations', tenantId] })
     const reservationId = (data as { reservation_id?: string } | null)?.reservation_id
     if (reservationId) qc.invalidateQueries({ queryKey: ['admin-reservation', tenantId, reservationId] })
+  })
+
+  const offWaitlist = socket.on('waitlist.changed', (data) => {
+    if (!isCurrent()) return
+    if (!eventMatchesWorkspace(data, tenantId, branchId)) return
+    qc.invalidateQueries({ queryKey: ['waitlist', tenantId, branchId] })
   })
 
   const offAppointment = socket.on('appointment.changed', (data) => {
@@ -117,6 +126,7 @@ export function attachConsolePendingCountHandlers(opts: {
     offEstablished()
     offOrder()
     offReservation()
+    offWaitlist()
     offAppointment()
   }
 }

@@ -40,6 +40,7 @@ const BACKEND_PURPOSE_ENUM = [
   'review_photo',
   'menu_scan',
   'menu_source',
+  'floor_plan_background',
 ] as const
 
 describe('upload purpose contract vs Django PurposeEnum', () => {

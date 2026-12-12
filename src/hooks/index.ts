@@ -1996,6 +1996,7 @@ export function useUpdateReservationStatus() {
     // Also after a refusal: someone else may have changed it meanwhile.
     onSettled: () => {
       qc.invalidateQueries({ queryKey: ['floor-live'] })
+      qc.invalidateQueries({ queryKey: ['floor-timeline'] })
       qc.invalidateQueries({ queryKey: ['admin-reservations'] })
       qc.invalidateQueries({ queryKey: ['admin-reservation'] })
       qc.invalidateQueries({ queryKey: ['reservations'] })

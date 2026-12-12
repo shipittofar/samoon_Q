@@ -4,13 +4,15 @@
  * The live floor: a branch's floor plan with every table coloured by what is
  * happening there now. Staff pick a table to seat, finish or move its guests,
  * or seat walk-ins. Updates on reservation and order events and each minute.
+ * The timeline view lays out a whole day table by table instead.
  */
 import { useCallback, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { ArrowLeft, LayoutGrid, MousePointerClick, RefreshCw } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight, GanttChart, LayoutGrid, Map as MapIcon, MousePointerClick, RefreshCw } from 'lucide-react'
 import { Skeleton } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
+import { DateField } from '@/components/ui/DateField'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { TablePickerModal } from '@/components/admin/ReservationTables'
@@ -18,21 +20,25 @@ import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { selectClass } from '@/components/superadmin/shared'
 import { LiveFloorCanvas, STATE_TONE } from '@/components/floor-plan/LiveFloorCanvas'
-import { guestName, LiveTablePanel } from '@/components/floor-plan/LiveTablePanel'
+import { guestName, LiveTablePanel, ReservationCard } from '@/components/floor-plan/LiveTablePanel'
+import { shiftDay, TableTimeline } from '@/components/floor-plan/TableTimeline'
+import { WaitlistPanel } from '@/components/floor-plan/WaitlistPanel'
 import { useAdminBranches, useConsoleBranchId, useConsoleTenantId, usePermission } from '@/hooks'
 import { useConsoleFloorPlan } from '@/hooks/floor-plans'
-import { useFloorLive } from '@/hooks/floor-live'
+import { useFloorLive, useFloorTimeline } from '@/hooks/floor-live'
 import { asReservation, LIVE_STATES, type LiveReservation, type LiveTable } from '@/services/floor-live.service'
 import type { PlanFixture, PlanTable } from '@/types/floor-plan'
 
-function Waiting({ rows, branchId }: { rows: LiveReservation[]; branchId: string }) {
+type View = 'floor' | 'timeline'
+
+function Waiting({ rows, branchId, title }: { rows: LiveReservation[]; branchId: string; title?: string }) {
   const t = useTranslations('console.floorLive')
   const canManage = usePermission('reservations.manage')
   const [placing, setPlacing] = useState<LiveReservation | null>(null)
   if (!rows.length) return null
   return (
     <section aria-labelledby="live-waiting" className="space-y-2" data-testid="live-unplaced">
-      <h2 id="live-waiting" className="text-sm font-semibold text-[var(--fg)]">{t('unplaced')}</h2>
+      <h2 id="live-waiting" className="text-sm font-semibold text-[var(--fg)]">{title ?? t('unplaced')}</h2>
       <ul className="space-y-2">
         {rows.map((r) => (
           <li key={r.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--border)] px-3 py-2 text-sm">
@@ -57,6 +63,7 @@ function Content() {
   const t = useTranslations('console.floorLive')
   const tPlan = useTranslations('console.floorPlan')
   const tenantId = useConsoleTenantId() ?? ''
+  const canManage = usePermission('reservations.manage')
   const currentBranch = useConsoleBranchId()
   const { data: branches = [] } = useAdminBranches(tenantId)
   const [picked, setPicked] = useState('')
@@ -66,6 +73,20 @@ function Content() {
   const live = useFloorLive(branchId || undefined)
   const [floorId, setFloorId] = useState('')
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [view, setView] = useState<View>('floor')
+  const [day, setDay] = useState<string | undefined>(undefined)
+  const [bookingId, setBookingId] = useState<string | null>(null)
+  const timeline = useFloorTimeline(view === 'timeline' && branchId ? branchId : undefined, day)
+  const booking = useMemo(() => {
+    if (!bookingId || !timeline.data) return null
+    return [...timeline.data.tables.flatMap((row) => row.bookings), ...timeline.data.unplaced]
+      .find((b) => b.id === bookingId) ?? null
+  }, [bookingId, timeline.data])
+  const shownDay = day ?? timeline.data?.date ?? ''
+  const pickDay = (next: string | undefined) => {
+    setDay(next)
+    setBookingId(null)
+  }
 
   const floors = useMemo(() => (plan.data?.floors ?? []).filter((f) => f.tables.length > 0), [plan.data])
   const floor = floors.find((f) => f.id === floorId) ?? floors[0]
@@ -91,6 +112,7 @@ function Content() {
     setPicked(id)
     setFloorId('')
     setSelectedId(null)
+    setBookingId(null)
   }
 
   return (
@@ -114,7 +136,7 @@ function Content() {
               </select>
             </label>
           )}
-          {live.data && (
+          {live.data && view === 'floor' && (
             <Button
               size="sm" variant="secondary" onClick={() => live.refetch()} loading={live.isFetching}
               aria-label={t('refresh')} data-testid="live-refresh"
@@ -144,6 +166,71 @@ function Content() {
         />
       ) : (
         <>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div role="group" aria-label={t('view')} className="inline-flex rounded-lg border border-[var(--border)] p-0.5">
+              {([['floor', MapIcon], ['timeline', GanttChart]] as const).map(([v, Icon]) => (
+                <button
+                  key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}
+                  data-testid={`live-view-${v}`}
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-3 text-sm ${view === v
+                    ? 'bg-[var(--accent-subtle)] font-medium text-[var(--accent-text)]'
+                    : 'text-[var(--fg-secondary)] hover:bg-[var(--surface-sunken)]'}`}
+                >
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  {t(`views.${v}`)}
+                </button>
+              ))}
+            </div>
+            {view === 'timeline' && shownDay && (
+              <div className="flex flex-wrap items-end gap-1.5" data-testid="timeline-day">
+                <Button size="sm" variant="secondary" aria-label={t('timeline.previousDay')} onClick={() => pickDay(shiftDay(shownDay, -1))}>
+                  <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                </Button>
+                <DateField
+                  value={shownDay} onChange={(v) => v && pickDay(v)} aria-label={t('timeline.day')}
+                  className="w-[220px]"
+                />
+                <Button size="sm" variant="secondary" aria-label={t('timeline.nextDay')} onClick={() => pickDay(shiftDay(shownDay, 1))}>
+                  <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                </Button>
+                {day && (
+                  <Button size="sm" variant="ghost" onClick={() => pickDay(undefined)}>{t('timeline.today')}</Button>
+                )}
+              </div>
+            )}
+          </div>
+
+          {view === 'timeline' ? (
+            timeline.isError ? (
+              <div className="flex items-center gap-3">
+                <p className="text-sm text-[var(--fg-muted)]">{t('timeline.loadFailed')}</p>
+                <Button size="sm" variant="secondary" onClick={() => timeline.refetch()}>{t('retry')}</Button>
+              </div>
+            ) : !timeline.data ? (
+              <Skeleton className="h-[50vh] w-full" />
+            ) : (
+              <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+                <div className="min-w-0">
+                  <TableTimeline
+                    timeline={timeline.data} floors={floors} selectedId={bookingId}
+                    onSelect={(b) => setBookingId(b.id)}
+                  />
+                </div>
+                <aside className="space-y-5 rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
+                  {booking ? (
+                    <ReservationCard r={booking} branchId={branchId} canManage={canManage} />
+                  ) : (
+                    <p className="flex items-center gap-2 text-sm text-[var(--fg-muted)]">
+                      <MousePointerClick className="h-4 w-4" aria-hidden="true" />
+                      {t('timeline.pickBooking')}
+                    </p>
+                  )}
+                  <Waiting rows={timeline.data.unplaced} branchId={branchId} title={t('timeline.unplaced')} />
+                </aside>
+              </div>
+            )
+          ) : (
+          <>
           <ul className="flex flex-wrap gap-2" aria-label={t('legend')} data-testid="live-legend">
             {LIVE_STATES.map((s) => (
               <li key={s} className="flex items-center gap-2 rounded-full border border-[var(--border)] px-3 py-1 text-sm text-[var(--fg)]">
@@ -190,8 +277,11 @@ function Content() {
                 </p>
               )}
               <Waiting rows={live.data.unplaced} branchId={branchId} />
+              <WaitlistPanel branchId={branchId} />
             </aside>
           </div>
+          </>
+          )}
         </>
       )}
     </div>

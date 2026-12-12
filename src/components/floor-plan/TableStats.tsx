@@ -10,7 +10,7 @@ import { useFormatter, useTranslations } from 'next-intl'
 import type { PlanFixture, PlanFloor } from '@/types/floor-plan'
 import type { TableStatRow, TableStats } from '@/services/table-stats.service'
 import { contentBox } from './LiveFloorCanvas'
-import { AreaShape, FixtureShape, TableShape, type TableTone } from './PlanShapes'
+import { AreaShape, FixtureShape, FloorBackdrop, TableShape, type TableTone } from './PlanShapes'
 
 /** One hue for magnitude: the brand accent mixed into the card, stronger as it fills up. */
 export function heatTone(occupancy: number): TableTone {
@@ -36,6 +36,7 @@ export function StatsFloor({ floor, rows, fixtureLabel }: {
       data-testid="stats-floor"
     >
       <rect width={floor.width_cm} height={floor.height_cm} fill="var(--bg)" stroke="var(--border-strong)" strokeWidth={3} />
+      <FloorBackdrop background={floor.background} onlyPublic />
       {floor.areas.map((a) => <AreaShape key={a.id} area={a} />)}
       {floor.fixtures.map((f) => <FixtureShape key={f.id} fixture={f} label={fixtureLabel(f)} />)}
       {floor.tables.map((table) => {

@@ -51,6 +51,7 @@ export function useSaveFloorPlan(branchId: string | undefined) {
       qc.invalidateQueries({ queryKey: [KEY, 'qr', tenantId, branchId] })
       // Tables added or removed show at once on the live floor and in the stats.
       qc.invalidateQueries({ queryKey: ['floor-live', tenantId, branchId] })
+      qc.invalidateQueries({ queryKey: ['floor-timeline', tenantId, branchId] })
       qc.invalidateQueries({ queryKey: ['table-stats', tenantId, branchId] })
     },
   })

@@ -56,6 +56,24 @@ export interface PlanFixture extends PlanShape {
   label: string
 }
 
+/**
+ * A picture under a floor's drawing (the architect's plan, a photo from
+ * above), placed in cm like everything else and faded.
+ */
+export interface FloorBackground {
+  /** The upload (purpose floor_plan_background); guests' copies leave it out. */
+  asset_id?: string
+  url: string
+  x: number
+  y: number
+  width: number
+  height: number
+  /** 5..100 percent. */
+  opacity: number
+  /** Also shown to guests and on the live floor, not only in the editor. */
+  public: boolean
+}
+
 export interface PlanFloor {
   id: string
   name: string
@@ -63,6 +81,8 @@ export interface PlanFloor {
   level: number
   width_cm: number
   height_cm: number
+  /** Left out by older servers; null: none. */
+  background?: FloorBackground | null
   areas: PlanArea[]
   tables: PlanTable[]
   fixtures: PlanFixture[]

@@ -8,7 +8,7 @@
 import type { KeyboardEvent } from 'react'
 import type { PlanFixture, PlanFloor, PlanTable } from '@/types/floor-plan'
 import type { LiveTable, LiveTableState } from '@/services/floor-live.service'
-import { AreaShape, FixtureShape, TableShape, type TableTone } from './PlanShapes'
+import { AreaShape, FixtureShape, FloorBackdrop, TableShape, type TableTone } from './PlanShapes'
 
 export const STATE_TONE: Record<LiveTableState, TableTone> = {
   free: { fill: 'var(--success-subtle)', stroke: 'var(--success)' },
@@ -84,6 +84,7 @@ export function LiveFloorCanvas({ floor, live, selectedId, onSelect, fixtureLabe
       data-testid="live-floor-canvas"
     >
       <rect width={floor.width_cm} height={floor.height_cm} fill="var(--bg)" stroke="var(--border-strong)" strokeWidth={3} />
+      <FloorBackdrop background={floor.background} onlyPublic />
       {floor.areas.map((a) => <AreaShape key={a.id} area={a} />)}
       {floor.fixtures.map((f) => <FixtureShape key={f.id} fixture={f} label={fixtureLabel(f)} />)}
       {floor.tables.map((t) => {

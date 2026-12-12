@@ -26,6 +26,7 @@ import { resolveReservationPageView } from '@/lib/reservation-page-state'
 import { ReservationPlacePicker } from '@/components/reservation/ReservationPlacePicker'
 import { ReservationSlotPicker } from '@/components/reservation/ReservationSlotPicker'
 import { TableChoice, tableLabel } from '@/components/reservation/TableChoice'
+import { WaitlistOffer } from '@/components/reservation/WaitlistOffer'
 import { useFreeTables } from '@/hooks/reservation-tables'
 import { AppointmentBooking } from '@/components/appointments/AppointmentBooking'
 import { useAppointmentCatalog } from '@/hooks/appointments'
@@ -87,7 +88,7 @@ export default function ReservationPage() {
     reservationBranchCount: reservationBranches.length,
   })
 
-  const { register, handleSubmit, setValue, getValues, watch, formState: { errors } } = useForm<ReservationFormData>({
+  const { register, handleSubmit, setValue, getValues, watch, trigger, formState: { errors } } = useForm<ReservationFormData>({
     resolver: zodResolver(reservationSchema),
     defaultValues: { guests: 2, branch_id: activeBranchId ?? '', date: '' },
   })
@@ -465,6 +466,16 @@ export default function ReservationPage() {
                       slots={slots}
                       selected={watchedTime}
                       onSelect={(time) => setValue('time', time, { shouldValidate: true })}
+                    />
+                    <WaitlistOffer
+                      key={`${selectedBranch}|${selectedDate}|${watchedGuests}`}
+                      branchId={selectedBranch} date={selectedDate} guests={watchedGuests} slots={slots}
+                      signedIn={isAuthenticated}
+                      getContact={async () => {
+                        if (!(await trigger(['name', 'phone_number']))) return null
+                        const { name, phone_number, notes } = getValues()
+                        return { name, phone: phone_number, notes }
+                      }}
                     />
                   </>
                 )}

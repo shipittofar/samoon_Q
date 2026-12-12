@@ -18,6 +18,18 @@ export function useFloorLive(branchId: string | undefined) {
   })
 }
 
+/** A local day of the branch, table by table; refetched each minute like the live view. */
+export function useFloorTimeline(branchId: string | undefined, date: string | undefined) {
+  const tenantId = useConsoleTenantId()
+  return useQuery({
+    queryKey: ['floor-timeline', tenantId, branchId, date ?? 'today'],
+    queryFn: () => floorLiveService.timeline(tenantId!, branchId!, date),
+    enabled: !!tenantId && !!branchId,
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+  })
+}
+
 export function useSeatWalkIn(branchId: string | undefined) {
   const tenantId = useConsoleTenantId()
   const qc = useQueryClient()
@@ -25,6 +37,7 @@ export function useSeatWalkIn(branchId: string | undefined) {
     mutationFn: (body: WalkIn) => floorLiveService.walkIn(tenantId!, branchId!, body),
     onSettled: () => {
       qc.invalidateQueries({ queryKey: ['floor-live', tenantId, branchId] })
+      qc.invalidateQueries({ queryKey: ['floor-timeline', tenantId, branchId] })
       qc.invalidateQueries({ queryKey: ['admin-reservations'] })
     },
   })

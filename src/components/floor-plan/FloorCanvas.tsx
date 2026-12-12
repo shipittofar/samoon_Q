@@ -9,7 +9,7 @@ import { useRef, useState, type Dispatch, type PointerEvent as ReactPointerEvent
 import type { PlanArea, PlanFixture, PlanFloor, PlanTable } from '@/types/floor-plan'
 import { angleTo, MIN_SIZE, snap, toLocal, type Point } from '@/lib/floor-plan/geometry'
 import { findItem, isSelected, type EditorAction, type EditorState, type ItemKind, type ItemRef } from '@/lib/floor-plan/editor'
-import { AreaShape, FixtureShape, TableShape } from './PlanShapes'
+import { AreaShape, FixtureShape, FloorBackdrop, TableShape } from './PlanShapes'
 
 type Drag =
   | { mode: 'move'; start: Point; origins: Array<ItemRef & Point>; lead: ItemRef & Point; moved: boolean }
@@ -197,6 +197,7 @@ export function FloorCanvas({
         </pattern>
       </defs>
       <rect width={floor.width_cm} height={floor.height_cm} fill="var(--bg)" />
+      <FloorBackdrop background={floor.background} />
       {grid * zoom >= 4 && <rect width={floor.width_cm} height={floor.height_cm} fill={`url(#grid-${floor.id})`} />}
       <rect width={floor.width_cm} height={floor.height_cm} fill="none" stroke="var(--border-strong)" strokeWidth={2 / zoom} />
 

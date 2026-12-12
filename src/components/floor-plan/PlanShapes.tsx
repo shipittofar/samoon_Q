@@ -4,10 +4,32 @@
  * Drawing of a floor plan's parts, in centimetres (an SVG user unit = 1 cm).
  * Used by the console editor and, read-only, wherever a plan is shown.
  */
-import type { PlanArea, PlanFixture, PlanTable } from '@/types/floor-plan'
+import type { FloorBackground, PlanArea, PlanFixture, PlanTable } from '@/types/floor-plan'
 import { chairSpots } from '@/lib/floor-plan/geometry'
 
 const CHAIR = 34
+
+/**
+ * A floor's picture, under everything else. `onlyPublic`: drawn only when the
+ * business shows it beyond the editor (guests, the live floor).
+ */
+export function FloorBackdrop({ background, onlyPublic = false }: { background?: FloorBackground | null; onlyPublic?: boolean }) {
+  if (!background?.url || (onlyPublic && !background.public)) return null
+  return (
+    <image
+      href={background.url}
+      x={background.x}
+      y={background.y}
+      width={background.width}
+      height={background.height}
+      opacity={background.opacity / 100}
+      preserveAspectRatio="none"
+      pointerEvents="none"
+      aria-hidden="true"
+      data-testid="floor-backdrop"
+    />
+  )
+}
 const transform = (s: { x: number; y: number; rotation?: number }) =>
   `translate(${s.x} ${s.y})${s.rotation ? ` rotate(${s.rotation})` : ''}`
 

@@ -49,6 +49,7 @@ export const UPLOAD_POLICIES: Record<UploadPurpose, UploadPolicy> = {
     maxBytes: 25 * 1024 * 1024,
     allowSvg: false,
   },
+  floor_plan_background: { ...IMAGE_JPEG_PNG_WEBP, maxBytes: 10 * 1024 * 1024 },
 }
 
 export type UploadValidationErrorKey = 'unsupportedFileType' | 'invalidExtension' | 'fileTooLarge'

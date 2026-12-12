@@ -27,6 +27,8 @@ export type UploadPurpose =
   | 'menu_scan'
   /** A menu as a PDF, Excel file or voice recording for an AI menu scan (private, menu.manage). */
   | 'menu_source'
+  /** A picture under a floor of a branch's floor plan (whoever edits the plan; tenant + branch). */
+  | 'floor_plan_background'
 
 /** All purposes accepted by POST /api/uploads/initiate/. */
 export const UPLOAD_PURPOSES = [
@@ -46,6 +48,7 @@ export const UPLOAD_PURPOSES = [
   'review_photo',
   'menu_scan',
   'menu_source',
+  'floor_plan_background',
 ] as const satisfies readonly UploadPurpose[]
 
 /**
@@ -74,6 +77,7 @@ export const UPLOAD_PURPOSE_CONTEXT: Record<UploadPurpose, UploadPurposeContextR
   menu_tag: { tenantId: 'required', branchId: 'required' },
   menu_scan: { tenantId: 'required', branchId: 'required' },
   menu_source: { tenantId: 'required', branchId: 'required' },
+  floor_plan_background: { tenantId: 'required', branchId: 'required' },
   catalog_image: { tenantId: 'forbidden', branchId: 'forbidden' },
   review_photo: { tenantId: 'forbidden', branchId: 'forbidden' },
 }

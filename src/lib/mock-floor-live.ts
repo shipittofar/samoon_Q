@@ -7,7 +7,7 @@
 import type { PlanTable } from '@/types/floor-plan'
 import type { Reservation, ReservationSource, ReservationStatus } from '@/types'
 import type { TableOption } from '@/services/reservation-tables.service'
-import type { LiveFloor, LiveReservation, LiveTable, WalkIn } from '@/services/floor-live.service'
+import type { FloorTimeline, LiveFloor, LiveReservation, LiveTable, WalkIn } from '@/services/floor-live.service'
 
 const MINUTE = 60_000
 const LOOKAHEAD = 60 * MINUTE
@@ -125,6 +125,32 @@ export const mockFloorLive = {
       .filter((r) => !r.tableIds.length && (r.status === 'seated' || r.start < now + LOOKAHEAD))
       .map((r) => summary(r, tables, now))
     return { now: new Date(now).toISOString(), time: hhmm(now), tables: out, unplaced }
+  },
+
+  /** The day's reservations by table, the way floorplans/services/timeline.py lays them out. */
+  async timeline(branchId: string, tables: PlanTable[], date?: string): Promise<FloorTimeline> {
+    await delay()
+    const now = Date.now()
+    const today = date ?? day(now)
+    const { rows } = store(branchId, tables)
+    const shown = rows.filter((r) => r.status !== 'cancelled' && day(r.start) === today).sort((x, y) => x.start - y.start)
+    const [y, m, d] = today.split('-').map(Number)
+    const HOUR = 60 * MINUTE
+    let start = new Date(y, m - 1, d, 12).getTime()
+    let end = new Date(y, m - 1, d, 22).getTime()
+    for (const r of shown) { start = Math.min(start, r.start); end = Math.max(end, r.end) }
+    // Whole hours on the local clock (zones such as Tehran are not whole hours from UTC).
+    start = new Date(start).setMinutes(0, 0, 0)
+    const last = new Date(end)
+    end = last.getMinutes() || last.getSeconds() || last.getMilliseconds() ? last.setMinutes(60, 0, 0) : end
+    return {
+      date: today, closed: false, zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      start: new Date(start).toISOString(), end: new Date(end).toISOString(), now: new Date(now).toISOString(),
+      tables: tables.map((t) => ({
+        id: t.id, bookings: shown.filter((r) => r.tableIds.includes(t.id)).map((r) => summary(r, tables, now)),
+      })),
+      unplaced: shown.filter((r) => !r.tableIds.length).map((r) => summary(r, tables, now)),
+    }
   },
 
   async walkIn(branchId: string, body: WalkIn): Promise<Reservation> {
