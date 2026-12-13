@@ -1,6 +1,7 @@
 /**
  * Upload and object-storage settings (platform superusers only):
- * GET/PUT/DELETE /platform/storage/ and POST /platform/storage/test/.
+ * GET/PUT/DELETE /platform/storage/, POST /platform/storage/test/ and
+ * GET/POST /platform/storage/cors/ (whether the website may upload to the bucket).
  *
  * The storage keys are write-only: saveKeys sends them once (stored encrypted
  * on the server); no answer ever contains a key, only whether keys are set,
@@ -43,7 +44,11 @@ export interface StorageAdminView {
   connection: StorageConnection
   envConnection: StorageConnection
   keys: StorageKeysStatus
+  /** The website addresses the bucket's CORS must allow (from the server settings). */
+  siteOrigins?: string[]
   uploadsDirect: boolean
+  /** After a save that changed the bucket or keys: the bucket CORS set-up. */
+  corsSetup?: CorsSetupResult
   defaults: { purposes: Record<string, PurposeDefaults>; webpQuality: number; reviewMaxPhotos: number }
   limits: { maxMb: number; dimension: [number, number]; quality: [number, number]; reviewPhotos: number }
 }
@@ -60,10 +65,26 @@ export interface StorageKeysStatus {
   updatedAt: string | null
 }
 
+export interface CorsStatus {
+  /** ok: the website may upload; missing: no rules; incomplete: some address left out; unknown: unreadable. */
+  state: 'ok' | 'missing' | 'incomplete' | 'unknown'
+  missingOrigins: string[]
+  origins: string[]
+}
+
+export interface CorsSetupResult {
+  ok: boolean
+  /** ok | already | keys_missing | bucket_missing | AccessDenied | unreachable | unknown | error … */
+  code: string
+  message: string
+  cors?: CorsStatus
+}
+
 export interface ConnectionTestResult {
   ok: boolean
   code: string
   message: string
+  cors?: CorsStatus
 }
 
 export const STORAGE_SETTINGS_QUERY_KEY = ['platform', 'storage-settings'] as const
@@ -93,6 +114,15 @@ export const storageSettingsService = {
   /** Remove the keys saved here; the server .env keys are used again. */
   async clearKeys(): Promise<StorageAdminView> {
     const { data } = await api.delete<StorageAdminView>(ENDPOINTS.STORAGE_KEYS)
+    return data
+  },
+  async corsStatus(): Promise<CorsStatus> {
+    const { data } = await api.get<CorsStatus>(ENDPOINTS.STORAGE_CORS)
+    return data
+  },
+  /** Set the bucket CORS so the website can upload (other rules are kept). */
+  async applyCors(): Promise<CorsSetupResult> {
+    const { data } = await api.post<CorsSetupResult>(ENDPOINTS.STORAGE_CORS)
     return data
   },
   async testConnection(connection?: Partial<StorageConnection>): Promise<ConnectionTestResult> {

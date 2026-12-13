@@ -8423,6 +8423,31 @@
       "removed": "Keys removed; the server .env keys are in use.",
       "refused": "The keys were not saved: {reason}"
     },
+    "cors": {
+      "title": "Uploads from the website (CORS)",
+      "hint": "Pictures go from the browser straight to the bucket, so the bucket must allow the website's addresses. This is set by itself when you save a new bucket or new keys; use the button if the website address changes.",
+      "origins": "Website addresses:",
+      "noOrigins": "None: set CORS_ALLOWED_ORIGINS or PUBLIC_SITE_URL in the server .env.",
+      "missing": "Not allowed yet:",
+      "check": "Check",
+      "apply": "Set up CORS",
+      "setDone": "The bucket now allows uploads from the website.",
+      "setFailed": "The bucket's CORS could not be set: {reason}",
+      "setFailedPlain": "The bucket's CORS could not be set.",
+      "checkFailed": "The bucket's CORS could not be checked.",
+      "state": {
+        "ok": "Uploads allowed",
+        "missing": "No CORS rules",
+        "incomplete": "Some addresses missing",
+        "unknown": "Could not check"
+      },
+      "codes": {
+        "unknown": "The bucket's rules could not be read. Check the connection and keys.",
+        "error": "Something went wrong; try again.",
+        "403": "The keys may not change this bucket's CORS.",
+        "AccessDenied": "The keys may not change this bucket's CORS."
+      }
+    },
     "connection": {
       "title": "Arvan storage connection",
       "hint": "Leave a field empty to use the server .env value shown under it.",

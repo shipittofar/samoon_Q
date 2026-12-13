@@ -15,7 +15,10 @@ import { getUploadPolicy, setServerUploadPolicies, validateUploadFile } from '@/
 import type { StorageAdminView } from '@/services/storage-settings.service'
 
 const { service } = vi.hoisted(() => ({
-  service: { get: vi.fn(), save: vi.fn(), reset: vi.fn(), testConnection: vi.fn(), saveKeys: vi.fn(), clearKeys: vi.fn() },
+  service: {
+    get: vi.fn(), save: vi.fn(), reset: vi.fn(), testConnection: vi.fn(), saveKeys: vi.fn(), clearKeys: vi.fn(),
+    corsStatus: vi.fn(), applyCors: vi.fn(),
+  },
 }))
 vi.mock('@/services/storage-settings.service', () => ({
   STORAGE_SETTINGS_QUERY_KEY: ['platform', 'storage-settings'],
@@ -35,6 +38,7 @@ const VIEW: StorageAdminView = {
     accessKeySet: true, secretKeySet: false, source: 'env', accessKeyHint: '',
     panelKeysSaved: false, panelKeysUnreadable: false, updatedAt: null,
   },
+  siteOrigins: ['https://kadover.ir'],
   uploadsDirect: true,
   defaults: {
     purposes: {
@@ -161,6 +165,46 @@ describe('storage settings page', { timeout: 30_000 }, () => {
     fireEvent.click(screen.getByRole('button', { name: 'Test connection' }))
     expect(await screen.findByText('Connected: the keys can open this bucket.')).toBeTruthy()
     expect(service.testConnection).toHaveBeenCalledWith({ bucketName: 'try-bucket' })
+  })
+})
+
+describe('bucket CORS', { timeout: 30_000 }, () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    service.get.mockResolvedValue(VIEW)
+  })
+
+  it('shows the website addresses, checks, and sets CORS', async () => {
+    service.corsStatus.mockResolvedValue({ state: 'missing', missingOrigins: ['https://kadover.ir'], origins: ['https://kadover.ir'] })
+    service.applyCors.mockResolvedValue({
+      ok: true, code: 'ok', message: '',
+      cors: { state: 'ok', missingOrigins: [], origins: ['https://kadover.ir'] },
+    })
+    wrap(<PlatformStoragePage />)
+    expect(await screen.findByText('https://kadover.ir')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }))
+    expect(await screen.findByText('No CORS rules')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Set up CORS/ }))
+    expect(await screen.findByText('Uploads allowed')).toBeTruthy()
+    expect(service.applyCors).toHaveBeenCalledTimes(1)
+  })
+
+  it('says why CORS could not be set', async () => {
+    service.applyCors.mockResolvedValue({ ok: false, code: 'AccessDenied', message: 'x' })
+    wrap(<PlatformStoragePage />)
+    fireEvent.click(await screen.findByRole('button', { name: /Set up CORS/ }))
+    expect(await screen.findByText(/The keys may not change this bucket's CORS/)).toBeTruthy()
+  })
+
+  it('the connection test shows the CORS state', async () => {
+    service.testConnection.mockResolvedValue({
+      ok: true, code: 'ok', message: '',
+      cors: { state: 'incomplete', missingOrigins: ['https://www.kadover.ir'], origins: [] },
+    })
+    wrap(<PlatformStoragePage />)
+    fireEvent.click(await screen.findByRole('button', { name: /Test connection/ }))
+    expect(await screen.findByText('Some addresses missing')).toBeTruthy()
+    expect(screen.getByText('https://www.kadover.ir')).toBeTruthy()
   })
 })
 

@@ -10,6 +10,9 @@
  *   once, stored encrypted on the server, never shown again; only the access
  *   key's last four characters are). Without them the server .env keys apply. A new bucket/endpoint/region must pass a connection test
  *   before it is saved (or be saved anyway on purpose).
+ * - Bucket CORS: the browser uploads straight to the bucket, which must allow
+ *   the website's addresses. Set by the server when the bucket or keys are
+ *   saved; checked by the connection test; "Set up CORS" does it on demand.
  * - Upload rules per purpose: largest file, file types, largest picture side.
  * - Pictures: WebP quality and how many photos a review may carry.
  */
@@ -17,7 +20,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { CheckCircle2, KeyRound, PlugZap, RotateCcw, Save, XCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Globe, KeyRound, PlugZap, RotateCcw, Save, XCircle } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui'
 import { ErrorBox, PageHeader } from '@/components/superadmin/shared'
@@ -26,6 +29,8 @@ import {
   STORAGE_SETTINGS_QUERY_KEY,
   storageSettingsService,
   type ConnectionTestResult,
+  type CorsSetupResult,
+  type CorsStatus,
   type StorageAdminView,
   type StorageConnection,
   type StorageSettings,
@@ -123,6 +128,115 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 }
 
 /** Enter or remove the storage keys. Write-only: the fields start empty and are cleared after saving. */
+/** Whether the website may upload to the bucket (its CORS), with a button to set it. */
+function CorsPanel({
+  origins,
+  status,
+  onStatus,
+}: {
+  origins: string[]
+  status: CorsStatus | null
+  onStatus: (status: CorsStatus | null) => void
+}) {
+  const t = useTranslations('storageSettings')
+  const [busy, setBusy] = useState<'check' | 'apply' | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  async function check() {
+    setBusy('check')
+    setError(null)
+    try {
+      onStatus(await storageSettingsService.corsStatus())
+    } catch (err) {
+      setError(apiErrorMessage(err, t('cors.checkFailed')))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function apply() {
+    setBusy('apply')
+    setError(null)
+    try {
+      const result = await storageSettingsService.applyCors()
+      if (result.ok) {
+        onStatus(result.cors ?? null)
+        toast.success(t('cors.setDone'))
+      } else {
+        setError(corsReason(t, result))
+      }
+    } catch (err) {
+      setError(apiErrorMessage(err, t('cors.setFailedPlain')))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const state = status?.state
+  return (
+    <div className="space-y-3 rounded-xl border border-[var(--border)] p-3 sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--fg)]">
+          <Globe className="h-4 w-4" aria-hidden="true" />
+          {t('cors.title')}
+        </h3>
+        {state && (
+          <span
+            role="status"
+            className={cn(
+              'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium',
+              state === 'ok'
+                ? 'bg-[var(--success-subtle)] text-[var(--success-text)]'
+                : state === 'unknown'
+                  ? 'bg-[var(--warning-subtle)] text-[var(--warning-text)]'
+                  : 'bg-[var(--danger-subtle)] text-[var(--danger-text)]',
+            )}
+          >
+            {state === 'ok' ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> : <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />}
+            {t(`cors.state.${state}`)}
+          </span>
+        )}
+      </div>
+      <p className="text-[11px] text-[var(--fg-subtle)]">{t('cors.hint')}</p>
+      <div className="text-xs text-[var(--fg-muted)]">
+        <span>{t('cors.origins')}</span>{' '}
+        {origins.length ? (
+          <span dir="ltr" className="font-mono">{origins.join('، ')}</span>
+        ) : (
+          <span className="text-[var(--danger-text)]">{t('cors.noOrigins')}</span>
+        )}
+      </div>
+      {state === 'incomplete' && status && status.missingOrigins.length > 0 && (
+        <p className="text-xs text-[var(--danger-text)]">
+          {t('cors.missing')} <span dir="ltr" className="font-mono">{status.missingOrigins.join('، ')}</span>
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="rounded-lg bg-[var(--danger-subtle)] p-2 text-xs text-[var(--danger-text)]">{error}</p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <Button variant="secondary" size="sm" loading={busy === 'check'} disabled={!!busy} onClick={check}>
+          {t('cors.check')}
+        </Button>
+        <Button size="sm" leftIcon={<Globe className="h-4 w-4" />} loading={busy === 'apply'} disabled={!!busy} onClick={apply}>
+          {t('cors.apply')}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+type StorageT = ReturnType<typeof useTranslations<'storageSettings'>>
+
+function corsReason(t: StorageT, result: CorsSetupResult): string {
+  const reason = t.has(`cors.codes.${result.code}`)
+    ? t(`cors.codes.${result.code}`)
+    : t.has(`connection.codes.${result.code}`)
+      ? t(`connection.codes.${result.code}`)
+      : result.message || t('cors.setFailedPlain')
+  return t('cors.setFailed', { reason })
+}
+
 function KeysForm({ view, onSaved }: { view: StorageAdminView; onSaved: (view: StorageAdminView) => void }) {
   const t = useTranslations('storageSettings')
   const [accessKey, setAccessKey] = useState('')
@@ -260,6 +374,7 @@ export default function PlatformStoragePage() {
   const [busy, setBusy] = useState<'save' | 'reset' | 'test' | null>(null)
   const [test, setTest] = useState<ConnectionTestResult | null>(null)
   const [refused, setRefused] = useState<string | null>(null)
+  const [cors, setCors] = useState<CorsStatus | null>(null)
 
   useEffect(() => {
     if (data) setDraft(toDraft(data))
@@ -272,6 +387,13 @@ export default function PlatformStoragePage() {
     queryClient.setQueryData(STORAGE_SETTINGS_QUERY_KEY, view)
     resetUploadPoliciesCache()
     void queryClient.invalidateQueries({ queryKey: UPLOAD_POLICIES_QUERY_KEY })
+    // A new bucket or new keys: the server set the bucket CORS (or says why not).
+    const setup = view.corsSetup
+    if (setup) {
+      if (setup.cors) setCors(setup.cors)
+      if (setup.ok && setup.code === 'ok') toast.success(t('cors.setDone'))
+      else if (!setup.ok) toast.error(corsReason(t, setup), { duration: 8000 })
+    }
   }
 
   async function save(force = false) {
@@ -319,7 +441,9 @@ export default function PlatformStoragePage() {
         const v = draft.connection[key].trim()
         if (v) conn[key] = v
       }
-      setTest(await storageSettingsService.testConnection(Object.keys(conn).length ? conn : undefined))
+      const result = await storageSettingsService.testConnection(Object.keys(conn).length ? conn : undefined)
+      setTest(result)
+      if (result.cors) setCors(result.cors)
     } catch (err) {
       setTest({ ok: false, code: 'error', message: apiErrorMessage(err, t('connection.testFailed')) })
     } finally {
@@ -400,6 +524,7 @@ export default function PlatformStoragePage() {
                 </span>
               )}
             </div>
+            <CorsPanel origins={data.siteOrigins ?? []} status={cors} onStatus={setCors} />
           </Card>
 
           <Card className="space-y-4 p-4 sm:p-5">

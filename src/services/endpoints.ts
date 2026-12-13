@@ -306,6 +306,7 @@ export const ENDPOINTS = {
   STORAGE_SETTINGS: '/platform/storage/',
   STORAGE_CONNECTION_TEST: '/platform/storage/test/',
   STORAGE_KEYS: '/platform/storage/keys/',
+  STORAGE_CORS: '/platform/storage/cors/',
   UPLOAD_POLICIES: '/platform/upload-policies/',
 
   // Business Reviews (tenant/branch level — P8.8.5)
