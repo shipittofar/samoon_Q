@@ -20,6 +20,7 @@ import { useCurrencyStore } from '@/stores/currency'
 import { walletService, type TopUp, type TopUpStatus } from '@/services/wallet.service'
 import { cn } from '@/utils'
 import { useDateTime } from '@/i18n/hooks'
+import { ltr } from '@/utils/bidi'
 
 type Money = (amount: string | number, code: string) => string
 
@@ -90,7 +91,7 @@ function ReturnBanner({ money }: { money: Money }) {
                 ? t('resultPending')
                 : t('resultFailed')}
           </p>
-          {topup.receiptRef && <p className="text-xs text-[var(--fg-muted)]">{t('receipt', { ref: topup.receiptRef })}</p>}
+          {topup.receiptRef && <p className="text-xs text-[var(--fg-muted)]">{t('receipt', { ref: ltr(topup.receiptRef) })}</p>}
           {!paid && !waiting && topup.failureReason && (
             <p className="text-xs text-[var(--fg-muted)]">{topup.failureReason}</p>
           )}

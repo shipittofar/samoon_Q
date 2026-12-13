@@ -206,6 +206,7 @@ function BrandingTab() {
           />
           <input
             type="text"
+            dir="ltr"
             value={primaryColor}
             onChange={(e) => setPrimaryColor(e.target.value)}
             className="border rounded-md px-3 py-2 text-sm w-32 font-mono focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]"

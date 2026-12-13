@@ -24,6 +24,7 @@ import { tenantStatusLabelKey } from '@/lib/provision-result-display'
 import { useAuthStore, useRbacStore } from '@/stores'
 import { isPlatformSuperuser } from '@/lib/platform-admin-access'
 import { useDateTime } from '@/i18n/hooks'
+import { Ltr } from '@/components/ui'
 
 const STATUS_COLORS: Record<string, string> = {
   ACTIVE: 'text-[var(--success-text)] bg-[var(--success-subtle)]',
@@ -90,7 +91,7 @@ function TenantRow({ tenant }: { tenant: Tenant }) {
         >
           {tenant.name}
         </Link>
-        <p className="text-xs text-[var(--fg-muted)] font-mono">{tenant.slug}</p>
+        <p className="text-xs text-[var(--fg-muted)] font-mono"><Ltr>{tenant.slug}</Ltr></p>
         <Link
           href={`/console/tenants/${tenant.id}/edit`}
           className="text-xs text-accent hover:underline"

@@ -19,6 +19,7 @@ import type { OrderStatus } from '@/types'
 import { useDateTime } from '@/i18n/hooks'
 import { branchTimeZone } from '@/lib/datetime'
 
+import { ltr } from '@/utils/bidi'
 export default function OrderPage({ params }: { params: Promise<{ orderId: string }> }) {
   const dt = useDateTime()
   const t = useTranslations('orderDetail')
@@ -65,7 +66,7 @@ export default function OrderPage({ params }: { params: Promise<{ orderId: strin
               <Button variant="ghost"size="icon-sm"><ArrowLeft className="h-4 w-4"/></Button>
             </Link>
             <div>
-              <h1 className="font-[var(--font-display)] text-2xl font-bold text-[var(--fg)]">{tOrder('orderNumber', { number: order.order_number })}</h1>
+              <h1 className="font-[var(--font-display)] text-2xl font-bold text-[var(--fg)]">{tOrder('orderNumber', { number: ltr(order.order_number) })}</h1>
               <p className="text-sm text-[var(--fg-muted)]">{t('dateAtTime', { date: dt.format(order.created_at, 'date', branchTimeZone(order.time_zone)), time: dt.format(order.created_at, 'time', branchTimeZone(order.time_zone)) })}</p>
             </div>
             <Badge variant={getOrderStatusBadgeVariant(order.status as OrderStatus)} className="ms-auto capitalize text-sm py-1.5 px-3">

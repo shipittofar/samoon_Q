@@ -22,6 +22,8 @@ import { PreviewButton } from '@/components/admin/PreviewButton'
 import { Modal } from '@/components/ui/Modal'
 import type { BranchStatus } from '@/types/branch'
 import toast from 'react-hot-toast'
+import { Ltr } from '@/components/ui'
+import { ltr } from '@/utils/bidi'
 
 const STATUS_COLORS: Record<BranchStatus, string> = {
   active: 'bg-[var(--success-subtle)] text-[var(--success-text)]',
@@ -90,7 +92,7 @@ function BranchDetailContent({ id }: { id: string }) {
               <span className="rounded-full bg-[var(--info-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--info-text)]">{t('defaultBadge')}</span>
             )}
           </div>
-          <p className="mt-1 text-sm text-[var(--fg-muted)]">{branch.slug}</p>
+          <p className="mt-1 text-sm text-[var(--fg-muted)]"><Ltr>{branch.slug}</Ltr></p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <PreviewButton href="/restaurant"label={t('previewBranchLabel')} size="sm"/>
@@ -151,16 +153,16 @@ function BranchDetailContent({ id }: { id: string }) {
         {branch.description && <p className="text-sm text-[var(--fg-muted)] mb-2">{branch.description}</p>}
         <p>{branch.location.address}</p>
         <p>{branch.location.city}, {branch.location.country}</p>
-        {branch.location.postalCode && <p>{t('postalColonValue', { code: branch.location.postalCode })}</p>}
+        {branch.location.postalCode && <p>{t('postalColonValue', { code: ltr(branch.location.postalCode) })}</p>}
       </section>
 
       {/* Contact */}
       {(branch.contact.phone_number || branch.contact.email || branch.contact.website) && (
         <section className="rounded-lg border p-4">
           <h2 className="mb-2 font-semibold">{t('contactLabel')}</h2>
-          {branch.contact.phone_number && <p>{t('phoneColonValue', { value: branch.contact.phone_number })}</p>}
-          {branch.contact.email && <p>{t('emailColonValue', { value: branch.contact.email })}</p>}
-          {branch.contact.website && <p>{t('websiteColonValue', { value: branch.contact.website })}</p>}
+          {branch.contact.phone_number && <p>{t('phoneColonValue', { value: ltr(branch.contact.phone_number) })}</p>}
+          {branch.contact.email && <p>{t('emailColonValue', { value: ltr(branch.contact.email) })}</p>}
+          {branch.contact.website && <p>{t('websiteColonValue', { value: ltr(branch.contact.website) })}</p>}
         </section>
       )}
 
@@ -168,7 +170,7 @@ function BranchDetailContent({ id }: { id: string }) {
       {(branch.timeZone || branch.currency || branch.language) && (
         <section className="rounded-lg border p-4">
           <h2 className="mb-2 font-semibold">{t('localeLabel')}</h2>
-          {branch.timeZone && <p>{t('timeZoneColonValue', { value: branch.timeZone })}</p>}
+          {branch.timeZone && <p>{t('timeZoneColonValue', { value: ltr(branch.timeZone) })}</p>}
           {branch.currency && <p>{t('currencyColonValue', { value: branch.currency })}</p>}
           {branch.language && <p>{t('languageColonValue', { value: branch.language })}</p>}
         </section>

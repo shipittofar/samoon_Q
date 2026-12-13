@@ -7,13 +7,14 @@ import { useTranslations } from 'next-intl'
 import { useAuthStore, useTenantStore } from '@/stores'
 import { useOrders, useReservations } from '@/hooks'
 import { resolveBestDashboardActions } from '@/utils/navigation-intelligence'
-import { Card } from '@/components/ui'
+import { Card, Ltr } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui'
 import { Skeleton } from '@/components/ui'
 import { formatCurrency } from '@/utils'
 import { isTerminalOrderStatus, getOrderStatusLabelKey } from '@/lib/order-status'
 import { useDateTime } from '@/i18n/hooks'
+import { ltr } from '@/utils/bidi'
 
 
 const STATUS_BADGE_MAP: Record<string, 'success' | 'warning' | 'info' | 'purple' | 'danger' | 'secondary'> = {
@@ -75,7 +76,7 @@ export default function DashboardPage() {
                 <Clock className="h-5 w-5"/>
               </div>
               <div>
-                <p className="font-semibold">{t('activeOrderLabel', { number: activeOrder.order_number })}</p>
+                <p className="font-semibold">{t('activeOrderLabel', { number: ltr(activeOrder.order_number) })}</p>
                 <p className="text-white/80 text-sm capitalize">
                   {tOrder(`status.${getOrderStatusLabelKey(activeOrder.status)}`)}
                 </p>
@@ -155,7 +156,7 @@ export default function DashboardPage() {
                     <Package className="h-5 w-5 text-[var(--accent-text)]"/>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-[var(--fg)]">{order.order_number}</p>
+                    <p className="text-sm font-medium text-[var(--fg)]"><Ltr>{order.order_number}</Ltr></p>
                     <p className="text-xs text-[var(--fg-muted)]">{dt.relative(order.created_at)}</p>
                   </div>
                   <div className="text-end shrink-0">

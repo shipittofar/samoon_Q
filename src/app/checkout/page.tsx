@@ -56,6 +56,7 @@ import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { AuthModal } from '@/components/auth/AuthModal'
 import { useTranslations } from 'next-intl'
 import { checkoutSchema, type CheckoutFormData } from '@/lib/checkout-form'
+import { ltr } from '@/utils/bidi'
 
 function CheckoutContent() {
   const router = useRouter()
@@ -566,7 +567,7 @@ function CheckoutContent() {
                           {scannedTable ? (
                             <div className="flex flex-wrap items-center justify-between gap-3">
                               <p className="text-sm text-[var(--fg)]" data-testid="scanned-table">
-                                {t('scannedTable', { code: scannedTable.code })}
+                                {t('scannedTable', { code: ltr(scannedTable.code) })}
                               </p>
                               <button type="button" className="text-sm text-[var(--accent-text)] underline-offset-2 hover:underline"
                                 onClick={clearScannedTable}>

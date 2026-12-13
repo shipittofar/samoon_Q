@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { useTranslations } from 'next-intl'
 import { Search, Users, Mail, Phone, ShoppingBag, Star, TrendingUp, Loader2, AlertCircle, RefreshCw } from 'lucide-react'
-import { Avatar, PaginationControls } from '@/components/ui'
+import { Avatar, PaginationControls, Ltr } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import { cn } from '@/utils'
 import { getTotalPages } from '@/utils/pagination'
@@ -287,8 +287,8 @@ export default function AdminCustomersPage() {
                           </Link>
                         </td>
                         <td className="px-4 py-3">
-                          <div className="flex items-center gap-1 text-xs text-[var(--fg-muted)]"><Mail className="h-3 w-3"/>{c.email || '—'}</div>
-                          {c.phone_number && <div className="flex items-center gap-1 text-xs text-[var(--fg-muted)] mt-0.5"><Phone className="h-3 w-3"/>{c.phone_number}</div>}
+                          <div className="flex items-center gap-1 text-xs text-[var(--fg-muted)]"><Mail className="h-3 w-3"/>{c.email ? <Ltr>{c.email}</Ltr> : '—'}</div>
+                          {c.phone_number && <div className="flex items-center gap-1 text-xs text-[var(--fg-muted)] mt-0.5"><Phone className="h-3 w-3"/><Ltr>{c.phone_number}</Ltr></div>}
                         </td>
                         <td className="px-4 py-3 font-medium text-[var(--fg)]">{c.orders_count}</td>
                         <td className="px-4 py-3 font-medium text-[var(--fg)]">{c.reservations_count}</td>

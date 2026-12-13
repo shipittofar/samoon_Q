@@ -12,7 +12,7 @@ import toast from 'react-hot-toast'
 import { CheckCircle2, AlertTriangle, Search } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
-import { Card } from '@/components/ui'
+import { Card, Ltr } from '@/components/ui'
 import { PageHeader, selectClass } from '@/components/superadmin/shared'
 import { apiErrorMessage } from '@/services/superadmin.service'
 import {
@@ -166,7 +166,7 @@ function UserPanel({ userId, currencies }: { userId: string; currencies: string[
   return (
     <Card padding="sm" className="space-y-4">
       <div>
-        <p className="font-semibold text-[var(--fg)]">{data.name || data.phone || data.email}</p>
+        <p className="font-semibold text-[var(--fg)]">{data.name || <Ltr>{data.phone || data.email}</Ltr>}</p>
         <p className="text-xs text-[var(--fg-muted)]" dir="ltr">
           {data.phone} {data.email}
         </p>
@@ -279,7 +279,7 @@ export default function PlatformWalletsPage() {
                 onClick={() => setSelected(u.id)}
                 className="flex w-full items-center justify-between gap-3 py-2 text-start text-sm hover:bg-[var(--card-hover)]"
               >
-                <span className="text-[var(--fg)]">{u.name || u.phone || u.email}</span>
+                <span className="text-[var(--fg)]">{u.name || <Ltr>{u.phone || u.email}</Ltr>}</span>
                 <span className="text-[var(--fg-muted)]">
                   {u.accounts.map((a) => formatMoney(a.balance, a.currency, locale, table)).join(' · ')}
                 </span>

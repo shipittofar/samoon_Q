@@ -40,7 +40,7 @@ import { cn, buildPublicCTAs, buildCustomerJourney } from '@/utils'
 import { buildTenantNavigation, getBusinessTypeBadge } from '@/utils/navigation'
 import { resolveTenantImage } from '@/lib/tenant-branding'
 import { getMarketplaceMeta } from '@/types/marketplace'
-import { Avatar } from '@/components/ui'
+import { Avatar, Ltr } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import { useHomepageLayout, usePublicBranches } from '@/hooks'
 import { branchTakesReservations, pickReservationBranch } from '@/lib/reservation-rule'
@@ -391,7 +391,7 @@ export function TenantHeader() {
                       >
                         <div className="p-3 border-b border-[var(--border)]">
                           <p className="text-sm font-medium text-[var(--fg)]">{user?.first_name} {user?.last_name}</p>
-                          <p className="text-xs text-[var(--fg-muted)] truncate">{user?.email}</p>
+                          <p className="text-xs text-[var(--fg-muted)] truncate"><Ltr>{user?.email}</Ltr></p>
                         </div>
                         <UserMenuBusinessConsoleLink />
                         <UserMenuPlatformLinks />

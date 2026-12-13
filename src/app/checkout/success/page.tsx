@@ -7,7 +7,7 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { CheckCircle2, Package, ArrowRight, Home, Clock, AlertCircle, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
-import { Skeleton } from '@/components/ui'
+import { Skeleton, Ltr } from '@/components/ui'
 import { OrderTracker } from '@/components/order/OrderTracker'
 import { useOrder } from '@/hooks'
 import { resolveOrderBranchMenuUrl } from '@/utils/navigation-intelligence'
@@ -150,7 +150,7 @@ function SuccessContent() {
                 {t('orderNumberLabel')}
               </p>
               <p className="font-[var(--font-display)] text-2xl font-bold text-[var(--fg)]">
-                {order.order_number}
+                <Ltr>{order.order_number}</Ltr>
               </p>
             </div>
 

@@ -4,7 +4,7 @@ import { use } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { ArrowLeft, Star, MessageSquare, Loader2, AlertCircle } from 'lucide-react'
-import { Avatar } from '@/components/ui'
+import { Avatar, Ltr } from '@/components/ui'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
@@ -74,7 +74,7 @@ function ReviewsContent({ id }: { id: string }) {
             <h1 className="text-lg font-bold text-[var(--fg)]">
               {customer.first_name} {customer.last_name}
             </h1>
-            <p className="text-sm text-[var(--fg-muted)]">{customer.email}</p>
+            <p className="text-sm text-[var(--fg-muted)]"><Ltr>{customer.email}</Ltr></p>
           </div>
         </div>
       </div>

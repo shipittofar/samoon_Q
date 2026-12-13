@@ -9,6 +9,7 @@ import { cn, formatCurrency } from '@/utils'
 import { useCategories } from '@/hooks'
 import { staffOrderService, type FoundCustomer, type StaffOrderLine } from '@/services/staff-order.service'
 import type { Extra, MenuItem, Order } from '@/types'
+import { ltr } from '@/utils/bidi'
 
 interface CartLine {
   key: string
@@ -169,7 +170,7 @@ export function TakeOrderPanel({ tenantId, branchId, addTo, canTakePayment }: Ta
       <div className="max-w-lg mx-auto mt-10 p-6 rounded-2xl border border-[var(--border)] bg-[var(--card)] text-center space-y-4" role="status">
         <CheckCircle2 className="w-10 h-10 mx-auto text-[var(--success-text)]" aria-hidden="true" />
         <h2 className="text-lg font-semibold text-[var(--fg)]">
-          {addTo ? t('itemsAdded', { number: done.order_number }) : t('orderTaken', { number: done.order_number })}
+          {addTo ? t('itemsAdded', { number: ltr(done.order_number) }) : t('orderTaken', { number: ltr(done.order_number) })}
         </h2>
         <p className="text-sm text-[var(--fg-muted)]">{t('sentToKitchen')} · {t('totalWithTax', { total: money(Number(done.total)) })}</p>
         <div className="flex gap-2 justify-center flex-wrap">

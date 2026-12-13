@@ -38,6 +38,7 @@ import {
 import { UPLOAD_POLICIES_QUERY_KEY, resetUploadPoliciesCache } from '@/services/upload-policies.service'
 import { cn } from '@/utils'
 import { useDateTime } from '@/i18n/hooks'
+import { ltr } from '@/utils/bidi'
 
 const CONNECTION_FIELDS = ['endpointUrl', 'bucketName', 'region', 'publicBaseUrl'] as const
 const TYPE_LABELS: Record<string, string> = {
@@ -501,7 +502,7 @@ export default function PlatformStoragePage() {
             <KeysForm view={data} onSaved={applyView} />
             <div className="grid gap-3 sm:grid-cols-2">
               {CONNECTION_FIELDS.map((key) => (
-                <Field key={key} label={t(`connection.${key}`)} hint={t('connection.inUse', { value: data.connection[key] || '—' })}>
+                <Field key={key} label={t(`connection.${key}`)} hint={t('connection.inUse', { value: ltr(data.connection[key]) || '—' })}>
                   <input
                     className={inputClass}
                     dir="ltr"

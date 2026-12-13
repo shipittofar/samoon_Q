@@ -227,7 +227,8 @@ describe('screen 10: end of the day', () => {
     expect(summary.textContent).toContain('12:00 – 13:00')
     expect(screen.getByTestId('summary-counts').textContent).toBe('1 order')
     const rows = screen.getAllByTestId('summary-row')
-    expect(rows[0]!.textContent).toContain('Order #3902')
+    // the order number is a left-to-right island (LRI … PDI)
+    expect(rows[0]!.textContent).toContain('Order \u2066#3902\u2069')
     expect(rows[0]!.textContent).toContain('North')
     // No club points earned today: no points card.
     expect(screen.queryByTestId('summary-points')).toBeNull()

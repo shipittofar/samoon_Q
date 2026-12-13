@@ -28,6 +28,7 @@ import {
 import { useBranchChoice } from '@/components/appointments/useBranchChoice'
 import type { AppointmentSettings, Provider, ProviderHoursRow } from '@/types/appointment'
 import { cn } from '@/utils'
+import { ltr } from '@/utils/bidi'
 
 const DAYS = [5, 6, 0, 1, 2, 3, 4] // Saturday first, as the week reads in Iran
 const BOOKABLE = new Set(['service', 'package'])
@@ -166,7 +167,7 @@ function ProviderForm({
             <option value="">{t('staffNone')}</option>
             {staffUserId && !staff.some((m) => m.userId === staffUserId) && <option value={staffUserId}>{t('staffGone')}</option>}
             {staff.map((m) => (
-              <option key={m.userId} value={m.userId}>{`${m.firstName} ${m.lastName}`.trim() || m.email}</option>
+              <option key={m.userId} value={m.userId}>{`${m.firstName} ${m.lastName}`.trim() || ltr(m.email)}</option>
             ))}
           </select>
           <span className="block text-xs text-[var(--fg-muted)]">{t('staffHint')}</span>

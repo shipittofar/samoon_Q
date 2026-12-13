@@ -11,6 +11,7 @@ import { StaffAssignedRolesSection } from '@/components/admin/StaffAssignedRoles
 import { StaffPermissionOverridesSection } from '@/components/admin/StaffPermissionOverridesSection'
 import { StaffEffectivePermissionsSection } from '@/components/admin/StaffEffectivePermissionsSection'
 import { useStaffPage, useConsoleTenantId } from '@/hooks'
+import { Ltr } from '@/components/ui'
 
 export default function UserPermissionsPage() {
   const t = useTranslations('console')
@@ -67,7 +68,7 @@ export default function UserPermissionsPage() {
             <h1 className="text-2xl font-bold text-[var(--fg)]">
               {member.firstName} {member.lastName}
             </h1>
-            <p className="text-sm text-[var(--fg-muted)]">{member.email}</p>
+            <p className="text-sm text-[var(--fg-muted)]"><Ltr>{member.email}</Ltr></p>
             <p className="text-sm text-[var(--fg-muted)] mt-1">{t('staffAccessManagementHint')}</p>
             <Link
               href={`/console/staff/${member.id}`}

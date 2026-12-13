@@ -11,7 +11,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
 import { Search, Settings } from 'lucide-react'
-import { Badge, Card } from '@/components/ui'
+import { Badge, Card, Ltr } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { PageHeader, selectClass } from '@/components/superadmin/shared'
@@ -166,7 +166,7 @@ export default function PlatformTopUpsPage() {
                     {t(`provider.${tp.provider}`)}
                     {tp.asset ? ` · ${tp.asset.replace('_', ' ')}` : ''} · #{tp.orderNumber}
                   </span>
-                  <span className="text-[var(--fg-muted)]">{tp.user.name || tp.user.phone || tp.user.email}</span>
+                  <span className="text-[var(--fg-muted)]">{tp.user.name || <Ltr>{tp.user.phone || tp.user.email}</Ltr>}</span>
                   <span className="ms-auto flex items-center gap-2">
                     {tp.verified && tp.status !== 'paid' && <Badge variant="danger">{t('verifiedNotCredited')}</Badge>}
                     <Badge variant={BADGE[tp.status]}>

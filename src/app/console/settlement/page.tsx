@@ -36,6 +36,7 @@ import { useCurrencyStore } from '@/stores/currency'
 import { cn } from '@/utils'
 import { useDateTime } from '@/i18n/hooks'
 import { DateField } from '@/components/ui/DateField'
+import { ltr } from '@/utils/bidi'
 
 type Money = (v: string | number, code: string) => string
 
@@ -415,7 +416,7 @@ function Payouts({ tenantId, money, version, reload }: { tenantId: string; money
               )}
               {p.reference && (
                 <span className="w-full text-xs text-[var(--fg-muted)]" dir="auto">
-                  {t('reference', { ref: p.reference })}
+                  {t('reference', { ref: ltr(p.reference) })}
                 </span>
               )}
               {p.status === 'rejected' && p.note && <span className="w-full text-xs text-[var(--danger-text)]">{p.note}</span>}

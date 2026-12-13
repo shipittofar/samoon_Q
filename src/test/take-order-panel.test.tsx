@@ -86,7 +86,7 @@ describe('TakeOrderPanel', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: 'Paid now' }))
     await userEvent.click(screen.getByRole('button', { name: 'Send to kitchen' }))
 
-    expect(await screen.findByText('Order ORD-1 taken')).toBeInTheDocument()
+    expect(await screen.findByText('Order \u2066ORD-1\u2069 taken')).toBeInTheDocument()
     expect(findCustomer).toHaveBeenCalledWith('t1', 'b1', '09121234567')
     expect(takeOrder).toHaveBeenCalledWith('t1', 'b1', {
       order_type: 'dine_in', table_number: 4, payment_method: 'card', paid: true, customer_id: 'u1', guest_name: '', notes: '',
@@ -106,7 +106,7 @@ describe('TakeOrderPanel', () => {
     expect(screen.queryByRole('checkbox', { name: 'Paid now' })).not.toBeInTheDocument()
     await userEvent.type(screen.getByLabelText('Name (walk-in customer)'), 'Reza')
     await userEvent.click(screen.getByRole('button', { name: 'Send to kitchen' }))
-    await screen.findByText('Order ORD-2 taken')
+    await screen.findByText('Order \u2066ORD-2\u2069 taken')
     expect(takeOrder.mock.calls[0][2]).toMatchObject({ order_type: 'pickup', table_number: null, paid: false, customer_id: null, guest_name: 'Reza' })
   })
 
@@ -120,7 +120,7 @@ describe('TakeOrderPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Add to order' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('This order is finished')
     await userEvent.click(screen.getByRole('button', { name: 'Add to order' }))
-    expect(await screen.findByText('Items added to order ORD-3')).toBeInTheDocument()
+    expect(await screen.findByText('Items added to order \u2066ORD-3\u2069')).toBeInTheDocument()
     expect(addItems).toHaveBeenLastCalledWith('o3', [{ menu_item_id: 'tea', quantity: 1, extras: [], notes: '' }])
   })
 })

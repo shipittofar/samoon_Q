@@ -9,6 +9,7 @@ import { useTenantStore } from '@/stores'
 import { usePublicBranches } from '@/hooks'
 import { buildFooterLinks } from '@/utils'
 import { pickReservationBranch } from '@/lib/reservation-rule'
+import { Ltr } from '@/components/ui'
 
 interface TenantFooterProps {
   tenantName: string
@@ -159,7 +160,7 @@ export function TenantFooter({ tenantName, tenantSlug, meta }: TenantFooterProps
                       className="flex items-center gap-2 min-h-[24px] py-1 text-sm text-[var(--fg-muted)] hover:text-[var(--accent-text)] transition-colors"
                     >
                       <Globe className="h-4 w-4 text-[var(--accent-text)] shrink-0"/>
-                      {meta.website.replace(/^https?:\/\//, '')}
+                      <Ltr>{meta.website.replace(/^https?:\/\//, '')}</Ltr>
                     </a>
                   </li>
                 )}

@@ -20,6 +20,7 @@ import toast from 'react-hot-toast'
 import { useTranslations } from 'next-intl'
 import type { CartItem } from '@/types'
 import { isFeatureLocked } from '@/config/locked-features'
+import { ltr } from '@/utils/bidi'
 
 function CartItemRow({ item }: { item: CartItem }) {
   const t = useTranslations('cart')
@@ -191,7 +192,7 @@ export function CartDrawer() {
                 </div>
                 {discountAmount > 0 && (
                   <div className="flex justify-between text-[var(--success-text)]">
-                    <span>{t('discountLabel', { code: discountCode })}</span>
+                    <span>{t('discountLabel', { code: ltr(discountCode) })}</span>
                     <span>−{summary.discount}</span>
                   </div>
                 )}

@@ -118,7 +118,7 @@ function VendorFormModal({ title, form, onChange, onSubmit, onCancel, isPending,
             {field(t('stallNumberLabelForm'), <input value={form.stallNumber} onChange={(e) => onChange({ ...form, stallNumber: e.target.value })} className={inputCls} />)}
           </div>
           {field(t('contactEmailLabel'), <input type="email"value={form.contactEmail} onChange={(e) => onChange({ ...form, contactEmail: e.target.value })} className={inputCls} />)}
-          {field(t('contactPhoneLabel'), <input value={form.contactPhone} onChange={(e) => onChange({ ...form, contactPhone: e.target.value })} className={inputCls} />)}
+          {field(t('contactPhoneLabel'), <input dir="ltr" value={form.contactPhone} onChange={(e) => onChange({ ...form, contactPhone: e.target.value })} className={inputCls} />)}
           <label className="flex items-center gap-2 cursor-pointer">
             <input type="checkbox"checked={form.featured} onChange={(e) => onChange({ ...form, featured: e.target.checked })} className="rounded"/>
             <span className="text-sm text-[var(--fg)]">{t('featuredVendorLabel')}</span>

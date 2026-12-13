@@ -20,7 +20,7 @@ const PLATFORM_NAV: (NavItem & { labelKey: string })[] = [
 ]
 import { cn } from '@/utils'
 import { resolveTenantImage } from '@/lib/tenant-branding'
-import { Avatar } from '@/components/ui'
+import { Avatar, Ltr } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
@@ -292,7 +292,7 @@ export function Header({ overlay = false }: HeaderProps) {
                     >
                       <div className="p-3 border-b border-[var(--border)]">
                         <p className="text-sm font-medium text-[var(--fg)]">{user?.first_name} {user?.last_name}</p>
-                        <p className="text-xs text-[var(--fg-muted)] truncate">{user?.email}</p>
+                        <p className="text-xs text-[var(--fg-muted)] truncate"><Ltr>{user?.email}</Ltr></p>
                       </div>
                       <UserMenuBusinessConsoleLink />
                       <UserMenuPlatformLinks />

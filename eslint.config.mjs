@@ -101,6 +101,100 @@ const localizedDates = {
   },
 }
 
+// Phone numbers, emails, URLs, slugs and codes always read left to right. On
+// Persian/Arabic pages they must sit in an LTR island, or "+98 912…" shows
+// as "912… 98+" and "#3847" as "3847#": wrap shown values in <Ltr> (or give
+// their element dir="ltr"), pass them to t() through ltr(), and give the
+// input that holds one dir="ltr" (type tel/email/url get it from CSS).
+const LTR_FIELDS = new Set(['phone', 'phone_number', 'customer_phone', 'guest_phone', 'contactPhone', 'mobile',
+  'email', 'customer_email', 'guest_email', 'website', 'url', 'slug', 'order_number', 'confirmation_code',
+  'iban', 'postal_code', 'postalCode', 'zip', 'ip_address', 'gatewayRef', 'card_number'])
+const ltrField = (node) => {
+  if (node?.type === 'ChainExpression') node = node.expression
+  if (node?.type === 'LogicalExpression') return ltrField(node.left) || ltrField(node.right)
+  // errors.email is a validation message, not the address
+  let root = node?.object
+  while (root?.type === 'MemberExpression') root = root.object
+  if (root?.type === 'Identifier' && /errors$/i.test(root.name)) return null
+  return node?.type === 'MemberExpression' && !node.computed && node.property.type === 'Identifier'
+    && LTR_FIELDS.has(node.property.name) ? node.property.name : null
+}
+const jsxAttr = (opening, name) => opening.attributes.find((a) => a.type === 'JSXAttribute' && a.name.name === name)
+const attrText = (a) => (a?.value?.type === 'Literal' ? String(a.value.value) : '')
+const ltrValues = {
+  meta: {
+    type: 'problem',
+    messages: {
+      shown: '`.{{field}}` reads left to right; wrap it in <Ltr> from @/components/ui (or give its element dir="ltr").',
+      message: '`.{{field}}` reads left to right; pass it to t() as ltr(value) from @/utils/bidi.',
+      input: 'This field holds a left-to-right value ({{what}}); give it dir="ltr".',
+    },
+  },
+  create(context) {
+    const isolated = (el) => {
+      const o = el?.openingElement
+      if (!o) return false
+      const tag = o.name.type === 'JSXIdentifier' ? o.name.name : ''
+      if (tag === 'Ltr' || tag === 'bdi' || tag === 'code' || jsxAttr(o, 'dir')) return true
+      if (tag === 'span' && /\bfont-mono\b/.test(attrText(jsxAttr(o, 'className')))) return true
+      if (tag === 'a') {
+        const href = jsxAttr(o, 'href')?.value
+        const lead = href?.type === 'Literal' ? href.value
+          : href?.expression?.type === 'TemplateLiteral' ? href.expression.quasis[0].value.cooked : ''
+        if (/^(tel|mailto):/.test(lead ?? '')) return true
+      }
+      return false
+    }
+    return {
+      JSXExpressionContainer(node) {
+        if (node.parent.type !== 'JSXElement') return
+        const e = node.expression
+        const parts = e.type === 'TemplateLiteral' ? e.expressions
+          : e.type === 'ConditionalExpression' ? [e.consequent, e.alternate]
+          : e.type === 'LogicalExpression' && e.operator === '&&' ? [e.right]
+          : [e]
+        for (const part of parts) {
+          const f = ltrField(part)
+          if (f && !isolated(node.parent)) context.report({ node: part, messageId: 'shown', data: { field: f } })
+        }
+      },
+      Property(node) {
+        const call = node.parent?.parent
+        if (call?.type !== 'CallExpression' || call.callee.type !== 'Identifier' || !/^t[A-Z]?\w*$/.test(call.callee.name)) return
+        const value = node.value.type === 'TemplateLiteral' ? node.value.expressions : [node.value]
+        for (const part of value) {
+          const f = ltrField(part)
+          if (f) context.report({ node: part, messageId: 'message', data: { field: f } })
+        }
+      },
+      JSXOpeningElement(node) {
+        const tag = node.name.type === 'JSXIdentifier' ? node.name.name : ''
+        if (!/^(input|Input|textarea|Textarea)$/.test(tag) || jsxAttr(node, 'dir')) return
+        const type = attrText(jsxAttr(node, 'type'))
+        if (['tel', 'email', 'url', 'checkbox', 'radio', 'hidden', 'file', 'password', 'number', 'color', 'range'].includes(type)) return
+        let what = null
+        const mode = attrText(jsxAttr(node, 'inputMode'))
+        const auto = attrText(jsxAttr(node, 'autoComplete'))
+        if (['tel', 'email', 'url'].includes(mode)) what = `inputMode="${mode}"`
+        else if (/^(tel|email|url)\b/.test(auto)) what = `autoComplete="${auto}"`
+        else {
+          const value = jsxAttr(node, 'value')?.value?.expression
+          const f = ltrField(value)
+          if (f) what = `.${f}`
+          for (const a of node.attributes) {
+            if (what || a.type !== 'JSXSpreadAttribute') continue
+            const c = a.argument
+            const name = c.type === 'CallExpression' && c.arguments[0]?.type === 'Literal' && /register$/.test(c.callee.name ?? c.callee.property?.name ?? '')
+              ? String(c.arguments[0].value).split('.').pop() : null
+            if (name && LTR_FIELDS.has(name)) what = `register('${name}')`
+          }
+        }
+        if (what) context.report({ node, messageId: 'input', data: { what } })
+      },
+    }
+  },
+}
+
 const eslintConfig = [
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
   {
@@ -141,8 +235,8 @@ eslintConfig.push({
   files: ['src/**/*.{ts,tsx}'],
   // Modal picks physical sides on purpose (side="left"/"right"); tests may assert class names.
   ignores: ['src/components/ui/Modal.tsx', 'src/test/**'],
-  plugins: { samoon: { rules: { 'logical-classes': logicalClasses, 'localized-dates': localizedDates } } },
-  rules: { 'samoon/logical-classes': 'error', 'samoon/localized-dates': 'error' },
+  plugins: { samoon: { rules: { 'logical-classes': logicalClasses, 'localized-dates': localizedDates, 'ltr-values': ltrValues } } },
+  rules: { 'samoon/logical-classes': 'error', 'samoon/localized-dates': 'error', 'samoon/ltr-values': 'error' },
 })
 
 export default eslintConfig

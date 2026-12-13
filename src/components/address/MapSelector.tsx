@@ -17,6 +17,7 @@ import { isValidGeoPoint } from '@/lib/geo'
 import { readMapsSettings } from '@/lib/maps/config'
 import { describeAccuracy } from '@/lib/location/evaluate'
 import { locateOnce } from '@/hooks/location'
+import { Ltr } from '@/components/ui'
 
 export interface MapSelectorProps {
   latitude?: CoordinateInput
@@ -107,7 +108,7 @@ export function MapSelector({ latitude, longitude, onChange, className, disabled
         />
         {coords ? (
           <div className="pointer-events-none absolute bottom-2 start-2 end-2 z-[500] rounded-lg border border-[var(--border)] bg-[var(--card)]/90 px-3 py-1.5 text-xs font-mono text-[var(--fg-muted)] backdrop-blur-sm">
-            {`${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`}
+            <Ltr>{`${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`}</Ltr>
             {acc && <span className="ms-2 font-sans">{tLoc(`accuracy_${acc.unit}`, { value: acc.value })}</span>}
           </div>
         ) : (

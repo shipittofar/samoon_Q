@@ -8,7 +8,7 @@ import {
   Calendar, Search, Users, Clock, Phone, Mail, Check, X,
   ChevronLeft, ChevronRight, Loader2, AlertCircle, Armchair,
 } from 'lucide-react'
-import { Badge } from '@/components/ui'
+import { Badge, Ltr } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 
 import { useAdminReservations, useConfirmReservation, useCancelReservation, useAdminBranches, useBulkConfirmReservations, useBulkCancelReservations, useConsoleTenantId, usePermission } from '@/hooks'
@@ -319,7 +319,7 @@ export default function AdminReservationsPage() {
                           </td>
                           <td className="px-4 py-3.5">
                             <Link href={`/console/reservations/${res.id}`} className="font-medium text-[var(--fg)] hover:underline">{res.name || t('floorLive.walkIn')}</Link>
-                            {res.confirmation_code && <p className="text-xs text-[var(--accent-text)] font-mono">{res.confirmation_code}</p>}
+                            {res.confirmation_code && <p className="text-xs text-[var(--accent-text)] font-mono"><Ltr>{res.confirmation_code}</Ltr></p>}
                           </td>
                           <td className="px-4 py-3.5 whitespace-nowrap">
                             <div className="flex items-center gap-1.5 text-[var(--fg)]">
@@ -345,11 +345,11 @@ export default function AdminReservationsPage() {
                           </td>
                           <td className="px-4 py-3.5">
                             <div className="flex items-center gap-1 text-xs text-[var(--fg-muted)]">
-                              <Phone className="h-3 w-3"/>{res.phone_number}
+                              <Phone className="h-3 w-3"/><Ltr>{res.phone_number}</Ltr>
                             </div>
                             {res.email && (
                               <div className="flex items-center gap-1 text-xs text-[var(--fg-muted)] mt-0.5">
-                                <Mail className="h-3 w-3"/>{res.email}
+                                <Mail className="h-3 w-3"/><Ltr>{res.email}</Ltr>
                               </div>
                             )}
                           </td>

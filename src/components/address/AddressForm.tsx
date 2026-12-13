@@ -205,7 +205,7 @@ export function AddressForm({ initial, onSubmit, onCancel, loading, submitLabel 
 
         <Input label={t('street')} required {...register('street')} error={fieldError('street')} />
 
-        <Input label={t('postalCode')} required {...register('postal_code')} error={fieldError('postal_code')} />
+        <Input label={t('postalCode')} required dir="ltr" {...register('postal_code')} error={fieldError('postal_code')} />
 
         <MapSelector
           latitude={latitude}

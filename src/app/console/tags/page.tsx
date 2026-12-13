@@ -550,7 +550,7 @@ function TagFormFields({
   return (
     <div className="space-y-4 mb-4">
       <Input label={t('tagNameLabel')} value={form.name} onChange={set('name')} />
-      <Input label={t('slugLabel')} value={form.slug} onChange={set('slug')} />
+      <Input label={t('slugLabel')} dir="ltr" value={form.slug} onChange={set('slug')} />
       <Textarea label={t('descriptionLabel')} value={form.description} onChange={set('description')} rows={3} />
       <Input label={t('iconEmojiLabel')} value={form.icon} onChange={set('icon')} placeholder="🌱"/>
       <ImageUploader
@@ -568,7 +568,7 @@ function TagFormFields({
             className="h-10 w-14 rounded-lg border border-[var(--border)] cursor-pointer bg-transparent"
             aria-label={t('colorLabel')}
           />
-          <Input value={form.color} onChange={set('color')} placeholder="#f97316"/>
+          <Input dir="ltr" value={form.color} onChange={set('color')} placeholder="#f97316"/>
         </div>
       </div>
       <Input label={t('displayOrderLabel')} type="number"min={0} value={form.display_order} onChange={set('display_order')} />

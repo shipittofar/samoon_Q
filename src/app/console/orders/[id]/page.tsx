@@ -17,7 +17,7 @@ import {
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
-import { Badge } from '@/components/ui'
+import { Badge, Ltr } from '@/components/ui'
 import { formatCurrency } from '@/utils'
 import { useConsoleOrder, usePermission } from '@/hooks'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -27,6 +27,7 @@ import type { OrderStatusHistory, OrderType, PaymentMethod, PaymentStatus } from
 import { useDateTime } from '@/i18n/hooks'
 import { branchTimeZone } from '@/lib/datetime'
 
+import { ltr } from '@/utils/bidi'
 const ORDER_TYPE_KEY: Record<OrderType, string> = { delivery: 'delivery', pickup: 'pickup', dine_in: 'dineIn' }
 const PAYMENT_METHOD_KEY: Record<PaymentMethod, string> = { card: 'card', cash: 'cash', online: 'online', wallet: 'wallet' }
 const PAYMENT_STATUS_KEY: Record<PaymentStatus, string> = {
@@ -137,7 +138,7 @@ function OrderDetailContent({ id }: { id: string }) {
             <ArrowLeft className="w-5 h-5"/>
           </Link>
           <div className="flex items-center gap-3 flex-1">
-            <h1 className="text-lg font-semibold">{t('orderNumberHeading', { number: order.order_number })}</h1>
+            <h1 className="text-lg font-semibold">{t('orderNumberHeading', { number: ltr(order.order_number) })}</h1>
             <Badge variant={statusMeta.badge}>{statusLabel}</Badge>
           </div>
           <span className="text-xs text-[var(--fg-subtle)]">{dt.format(order.created_at, 'dateTime', branchTimeZone(order.time_zone))}</span>
@@ -231,8 +232,8 @@ function OrderDetailContent({ id }: { id: string }) {
               <User className="w-5 h-5 text-[var(--fg-subtle)] mt-0.5 shrink-0"/>
               <div className="text-sm space-y-0.5">
                 <div className="font-medium">{order.user.first_name} {order.user.last_name}</div>
-                {order.user.email && <div className="text-[var(--fg-muted)]">{order.user.email}</div>}
-                {order.user.phone_number && <div className="text-[var(--fg-muted)]">{order.user.phone_number}</div>}
+                {order.user.email && <div className="text-[var(--fg-muted)]"><Ltr>{order.user.email}</Ltr></div>}
+                {order.user.phone_number && <div className="text-[var(--fg-muted)]"><Ltr>{order.user.phone_number}</Ltr></div>}
               </div>
             </div>
           </Section>
@@ -252,7 +253,7 @@ function OrderDetailContent({ id }: { id: string }) {
                     <div className="text-[var(--fg-muted)]">
                       {order.delivery_address.city}
                       {order.delivery_address.state ? `, ${order.delivery_address.state}` : ''}
-                      {order.delivery_address.zip ?? order.delivery_address.postal_code ?? ''}
+                      {(order.delivery_address.zip ?? order.delivery_address.postal_code) && <> <Ltr>{order.delivery_address.zip ?? order.delivery_address.postal_code}</Ltr></>}
                     </div>
                   </>
                 )}

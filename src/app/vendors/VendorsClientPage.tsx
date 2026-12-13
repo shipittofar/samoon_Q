@@ -6,6 +6,7 @@ import { CapabilityGuard, CapabilityNotAvailable } from '@/components/guards/Cap
 import { useVendors, useVendorStats, useVendorSettlements } from '@/hooks'
 import type { Vendor, VendorCategory, VendorStatus } from '@/types'
 import { useDateTime } from '@/i18n/hooks'
+import { Ltr } from '@/components/ui'
 
 const CATEGORY_KEYS: Record<VendorCategory, string> = {
   asian:         'asian',
@@ -133,7 +134,7 @@ function VendorProfile({ vendor, onBack }: { vendor: Vendor; onBack: () => void 
             {t(`categories.${CATEGORY_KEYS[vendor.category]}`)}
           </span>
           {vendor.stallNumber && <span>{t('stallLabel', { number: vendor.stallNumber })}</span>}
-          {vendor.contactPhone && <span>📞 {vendor.contactPhone}</span>}
+          {vendor.contactPhone && <span>📞 <Ltr>{vendor.contactPhone}</Ltr></span>}
         </div>
 
         {stats && (

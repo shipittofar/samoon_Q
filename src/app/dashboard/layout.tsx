@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Header } from '@/components/layout/Header'
-import { Avatar } from '@/components/ui'
+import { Avatar, Ltr } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import { useAuthStore } from '@/stores'
 import { useLogout } from '@/hooks'
@@ -83,7 +83,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                   <Avatar src={user?.avatar} firstName={user?.first_name} lastName={user?.last_name} size="lg"/>
                   <div className="min-w-0">
                     <p className="font-semibold text-[var(--fg)] truncate">{user?.first_name} {user?.last_name}</p>
-                    <p className="text-sm text-[var(--fg-muted)] truncate">{user?.email}</p>
+                    <p className="text-sm text-[var(--fg-muted)] truncate"><Ltr>{user?.email}</Ltr></p>
                   </div>
                 </div>
                 <Link href="/dashboard/settings">

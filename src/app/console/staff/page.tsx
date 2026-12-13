@@ -29,6 +29,7 @@ import { StaffRoleBadges } from '@/components/admin/StaffRoleBadges'
 import { groupAssignmentsByUserId, userHasLocationAccess } from '@/lib/assignments'
 import type { StaffMember } from '@/types/staff'
 import { useDateTime } from '@/i18n/hooks'
+import { Ltr } from '@/components/ui'
 
 export default function StaffManagementPage() {
   return (
@@ -188,7 +189,7 @@ function StaffManagementContent() {
               className="flex items-center justify-between rounded-lg border p-3"
             >
               <div>
-                <p className="font-medium">{invite.email}</p>
+                <p className="font-medium"><Ltr>{invite.email}</Ltr></p>
                 <p className="text-sm text-[var(--fg-muted)]">
                   {t('expiresDateLabel', { date: dt.format(invite.expiresAt, 'date') })}
                 </p>
@@ -280,7 +281,7 @@ function StaffRow({
         <p className="font-medium">
           {member.firstName} {member.lastName}
         </p>
-        <p className="text-sm text-[var(--fg-muted)]">{member.email}</p>
+        <p className="text-sm text-[var(--fg-muted)]"><Ltr>{member.email}</Ltr></p>
         <div className="flex gap-1 mt-1 flex-wrap">
           <StaffRoleBadges assignments={assignments} />
         </div>

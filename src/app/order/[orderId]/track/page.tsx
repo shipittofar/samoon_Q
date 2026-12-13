@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui'
 import { useOrder } from '@/hooks'
 import { getOrderStatusBadgeVariant, getOrderStatusLabelKey, isTerminalOrderStatus } from '@/lib/order-status'
 import type { OrderStatus } from '@/types'
+import { ltr } from '@/utils/bidi'
 
 export default function OrderTrackPage({ params }: { params: Promise<{ orderId: string }> }) {
   const t = useTranslations('orderDetail')
@@ -57,7 +58,7 @@ export default function OrderTrackPage({ params }: { params: Promise<{ orderId: 
             </Link>
             <div className="flex-1 min-w-0">
               <h1 className="font-[var(--font-display)] text-xl font-bold text-[var(--fg)] truncate">
-                {t('trackingNumber', { number: order.order_number })}
+                {t('trackingNumber', { number: ltr(order.order_number) })}
               </h1>
             </div>
             <Badge variant={getOrderStatusBadgeVariant(order.status as OrderStatus)} className="capitalize shrink-0">

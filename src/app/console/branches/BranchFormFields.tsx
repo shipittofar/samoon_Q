@@ -198,7 +198,7 @@ export function BranchFormFields({
 
         <div>
           <label className="block text-sm font-medium mb-1"htmlFor="branch-postal">{t('postalCodeLabel')}</label>
-          <input id="branch-postal"type="text"value={form.postalCode} onChange={(e) => set('postalCode', e.target.value)} className={inputClass} />
+          <input id="branch-postal" type="text" dir="ltr" value={form.postalCode} onChange={(e) => set('postalCode', e.target.value)} className={inputClass} />
         </div>
 
         {showMap && (

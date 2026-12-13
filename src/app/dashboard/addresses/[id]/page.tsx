@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl'
 import { useParams } from 'next/navigation'
 import toast from 'react-hot-toast'
 import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui'
+import { Card, Ltr } from '@/components/ui'
 import { Modal } from '@/components/ui/Modal'
 import {
   AddressTypeChip,
@@ -104,7 +104,7 @@ export default function AddressDetailPage() {
               />
             )}
             <p className="text-sm text-[var(--fg)] font-mono">
-              {address.latitude.toFixed(6)}, {address.longitude.toFixed(6)}
+              <Ltr>{address.latitude.toFixed(6)}, {address.longitude.toFixed(6)}</Ltr>
             </p>
           </section>
         )}
@@ -112,7 +112,7 @@ export default function AddressDetailPage() {
         {address.phone && (
           <section className="flex items-center gap-2 text-sm text-[var(--fg)]">
             <Phone className="h-4 w-4 text-[var(--accent-text)]"/>
-            {address.phone}
+            <Ltr>{address.phone}</Ltr>
           </section>
         )}
 

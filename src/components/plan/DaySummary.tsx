@@ -16,6 +16,7 @@ import { WriteReviewForm } from '@/components/reviews/WriteReviewForm'
 import { useMyClubs } from '@/hooks/loyalty'
 import { formatClock } from '@/lib/planner/plan'
 import { RouteSheet } from './RouteSheet'
+import { ltr } from '@/utils/bidi'
 
 export interface SummaryRow {
   taskId: string
@@ -121,7 +122,7 @@ export function DaySummary({ rows, startedAt, onSave, onFinish }: { rows: Summar
                 </p>
                 {r.bookings.length > 0 && (
                   <p className="text-xs text-[var(--fg-muted)]">
-                    {r.bookings.map((b) => (b.kind === 'order' ? t('summaryOrder', { ref: b.ref }) : b.kind === 'appointment' ? t('summaryAppointment', { time: dt.clock(b.at) }) : t('summaryTable', { time: dt.clock(b.at) }))).join(' · ')}
+                    {r.bookings.map((b) => (b.kind === 'order' ? t('summaryOrder', { ref: ltr(b.ref) }) : b.kind === 'appointment' ? t('summaryAppointment', { time: dt.clock(b.at) }) : t('summaryTable', { time: dt.clock(b.at) }))).join(' · ')}
                   </p>
                 )}
               </div>

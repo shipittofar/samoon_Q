@@ -12,6 +12,7 @@ import { StaffRoleBadges } from '@/components/admin/StaffRoleBadges'
 import { groupAssignmentsByUserId } from '@/lib/assignments'
 import type { StaffStatus } from '@/types/staff'
 import { useDateTime } from '@/i18n/hooks'
+import { Ltr } from '@/components/ui'
 
 const STAFF_STATUS_KEY: Record<StaffStatus, string> = {
   active: 'statusActive',
@@ -169,7 +170,7 @@ function UsersContent() {
                         <div className="font-medium text-[var(--fg)]">
                           {member.firstName} {member.lastName}
                         </div>
-                        <div className="text-[var(--fg-subtle)] text-xs">{member.email}</div>
+                        <div className="text-[var(--fg-subtle)] text-xs"><Ltr>{member.email}</Ltr></div>
                       </div>
                     </div>
                   </td>

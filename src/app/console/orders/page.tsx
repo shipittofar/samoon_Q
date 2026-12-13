@@ -5,7 +5,7 @@ import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { Search, Package, RefreshCw, AlertCircle, Loader2, Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { Badge } from '@/components/ui'
+import { Badge, Ltr } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import { formatCurrency } from '@/utils'
 import { cn } from '@/utils'
@@ -23,6 +23,7 @@ import { CodeCheckButton } from '@/components/loyalty/CodeCheck'
 import { useDateTime } from '@/i18n/hooks'
 import { branchTimeZone } from '@/lib/datetime'
 
+import { ltr } from '@/utils/bidi'
 
 const ORDER_TYPE_KEY: Record<OrderType, string> = {
   delivery: 'delivery',
@@ -288,13 +289,13 @@ export default function AdminOrdersPage() {
                           <td className="px-4 py-3.5">
                             <input
                               type="checkbox"
-                              aria-label={t('selectOrderAria', { number: order.order_number })}
+                              aria-label={t('selectOrderAria', { number: ltr(order.order_number) })}
                               checked={selectedIds.has(order.id)}
                               onChange={() => toggleSelect(order.id)}
                               className="rounded border-[var(--border)]"
                             />
                           </td>
-                          <td className="px-4 py-3.5 font-mono font-semibold text-[var(--fg)]">{order.order_number}</td>
+                          <td className="px-4 py-3.5 font-mono font-semibold text-[var(--fg)]"><Ltr>{order.order_number}</Ltr></td>
                           <td className="px-4 py-3.5">
                             <span className="font-medium text-[var(--fg)]">{orderCustomerName(order)}</span>
                           </td>

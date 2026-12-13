@@ -10,6 +10,7 @@ import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { StaffRoleBadges } from '@/components/admin/StaffRoleBadges'
 import { useTenantRoles, usePermissionCatalog, useStaffPage, useAssignments, useConsoleTenantId } from '@/hooks'
 import { groupAssignmentsByUserId } from '@/lib/assignments'
+import { Ltr } from '@/components/ui'
 
 export default function PermissionsPage() {
   const t = useTranslations('console')
@@ -144,7 +145,7 @@ export default function PermissionsPage() {
                           <div className="font-medium text-[var(--fg)]">
                             {member.firstName} {member.lastName}
                           </div>
-                          <div className="text-xs text-[var(--fg-subtle)]">{member.email}</div>
+                          <div className="text-xs text-[var(--fg-subtle)]"><Ltr>{member.email}</Ltr></div>
                         </td>
                         <td className="px-4 py-3">
                           <StaffRoleBadges assignments={assignmentsByUser.get(member.userId) ?? []} />

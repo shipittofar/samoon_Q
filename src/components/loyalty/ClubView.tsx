@@ -20,6 +20,7 @@ import { formatMoney } from '@/lib/currency'
 import { refusalCode } from '@/components/appointments/status'
 import { tierAllows, type ClubReward, type ClubSummary, type LoyaltyTier, type Redemption } from '@/types/loyalty'
 import { cn } from '@/utils'
+import { ltr } from '@/utils/bidi'
 
 export const TIER_TONE: Record<LoyaltyTier, string> = {
   bronze: 'bg-[var(--warning-subtle)] text-[var(--warning-text)]',
@@ -242,7 +243,7 @@ function History({ tenantId }: { tenantId: string }) {
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-[var(--fg)]">{t(`tx.${tx.type}`)}</p>
                 <p className="truncate text-xs text-[var(--fg-muted)]">
-                  {[tx.order_number ? t('orderRef', { number: tx.order_number }) : '', tx.description, dt.format(tx.created_at, 'date')]
+                  {[tx.order_number ? t('orderRef', { number: ltr(tx.order_number) }) : '', tx.description, dt.format(tx.created_at, 'date')]
                     .filter(Boolean)
                     .join(' · ')}
                 </p>

@@ -546,3 +546,11 @@ html[dir="rtl"] input:is([type="tel"], [type="email"], [type="url"]) {
   direction: ltr;
   text-align: right;
 }
+/* Same for any other field marked dir="ltr" (URLs, slugs, codes, IBANs).
+   Layered so a text-center utility (code boxes) still wins. Multi-line
+   textareas (JSON, CSS) stay left-aligned. */
+@layer base {
+  html[dir="rtl"] input[dir="ltr"] {
+    text-align: right;
+  }
+}

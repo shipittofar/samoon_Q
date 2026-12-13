@@ -11,7 +11,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
 import { Search } from 'lucide-react'
-import { Badge, Card } from '@/components/ui'
+import { Badge, Card, Ltr } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { PageHeader, selectClass } from '@/components/superadmin/shared'
@@ -29,6 +29,7 @@ import type { Paged } from '@/services/wallet.service'
 import { formatMoney } from '@/lib/currency'
 import { useCurrencyStore } from '@/stores/currency'
 import { useDateTime } from '@/i18n/hooks'
+import { ltr } from '@/utils/bidi'
 
 type Money = (v: string | number, code: string) => string
 
@@ -114,7 +115,7 @@ function PayoutRow({ payout, money, onDone }: { payout: Payout; money: Money; on
           <div className="rounded-xl bg-[var(--card-hover)] p-3 text-xs" dir="ltr">
             {a.kind === 'iban' ? (
               <>
-                <p className="font-mono text-sm text-[var(--fg)]">{a.iban}</p>
+                <p className="font-mono text-sm text-[var(--fg)]"><Ltr>{a.iban}</Ltr></p>
                 <p className="text-[var(--fg-muted)]">
                   {a.holderName}
                   {a.bankName ? ` · ${a.bankName}` : ''}
@@ -128,7 +129,7 @@ function PayoutRow({ payout, money, onDone }: { payout: Payout; money: Money; on
               </>
             )}
           </div>
-          {payout.reference && <p className="text-xs text-[var(--fg-muted)]">{t('reference', { ref: payout.reference })}</p>}
+          {payout.reference && <p className="text-xs text-[var(--fg-muted)]">{t('reference', { ref: ltr(payout.reference) })}</p>}
           {payout.note && <p className="text-xs text-[var(--fg-muted)]">{payout.note}</p>}
           {payout.status === 'requested' && (
             <div className="grid gap-3 rounded-xl border border-[var(--border)] p-3 sm:grid-cols-2">

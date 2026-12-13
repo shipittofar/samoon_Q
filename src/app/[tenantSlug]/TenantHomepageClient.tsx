@@ -38,6 +38,7 @@ import {
   heroSlideshowTransitionMs,
   resolveHeroBackgroundImages,
 } from '@/lib/hero-background'
+import { Ltr } from '@/components/ui'
 
 // ── Price level helper ────────────────────────────────────────────────────────
 
@@ -370,7 +371,7 @@ function BusinessInfo({ meta }: { meta: MarketplaceMeta }) {
               className="flex items-center gap-3 min-h-[24px] py-1 text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors"
             >
               <Globe className="w-4 h-4 shrink-0"aria-hidden="true"/>
-              {meta.website.replace(/^https?:\/\//, '')}
+              <Ltr>{meta.website.replace(/^https?:\/\//, '')}</Ltr>
               <ExternalLink className="w-3 h-3 shrink-0"aria-hidden="true"/>
             </a>
           )}

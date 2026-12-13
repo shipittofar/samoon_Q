@@ -20,6 +20,7 @@ import { tenantStatusLabelKey } from '@/lib/provision-result-display'
 import { QrManagementPanel } from '@/components/qr/QrManagementPanel'
 import { APP_URL } from '@/constants'
 import { useDateTime } from '@/i18n/hooks'
+import { Ltr } from '@/components/ui'
 
 const STATUS_COLORS: Record<string, string> = {
   ACTIVE: 'text-[var(--success-text)] bg-[var(--success-subtle)]',
@@ -36,7 +37,7 @@ function ProfileSection({ tenant }: { tenant: Tenant }) {
       <h2 className="text-lg font-semibold mb-4">{t('profileTabLabel')}</h2>
       <dl className="grid grid-cols-2 gap-3 text-sm">
         <div><dt className="text-[var(--fg-muted)]">{t('nameLabel')}</dt><dd className="font-medium">{tenant.name}</dd></div>
-        <div><dt className="text-[var(--fg-muted)]">{t('slugLabel')}</dt><dd className="font-mono">{tenant.slug}</dd></div>
+        <div><dt className="text-[var(--fg-muted)]">{t('slugLabel')}</dt><dd className="font-mono"><Ltr>{tenant.slug}</Ltr></dd></div>
         <div><dt className="text-[var(--fg-muted)]">{t('idLabel')}</dt><dd className="font-mono text-xs">{tenant.id}</dd></div>
         <div>
           <dt className="text-[var(--fg-muted)]">{t('tableHeaders.status')}</dt>

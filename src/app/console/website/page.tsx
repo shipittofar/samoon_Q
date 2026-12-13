@@ -35,6 +35,7 @@ import {
   CONTACT_TEMPLATE_LABELS, ABOUT_TEMPLATE_LABELS,
 } from '@/types/website-builder'
 import { useDateTime } from '@/i18n/hooks'
+import { ltr } from '@/utils/bidi'
 
 // ── Tab config ────────────────────────────────────────────────────────────────
 
@@ -64,12 +65,14 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 function TextInput({
-  value, onChange, placeholder, multiline,
+  value, onChange, placeholder, multiline, ltr,
 }: {
   value?: string
   onChange: (v: string) => void
   placeholder?: string
   multiline?: boolean
+  /** URLs, phone numbers, emails, handles, colours: read left to right. */
+  ltr?: boolean
 }) {
   const cls = "w-full rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] px-3 py-2 text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
   if (multiline) {
@@ -86,6 +89,7 @@ function TextInput({
   return (
     <input
       type="text"
+      dir={ltr ? "ltr" : undefined}
       className={cls}
       value={value ?? ''}
       onChange={(e) => onChange(e.target.value)}
@@ -435,7 +439,7 @@ function HeroTab({
       )}
       {heroConfig.backgroundType === 'video' && (
         <Field label={t('backgroundVideoUrlLabel')}>
-          <TextInput
+          <TextInput ltr
             value={heroConfig.backgroundVideo}
             onChange={(v) => setConfig('backgroundVideo', v)}
             placeholder="https://…"
@@ -444,7 +448,7 @@ function HeroTab({
       )}
       {heroConfig.backgroundType === 'gradient' && (
         <Field label={t('cssGradientLabel')}>
-          <TextInput
+          <TextInput ltr
             value={heroConfig.backgroundGradient}
             onChange={(v) => setConfig('backgroundGradient', v)}
             placeholder="linear-gradient(135deg, #667eea 0%, #764ba2 100%)"
@@ -453,7 +457,7 @@ function HeroTab({
       )}
       {heroConfig.backgroundType === 'solid' && (
         <Field label={t('solidColorHexLabel')}>
-          <TextInput
+          <TextInput ltr
             value={heroConfig.backgroundSolid}
             onChange={(v) => setConfig('backgroundSolid', v)}
             placeholder="#1a1a2e"
@@ -535,7 +539,7 @@ function ContentTab({
             <TextInput value={about.founderName} onChange={(v) => setAbout('founderName', v)} placeholder={t('janeDoeExamplePlaceholder')} />
           </Field>
           <Field label={t('founderImageUrlLabel')}>
-            <TextInput value={about.founderImage} onChange={(v) => setAbout('founderImage', v)} placeholder="https://…"/>
+            <TextInput ltr value={about.founderImage} onChange={(v) => setAbout('founderImage', v)} placeholder="https://…"/>
           </Field>
         </div>
         <Field label={t('founderBioLabel')}>
@@ -547,15 +551,15 @@ function ContentTab({
       <div className="space-y-4">
         <p className="text-sm font-semibold text-[var(--fg)] border-b border-[var(--border)] pb-2">{t('contactLabel')}</p>
         <div className="grid grid-cols-2 gap-4">
-          <Field label={t('phoneLabel')}><TextInput value={contact.phone_number} onChange={(v) => setContact('phone_number', v)} placeholder="+1 555 000 0000"/></Field>
-          <Field label={t('emailLabel')}><TextInput value={contact.email} onChange={(v) => setContact('email', v)} placeholder="hello@restaurant.com"/></Field>
-          <Field label={t('websiteLabel')}><TextInput value={contact.website} onChange={(v) => setContact('website', v)} placeholder="https://…"/></Field>
-          <Field label={t('whatsappLabel')}><TextInput value={contact.whatsapp} onChange={(v) => setContact('whatsapp', v)} placeholder="+1 555 000 0000"/></Field>
-          <Field label={t('instagramLabel')}><TextInput value={contact.instagram} onChange={(v) => setContact('instagram', v)} placeholder="@handle"/></Field>
-          <Field label={t('facebookLabel')}><TextInput value={contact.facebook} onChange={(v) => setContact('facebook', v)} placeholder="facebook.com/page"/></Field>
-          <Field label={t('tiktokLabel')}><TextInput value={contact.tiktok} onChange={(v) => setContact('tiktok', v)} placeholder="@handle"/></Field>
-          <Field label={t('youtubeLabel')}><TextInput value={contact.youtube} onChange={(v) => setContact('youtube', v)} placeholder="youtube.com/channel"/></Field>
-          <Field label={t('telegramLabel')}><TextInput value={contact.telegram} onChange={(v) => setContact('telegram', v)} placeholder="t.me/channel"/></Field>
+          <Field label={t('phoneLabel')}><TextInput ltr value={contact.phone_number} onChange={(v) => setContact('phone_number', v)} placeholder="+1 555 000 0000"/></Field>
+          <Field label={t('emailLabel')}><TextInput ltr value={contact.email} onChange={(v) => setContact('email', v)} placeholder="hello@restaurant.com"/></Field>
+          <Field label={t('websiteLabel')}><TextInput ltr value={contact.website} onChange={(v) => setContact('website', v)} placeholder="https://…"/></Field>
+          <Field label={t('whatsappLabel')}><TextInput ltr value={contact.whatsapp} onChange={(v) => setContact('whatsapp', v)} placeholder="+1 555 000 0000"/></Field>
+          <Field label={t('instagramLabel')}><TextInput ltr value={contact.instagram} onChange={(v) => setContact('instagram', v)} placeholder="@handle"/></Field>
+          <Field label={t('facebookLabel')}><TextInput ltr value={contact.facebook} onChange={(v) => setContact('facebook', v)} placeholder="facebook.com/page"/></Field>
+          <Field label={t('tiktokLabel')}><TextInput ltr value={contact.tiktok} onChange={(v) => setContact('tiktok', v)} placeholder="@handle"/></Field>
+          <Field label={t('youtubeLabel')}><TextInput ltr value={contact.youtube} onChange={(v) => setContact('youtube', v)} placeholder="youtube.com/channel"/></Field>
+          <Field label={t('telegramLabel')}><TextInput ltr value={contact.telegram} onChange={(v) => setContact('telegram', v)} placeholder="t.me/channel"/></Field>
         </div>
         {/* Maps come from each branch's own pin (Branches → Location); a business has no location of its own. */}
       </div>
@@ -775,9 +779,9 @@ function BranchOverridesForm({
       <div className="space-y-4">
         <Field label={t('heroHeadlineLabel')}><TextInput value={current.heroHeadline} onChange={(v) => set('heroHeadline', v)} placeholder={t('branchSpecificHeadlinePlaceholder')} /></Field>
         <Field label={t('heroSubheadlineLabel')}><TextInput value={current.heroSubheadline} onChange={(v) => set('heroSubheadline', v)} placeholder={t('branchSpecificSubheadlinePlaceholder')} /></Field>
-        <Field label={t('heroImageUrlLabel')}><TextInput value={current.heroImage} onChange={(v) => set('heroImage', v)} placeholder="https://…"/></Field>
+        <Field label={t('heroImageUrlLabel')}><TextInput ltr value={current.heroImage} onChange={(v) => set('heroImage', v)} placeholder="https://…"/></Field>
         <Field label={t('branchDescriptionLabel')}><TextInput value={current.description} onChange={(v) => set('description', v)} multiline placeholder={t('locatedInPlaceholder')} /></Field>
-        <Field label={t('branchPhoneLabel')}><TextInput value={current.phone_number} onChange={(v) => set('phone_number', v)} placeholder="+1 555 000 0000"/></Field>
+        <Field label={t('branchPhoneLabel')}><TextInput ltr value={current.phone_number} onChange={(v) => set('phone_number', v)} placeholder="+1 555 000 0000"/></Field>
         <Field label={t('aboutBranchSpecificLabel')}><TextInput value={current.about} onChange={(v) => set('about', v)} multiline placeholder={t('ourDowntownLocationPlaceholder')} /></Field>
       </div>
       <button
@@ -812,7 +816,7 @@ function BranchesTab({ tenantId }: { tenantId: string }) {
           <option value="">{t('branchSlugPlaceholder')}</option>
           {branches.map((branch) => (
             <option key={branch.id} value={branch.id}>
-              {branch.name} ({branch.slug})
+              {branch.name} ({ltr(branch.slug)})
             </option>
           ))}
         </select>

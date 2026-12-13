@@ -28,6 +28,7 @@ import { useConsoleWorkspace, useConsoleBranchSwitch } from '@/hooks/console-wor
 import { getTenantDisplayName } from '@/lib/console-tenant-display'
 import { canAccessBranch } from '@/services/permission.service'
 import type { Branch as AdminBranch } from '@/types/branch'
+import { Ltr } from '@/components/ui'
 
 export function AdminBranchSwitcher() {
   const t = useTranslations('console')
@@ -196,7 +197,7 @@ export function AdminBranchSwitcher() {
                   <div className="min-w-0">
                     <p className="font-medium truncate">{branch.name}</p>
                     <p className="text-xs text-[var(--fg-muted)] truncate">
-                      {branch.location.address || branch.slug}
+                      {branch.location.address || <Ltr>{branch.slug}</Ltr>}
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">

@@ -13,7 +13,7 @@ import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
-import { Skeleton } from '@/components/ui'
+import { Skeleton, Ltr } from '@/components/ui'
 import { useCreateReservation, useDaySlots, useTenantsBranches } from '@/hooks'
 import { freeSlotTimes } from '@/lib/reservation-slots'
 import { useAuthStore, useBranchStore, useTenantStore } from '@/stores'
@@ -180,7 +180,7 @@ export default function ReservationPage() {
             <div className="p-6 space-y-4">
               <div className="bg-[var(--card-hover)] rounded-2xl p-4 text-center">
                 <p className="text-xs text-[var(--fg-muted)] uppercase tracking-wider mb-1">{t('confirmationCode')}</p>
-                <p className="font-[var(--font-display)] text-2xl font-bold text-[var(--accent-text)]">{confirmed.confirmation_code}</p>
+                <p className="font-[var(--font-display)] text-2xl font-bold text-[var(--accent-text)]"><Ltr>{confirmed.confirmation_code}</Ltr></p>
               </div>
               <div className="space-y-3 text-sm">
                 {[

@@ -12,6 +12,7 @@ import { StaffEffectivePermissionsSection } from '@/components/admin/StaffEffect
 import { StaffPermissionAuditSection } from '@/components/admin/StaffPermissionAuditSection'
 import Link from 'next/link'
 import { useDateTime } from '@/i18n/hooks'
+import { Ltr } from '@/components/ui'
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -52,7 +53,7 @@ function StaffDetailContent({ id }: { id: string }) {
           <h1 className="text-2xl font-bold">
             {member.firstName} {member.lastName}
           </h1>
-          <p className="text-[var(--fg-muted)]">{member.email}</p>
+          <p className="text-[var(--fg-muted)]"><Ltr>{member.email}</Ltr></p>
         </div>
         <span
           className={`px-3 py-1 rounded-full text-sm font-medium ${

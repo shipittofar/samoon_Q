@@ -22,6 +22,7 @@ import {
   type PlatformBusinessRequest,
 } from '@/services/superadmin.service'
 import { useDateTime } from '@/i18n/hooks'
+import { ltr } from '@/utils/bidi'
 
 const PAGE_SIZE = 20
 const TABS = ['pending', 'approved', 'rejected', 'all'] as const
@@ -184,7 +185,7 @@ export default function PlatformRequestsPage() {
                 {item.status !== 'pending' && item.decided_by && (
                   <p className="text-xs text-[var(--fg-muted)]">
                     {t('requests.decidedBy', {
-                      name: item.decided_by.full_name || item.decided_by.phone_number || '—',
+                      name: item.decided_by.full_name || ltr(item.decided_by.phone_number) || '—',
                     })}{' '}
                     · {dt.format(item.decided_at, 'date')}
                   </p>

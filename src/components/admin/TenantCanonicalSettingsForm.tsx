@@ -294,7 +294,7 @@ export function TenantCanonicalSettingsForm({
         </div>
         <div>
           <label className={labelClass}>{t('slugLabel')}</label>
-          <input type="text"value={tenant.slug} readOnly className={`${inputClass} bg-[var(--card-hover)] font-mono text-[var(--fg-muted)] cursor-not-allowed`} />
+          <input type="text" dir="ltr" value={tenant.slug} readOnly className={`${inputClass} bg-[var(--card-hover)] font-mono text-[var(--fg-muted)] cursor-not-allowed`} />
         </div>
         <div>
           <label className={labelClass} htmlFor="tenant-edit-description">
@@ -342,7 +342,7 @@ export function TenantCanonicalSettingsForm({
           <label className={labelClass}>{t('primaryColorLabel')}</label>
           <div className="flex items-center gap-3">
             <input type="color"value={primaryColor} onChange={(e) => setPrimaryColor(e.target.value)} className="h-9 w-16 rounded border cursor-pointer"/>
-            <input type="text"value={primaryColor} onChange={(e) => setPrimaryColor(e.target.value)} className="border rounded-md px-3 py-2 text-sm w-32 font-mono"/>
+            <input type="text" dir="ltr" value={primaryColor} onChange={(e) => setPrimaryColor(e.target.value)} className="border rounded-md px-3 py-2 text-sm w-32 font-mono"/>
           </div>
         </div>
         <div>
@@ -426,6 +426,7 @@ export function TenantCanonicalSettingsForm({
           <input
             id="tenant-website"
             type="text"
+            dir="ltr"
             value={website}
             onChange={(e) => setWebsite(applyPrefixInput(e.target.value, WEBSITE_PREFIX))}
             className={inputClass}
@@ -438,6 +439,7 @@ export function TenantCanonicalSettingsForm({
           <input
             id="tenant-instagram"
             type="text"
+            dir="ltr"
             value={instagram}
             onChange={(e) => setInstagram(applyPrefixInput(e.target.value, SOCIAL_PREFIX))}
             className={inputClass}
@@ -450,6 +452,7 @@ export function TenantCanonicalSettingsForm({
           <input
             id="tenant-twitter"
             type="text"
+            dir="ltr"
             value={twitter}
             onChange={(e) => setTwitter(applyPrefixInput(e.target.value, SOCIAL_PREFIX))}
             className={inputClass}
@@ -462,6 +465,7 @@ export function TenantCanonicalSettingsForm({
           <input
             id="tenant-facebook"
             type="text"
+            dir="ltr"
             value={facebook}
             onChange={(e) => setFacebook(applyPrefixInput(e.target.value, SOCIAL_PREFIX))}
             className={inputClass}
@@ -474,6 +478,7 @@ export function TenantCanonicalSettingsForm({
           <input
             id="tenant-youtube"
             type="text"
+            dir="ltr"
             value={youtube}
             onChange={(e) => setYoutube(applyPrefixInput(e.target.value, SOCIAL_PREFIX))}
             className={inputClass}

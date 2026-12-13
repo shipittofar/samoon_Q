@@ -5,7 +5,7 @@ import { motion } from 'framer-motion'
 import { Package, ArrowRight, RefreshCw, Search, Star } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Badge, Skeleton } from '@/components/ui'
+import { Badge, Skeleton, Ltr } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import { useOrders, useCreateReview } from '@/hooks'
 import { formatCurrency } from '@/utils'
@@ -142,7 +142,7 @@ export default function OrdersPage() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <p className="font-semibold text-[var(--fg)]">{order.order_number}</p>
+                        <p className="font-semibold text-[var(--fg)]"><Ltr>{order.order_number}</Ltr></p>
                         <Badge variant={STATUS_BADGE_MAP[order.status] || 'secondary'} className="capitalize text-xs">
                           {tOrder(`status.${getOrderStatusLabelKey(order.status)}`)}
                         </Badge>

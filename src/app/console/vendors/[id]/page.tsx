@@ -4,7 +4,7 @@ import { use } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { ArrowLeft, Star, ShoppingBag, DollarSign, Percent, Loader2, AlertCircle, Mail, Phone } from 'lucide-react'
-import { Badge } from '@/components/ui'
+import { Badge, Ltr } from '@/components/ui'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
@@ -100,7 +100,7 @@ function VendorDetailContent({ id }: { id: string }) {
               <p className="text-[var(--fg-subtle)] text-xs">{t('contactPhoneLabel')}</p>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <Phone className="w-3.5 h-3.5 text-[var(--fg-subtle)]"/>
-                <span className="text-[var(--fg-secondary)]">{vendor.contactPhone}</span>
+                <Ltr className="text-[var(--fg-secondary)]">{vendor.contactPhone}</Ltr>
               </div>
             </div>
           )}

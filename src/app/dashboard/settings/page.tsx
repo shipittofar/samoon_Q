@@ -10,7 +10,7 @@ import { useTranslations } from 'next-intl'
 import { ImageUploader, EMPTY_IMAGE_FIELD, type ImageFieldValue } from '@/components/ImageUploader'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
-import { Card, Badge, OTPInput } from '@/components/ui'
+import { Card, Badge, OTPInput, Ltr } from '@/components/ui'
 import { Avatar } from '@/components/ui'
 import { FlagIcon } from '@/components/ui/FlagIcon'
 import { useAuthStore, useThemeStore, useLangStore } from '@/stores'
@@ -259,7 +259,7 @@ export default function SettingsPage() {
             />
             <div className="flex-1 min-w-0">
               <p className="font-semibold text-[var(--fg)]">{user?.first_name} {user?.last_name}</p>
-              <p className="text-sm text-[var(--fg-muted)]">{user?.email}</p>
+              <p className="text-sm text-[var(--fg-muted)]"><Ltr>{user?.email}</Ltr></p>
             </div>
           </div>
 
@@ -343,7 +343,7 @@ export default function SettingsPage() {
             <CheckCircle2 className="h-5 w-5 text-[var(--success-text)] shrink-0 mt-0.5"/>
             <div>
               <p className="font-semibold text-[var(--success-text)]">{t('emailVerifiedTitle')}</p>
-              <p className="text-sm text-[var(--success-text)] mt-1 font-medium">{user?.email}</p>
+              <p className="text-sm text-[var(--success-text)] mt-1 font-medium"><Ltr>{user?.email}</Ltr></p>
               <p className="text-sm text-[var(--success-text)] mt-0.5">{t('emailAddedDesc')}</p>
             </div>
           </div>

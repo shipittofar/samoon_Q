@@ -4,7 +4,7 @@ import { MapPin, Phone, Mail, Clock, Globe } from 'lucide-react'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { Badge } from '@/components/ui'
+import { Badge, Ltr } from '@/components/ui'
 import { BranchMapPreview } from '@/components/location/BranchMapPreview'
 import { fetchPublicTenantBySlug } from '@/lib/public-tenant-resolution'
 import { resolvePublicBranchList } from '@/lib/public-branches'
@@ -121,7 +121,7 @@ export default async function RestaurantPage() {
                   </div>
                   <div>
                     <p className="text-xs text-[var(--fg-muted)] mb-0.5">{label}</p>
-                    <p className="font-medium text-[var(--fg)] group-hover:text-[var(--accent-text)] transition-colors">{value}</p>
+                    <p className="font-medium text-[var(--fg)] group-hover:text-[var(--accent-text)] transition-colors"><Ltr>{value}</Ltr></p>
                   </div>
                 </a>
               )

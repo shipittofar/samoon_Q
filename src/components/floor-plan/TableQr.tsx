@@ -11,6 +11,7 @@ import { encodeQrSvg } from '@/lib/qr-svg'
 import { isEncodableQrUrl } from '@/lib/qr-url'
 import { cn } from '@/utils'
 import type { TableQrCode } from '@/types/floor-plan'
+import { ltr } from '@/utils/bidi'
 
 /** The QR image of `url` as SVG markup (null while drawing or when it can't be). */
 export function useQrSvg(url: string | undefined): { svg: string | null; failed: boolean } {
@@ -85,7 +86,7 @@ export function TableQrSection({ row, saved, loading, canManage, printHref, rege
             </div>
             <div className="min-w-0 space-y-1 text-xs text-[var(--fg-muted)]">
               <p>{t('explain')}</p>
-              <p>{t('printedCode', { code: row.code })}</p>
+              <p>{t('printedCode', { code: ltr(row.code) })}</p>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -106,7 +107,7 @@ export function TableQrSection({ row, saved, loading, canManage, printHref, rege
         </>
       )}
       <Modal open={confirm} onClose={() => setConfirm(false)} title={t('regenerate')} size="sm">
-        <p className="text-sm text-[var(--fg)]">{t('regenerateConfirm', { code: row?.code ?? '' })}</p>
+        <p className="text-sm text-[var(--fg)]">{t('regenerateConfirm', { code: ltr(row?.code) })}</p>
         <div className="mt-4 flex justify-end gap-2">
           <Button size="sm" variant="secondary" onClick={() => setConfirm(false)}>{t('cancel')}</Button>
           <Button size="sm" variant="destructive" onClick={() => { setConfirm(false); onRegenerate() }}>{t('regenerate')}</Button>

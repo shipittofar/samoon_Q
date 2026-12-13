@@ -10,7 +10,7 @@ import {
   ChevronDown, ChevronUp, CheckCircle, XCircle, AlertTriangle,
   CreditCard, Ticket, Plus, Pencil, Trash2, Check, X, RotateCcw,
 } from 'lucide-react'
-import { Badge } from '@/components/ui'
+import { Badge, Ltr } from '@/components/ui'
 import { Avatar } from '@/components/ui'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
@@ -453,7 +453,7 @@ function OrdersPanel({ id }: { id: string }) {
           <div className="flex items-start justify-between gap-3">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-sm font-semibold text-[var(--fg)]">{order.order_number}</span>
+                <span className="text-sm font-semibold text-[var(--fg)]"><Ltr>{order.order_number}</Ltr></span>
                 <span className={`text-xs font-medium capitalize ${statusColor[order.status ?? ''] ?? 'text-[var(--fg-muted)]'}`}>
                   {order.status ? tOrder(`status.${getOrderStatusLabelKey(order.status)}`) : ''}
                 </span>
@@ -519,7 +519,7 @@ function ReservationsPanel({ id }: { id: string }) {
               <p className="text-xs text-[var(--fg-muted)] mt-1">{t('guestsCountAnd', { count: res.guests, name: res.name })}</p>
               {res.notes && <p className="text-xs text-[var(--fg-muted)] mt-1 italic">{res.notes}</p>}
               {res.confirmation_code && (
-                <p className="text-xs text-[var(--fg-muted)] mt-1 font-mono">{res.confirmation_code}</p>
+                <p className="text-xs text-[var(--fg-muted)] mt-1 font-mono"><Ltr>{res.confirmation_code}</Ltr></p>
               )}
             </div>
           </div>
@@ -1125,13 +1125,13 @@ function CustomerDetailContent({ id }: { id: string }) {
               {customer.email && (
                 <div className="flex items-center gap-2 text-sm text-[var(--fg-muted)]">
                   <Mail className="h-3.5 w-3.5 shrink-0"/>
-                  <span>{customer.email}</span>
+                  <Ltr>{customer.email}</Ltr>
                 </div>
               )}
               {customer.phone_number && (
                 <div className="flex items-center gap-2 text-sm text-[var(--fg-muted)]">
                   <Phone className="h-3.5 w-3.5 shrink-0"/>
-                  <span>{customer.phone_number}</span>
+                  <Ltr>{customer.phone_number}</Ltr>
                 </div>
               )}
               <div className="flex items-center gap-2 text-sm text-[var(--fg-muted)]">
