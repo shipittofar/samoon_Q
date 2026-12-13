@@ -231,7 +231,9 @@
     "youAreHere": "You are here",
     "searchThisArea": "Search this area",
     "searchingArea": "Showing results around the map area",
-    "resetArea": "Back to my location"
+    "resetArea": "Back to my location",
+    "mapBusinessType": "Business type",
+    "closePlaceCard": "Close"
   },
   "common": {
     "appName": "Samoon",
@@ -4176,6 +4178,21 @@
       },
       "nav_balad_url": {
         "title": "Balad Link Template"
+      },
+      "discover_controls": {
+        "title": "Discover Map Controls (mobile)",
+        "description": "Sizes of the search bar and round buttons that float over the map in Discover map view on phones."
+      },
+      "discover_button_size": {
+        "title": "Button Size (px)",
+        "description": "Width and height of each round button (location, open now, filters, plan my day)."
+      },
+      "discover_icon_size": {
+        "title": "Icon Size (px)",
+        "description": "Size of the icons inside the buttons and the search bar."
+      },
+      "discover_search_height": {
+        "title": "Search Bar Height (px)"
       },
       "name": "Maps & Location",
       "description": "Map provider, default map view, service-area limits and customer location settings.",

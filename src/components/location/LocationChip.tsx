@@ -12,7 +12,18 @@ import { useUserLocation } from '@/hooks/location'
 import { describeAccuracy } from '@/lib/location/evaluate'
 import { LocationPickerModal } from './LocationPickerModal'
 
-export function LocationChip({ className }: { className?: string }) {
+export function LocationChip({
+  className,
+  variant = 'chip',
+  buttonClassName,
+  iconClassName,
+}: {
+  className?: string
+  /** 'icon': one round button (floating Discover map controls); the label becomes its accessible name. */
+  variant?: 'chip' | 'icon'
+  buttonClassName?: string
+  iconClassName?: string
+}) {
   const t = useTranslations('location')
   const loc = useUserLocation({ watch: true })
   const [open, setOpen] = useState(false)
@@ -41,6 +52,51 @@ export function LocationChip({ className }: { className?: string }) {
 
   // Always offer it (also after a denial — the customer may have re-allowed it).
   const canUseDevice = status !== 'disabled' && status !== 'unsupported'
+
+  const picker = (
+    <LocationPickerModal
+      open={open}
+      onClose={() => {
+        setOpen(false)
+        // Closing an open question = "not now": stop asking this session.
+        if (loc.pending) loc.dismissPending()
+      }}
+      loc={loc}
+      autoLocate={autoLocate}
+    />
+  )
+
+  if (variant === 'icon') {
+    const name = pending ? t('confirmNeeded') : label
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() => {
+            setAutoLocate(false)
+            setOpen(true)
+          }}
+          className={cn(
+            'inline-flex items-center justify-center rounded-full border shadow-md transition-colors',
+            pending
+              ? 'border-[var(--warning-border,var(--border))] bg-[var(--warning-subtle)] text-[var(--warning-text)]'
+              : 'border-[var(--border)] bg-[var(--card)] text-[var(--accent-text)] hover:bg-[var(--card-hover)]',
+            buttonClassName,
+            className,
+          )}
+          aria-label={`${t('changeLocationAria')}: ${name}`}
+          title={name}
+          data-testid="location-chip"
+          data-location-source={location.source}
+        >
+          {pending
+            ? <AlertTriangle className={cn('h-4 w-4', iconClassName)} aria-hidden="true" />
+            : <MapPin className={cn('h-4 w-4', iconClassName)} aria-hidden="true" />}
+        </button>
+        {picker}
+      </>
+    )
+  }
 
   return (
     <div className={cn('flex flex-wrap items-center gap-2 text-sm', className)} data-testid="location-chip" data-location-source={location.source}>
@@ -85,16 +141,7 @@ export function LocationChip({ className }: { className?: string }) {
         <span className="text-xs text-[var(--fg-muted)]">{t('permissionDenied')}</span>
       )}
 
-      <LocationPickerModal
-        open={open}
-        onClose={() => {
-          setOpen(false)
-          // Closing an open question = "not now": stop asking this session.
-          if (loc.pending) loc.dismissPending()
-        }}
-        loc={loc}
-        autoLocate={autoLocate}
-      />
+      {picker}
     </div>
   )
 }

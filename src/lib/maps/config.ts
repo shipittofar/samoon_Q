@@ -9,6 +9,7 @@ import type { GeoPoint } from '@/types/branch'
 import { isValidGeoPoint } from '@/lib/geo'
 import { DEFAULT_NAV_TEMPLATES } from '@/lib/navigation/deep-links'
 import { resolveActiveMapProvider, type ActiveMapProvider, type RasterTileSource } from './providers'
+import { DISCOVER_CONTROL_DEFAULTS, DISCOVER_CONTROL_LIMITS } from '@/config/modules/maps'
 
 export interface MapsSettings {
   provider: string
@@ -84,6 +85,26 @@ export function readMapsSettings(): MapsSettings {
       neshan: read('maps.nav_neshan_url', isString, DEFAULTS.navTemplates.neshan),
       balad: read('maps.nav_balad_url', isString, DEFAULTS.navTemplates.balad),
     },
+  }
+}
+
+export interface DiscoverControlSizes {
+  buttonSize: number
+  iconSize: number
+  searchHeight: number
+}
+
+/** Sizes (px) of the floating Discover map controls on phones, clamped to safe limits. */
+export function readDiscoverControlSizes(): DiscoverControlSizes {
+  const size = (fieldId: string, key: keyof DiscoverControlSizes) => {
+    const { min, max } = DISCOVER_CONTROL_LIMITS[key]
+    const value = read(fieldId, isFiniteNumber, DISCOVER_CONTROL_DEFAULTS[key])
+    return Math.round(Math.min(max, Math.max(min, value)))
+  }
+  return {
+    buttonSize: size('maps.discover_button_size', 'buttonSize'),
+    iconSize: size('maps.discover_icon_size', 'iconSize'),
+    searchHeight: size('maps.discover_search_height', 'searchHeight'),
   }
 }
 

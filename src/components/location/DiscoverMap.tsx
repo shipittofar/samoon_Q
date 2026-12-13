@@ -33,6 +33,10 @@ export interface DiscoverMapProps<T extends NearbyInput & { tenant: { name: stri
   /** false while the customer is exploring an area they chose — keep their view. */
   autoFit?: boolean
   className?: string
+  /** Extra classes for the map frame (e.g. no rounded border when it fills a phone screen). */
+  mapClassName?: string
+  /** Extra classes for the "Search this area" button (e.g. move it below floating controls). */
+  searchAreaClassName?: string
 }
 
 export function DiscoverMap<T extends NearbyInput & { tenant: { name: string } }>({
@@ -44,6 +48,8 @@ export function DiscoverMap<T extends NearbyInput & { tenant: { name: string } }
   onSearchArea,
   autoFit = true,
   className,
+  mapClassName,
+  searchAreaClassName,
 }: DiscoverMapProps<T>) {
   const t = useTranslations('nearby')
   const [panned, setPanned] = useState<{ center: GeoPoint; bounds: GeoBounds } | null>(null)
@@ -95,7 +101,7 @@ export function DiscoverMap<T extends NearbyInput & { tenant: { name: string } }
           if (tenantId && tenantId !== 'me') onSelectTenant?.(tenantId)
         }}
         onUserPan={(c, _zoom, bounds) => setPanned({ center: c, bounds })}
-        className="h-full w-full overflow-hidden rounded-xl border border-[var(--border)]"
+        className={cn('h-full w-full overflow-hidden rounded-xl border border-[var(--border)]', mapClassName)}
         ariaLabel={t('mapAria')}
       />
       {panned && onSearchArea && (
@@ -105,7 +111,10 @@ export function DiscoverMap<T extends NearbyInput & { tenant: { name: string } }
             onSearchArea(panned)
             setPanned(null)
           }}
-          className="absolute left-1/2 top-3 z-[1100] inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-[var(--card)] px-4 py-2 text-sm font-medium text-[var(--fg)] shadow-lg ring-1 ring-[var(--border)] hover:bg-[var(--card-hover)]"
+          className={cn(
+            'absolute left-1/2 top-3 z-[1100] inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-[var(--card)] px-4 py-2 text-sm font-medium text-[var(--fg)] shadow-lg ring-1 ring-[var(--border)] hover:bg-[var(--card-hover)]',
+            searchAreaClassName,
+          )}
         >
           <Search className="h-4 w-4" aria-hidden="true" />
           {t('searchThisArea')}

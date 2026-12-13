@@ -1,22 +1,23 @@
 'use client'
 
-import { useState, useMemo, useCallback, useEffect, useRef } from 'react'
+import { useState, useMemo, useCallback, useEffect, useRef, type CSSProperties } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { LocationChip } from '@/components/location/LocationChip'
 import Link from 'next/link'
-import { List, Loader2, Map as MapIcon, Route, Store, X } from 'lucide-react'
+import { Clock, List, Loader2, Map as MapIcon, Route, Search, SlidersHorizontal, Store, Truck, X } from 'lucide-react'
 import { DiscoverMap } from '@/components/location/DiscoverMap'
 import { useUserLocation } from '@/hooks/location'
 import { useNavigationStore } from '@/stores/navigation-store'
 import { computeNearby, rankNearby, matchesMenuQuery, scopeResult, type BranchProximity, type NearbyResult } from '@/lib/nearby'
 import { isInBounds, type GeoBounds } from '@/lib/geo'
-import { readMapsSettings } from '@/lib/maps/config'
+import { readDiscoverControlSizes, readMapsSettings } from '@/lib/maps/config'
 import type { GeoPoint } from '@/types/branch'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { BusinessCard } from '@/components/marketplace/BusinessCard'
 import { Button } from '@/components/ui/Button'
+import { cn } from '@/utils'
 import { useDiscover } from '@/hooks'
 import {
   matchesSearch,
@@ -73,6 +74,11 @@ const SORT_OPTION_KEYS: { value: SortOption; labelKey: string }[] = [
   { value: 'price_asc', labelKey: 'priceLowToHigh' },
   { value: 'open_now', labelKey: 'openNowFirst' },
 ]
+
+/** Round buttons floating over the phone map; sizes come from CSS vars set from Platform Configuration. */
+const MAP_FAB =
+  'pointer-events-auto inline-flex h-[var(--dc-btn)] w-[var(--dc-btn)] shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--fg)] shadow-md transition-colors hover:bg-[var(--card-hover)]'
+const MAP_FAB_ON = 'border-transparent bg-[var(--accent)] text-[var(--accent-fg)] hover:bg-[var(--accent)]'
 
 const SORT_VALUES = new Set<string>(SORT_OPTION_KEYS.map((o) => o.value))
 
@@ -217,6 +223,8 @@ export function DiscoverClientPage() {
   const isMap = url.view === 'map'
   const [highlightedId, setHighlightedId] = useState<string | null>(null)
   const ignoreFocusRef = useRef(false)
+  // Phone map view: sizes of the controls floating over the map (superuser setting).
+  const controlSizes = useMemo(() => readDiscoverControlSizes(), [])
 
   useEffect(() => {
     if (!overlayOpen) setDraftQuery(searchQuery)
@@ -405,6 +413,8 @@ export function DiscoverClientPage() {
     }
   }, [])
   const filterCount = countAdvancedFilters(filters)
+  // Phone map view: the business type moves into the filters sheet, so it counts there.
+  const mapFilterCount = filterCount + (isMap && selectedCategory ? 1 : 0)
   const showRails = !selectedCategory && !isMap
 
   const featured = useMemo(() => allWithMeta.filter(({ meta }) => meta.featured), [allWithMeta])
@@ -515,7 +525,7 @@ export function DiscoverClientPage() {
       <main id="main-content">
         <h1 className="sr-only">{t('headingPrefix')} {t('headingAccent')}</h1>
 
-        <div className="sticky top-16 z-30 bg-[var(--bg)]/95 backdrop-blur-xl border-b border-[var(--border)]">
+        <div className={`sticky top-16 z-30 bg-[var(--bg)]/95 backdrop-blur-xl border-b border-[var(--border)]${isMap ? ' hidden lg:block' : ''}`}>
           <div className="max-w-7xl mx-auto px-4 py-2 space-y-2">
             {/* Phase L2 — where we think the customer is, one tap to correct it. */}
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -634,11 +644,18 @@ export function DiscoverClientPage() {
         </div>
 
         <div
-          className={isMap ? 'max-w-[1600px] mx-auto px-4 py-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-6' : 'max-w-7xl mx-auto px-4 py-6'}
+          className={isMap ? 'max-w-[1600px] mx-auto lg:px-4 lg:py-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-6' : 'max-w-7xl mx-auto px-4 py-6'}
         >
           {isMap && !isLoading && !isError && (
-            <aside className="order-2 lg:order-none lg:col-start-2 lg:row-start-1">
-              <div className="lg:sticky lg:top-56 h-[calc(100dvh-16rem)] min-h-[320px] lg:h-[calc(100dvh-15rem)]">
+            <aside
+              className="relative isolate h-[calc(100dvh-4rem)] lg:h-auto lg:order-none lg:col-start-2 lg:row-start-1 max-lg:[&_.leaflet-control-zoom]:hidden"
+              style={{
+                '--dc-btn': `${controlSizes.buttonSize}px`,
+                '--dc-icon': `${controlSizes.iconSize}px`,
+                '--dc-search': `${controlSizes.searchHeight}px`,
+              } as CSSProperties}
+            >
+              <div className="h-full lg:sticky lg:top-56 lg:h-[calc(100dvh-15rem)] lg:min-h-[320px]">
                 <DiscoverMap
                   results={mapResults}
                   user={deviceKnown ? location.point : null}
@@ -650,10 +667,124 @@ export function DiscoverClientPage() {
                   }}
                   autoFit={!area}
                   className="h-full"
+                  mapClassName="max-lg:rounded-none max-lg:border-0"
+                  searchAreaClassName="max-lg:top-auto max-lg:bottom-20"
                 />
               </div>
+
+              {/* Phone map view: search and tools float over the map (pinch to zoom). */}
+              <div className="pointer-events-none absolute inset-x-3 top-3 z-[1100] flex flex-col gap-2 lg:hidden" data-testid="discover-map-controls">
+                <div className="flex items-center gap-2">
+                  <div className="pointer-events-auto flex h-[var(--dc-search)] min-w-0 flex-1 items-center rounded-full border border-[var(--border)] bg-[var(--card)] shadow-md">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDraftQuery(searchQuery)
+                        setOverlayOpen(true)
+                      }}
+                      className="flex h-full min-w-0 flex-1 items-center gap-2 ps-4 pe-2 text-start text-sm"
+                      aria-label={tMarket('searchBusinesses')}
+                      data-testid="map-search-button"
+                    >
+                      <Search className="h-[var(--dc-icon)] w-[var(--dc-icon)] shrink-0 text-[var(--fg-muted)]" aria-hidden="true" />
+                      <span className={`truncate ${searchQuery ? 'text-[var(--fg)]' : 'text-[var(--fg-muted)]'}`}>
+                        {searchQuery || t('searchPlaceholder')}
+                      </span>
+                    </button>
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDraftQuery('')
+                          replaceDiscoverQuery({ q: '' })
+                        }}
+                        className="me-1 inline-flex h-[var(--dc-btn)] w-[var(--dc-btn)] max-h-full shrink-0 items-center justify-center rounded-full text-[var(--fg-muted)] hover:bg-[var(--card-hover)]"
+                        aria-label={tSearch('clear')}
+                      >
+                        <X className="h-[var(--dc-icon)] w-[var(--dc-icon)]" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowFilters(true)}
+                    className={cn(MAP_FAB, 'relative', mapFilterCount > 0 && MAP_FAB_ON)}
+                    aria-label={mapFilterCount > 0 ? `${tSearch('filters')} (${mapFilterCount})` : tSearch('filters')}
+                    data-testid="map-filters-button"
+                  >
+                    <SlidersHorizontal className="h-[var(--dc-icon)] w-[var(--dc-icon)]" aria-hidden="true" />
+                    {mapFilterCount > 0 && (
+                      <span className="absolute -top-1 -end-1 min-w-[18px] rounded-full bg-[var(--fg)] px-1 text-center text-[11px] font-semibold leading-[18px] text-[var(--bg)]">
+                        {mapFilterCount}
+                      </span>
+                    )}
+                  </button>
+                </div>
+
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex min-w-0 flex-col items-start gap-2">
+                    {nearbyEmpty && (
+                      <p className="pointer-events-auto rounded-full bg-[var(--card)] px-3 py-1.5 text-xs text-[var(--warning-text)] shadow-md" role="status">
+                        {tNear('nothingWithin', { km: nearbyRadiusKm })}
+                      </p>
+                    )}
+                    {areaCenter && (
+                      <button
+                        type="button"
+                        onClick={() => setArea(null)}
+                        className="pointer-events-auto inline-flex items-center gap-1 rounded-full bg-[var(--card)] px-3 py-1.5 text-xs font-medium text-[var(--accent-text)] shadow-md"
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                        {tNear('resetArea')}
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex shrink-0 flex-col gap-2">
+                    <LocationChip
+                      variant="icon"
+                      className="pointer-events-auto"
+                      buttonClassName="h-[var(--dc-btn)] w-[var(--dc-btn)]"
+                      iconClassName="h-[var(--dc-icon)] w-[var(--dc-icon)]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => replaceDiscoverQuery({ openNow: !filters.openNow })}
+                      aria-pressed={filters.openNow}
+                      aria-label={tMarket('openNow')}
+                      title={tMarket('openNow')}
+                      className={cn(MAP_FAB, filters.openNow && MAP_FAB_ON)}
+                    >
+                      <Clock className="h-[var(--dc-icon)] w-[var(--dc-icon)]" aria-hidden="true" />
+                    </button>
+                    {deviceKnown && (
+                      <button
+                        type="button"
+                        onClick={() => replaceDiscoverQuery({ near: !url.near })}
+                        aria-pressed={url.near}
+                        aria-label={tNear('servesMe')}
+                        title={tNear('servesMe')}
+                        className={cn(MAP_FAB, url.near && MAP_FAB_ON)}
+                      >
+                        <Truck className="h-[var(--dc-icon)] w-[var(--dc-icon)]" aria-hidden="true" />
+                      </button>
+                    )}
+                    <Link href="/plan" aria-label={tNear('planMyDay')} title={tNear('planMyDay')} className={MAP_FAB}>
+                      <Route className="h-[var(--dc-icon)] w-[var(--dc-icon)]" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+
               {selectedOnMap && (
-                <div className="mt-3 lg:hidden">
+                <div className="absolute inset-x-3 bottom-20 z-[1100] max-h-[55%] overflow-y-auto rounded-2xl shadow-xl lg:hidden" data-testid="map-selected-card">
+                  <button
+                    type="button"
+                    onClick={() => setHighlightedId(null)}
+                    className="absolute top-2 start-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--card)]/90 text-[var(--fg)] shadow"
+                    aria-label={tNear('closePlaceCard')}
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
                   <BusinessCard
                     tenant={selectedOnMap.tenant}
                     meta={selectedOnMap.meta}
@@ -856,6 +987,17 @@ export function DiscoverClientPage() {
         dirty={filterCount > 0}
         onReset={resetAdvancedFilters}
       >
+        {isMap && scopeItems.length > 1 && (
+          <div className="lg:hidden">
+            <FilterSection title={tNear('mapBusinessType')}>
+              {scopeItems.map((s) => (
+                <FilterChip key={s.id || 'all'} selected={selectedCategory === s.id || (!s.id && !selectedCategory)} onClick={() => setSelectedCategory(s.id)}>
+                  {s.label}
+                </FilterChip>
+              ))}
+            </FilterSection>
+          </div>
+        )}
         <FilterSection title={tMarket('priceLevel')}>
           {([1, 2, 3, 4] as const).map((p) => (
             <FilterChip
@@ -919,7 +1061,10 @@ export function DiscoverClientPage() {
         )}
       </FilterSheet>
 
-      <Footer />
+      {/* Mobile map view is one screen: no footer to scroll the map away to. */}
+      <div className={isMap ? 'hidden lg:block' : undefined}>
+        <Footer />
+      </div>
     </>
   )
 }

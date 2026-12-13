@@ -17,6 +17,14 @@ import { DEFAULT_NAV_TEMPLATES } from '@/lib/navigation/deep-links'
 const PERMISSIONS = { view: 'settings.view', edit: 'settings.manage' }
 const PLATFORM_LOCKED = { level: 'platform', canOverride: false, mode: 'locked', fallback: 'inherit' } as const
 
+/** Floating Discover map controls on phones (px). Shared with src/lib/maps/config.ts. */
+export const DISCOVER_CONTROL_DEFAULTS = { buttonSize: 40, iconSize: 18, searchHeight: 44 } as const
+export const DISCOVER_CONTROL_LIMITS = {
+  buttonSize: { min: 32, max: 64 },
+  iconSize: { min: 12, max: 32 },
+  searchHeight: { min: 36, max: 64 },
+} as const
+
 export const MAP_PROVIDER_OPTIONS = [
   { value: 'osm', label: 'OpenStreetMap (Leaflet) — free, no key' },
   { value: 'neshan', label: 'Neshan' },
@@ -242,6 +250,45 @@ export const MAPS_MODULE: ConfigModuleDefinition = {
           category: 'infrastructure',
           type: 'string',
           default: DEFAULT_NAV_TEMPLATES.balad,
+          permissions: PERMISSIONS,
+          inheritance: PLATFORM_LOCKED,
+        }),
+      ],
+    },
+    {
+      id: 'maps.discover_controls',
+      title: 'Discover Map Controls (mobile)',
+      description: 'Sizes of the search bar and round buttons that float over the map in Discover map view on phones.',
+      fields: [
+        defineField({
+          id: 'maps.discover_button_size',
+          title: 'Button Size (px)',
+          description: 'Width and height of each round button (location, open now, filters, plan my day).',
+          category: 'infrastructure',
+          type: 'number',
+          default: DISCOVER_CONTROL_DEFAULTS.buttonSize,
+          validation: { min: DISCOVER_CONTROL_LIMITS.buttonSize.min, max: DISCOVER_CONTROL_LIMITS.buttonSize.max },
+          permissions: PERMISSIONS,
+          inheritance: PLATFORM_LOCKED,
+        }),
+        defineField({
+          id: 'maps.discover_icon_size',
+          title: 'Icon Size (px)',
+          description: 'Size of the icons inside the buttons and the search bar.',
+          category: 'infrastructure',
+          type: 'number',
+          default: DISCOVER_CONTROL_DEFAULTS.iconSize,
+          validation: { min: DISCOVER_CONTROL_LIMITS.iconSize.min, max: DISCOVER_CONTROL_LIMITS.iconSize.max },
+          permissions: PERMISSIONS,
+          inheritance: PLATFORM_LOCKED,
+        }),
+        defineField({
+          id: 'maps.discover_search_height',
+          title: 'Search Bar Height (px)',
+          category: 'infrastructure',
+          type: 'number',
+          default: DISCOVER_CONTROL_DEFAULTS.searchHeight,
+          validation: { min: DISCOVER_CONTROL_LIMITS.searchHeight.min, max: DISCOVER_CONTROL_LIMITS.searchHeight.max },
           permissions: PERMISSIONS,
           inheritance: PLATFORM_LOCKED,
         }),
