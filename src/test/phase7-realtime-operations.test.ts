@@ -1192,7 +1192,7 @@ describe('P — Component file structure', () => {
   it('KitchenDisplay.tsx exists and exports component', () => {
     const s = componentSrc('KitchenDisplay.tsx')
     expect(s).toContain('export function KitchenDisplay')
-    expect(s).toContain('useKitchenStatus')
+    expect(s).toContain('useKitchenQueue')
   })
 
   it('StaffPresenceBoard.tsx exists and exports component', () => {
@@ -1245,8 +1245,10 @@ describe('P — Component file structure', () => {
     expect(s).toContain('critical')
   })
 
-  it('KitchenDisplay shows capacity percent', () => {
-    expect(componentSrc('KitchenDisplay.tsx')).toContain('capacityPercent')
+  it('KitchenDisplay lets the kitchen start an order and mark it ready', () => {
+    const s = componentSrc('KitchenDisplay.tsx')
+    expect(s).toContain('KITCHEN_NEXT')
+    expect(s).toContain("usePermission('kitchen.manage')")
   })
 
   it('SLAMonitor shows SLA compliance', () => {

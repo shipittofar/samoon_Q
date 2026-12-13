@@ -1,35 +1,46 @@
 'use client'
 
-import { use, useState, useEffect, useCallback } from 'react'
+import { useState, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
+import { useQueryClient } from '@tanstack/react-query'
 import { KitchenDisplay } from '@/components/admin/KitchenDisplay'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
-import { useSelectedBranch, useBranchState, useIsBranchReady, useConsoleTenantId } from '@/hooks'
-import { Maximize2, Minimize2, RefreshCw, Wifi, WifiOff } from 'lucide-react'
-import { useDateTime } from '@/i18n/hooks'
+import { useSelectedBranch, useBranchState, useIsBranchReady, useConsoleTenantId, useWebSocketStatus } from '@/hooks'
+import { kitchenQueueKey } from '@/hooks/kitchen'
+import { Maximize2, Minimize2, RefreshCw, Volume2, VolumeX, Wifi, WifiOff } from 'lucide-react'
 
+/**
+ * Fallback refetch while the console socket is down; with it up, the screen
+ * refetches on each order event instead.
+ */
 const REFRESH_OPTIONS = [
-  { key: 'refresh5s',  ms: 5_000  },
   { key: 'refresh10s', ms: 10_000 },
   { key: 'refresh30s', ms: 30_000 },
   { key: 'refreshOff', ms: 0      },
 ]
 
-function ConnectionStatus({ connected }: { connected: boolean }) {
+const SOUND_KEY = 'samoon.kitchen.sound'
+
+/** The console socket (order events for the selected branch), not a guess. */
+function ConnectionStatus() {
   const t = useTranslations('console')
+  const status = useWebSocketStatus()
+  const connected = status === 'connected'
+  const connecting = status === 'connecting' || status === 'reconnecting'
   return (
-    <div className={`inline-flex items-center gap-1.5 text-xs font-medium px-2 py-1 rounded-full ${connected ? 'bg-[var(--success-subtle)] text-[var(--success-text)]' : 'bg-[var(--danger-subtle)] text-[var(--danger-text)]'}`}>
+    <div className={`inline-flex items-center gap-1.5 text-xs font-medium px-2 py-1 rounded-full ${connected ? 'bg-[var(--success-subtle)] text-[var(--success-text)]' : connecting ? 'bg-[var(--warning-subtle)] text-[var(--warning-text)]' : 'bg-[var(--danger-subtle)] text-[var(--danger-text)]'}`}>
       {connected ? <Wifi className="h-3 w-3"/> : <WifiOff className="h-3 w-3"/>}
-      {connected ? t('connectionLive') : t('connectionOffline')}
+      {connected ? t('connectionLive') : connecting ? t('connectionConnecting') : t('connectionOffline')}
     </div>
   )
 }
 
 function KitchenPageContent() {
-  const dt = useDateTime()
   const t = useTranslations('console')
+  const tk = useTranslations('kitchen')
+  const qc = useQueryClient()
   // Phase 3 — the console's Kitchen Display is admin-context, not
   // customer-storefront: it must read the branch the AdminBranchSwitcher
   // (AdminContextBar, rendered once by the console layout) resolved, not
@@ -40,25 +51,25 @@ function KitchenPageContent() {
   const selectedBranch = useSelectedBranch()
   const branchState = useBranchState()
   const [isFullscreen, setIsFullscreen] = useState(false)
-  const [refreshMs, setRefreshMs] = useState(10_000)
-  const [lastRefresh, setLastRefresh] = useState(Date.now())
-  const [tick, setTick] = useState(0)
-  const [connected, setConnected] = useState(true)
+  const [refreshMs, setRefreshMs] = useState(30_000)
+  const [sound, setSound] = useState(false)
 
   const branchId = useIsBranchReady() ? selectedBranch?.id ?? '' : ''
   const tenantId = useConsoleTenantId() ?? ''
 
-  const refresh = useCallback(() => {
-    setLastRefresh(Date.now())
-    setTick((t) => t + 1)
-    setConnected(true)
-  }, [])
-
   useEffect(() => {
-    if (!refreshMs) return
-    const id = setInterval(refresh, refreshMs)
-    return () => clearInterval(id)
-  }, [refreshMs, refresh])
+    try { setSound(localStorage.getItem(SOUND_KEY) === '1') } catch { /* no storage */ }
+  }, [])
+  const toggleSound = () => {
+    setSound((on) => {
+      try { localStorage.setItem(SOUND_KEY, on ? '0' : '1') } catch { /* no storage */ }
+      return !on
+    })
+  }
+
+  const refresh = () => {
+    if (tenantId && branchId) qc.invalidateQueries({ queryKey: kitchenQueueKey(tenantId, branchId) })
+  }
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
@@ -83,8 +94,11 @@ function KitchenPageContent() {
         {/* Toolbar */}
         <div className="flex items-center justify-between flex-wrap gap-3 mb-4">
           <div className="flex items-center gap-3">
-            <h1 className="text-xl font-bold text-[var(--fg)]">{t('kitchenDisplay')}</h1>
-            <ConnectionStatus connected={connected} />
+            <h1 className="text-xl font-bold text-[var(--fg)]">
+              {t('kitchenDisplay')}
+              {selectedBranch ? <span className="ms-2 text-sm font-normal text-[var(--fg-muted)]">{selectedBranch.name}</span> : null}
+            </h1>
+            <ConnectionStatus />
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             {/* Branch selection lives once in AdminContextBar's AdminBranchSwitcher
@@ -107,6 +121,14 @@ function KitchenPageContent() {
               ))}
             </div>
             <button
+              onClick={toggleSound}
+              aria-pressed={sound}
+              className="p-1.5 rounded-lg border border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors"
+              title={sound ? tk('soundOn') : tk('soundOff')}
+            >
+              {sound ? <Volume2 className="h-4 w-4"/> : <VolumeX className="h-4 w-4"/>}
+            </button>
+            <button
               onClick={refresh}
               className="p-1.5 rounded-lg border border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors"
               title={t('refreshNow')}
@@ -123,11 +145,6 @@ function KitchenPageContent() {
           </div>
         </div>
 
-        <p className="text-xs text-[var(--fg-muted)] mb-4">
-          {t('lastUpdatedLabel', { time: dt.format(lastRefresh, 'timeSeconds') })}
-          {selectedBranch ? ` · ${selectedBranch.name}` : ` · ${t('allBranches')}`}
-        </p>
-
         {branchState === 'loading' ? (
           <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-8 text-center">
             <p className="text-sm text-[var(--fg-muted)]">{t('loadingBranchesEllipsis')}</p>
@@ -141,8 +158,7 @@ function KitchenPageContent() {
             <p className="text-sm text-[var(--fg-muted)]">{t('selectBranchToViewKitchenQueue')}</p>
           </div>
         ) : (
-          /* key={tick} forces remount on manual refresh */
-          <KitchenDisplay key={tick} branchId={branchId} tenantId={tenantId} />
+          <KitchenDisplay branchId={branchId} tenantId={tenantId} refetchMs={refreshMs} sound={sound} />
         )}
       </div>
     </div>

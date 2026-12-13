@@ -77,6 +77,9 @@ export const ENDPOINTS = {
       `/orders/console-orders/tenants/${tenantId}/branches/${branchId}/take/`,
     STAFF_FIND_CUSTOMER: (tenantId: string, branchId: string) =>
       `/orders/console-orders/tenants/${tenantId}/branches/${branchId}/find-customer/`,
+    /** The kitchen display queue: accepted, preparing and ready orders (kitchen.view or orders.view). */
+    KITCHEN_QUEUE: (tenantId: string, branchId: string) =>
+      `/orders/console-orders/tenants/${tenantId}/branches/${branchId}/kitchen/`,
     /** One order for the console (staff with orders.view at its branch). */
     CONSOLE_DETAIL: (orderId: string) => `/orders/console-orders/${orderId}/`,
     STAFF_ADD_ITEMS: (orderId: string) => `/orders/console-orders/${orderId}/items/`,

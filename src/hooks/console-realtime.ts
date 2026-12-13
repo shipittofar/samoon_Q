@@ -87,6 +87,8 @@ export function attachConsolePendingCountHandlers(opts: {
     if (!eventMatchesWorkspace(data, tenantId, branchId)) return
     invalidatePendingOrdersCountQueries(qc, tenantId, branchId)
     qc.invalidateQueries({ queryKey: ['live-orders', tenantId, branchId] })
+    // The kitchen display's queue.
+    qc.invalidateQueries({ queryKey: ['kitchen-queue', tenantId, branchId] })
     // Open orders at a table show on the live floor.
     qc.invalidateQueries({ queryKey: ['floor-live', tenantId, branchId] })
     // Open order lists and the changed order's page update without a refresh.

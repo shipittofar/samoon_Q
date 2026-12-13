@@ -182,6 +182,8 @@ const BASE_ROLE_PERMISSION_MAP: Record<Role, readonly P7Permission[]> = {
     'branches.view',
     'notifications.view',
     'operations.view',
+    'kitchen.view',
+    'kitchen.manage',
     'reviews.view',
     'reviews.manage',
   ],

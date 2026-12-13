@@ -94,9 +94,9 @@ describe('P8 — Manager tightened permissions', () => {
   // Extras Management: manager gained extras.view/create/update/delete
   // alongside category.*/menu.* (docs/EXTRAS_MANAGEMENT_IMPLEMENTATION.md).
   // Tag Management: manager gained tag.view/create/update/delete.
-  it('manager has exactly 39 permissions', async () => {
+  it('manager has exactly 41 permissions', async () => {
     const { ROLE_PERMISSION_MAP } = await import('@/services/permission.service')
-    expect(ROLE_PERMISSION_MAP.manager).toHaveLength(39)  // +2: reviews.view, reviews.manage (reviews backend)
+    expect(ROLE_PERMISSION_MAP.manager).toHaveLength(41)  // +2: reviews.view, reviews.manage (reviews backend); +2: kitchen.view, kitchen.manage (kitchen display)
   })
 })
 

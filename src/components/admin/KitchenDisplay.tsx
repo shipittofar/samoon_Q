@@ -1,81 +1,156 @@
 'use client'
 
-import { useState } from 'react'
+/**
+ * Kitchen display: one branch's orders in three columns — new (accepted),
+ * preparing, ready. The kitchen starts an order and marks it ready; serving
+ * stays with the floor staff. Refetched on every order event of the console
+ * socket; waiting times count from the server's clock, not the device's.
+ */
+import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import type { LiveOrder } from '@/types/realtime-operations'
-import { useKitchenStatus } from '@/hooks'
+import { Loader2 } from 'lucide-react'
+import { Ltr } from '@/components/ui'
+import { usePermission } from '@/hooks'
+import { useKitchenQueue, useKitchenStep } from '@/hooks/kitchen'
+import { useDateTime } from '@/i18n/hooks'
+import { branchTimeZone } from '@/lib/datetime'
+import {
+  KITCHEN_COLUMNS,
+  KITCHEN_NEXT,
+  type KitchenOrder,
+  type KitchenOrderStatus,
+} from '@/services/kitchen.service'
 
-const COLUMNS: { key: keyof ReturnType<typeof useOrderColumns>; labelKey: string }[] = [
-  { key: 'pending', labelKey: 'statusPending' },
-  { key: 'preparing', labelKey: 'statusPreparing' },
-  { key: 'ready', labelKey: 'statusReady' },
-  { key: 'delayed', labelKey: 'delayed' },
-  { key: 'priority', labelKey: 'priority' },
-]
+/** An order still being made after this many minutes (or its own estimate) is late. */
+const DEFAULT_LATE_MINUTES = 20
 
-function useOrderColumns(branchId: string, tenantId: string) {
-  const { data } = useKitchenStatus(branchId, tenantId)
-  return {
-    pending: data?.pendingOrders ?? [],
-    preparing: data?.preparingOrders ?? [],
-    ready: data?.readyOrders ?? [],
-    delayed: data?.delayedOrders ?? [],
-    priority: data?.priorityOrders ?? [],
-    averagePrepMinutes: data?.averagePrepMinutes ?? 0,
-    queueDepth: data?.queueDepth ?? 0,
-    capacityPercent: data?.capacityPercent ?? 0,
+const COLUMN_LABEL: Record<KitchenOrderStatus, string> = {
+  accepted: 'columnAccepted',
+  preparing: 'columnPreparing',
+  ready: 'columnReady',
+}
+
+const COLUMN_COLOR: Record<KitchenOrderStatus, string> = {
+  accepted: 'border-t-[var(--warning)]',
+  preparing: 'border-t-[var(--info)]',
+  ready: 'border-t-[var(--success)]',
+}
+
+/** The short number staff call out: the last part of ORD-20261214-0042. */
+function shortNumber(orderNumber: string): string {
+  const parts = orderNumber.split('-')
+  return parts[parts.length - 1] || orderNumber
+}
+
+function minutesSince(iso: string | null, nowMs: number): number | null {
+  if (!iso) return null
+  return Math.max(0, Math.floor((nowMs - Date.parse(iso)) / 60_000))
+}
+
+/** A short beep for a new order (no audio file to load). */
+function beep() {
+  try {
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+    if (!Ctx) return
+    const ctx = new Ctx()
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.frequency.value = 880
+    gain.gain.setValueAtTime(0.2, ctx.currentTime)
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6)
+    osc.connect(gain).connect(ctx.destination)
+    osc.start()
+    osc.stop(ctx.currentTime + 0.6)
+    osc.onended = () => { ctx.close().catch(() => {}) }
+  } catch {
+    // No sound is fine.
   }
 }
 
-const COLUMN_COLOR: Record<string, string> = {
-  pending: 'border-t-yellow-400',
-  preparing: 'border-t-orange-400',
-  ready: 'border-t-green-500',
-  delayed: 'border-t-red-500',
-  priority: 'border-t-purple-500',
-}
-
 interface KitchenCardProps {
-  order: LiveOrder
+  order: KitchenOrder
+  nowMs: number
+  timeZone: string
+  canStep: boolean
+  busy: boolean
+  onStep: (order: KitchenOrder, status: KitchenOrderStatus) => void
 }
 
-function KitchenCard({ order }: KitchenCardProps) {
-  const t = useTranslations('console')
-  const elapsed = order.preparingAt
-    ? Math.round((Date.now() - new Date(order.preparingAt).getTime()) / 60_000)
-    : null
+function KitchenCard({ order, nowMs, timeZone, canStep, busy, onStep }: KitchenCardProps) {
+  const t = useTranslations('kitchen')
+  const dt = useDateTime()
+  const since = order.status === 'ready' ? order.ready_since : order.status === 'preparing' ? order.preparing_at : order.accepted_at
+  const waiting = minutesSince(since ?? order.accepted_at, nowMs)
+  const total = minutesSince(order.accepted_at, nowMs) ?? 0
+  const late = order.status !== 'ready' && total >= (order.estimated_time ?? DEFAULT_LATE_MINUTES)
+  const next = KITCHEN_NEXT[order.status]
+  const where = order.order_type === 'dine_in' && order.table_number != null
+    ? t('table', { number: order.table_number })
+    : order.order_type === 'pickup' ? t('pickup') : order.order_type === 'delivery' ? t('delivery') : t('dineIn')
 
   return (
     <article
-      role="article"
-      aria-label={order.slaBreached ? t('orderSlaBreachedAria', { number: order.orderNumber }) : t('orderNumberAria', { number: order.orderNumber })}
-      className={`bg-[var(--card)] rounded shadow p-3 mb-2 text-sm ${order.slaBreached ? 'border-s-4 border-[var(--danger)]' : ''}`}
+      aria-label={t('orderAria', { number: shortNumber(order.order_number) })}
+      className={`rounded-lg bg-[var(--card)] border p-3 text-sm shadow-sm ${late ? 'border-[var(--danger)] border-s-4' : 'border-[var(--border)]'}`}
+      data-testid="kitchen-card"
     >
-      <div className="flex justify-between font-bold text-base">
-        <span>#{order.orderNumber}</span>
-        {order.tableNumber && <span className="text-[var(--fg-muted)]"aria-label={t('tableNumberLabel', { number: order.tableNumber })}>T{order.tableNumber}</span>}
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-lg font-bold">#<Ltr>{shortNumber(order.order_number)}</Ltr></span>
+        <span className="text-base font-semibold">{where}</span>
       </div>
-      <div className="mt-1 space-y-0.5">
+      {order.customer_name && <div className="text-xs text-[var(--fg-muted)]">{order.customer_name}</div>}
+
+      <ul className="mt-2 space-y-1">
         {order.items.map((it, i) => (
-          <div key={i} className="flex gap-2">
-            <span className="font-semibold">{it.quantity}×</span>
-            <span className="truncate">{it.name}</span>
-          </div>
+          <li key={i}>
+            <div className="flex gap-2 text-base">
+              <span className="font-bold">{it.quantity}×</span>
+              <span>{it.name}</span>
+            </div>
+            {it.extras.length > 0 && (
+              <div className="ps-6 text-xs text-[var(--fg-muted)]">+ {it.extras.join('، ')}</div>
+            )}
+            {it.notes && (
+              <div className="ms-6 mt-0.5 rounded bg-[var(--warning-subtle)] px-2 py-0.5 text-xs text-[var(--warning-text)]">{it.notes}</div>
+            )}
+          </li>
         ))}
-      </div>
-      {order.items.some((it) => it.notes) && (
-        <div className="mt-1 text-xs text-[var(--warning-text)] bg-[var(--warning-subtle)] rounded px-2 py-1">
-          {order.items
-            .filter((it) => it.notes)
-            .map((it, i) => <div key={i}>{it.name}: {it.notes}</div>)}
+      </ul>
+      {order.notes && (
+        <div className="mt-2 rounded bg-[var(--warning-subtle)] px-2 py-1 text-xs text-[var(--warning-text)]">
+          {t('note')}: {order.notes}
         </div>
       )}
-      <div className="flex justify-between mt-2 text-xs text-[var(--fg-muted)]">
-        {elapsed !== null && <span>{t('minutesElapsed', { minutes: elapsed })}</span>}
-        <span>{t('minutesTarget', { minutes: order.estimatedPrepMinutes })}</span>
+
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--fg-muted)]">
+        <span className={late ? 'font-bold text-[var(--danger-text)]' : ''}>
+          {t('minutes', { minutes: waiting ?? 0 })}{late ? ` · ${t('late')}` : ''}
+        </span>
+        {order.ready_at && (
+          <span className="font-medium text-[var(--warning-text)]">
+            {t('readyBy', { time: dt.format(order.ready_at, 'time', branchTimeZone(timeZone)) })}
+          </span>
+        )}
       </div>
-      {order.slaBreached && (
-        <div role="alert"className="text-xs font-bold text-[var(--danger-text)] mt-1">{t('slaBreached')}</div>
+
+      {canStep && next && (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => onStep(order, next)}
+          className={`mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg px-3 text-base font-semibold transition-colors disabled:opacity-60 ${
+            next === 'ready'
+              ? 'bg-[var(--success)] text-white hover:opacity-90'
+              : 'bg-[var(--accent)] text-[var(--accent-fg)] hover:opacity-90'
+          }`}
+        >
+          {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+          {next === 'preparing' ? t('start') : t('markReady')}
+        </button>
+      )}
+      {order.status === 'ready' && (
+        <div className="mt-2 text-center text-xs font-medium text-[var(--success-text)]">{t('readyWaiting')}</div>
       )}
     </article>
   )
@@ -84,54 +159,115 @@ function KitchenCard({ order }: KitchenCardProps) {
 interface KitchenDisplayProps {
   branchId: string
   tenantId: string
+  /** Fallback refetch when the socket is down; 0 = only on order events. */
+  refetchMs?: number
+  /** Beep when a new order arrives. */
+  sound?: boolean
 }
 
-export function KitchenDisplay({ branchId, tenantId }: KitchenDisplayProps) {
-  const t = useTranslations('console')
-  const { data, isLoading, isError } = useKitchenStatus(branchId, tenantId)
-  const cols = useOrderColumns(branchId, tenantId)
+export function KitchenDisplay({ branchId, tenantId, refetchMs = 30_000, sound = false }: KitchenDisplayProps) {
+  const t = useTranslations('kitchen')
+  const dt = useDateTime()
+  const { data, isLoading, isError, dataUpdatedAt, refetch } = useKitchenQueue(tenantId, branchId, refetchMs)
+  const step = useKitchenStep(tenantId, branchId)
+  const canManage = usePermission('kitchen.manage')
+  const canManageOrders = usePermission('orders.manage')
+  const canStep = canManage || canManageOrders
+  const [failedId, setFailedId] = useState<string | null>(null)
 
-  if (isLoading) return <div className="text-sm text-[var(--fg-muted)] p-4">{t('loadingKitchenQueue')}</div>
-  if (isError) return <div className="text-sm text-[var(--danger-text)] p-4">{t('failedToLoadKitchenStatus')}</div>
+  // Waiting times tick each 30 s, on the server's clock.
+  const [tick, setTick] = useState(() => Date.now())
+  useEffect(() => {
+    const id = setInterval(() => setTick(Date.now()), 30_000)
+    return () => clearInterval(id)
+  }, [])
+  const offsetMs = data ? Date.parse(data.server_time) - dataUpdatedAt : 0
+  const nowMs = Math.max(tick, dataUpdatedAt) + offsetMs
+
+  // A new order (not seen before on this screen) beeps.
+  const seen = useRef<Set<string> | null>(null)
+  useEffect(() => {
+    if (!data) return
+    const ids = data.orders.filter((o) => o.status === 'accepted').map((o) => o.id)
+    if (seen.current === null) {
+      seen.current = new Set(ids)
+      return
+    }
+    const fresh = ids.filter((id) => !seen.current!.has(id))
+    ids.forEach((id) => seen.current!.add(id))
+    if (fresh.length > 0 && sound) beep()
+  }, [data, sound])
+
+  const onStep = (order: KitchenOrder, status: KitchenOrderStatus) => {
+    setFailedId(null)
+    step.mutate(
+      { orderId: order.id, status },
+      { onError: () => { setFailedId(order.id); refetch() } },
+    )
+  }
+
+  if (!branchId || !tenantId) return <div className="p-4 text-sm text-[var(--fg-muted)]">{t('selectBranch')}</div>
+  if (isLoading) return <div className="p-4 text-sm text-[var(--fg-muted)]">{t('loading')}</div>
+  if (isError || !data) {
+    return (
+      <div className="p-4 text-sm text-[var(--danger-text)]">
+        {t('failed')}{' '}
+        <button type="button" className="underline" onClick={() => refetch()}>{t('retry')}</button>
+      </div>
+    )
+  }
 
   return (
     <div>
-      <div className="flex gap-4 mb-4 text-sm">
-        <span className="bg-[var(--card-hover)] rounded px-3 py-1">
-          {t('queueDepthLabel', { depth: data?.queueDepth ?? 0 })}
-        </span>
-        <span className="bg-[var(--card-hover)] rounded px-3 py-1">
-          {t('avgPrepLabel', { minutes: data?.averagePrepMinutes ?? 0 })}
-        </span>
-        <span className={`rounded px-3 py-1 ${(data?.capacityPercent ?? 0) > 80 ? 'bg-[var(--danger-subtle)] text-[var(--danger-text)]' : 'bg-[var(--card-hover)]'}`}>
-          {t('capacityLabel', { percent: data?.capacityPercent ?? 0 })}
-        </span>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--fg-muted)]">
+        <span>{t('updated', { time: dt.format(dataUpdatedAt, 'timeSeconds') })}</span>
+        {data.pending_count > 0 && (
+          <Link
+            href="/console/orders"
+            className="rounded-full bg-[var(--warning-subtle)] px-3 py-1 font-medium text-[var(--warning-text)] hover:underline"
+          >
+            {t('pendingWaiting', { count: data.pending_count })}
+          </Link>
+        )}
       </div>
-      <div className="overflow-x-auto"role="region"aria-label={t('kitchenOrderColumnsAria')}>
-        <div className="flex gap-3 min-w-max"role="list">
-          {COLUMNS.map(({ key, labelKey }) => {
-            const orders = cols[key] as LiveOrder[]
-            const label = t(labelKey)
-            return (
-              <div
-                key={key}
-                role="listitem"
-                aria-label={t('columnOrdersCountAria', { column: label, count: orders.length })}
-                className={`w-52 flex-shrink-0 border-t-4 ${COLUMN_COLOR[key]} bg-[var(--card-hover)] rounded p-2`}
-              >
-                <div className="flex justify-between items-center mb-2">
-                  <span className="text-xs font-bold uppercase tracking-wide">{label}</span>
-                  <span className="text-xs bg-[var(--card)] border rounded-full px-2"aria-hidden="true">{orders.length}</span>
-                </div>
+      {failedId && (
+        <div role="alert" className="mb-3 rounded-lg bg-[var(--danger-subtle)] px-3 py-2 text-sm text-[var(--danger-text)]">
+          {t('stepFailed')}
+        </div>
+      )}
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3" role="region" aria-label={t('columnsAria')}>
+        {KITCHEN_COLUMNS.map((status) => {
+          const orders = data.orders.filter((o) => o.status === status)
+          return (
+            <section
+              key={status}
+              aria-label={t('columnAria', { column: t(COLUMN_LABEL[status]), count: orders.length })}
+              className={`rounded-lg border-t-4 ${COLUMN_COLOR[status]} bg-[var(--card-hover)] p-2`}
+            >
+              <div className="mb-2 flex items-center justify-between px-1">
+                <h2 className="text-sm font-bold">{t(COLUMN_LABEL[status])}</h2>
+                <span className="rounded-full border bg-[var(--card)] px-2 text-xs" aria-hidden="true">{orders.length}</span>
+              </div>
+              <div className="space-y-2">
                 {orders.length === 0 ? (
-                  <div className="text-xs text-[var(--fg-subtle)] italic"aria-label={t('noOrdersAria')}>{t('empty')}</div>
+                  <div className="px-1 py-4 text-center text-xs text-[var(--fg-subtle)]">{t('empty')}</div>
                 ) : (
-                  orders.map((o) => <KitchenCard key={o.id} order={o} />)
+                  orders.map((o) => (
+                    <KitchenCard
+                      key={o.id}
+                      order={o}
+                      nowMs={nowMs}
+                      timeZone={data.time_zone}
+                      canStep={canStep}
+                      busy={step.isPending && step.variables?.orderId === o.id}
+                      onStep={onStep}
+                    />
+                  ))
                 )}
               </div>
-            )
-          })}
-        </div>
+            </section>
+          )
+        })}
       </div>
     </div>
   )
