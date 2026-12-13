@@ -89,8 +89,9 @@ async function goToFinalStep(view: ReturnType<typeof renderWizard>) {
   fireEvent.click(view.getByTestId('branch-wizard-next'))
 
   fireEvent.change(view.getByLabelText(/address/i), { target: { value: '1 Main' } })
-  fireEvent.change(view.getByLabelText(/city/i), { target: { value: 'NYC' } })
-  fireEvent.change(view.getByLabelText(/country/i), { target: { value: 'US' } })
+  // City and country are pickers: the country first, then one of its cities.
+  fireEvent.change(view.getByLabelText(/country/i), { target: { value: 'United States' } })
+  fireEvent.change(view.getByLabelText(/city/i), { target: { value: 'New York' } })
   fireEvent.click(view.getByTestId('branch-wizard-next'))
 
   fireEvent.click(view.getByTestId('branch-wizard-next'))
@@ -139,8 +140,8 @@ describe('Branch create wizard submission', () => {
     fireEvent.change(view.getByLabelText(/name/i), { target: { value: 'Downtown' } })
     fireEvent.click(view.getByTestId('branch-wizard-next'))
     fireEvent.change(view.getByLabelText(/address/i), { target: { value: '1 Main' } })
-    fireEvent.change(view.getByLabelText(/city/i), { target: { value: 'NYC' } })
-    fireEvent.change(view.getByLabelText(/country/i), { target: { value: 'US' } })
+    fireEvent.change(view.getByLabelText(/country/i), { target: { value: 'United States' } })
+    fireEvent.change(view.getByLabelText(/city/i), { target: { value: 'New York' } })
     fireEvent.click(view.getByTestId('branch-wizard-next'))
     fireEvent.click(view.getByTestId('branch-wizard-next'))
 

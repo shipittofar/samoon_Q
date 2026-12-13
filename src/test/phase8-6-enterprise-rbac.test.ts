@@ -443,7 +443,7 @@ describe('J — P8.6 admin pages exist', () => {
 
 describe('R — Regression', () => {
   it('permission.service ALL_PERMISSIONS has 67 entries', () => {
-    expect(ALL_PERMISSIONS).toHaveLength(67)  // +2: reviews.view, reviews.manage (reviews backend)
+    expect(ALL_PERMISSIONS).toHaveLength(68)  // +2 reviews.view/manage, +1 billing.manage (service credit)
   })
 
   it('rbac types file defines all P8.6 interfaces', () => {

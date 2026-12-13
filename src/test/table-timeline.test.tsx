@@ -139,6 +139,11 @@ describe('the timeline', () => {
 
 describe('mock timeline', () => {
   it('lays out the seeded reservations of today by table', async () => {
+    // The seed sits around "now" (40 min ago … 2½ h ahead): pin the clock to
+    // mid-afternoon so none of it spills into yesterday or tomorrow.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    const noon = new Date(); noon.setHours(14, 0, 0, 0)
+    vi.setSystemTime(noon)
     vi.resetModules()
     vi.stubEnv('NEXT_PUBLIC_USE_MOCK', 'true')
     const { mockFloorLive } = await import('@/lib/mock-floor-live')
@@ -153,5 +158,6 @@ describe('mock timeline', () => {
     const tomorrow = await mockFloorLive.timeline('b-mock', tables, '2099-01-01')
     expect(tomorrow.tables.every((r) => !r.bookings.length)).toBe(true)
     vi.stubEnv('NEXT_PUBLIC_USE_MOCK', 'false')
+    vi.useRealTimers()
   }, 60_000)
 })
