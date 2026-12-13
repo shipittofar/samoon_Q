@@ -12,6 +12,8 @@ import { useTranslations } from 'next-intl'
 import { ImageUploader } from '@/components/ImageUploader'
 import { MapSelector } from '@/components/address/MapSelector'
 import { CountrySelect } from '@/components/address/CountrySelect'
+import { CitySelect, TimeZoneSelect, countryCodeOf } from '@/components/address/CitySelect'
+import { findCity } from '@/data/cities'
 import { ServiceAreaEditor } from '@/components/console/ServiceAreaEditor'
 import { parseMapCoordinates } from '@/lib/coordinates'
 import { SelectableOptionRow } from '@/components/ui/SelectableOptionRow'
@@ -169,13 +171,28 @@ export function BranchFormFields({
             <label className="block text-sm font-medium mb-1"htmlFor="branch-city">
               {t('cityLabel')} <span className="text-[var(--danger-text)]">*</span>
             </label>
-            <input id="branch-city"type="text"value={form.city} onChange={(e) => set('city', e.target.value)} required className={inputClass} />
+            <CitySelect
+              id="branch-city"
+              country={form.country}
+              value={form.city}
+              // The city decides the branch's clock: its zone comes with it.
+              onChange={(name, city) => onChange({ ...form, city: name, timeZone: city?.zone ?? form.timeZone })}
+              required
+              className={inputClass}
+            />
           </div>
           <div>
             <label className="block text-sm font-medium mb-1"htmlFor="branch-country">
               {t('countryLabel')} <span className="text-[var(--danger-text)]">*</span>
             </label>
-            <CountrySelect id="branch-country" value={form.country} onChange={(v) => set('country', v)} required className={inputClass} />
+            <CountrySelect
+              id="branch-country"
+              value={form.country}
+              // A new country empties a city that is not in it.
+              onChange={(v) => onChange({ ...form, country: v, city: findCity(countryCodeOf(v), form.city) ? form.city : '' })}
+              required
+              className={inputClass}
+            />
           </div>
         </div>
 
@@ -286,7 +303,7 @@ export function BranchFormFields({
         <div className="grid grid-cols-3 gap-3">
           <div>
             <label className="block text-sm font-medium mb-1"htmlFor="branch-timezone">{t('timeZoneLabel')}</label>
-            <input id="branch-timezone"type="text"value={form.timeZone} onChange={(e) => set('timeZone', e.target.value)} placeholder="America/New_York"className={inputClass} />
+            <TimeZoneSelect id="branch-timezone" value={form.timeZone} onChange={(z) => set('timeZone', z)} className={inputClass} />
           </div>
           <div>
             <label className="block text-sm font-medium mb-1"htmlFor="branch-currency">{t('currencyLabel')}</label>

@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
+import { useDateTime } from '@/i18n/hooks'
 import toast from 'react-hot-toast'
 import { useQueryClient } from '@tanstack/react-query'
 import { Minus, Plus } from 'lucide-react'
@@ -70,6 +71,7 @@ export function ReserveSheet({ stop, onClose }: { stop: SheetStop; onClose: () =
 
 function TableSheet({ stop, onClose }: { stop: SheetStop; onClose: () => void }) {
   const t = useTranslations('planner')
+  const dt = useDateTime()
   const tRes = useTranslations('reservation')
   const qc = useQueryClient()
   const { user, isAuthenticated } = useAuthStore()
@@ -142,7 +144,7 @@ function TableSheet({ stop, onClose }: { stop: SheetStop; onClose: () => void })
                       time === s ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]' : 'border-[var(--border)] text-[var(--fg)]',
                     )}
                   >
-                    <span dir="ltr">{s}</span>
+                    <span dir="ltr">{dt.clock(s)}</span>
                     {s === suggested && <span className="text-xs opacity-80">· {t('atArrival')}</span>}
                   </button>
                 ))}

@@ -8,6 +8,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
+import { useDateTime } from '@/i18n/hooks'
 import { Bookmark, CheckCircle2, Gift, PartyPopper, Star } from 'lucide-react'
 import { useAuthStore } from '@/stores'
 import type { StopBooking } from '@/stores/day-plan-store'
@@ -77,6 +78,7 @@ function DayPoints({ startedAt }: { startedAt?: string }) {
 
 export function DaySummary({ rows, startedAt, onSave, onFinish }: { rows: SummaryRow[]; startedAt?: string; onSave: () => void; onFinish: () => void }) {
   const t = useTranslations('planner')
+  const dt = useDateTime()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const [reviewing, setReviewing] = useState<SummaryRow | null>(null)
   const [reviewed, setReviewed] = useState<Set<string>>(new Set())
@@ -119,7 +121,7 @@ export function DaySummary({ rows, startedAt, onSave, onFinish }: { rows: Summar
                 </p>
                 {r.bookings.length > 0 && (
                   <p className="text-xs text-[var(--fg-muted)]">
-                    {r.bookings.map((b) => (b.kind === 'order' ? t('summaryOrder', { ref: b.ref }) : b.kind === 'appointment' ? t('summaryAppointment', { time: b.at }) : t('summaryTable', { time: b.at }))).join(' · ')}
+                    {r.bookings.map((b) => (b.kind === 'order' ? t('summaryOrder', { ref: b.ref }) : b.kind === 'appointment' ? t('summaryAppointment', { time: dt.clock(b.at) }) : t('summaryTable', { time: dt.clock(b.at) }))).join(' · ')}
                   </p>
                 )}
               </div>

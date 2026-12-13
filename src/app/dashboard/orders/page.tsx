@@ -11,6 +11,7 @@ import { useOrders, useCreateReview } from '@/hooks'
 import { formatCurrency } from '@/utils'
 import { getOrderStatusLabelKey } from '@/lib/order-status'
 import { useDateTime } from '@/i18n/hooks'
+import { branchTimeZone } from '@/lib/datetime'
 
 const STATUS_BADGE_MAP: Record<string, 'success' | 'warning' | 'info' | 'purple' | 'danger' | 'secondary'> = {
   delivered: 'success',
@@ -147,7 +148,7 @@ export default function OrdersPage() {
                         </Badge>
                       </div>
                       <p className="text-sm text-[var(--fg-muted)]">
-                        {dt.format(order.created_at, 'date')} · {order.order_type?.replace('_', ' ')} · {formatCurrency(order.total)}
+                        {dt.format(order.created_at, 'date', branchTimeZone(order.time_zone))} · {order.order_type?.replace('_', ' ')} · {formatCurrency(order.total)}
                       </p>
                     </div>
                     <ArrowRight className="h-4 w-4 text-[var(--fg-subtle)] group-hover:text-[var(--accent-text)] transition-colors shrink-0"/>

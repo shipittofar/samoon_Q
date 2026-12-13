@@ -232,11 +232,6 @@ export function formatPercent(locale: string, value: number, options?: Intl.Numb
   return new Intl.NumberFormat(locale, { style: 'percent', ...options }).format(value)
 }
 
-export function formatDate(locale: string, value: Date | number | string, options?: Intl.DateTimeFormatOptions): string {
-  const date = value instanceof Date ? value : new Date(value)
-  return new Intl.DateTimeFormat(locale, options).format(date)
-}
-
 export function formatRelativeTime(locale: string, value: number, unit: Intl.RelativeTimeFormatUnit): string {
   return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(value, unit)
 }

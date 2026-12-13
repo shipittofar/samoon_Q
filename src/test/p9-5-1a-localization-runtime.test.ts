@@ -26,7 +26,6 @@ import {
   formatNumber,
   formatCurrency,
   formatPercent,
-  formatDate,
   formatRelativeTime,
   formatList,
   getPluralCategory,
@@ -223,11 +222,6 @@ describe('Formatting runtime — Intl.*-backed, never hand-rolled (Phase H)', ()
 
   it('formatPercent delegates to Intl.NumberFormat percent style', () => {
     expect(formatPercent('en', 0.5)).toBe(new Intl.NumberFormat('en', { style: 'percent' }).format(0.5))
-  })
-
-  it('formatDate delegates to Intl.DateTimeFormat', () => {
-    const d = new Date('2026-07-05T00:00:00Z')
-    expect(formatDate('en', d)).toBe(new Intl.DateTimeFormat('en').format(d))
   })
 
   it('formatRelativeTime delegates to Intl.RelativeTimeFormat', () => {

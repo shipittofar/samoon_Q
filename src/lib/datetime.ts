@@ -18,7 +18,6 @@
  *   never shifted by a time zone.
  */
 
-export const TIME_ZONE_COOKIE = 'samoon-tz'
 
 export type DatePreset =
   | 'date' // ۲۰ آذر ۱۴۰۵ · Dec 11, 2026
@@ -171,25 +170,13 @@ export function isValidTimeZone(name: string | null | undefined): name is string
   }
 }
 
-/** The device's IANA zone, or undefined where the runtime cannot tell. */
-export function deviceTimeZone(): string | undefined {
-  try {
-    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
-    return isValidTimeZone(zone) ? zone : undefined
-  } catch {
-    return undefined
-  }
-}
-
-/** The zone to render with: the device's (from its cookie) if valid, else the language's default. */
-export function resolveTimeZone(cookieZone: string | null | undefined, languageDefault: string | undefined): string {
-  if (isValidTimeZone(cookieZone)) return cookieZone
-  return isValidTimeZone(languageDefault) ? languageDefault : 'UTC'
-}
-
 /**
  * The platform's business zone (backend BUSINESS_TIME_ZONE): where a branch
- * with no zone of its own is taken to be.
+ * with no zone of its own is taken to be, and the zone every page renders
+ * in by default. Times are never moved to the viewer's device zone: a guest
+ * booking from abroad uses the service where the branch is, so they see the
+ * branch's clock. Things that belong to one branch pass its zone
+ * (`branchTimeZone`) to the formatter.
  */
 export const PLATFORM_TIME_ZONE = isValidTimeZone(process.env.NEXT_PUBLIC_BUSINESS_TIME_ZONE)
   ? process.env.NEXT_PUBLIC_BUSINESS_TIME_ZONE

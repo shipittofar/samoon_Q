@@ -6,6 +6,7 @@
  */
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { useDateTime } from '@/i18n/hooks'
 import toast from 'react-hot-toast'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
@@ -34,6 +35,7 @@ const isFinal = (s: ReservationStatus) => s === 'cancelled' || s === 'no_show'
 
 export function ReservationActions({ reservation }: { reservation: Reservation }) {
   const t = useTranslations('console')
+  const dt = useDateTime()
   const canManage = usePermission('reservations.manage')
   const update = useUpdateReservationStatus()
   const [asking, setAsking] = useState<ReservationStatus | null>(null)
@@ -66,7 +68,7 @@ export function ReservationActions({ reservation }: { reservation: Reservation }
       <Modal open={asking !== null} onClose={() => setAsking(null)} title={asking ? t(LABEL[asking]!) : ''} size="sm">
         <div className="space-y-4">
           <p className="text-sm text-[var(--fg)]">
-            {t('reservationActions.sure', { name: reservation.name, when: `${reservation.date} ${reservation.time}` })}
+            {t('reservationActions.sure', { name: reservation.name, when: `${dt.day(reservation.date)} ${dt.clock(reservation.time)}` })}
           </p>
           <div className="flex justify-end gap-2">
             <Button size="sm" variant="secondary" onClick={() => setAsking(null)}>

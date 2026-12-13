@@ -20,7 +20,7 @@ import { TableChoice } from '@/components/reservation/TableChoice'
 import { useChangeReservation, useChangeSlots, useChangeTables } from '@/hooks/reservation-tables'
 import { freeSlotTimes } from '@/lib/reservation-slots'
 import { addDays } from '@/lib/calendar-month'
-import { todayIn } from '@/lib/datetime'
+import { branchTimeZone, todayIn } from '@/lib/datetime'
 import { changeRefusal, type ReservationChanges } from '@/services/reservation-tables.service'
 import type { Reservation } from '@/types'
 
@@ -51,7 +51,8 @@ export function ChangeReservationModal({ reservation, onClose }: { reservation: 
   const [tableId, setTableId] = useState<string | null>(own)
   const [notes, setNotes] = useState(reservation.notes ?? '')
   const change = useChangeReservation()
-  const today = todayIn()
+  // Today where the branch is, not on the guest's device.
+  const today = todayIn(branchTimeZone(reservation.time_zone))
 
   const { data: slots, isLoading: slotsLoading, isError: slotsError } = useChangeSlots(reservation.id, date, guests)
   const free = useMemo(() => (slots ? freeSlotTimes(slots) : undefined), [slots])

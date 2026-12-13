@@ -15,6 +15,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { useDateTime } from '@/i18n/hooks'
 import {
   ArrowDown, ArrowUp, Bookmark, CheckCircle2, Car, Bike, CalendarCheck, Footprints, CarTaxiFront, Clock, Flag, Hourglass,
   Navigation, Phone, Play, Plus, Route, Settings2, ShoppingBag, Sparkles, Trash2, AlertTriangle, UtensilsCrossed, X, type LucideIcon,
@@ -79,6 +80,7 @@ function nowRounded(): number {
 
 export function PlanClientPage() {
   const t = useTranslations('planner')
+  const dt = useDateTime()
   const tDir = useTranslations('directions')
   const { data: items = [], isLoading } = useDiscover()
   const { location } = useUserLocation()
@@ -404,10 +406,10 @@ export function PlanClientPage() {
                                   <li key={bi} className="inline-flex items-center gap-1 rounded-full bg-[var(--success-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--success-text)]">
                                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                                     {b.kind === 'reservation'
-                                      ? t(b.status === 'pending' ? 'bookedReservationPending' : 'bookedReservation', { time: b.at })
+                                      ? t(b.status === 'pending' ? 'bookedReservationPending' : 'bookedReservation', { time: dt.clock(b.at) })
                                       : b.kind === 'appointment'
-                                      ? t(b.status === 'pending' ? 'bookedAppointmentPending' : 'bookedAppointment', { time: b.at })
-                                      : b.at ? t('bookedOrder', { time: b.at }) : t('bookedOrderAsap')}
+                                      ? t(b.status === 'pending' ? 'bookedAppointmentPending' : 'bookedAppointment', { time: dt.clock(b.at) })
+                                      : b.at ? t('bookedOrder', { time: dt.clock(b.at) }) : t('bookedOrderAsap')}
                                   </li>
                                 ))}
                               </ul>

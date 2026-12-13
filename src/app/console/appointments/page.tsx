@@ -8,6 +8,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
+import { useDateTime } from '@/i18n/hooks'
 import toast from 'react-hot-toast'
 import { CalendarClock, ChevronLeft, ChevronRight, Phone, Settings2 } from 'lucide-react'
 import { Skeleton } from '@/components/ui'
@@ -30,6 +31,7 @@ const MINE = 'mine'
 
 function Row({ a, canManage }: { a: Appointment; canManage: boolean }) {
   const t = useTranslations('appointments')
+  const dt = useDateTime()
   const { mutate, isPending, variables } = useSetAppointmentStatus()
   const move = (status: AppointmentStatus) =>
     mutate(
@@ -42,8 +44,8 @@ function Row({ a, canManage }: { a: Appointment; canManage: boolean }) {
   return (
     <li className="flex flex-wrap items-start gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4" data-testid="appointment-row">
       <div className="w-20 shrink-0">
-        <p className="text-lg font-semibold tabular-nums text-[var(--fg)]">{a.local_time}</p>
-        <p className="text-xs tabular-nums text-[var(--fg-muted)]">{t('until', { time: a.local_end_time })}</p>
+        <p className="text-lg font-semibold tabular-nums text-[var(--fg)]">{dt.clock(a.local_time)}</p>
+        <p className="text-xs tabular-nums text-[var(--fg-muted)]">{t('until', { time: dt.clock(a.local_end_time) })}</p>
       </div>
       <div className="min-w-0 flex-1 space-y-1">
         <p className="font-medium text-[var(--fg)]">

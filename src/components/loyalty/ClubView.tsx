@@ -8,6 +8,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
+import { useDateTime } from '@/i18n/hooks'
 import toast from 'react-hot-toast'
 import { Award, ChevronLeft, ChevronRight, Gift, Ticket } from 'lucide-react'
 import { Skeleton } from '@/components/ui'
@@ -221,6 +222,7 @@ function Rewards({ club, tenantId }: { club: ClubSummary; tenantId: string }) {
 
 function History({ tenantId }: { tenantId: string }) {
   const t = useTranslations('loyalty')
+  const dt = useDateTime()
   const format = useFormatter()
   const [page, setPage] = useState(1)
   const { data, isLoading } = useClubTransactions(tenantId, page)
@@ -240,7 +242,7 @@ function History({ tenantId }: { tenantId: string }) {
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-[var(--fg)]">{t(`tx.${tx.type}`)}</p>
                 <p className="truncate text-xs text-[var(--fg-muted)]">
-                  {[tx.order_number ? t('orderRef', { number: tx.order_number }) : '', tx.description, format.dateTime(new Date(tx.created_at), { dateStyle: 'medium' })]
+                  {[tx.order_number ? t('orderRef', { number: tx.order_number }) : '', tx.description, dt.format(tx.created_at, 'date')]
                     .filter(Boolean)
                     .join(' · ')}
                 </p>

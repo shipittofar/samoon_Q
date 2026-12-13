@@ -126,7 +126,7 @@ export function AppointmentBooking({ branchId, catalog, initialServiceId, day: f
       <div className="space-y-4 rounded-3xl border border-[var(--border)] bg-[var(--card)] p-6 text-center" data-testid="appointment-booked">
         <CheckCircle2 className="mx-auto h-10 w-10 text-[var(--success-text)]" aria-hidden="true" />
         <p className="text-xl font-semibold text-[var(--fg)]">{booked.status === 'pending' ? t('requestSent') : t('booked')}</p>
-        <p className="text-[var(--fg)]">{t('bookedLine', { service: booked.service_name, person: booked.provider_name, date: booked.local_date, time: booked.local_time })}</p>
+        <p className="text-[var(--fg)]">{t('bookedLine', { service: booked.service_name, person: booked.provider_name, date: dt.day(booked.local_date), time: dt.clock(booked.local_time) })}</p>
         <p className="text-sm text-[var(--fg-muted)]">{t('payThere')}</p>
         <p className="font-mono text-lg font-bold text-[var(--accent-text)]">{booked.code}</p>
         <div className="flex flex-wrap justify-center gap-2">

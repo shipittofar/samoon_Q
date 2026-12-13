@@ -132,7 +132,7 @@ export default function ReservationsPage() {
                   </span>
                   <span className="flex items-center gap-2">
                     <Clock className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
-                    <span dir="ltr">{res.end_time ? `${res.time}–${res.end_time}` : res.time}</span>
+                    <span dir="ltr">{res.end_time ? `${dt.clock(res.time)}–${dt.clock(res.end_time)}` : dt.clock(res.time)}</span>
                   </span>
                   <span className="flex items-center gap-2">
                     <Users className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />

@@ -187,7 +187,7 @@ export default function DashboardPage() {
                   <Calendar className="h-6 w-6 text-[var(--chart-5)]"/>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-[var(--fg)]">{t('guestsTimeTemplate', { guests: res.guests, time: res.time })}</p>
+                  <p className="font-medium text-[var(--fg)]">{t('guestsTimeTemplate', { guests: res.guests, time: dt.clock(res.time) })}</p>
                   <p className="text-sm text-[var(--fg-muted)]">
                     {dt.day(res.date)}
                     {res.business_name ? ` · ${res.business_name}` : ''}

@@ -29,7 +29,6 @@ import {
   formatNumber,
   formatCurrency,
   formatPercent,
-  formatDate,
   formatRelativeTime,
   formatList,
 } from './runtime'
@@ -71,12 +70,6 @@ export function useFormatter() {
   return useNextIntlFormatter()
 }
 
-/** Locale-bound `Intl.DateTimeFormat` wrapper (Phase H) — never a hand-rolled date pattern. */
-export function useLocalizedDate() {
-  const locale = useLocale()
-  return (value: Date | number | string, options?: Intl.DateTimeFormatOptions) =>
-    formatDate(locale, value, options)
-}
 
 /**
  * Dates and times for the viewer: calendar from the locale (Persian for
@@ -97,13 +90,15 @@ export function useDateTime() {
     return {
       locale,
       timeZone,
-      format: (value: DateInput, format: DateFormat = 'dateTime') => formatDateTime(value, ctx, format),
+      /** A moment, in `zone` (a branch's, via `branchTimeZone`) or the platform's. */
+      format: (value: DateInput, format: DateFormat = 'dateTime', zone?: string) =>
+        formatDateTime(value, zone ? { locale, timeZone: zone } : ctx, format),
       day: (day: string | null | undefined, format: DateFormat = 'date') => formatCalendarDay(day, locale, format),
       clock: (clock: string | null | undefined) => formatClock(clock, locale),
       relative: (value: DateInput) => formatRelative(value, ctx),
-      today: () => todayIn(timeZone),
-      /** The viewer's calendar day (`YYYY-MM-DD`) a moment falls on — for grouping by day. */
-      dayOf: (value: DateInput) => calendarDayOf(value, timeZone),
+      today: (zone?: string) => todayIn(zone ?? timeZone),
+      /** The calendar day (`YYYY-MM-DD`) a moment falls on there — for grouping by day. */
+      dayOf: (value: DateInput, zone?: string) => calendarDayOf(value, zone ?? timeZone),
     }
   }, [locale, timeZone])
 }

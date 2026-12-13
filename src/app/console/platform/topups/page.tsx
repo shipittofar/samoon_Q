@@ -195,7 +195,7 @@ export default function PlatformTopUpsPage() {
                     <ul className="max-h-40 overflow-auto rounded-lg bg-[var(--card-hover)] p-2 font-mono" dir="ltr">
                       {tp.log.map((entry, i) => (
                         <li key={i}>
-                          {entry.at.slice(0, 19)} {entry.event}
+                          {dt.format(entry.at, 'timeSeconds')} {entry.event}
                         </li>
                       ))}
                     </ul>

@@ -8,6 +8,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
+import { useDateTime } from '@/i18n/hooks'
 import toast from 'react-hot-toast'
 import { Armchair, Clock, ExternalLink, Footprints, Phone, ReceiptText, Users } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -30,6 +31,7 @@ export function guestName(r: Pick<LiveReservation, 'guest_name' | 'source'>, wal
 
 export function ReservationCard({ r, branchId, canManage }: { r: LiveReservation; branchId: string; canManage: boolean }) {
   const t = useTranslations('console.floorLive')
+  const dt = useDateTime()
   const [moving, setMoving] = useState(false)
   const reservation = asReservation(r, branchId)
   return (
@@ -55,7 +57,7 @@ export function ReservationCard({ r, branchId, canManage }: { r: LiveReservation
         <div className="flex items-center gap-2">
           <Clock className="h-4 w-4 shrink-0 text-[var(--fg-muted)]" aria-hidden="true" />
           <dt className="sr-only">{t('when')}</dt>
-          <dd dir="ltr">{r.time}–{r.ends}</dd>
+          <dd dir="ltr">{dt.clock(r.time)}–{dt.clock(r.ends)}</dd>
         </div>
         {r.guest_phone && (
           <div className="flex items-center gap-2">
@@ -141,6 +143,7 @@ export function LiveTablePanel({ table, live, floor, branchId, areaName }: {
   areaName: string
 }) {
   const t = useTranslations('console.floorLive')
+  const dt = useDateTime()
   const canManage = usePermission('reservations.manage')
   const state = live?.state ?? 'free'
   const tone = toneFor(live) ?? STATE_TONE.free
@@ -191,13 +194,13 @@ export function LiveTablePanel({ table, live, floor, branchId, areaName }: {
 
       {live?.next && (
         <p className="text-sm text-[var(--fg-secondary)]" data-testid="live-table-next">
-          {t('next', { time: live.next.time, name: guestName(live.next, t('walkIn')), count: live.next.party_size })}
+          {t('next', { time: dt.clock(live.next.time), name: guestName(live.next, t('walkIn')), count: live.next.party_size })}
         </p>
       )}
 
       {canManage && room === 'ok' && <WalkInForm key={table.id} table={table} branchId={branchId} />}
       {canManage && room === 'too_soon' && coming && (
-        <p className="text-sm text-[var(--fg-muted)]" data-testid="walk-in-too-soon">{t('tooSoon', { time: coming.time })}</p>
+        <p className="text-sm text-[var(--fg-muted)]" data-testid="walk-in-too-soon">{t('tooSoon', { time: dt.clock(coming.time) })}</p>
       )}
     </section>
   )

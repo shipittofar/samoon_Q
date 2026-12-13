@@ -6,6 +6,7 @@
  */
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { useDateTime } from '@/i18n/hooks'
 import toast from 'react-hot-toast'
 import { Minus, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -27,6 +28,7 @@ export function endTime(start: string, minutes: number): string {
 
 export function ReservationDuration({ reservation }: { reservation: Reservation }) {
   const t = useTranslations('console.reservationDuration')
+  const dt = useDateTime()
   const canManage = usePermission('reservations.manage')
   const update = useUpdateReservationDuration()
   const current = reservation.duration_minutes ?? 0
@@ -73,10 +75,10 @@ export function ReservationDuration({ reservation }: { reservation: Reservation 
         </Button>
       </div>
       <p className="text-xs text-[var(--fg-muted)]">
-        {ok && <span dir="ltr">{`${reservation.time}–${endTime(reservation.time, minutes)}`}</span>}
+        {ok && <span dir="ltr">{`${dt.clock(reservation.time)}–${dt.clock(endTime(reservation.time, minutes))}`}</span>}
         {ok && ' · '}
         {max > current
-          ? t('freeUntil', { time: endTime(reservation.time, max), minutes: max })
+          ? t('freeUntil', { time: dt.clock(endTime(reservation.time, max)), minutes: max })
           : t('noFreeTime')}
       </p>
     </div>

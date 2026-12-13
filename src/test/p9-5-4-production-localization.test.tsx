@@ -131,7 +131,8 @@ describe('Missing-translation dev inspector (Phase H) — never crashes, records
     const requestConfig = readSrc('i18n/request.ts')
     expect(requestConfig).toContain('getMessageFallback')
     expect(requestConfig).toContain('timeZone')
-    expect(requestConfig).toContain('defaultTimezone')
+    // Times are read where the branch is: the platform zone, never the viewer's device.
+    expect(requestConfig).toContain('PLATFORM_TIME_ZONE')
   })
 })
 

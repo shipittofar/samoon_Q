@@ -8,6 +8,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useFormatter, useTranslations } from 'next-intl'
+import { useDateTime } from '@/i18n/hooks'
 import { ArrowLeft, LayoutGrid } from 'lucide-react'
 import { Skeleton } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
@@ -34,6 +35,7 @@ function Tile({ label, value, testId }: { label: string; value: string; testId: 
 
 function Content() {
   const t = useTranslations('console.tableStats')
+  const dt = useDateTime()
   const tPlan = useTranslations('console.floorPlan')
   const format = useFormatter()
   const tenantId = useConsoleTenantId() ?? ''
@@ -105,8 +107,8 @@ function Content() {
         <>
           <p className="text-sm text-[var(--fg-muted)]" data-testid="stats-range">
             {t('rangeNote', {
-              from: format.dateTime(new Date(`${stats.data.from}T12:00:00`), { dateStyle: 'medium' }),
-              to: format.dateTime(new Date(`${stats.data.to}T12:00:00`), { dateStyle: 'medium' }),
+              from: dt.day(stats.data.from),
+              to: dt.day(stats.data.to),
               days: stats.data.open_days,
             })}
           </p>

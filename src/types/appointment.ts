@@ -43,6 +43,8 @@ export interface Appointment {
   tenant_id: string
   branch_id: string
   branch_name: string
+  /** The branch's time zone (IANA). */
+  time_zone?: string
   business_name: string
   provider_id: string
   provider_name: string

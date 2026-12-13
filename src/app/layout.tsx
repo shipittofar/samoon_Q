@@ -9,7 +9,6 @@ import { PlatformConfigHydrator } from '@/components/PlatformConfigHydrator'
 import { getDirection } from '@/i18n/runtime'
 import { ClientIntlProvider } from '@/i18n/ClientIntlProvider'
 import { getLocalizedPageMetadata } from '@/lib/seo'
-import { TimeZoneSync } from '@/components/TimeZoneSync'
 import './globals.css'
 
 // Self-hosted latin variable faces (same families as next/font/google).
@@ -98,7 +97,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body className="antialiased">
         <ClientIntlProvider locale={locale} messages={messages} timeZone={timeZone}>
-          <TimeZoneSync serverTimeZone={timeZone} />
           <PlatformConfigHydrator overrides={platformOverrides}>
             <Providers>{children}</Providers>
           </PlatformConfigHydrator>

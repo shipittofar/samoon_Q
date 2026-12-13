@@ -5,7 +5,8 @@
  * on the console loyalty page and, behind a button, on the staff order screens.
  */
 import { useState, type FormEvent } from 'react'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
+import { useDateTime } from '@/i18n/hooks'
 import toast from 'react-hot-toast'
 import { Ticket } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -28,7 +29,7 @@ export function useCanUseCode(): boolean {
 
 export function CodeCheck({ bare = false }: { bare?: boolean }) {
   const t = useTranslations('loyaltyConsole.code')
-  const format = useFormatter()
+  const dt = useDateTime()
   const branchId = useConsoleBranchId()
   const lookup = useLookupCode()
   const use = useUseCode()
@@ -96,7 +97,7 @@ export function CodeCheck({ bare = false }: { bare?: boolean }) {
             </p>
             {found.status === 'used' && found.used_at && (
               <p className="text-[var(--fg-muted)]">
-                {t('usedAt', { date: format.dateTime(new Date(found.used_at), { dateStyle: 'medium', timeStyle: 'short' }) })}
+                {t('usedAt', { date: dt.format(found.used_at, 'dateTime') })}
                 {found.used_branch_name && ` · ${found.used_branch_name}`}
               </p>
             )}

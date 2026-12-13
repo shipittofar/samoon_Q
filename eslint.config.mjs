@@ -43,10 +43,42 @@ const localizedDates = {
     messages: {
       bare: '{{what}} ignores the app language and time zone; use useDateTime() from @/i18n/hooks (dt.format / dt.day / dt.clock).',
       nativeInput: '<input type="{{type}}"> is always Gregorian; use DateField / DateTimeField from @/components/ui/DateField.',
+      raw: '`{{what}}` is shown as the server sent it (Gregorian, Latin digits); write it with dt.day / dt.clock / dt.format.',
     },
   },
   create(context) {
+    // The formatter itself and the few places that only read a zone or a year.
+    const own = /src[\\/](lib[\\/](datetime|calendar-month|site-footer)|components[\\/]layout[\\/]footer[\\/]SiteFooterView)\.tsx?$/.test(context.filename)
+    // Fields that hold a date, a wall-clock time or a moment.
+    const TIME_FIELDS = new Set(['date', 'time', 'end_time', 'ends', 'starts', 'at', 'local_date', 'local_time', 'local_end_time',
+      'reserved_at', 'created_at', 'updated_at', 'starts_at', 'ends_at', 'ready_at', 'used_at', 'expires_at', 'last_activity_at'])
+    const timeField = (node) => node?.type === 'MemberExpression' && !node.computed && node.property.type === 'Identifier'
+      && TIME_FIELDS.has(node.property.name) ? node.property.name : null
+    const report = (node, field) => context.report({ node, messageId: 'raw', data: { what: `.${field}` } })
     return {
+      // {res.date} as page text, or `${res.time}` inside text.
+      JSXExpressionContainer(node) {
+        if (node.parent.type !== 'JSXElement' && node.parent.type !== 'JSXFragment') return
+        const e = node.expression
+        const parts = e.type === 'TemplateLiteral' ? e.expressions
+          : e.type === 'ConditionalExpression' ? [e.consequent, e.alternate].flatMap((x) => (x.type === 'TemplateLiteral' ? x.expressions : [x]))
+          : [e]
+        for (const part of parts) { const f = timeField(part); if (f) report(part, f) }
+      },
+      // t('key', { time: res.time })
+      Property(node) {
+        const call = node.parent?.parent
+        if (call?.type !== 'CallExpression' || call.callee.type !== 'Identifier' || !/^t[A-Z]?\w*$/.test(call.callee.name)) return
+        const value = node.value.type === 'TemplateLiteral' ? node.value.expressions : [node.value]
+        for (const part of value) { const f = timeField(part); if (f) report(part, f) }
+      },
+      NewExpression(node) {
+        if (own) return
+        const c = node.callee
+        if (c.type === 'MemberExpression' && c.object.name === 'Intl' && c.property.name === 'DateTimeFormat' && node.arguments.length) {
+          context.report({ node, messageId: 'bare', data: { what: 'new Intl.DateTimeFormat()' } })
+        }
+      },
       JSXAttribute(node) {
         if (node.name.name !== 'type' || node.value?.type !== 'Literal') return
         if (node.value.value === 'date' || node.value.value === 'datetime-local') {
@@ -57,7 +89,9 @@ const localizedDates = {
         const callee = node.callee
         if (callee.type !== 'MemberExpression' || callee.property.type !== 'Identifier') return
         const name = callee.property.name
-        if (name === 'toLocaleDateString' || name === 'toLocaleTimeString') {
+        if (name === 'dateTime' && callee.object.type === 'Identifier' && callee.object.name === 'format') {
+          context.report({ node, messageId: 'bare', data: { what: 'useFormatter().dateTime()' } })
+        } else if (name === 'toLocaleDateString' || name === 'toLocaleTimeString') {
           context.report({ node, messageId: 'bare', data: { what: `${name}()` } })
         } else if (name === 'toLocaleString' && callee.object.type === 'NewExpression' && callee.object.callee.name === 'Date') {
           context.report({ node, messageId: 'bare', data: { what: 'new Date().toLocaleString()' } })

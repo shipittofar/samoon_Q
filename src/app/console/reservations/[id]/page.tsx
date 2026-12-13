@@ -26,6 +26,7 @@ import { ReservationActions } from '@/components/admin/ReservationActions'
 import { ReservationTables } from '@/components/admin/ReservationTables'
 import type { ReservationStatus } from '@/types'
 import { useDateTime } from '@/i18n/hooks'
+import { branchTimeZone } from '@/lib/datetime'
 
 const STATUS_CONFIG: Partial<Record<
   ReservationStatus,
@@ -99,7 +100,7 @@ function ReservationDetailContent({ id }: { id: string }) {
             <h1 className="text-lg font-semibold">{t('breadcrumbs.reservation')}</h1>
             <Badge variant={statusCfg?.badge ?? 'info'}>{statusLabel}</Badge>
           </div>
-          <span className="text-xs text-[var(--fg-subtle)]">{dt.format(reservation.created_at)}</span>
+          <span className="text-xs text-[var(--fg-subtle)]">{dt.format(reservation.created_at, 'dateTime', branchTimeZone(reservation.time_zone))}</span>
         </div>
       </div>
 
@@ -109,7 +110,7 @@ function ReservationDetailContent({ id }: { id: string }) {
         {/* Booking Details */}
         <Section title={t('bookingDetails')}>
           <InfoRow icon={Calendar} label={t('date')} value={reservation.date} />
-          <InfoRow icon={Clock} label={t('time')} value={<span dir="ltr">{reservation.end_time ? `${reservation.time}–${reservation.end_time}` : reservation.time}</span>} />
+          <InfoRow icon={Clock} label={t('time')} value={<span dir="ltr">{reservation.end_time ? `${dt.clock(reservation.time)}–${dt.clock(reservation.end_time)}` : dt.clock(reservation.time)}</span>} />
           <div className="py-2"><ReservationDuration reservation={reservation} /></div>
           <InfoRow icon={Users} label={t('reservationTableHeaders.guests')} value={reservation.guests} />
           <div className="border-b"><ReservationTables reservation={reservation} /></div>

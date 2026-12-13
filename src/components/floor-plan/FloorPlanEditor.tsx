@@ -7,7 +7,8 @@
  * from; a save that someone else beat is refused, never merged silently.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
+import { useDateTime } from '@/i18n/hooks'
 import toast from 'react-hot-toast'
 import {
   AlertTriangle, Copy, Grid3x3, LayoutTemplate, Layers, Maximize2, Plus, Printer, Redo2, RotateCw, Save, Trash2, Undo2,
@@ -59,7 +60,7 @@ export function FloorPlanEditor({ branchId, branchName, plan, save, onDirtyChang
   onReload: () => void
 }) {
   const t = useTranslations('console.floorPlan')
-  const locale = useLocale()
+  const dt = useDateTime()
   const [state, dispatch] = useReducer(editorReducer, plan.floors, initialState)
   const [version, setVersion] = useState(plan.version)
   // The tables as last saved: only those have a printed code.
@@ -243,7 +244,7 @@ export function FloorPlanEditor({ branchId, branchName, plan, save, onDirtyChang
   }
 
   const savedAt = plan.updated_at && version === plan.version
-    ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(plan.updated_at))
+    ? dt.format(plan.updated_at, 'dateTime')
     : null
 
   return (
@@ -258,7 +259,7 @@ export function FloorPlanEditor({ branchId, branchName, plan, save, onDirtyChang
       {draft && !readOnly && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 text-sm">
           <span className="flex-1 text-[var(--fg)]">
-            {t('draftFound', { when: new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(draft.at)) })}
+            {t('draftFound', { when: dt.format(draft.at, 'dateTime') })}
           </span>
           <Button size="sm" onClick={() => { dispatch({ type: 'replace', floors: draft.floors }); setDraft(null) }}>
             {t('restoreDraft')}

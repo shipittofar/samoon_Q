@@ -5,8 +5,8 @@ import {
   formatClock,
   formatDateTime,
   formatRelative,
+  branchTimeZone,
   isValidTimeZone,
-  resolveTimeZone,
   todayIn,
 } from '@/lib/datetime'
 
@@ -102,11 +102,15 @@ describe('days and zones', () => {
     expect(todayIn('Asia/Tehran', new Date('2026-12-11T22:00:00Z'))).toBe('2026-12-12')
   })
 
-  it('prefers a valid device zone over the language default', () => {
+  it('knows a real zone from a made-up one', () => {
     expect(isValidTimeZone('Asia/Tehran')).toBe(true)
     expect(isValidTimeZone('Mars/Base')).toBe(false)
-    expect(resolveTimeZone('Europe/Berlin', 'Asia/Tehran')).toBe('Europe/Berlin')
-    expect(resolveTimeZone('Mars/Base', 'Asia/Tehran')).toBe('Asia/Tehran')
-    expect(resolveTimeZone(undefined, undefined)).toBe('UTC')
+  })
+
+  it("shows a branch's moment on the branch's clock, wherever the reader is", () => {
+    // 15:30 UTC: 19:00 in Tehran, 19:30 in Dubai — never the reader's device time.
+    const at = '2026-12-11T15:30:00Z'
+    expect(formatDateTime(at, { locale: 'fa', timeZone: branchTimeZone('UTC') }, 'time')).toBe('۱۹:۰۰')
+    expect(formatDateTime(at, { locale: 'en', timeZone: branchTimeZone('Asia/Dubai') }, 'time')).toBe('19:30')
   })
 })

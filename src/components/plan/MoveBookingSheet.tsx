@@ -8,6 +8,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { useDateTime } from '@/i18n/hooks'
 import toast from 'react-hot-toast'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAvailableSlots, useRescheduleReservation } from '@/hooks'
@@ -68,6 +69,7 @@ function useAppointmentMover({ stop, booking }: MoveProps, day: string, on: bool
 
 export function MoveBookingSheet({ stop, booking, onClose }: MoveProps) {
   const t = useTranslations('planner')
+  const dt = useDateTime()
   const tRes = useTranslations('reservation')
   const tRefusal = useTranslations('appointments.refusal')
   const qc = useQueryClient()
@@ -111,7 +113,7 @@ export function MoveBookingSheet({ stop, booking, onClose }: MoveProps) {
   return (
     <RouteSheet title={t(isAppointment ? 'moveAppointmentTitle' : 'moveTitle', { name: stop.tenantName })} subtitle={stop.branchName} onClose={onClose}>
       <div className="space-y-4" data-testid="move-booking">
-        <p className="text-sm text-[var(--fg)]">{t('moveIntro', { from: booking.at, eta: formatClock(stop.arriveMin) })}</p>
+        <p className="text-sm text-[var(--fg)]">{t('moveIntro', { from: dt.clock(booking.at), eta: formatClock(stop.arriveMin) })}</p>
         {mover.isLoading ? (
           <p className="py-4 text-center text-sm text-[var(--fg-muted)]">…</p>
         ) : slots.length === 0 ? (
@@ -130,7 +132,7 @@ export function MoveBookingSheet({ stop, booking, onClose }: MoveProps) {
                   time === s ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]' : 'border-[var(--border)] text-[var(--fg)]',
                 )}
               >
-                {s}
+                {dt.clock(s)}
                 {s === suggested && <span className="text-xs opacity-80">· {t('atArrival')}</span>}
               </button>
             ))}

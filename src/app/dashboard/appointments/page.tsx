@@ -7,6 +7,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
+import { useDateTime } from '@/i18n/hooks'
 import toast from 'react-hot-toast'
 import { CalendarClock, ChevronLeft, ChevronRight, Clock, MapPin, UserRound } from 'lucide-react'
 import { Skeleton } from '@/components/ui'
@@ -21,6 +22,7 @@ const PAGE_SIZE = 20
 
 function MoveModal({ a, onClose }: { a: Appointment; onClose: () => void }) {
   const t = useTranslations('appointments.mine')
+  const dt = useDateTime()
   const tRefusal = useTranslations('appointments.refusal')
   const { data: times, isLoading } = useAppointmentTimes({
     branchId: a.branch_id, serviceId: a.service_id ?? undefined, date: a.local_date, providerId: a.provider_id, excludeId: a.id,
@@ -31,7 +33,7 @@ function MoveModal({ a, onClose }: { a: Appointment; onClose: () => void }) {
   return (
     <Modal open onClose={onClose} title={t('moveTitle', { service: a.service_name })} size="sm">
       <div className="space-y-4">
-        <p className="text-sm text-[var(--fg)]">{t('moveIntro', { person: a.provider_name, time: a.local_time })}</p>
+        <p className="text-sm text-[var(--fg)]">{t('moveIntro', { person: a.provider_name, time: dt.clock(a.local_time) })}</p>
         {isLoading ? (
           <p className="text-sm text-[var(--fg-muted)]">…</p>
         ) : options.length === 0 ? (
@@ -47,7 +49,7 @@ function MoveModal({ a, onClose }: { a: Appointment; onClose: () => void }) {
                 onClick={() => setTime(f.time)}
                 className={cn('min-h-[40px] rounded-xl border px-3 text-sm', time === f.time ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]' : 'border-[var(--border)] text-[var(--fg)]')}
               >
-                {f.time}
+                {dt.clock(f.time)}
               </button>
             ))}
           </div>
@@ -61,7 +63,7 @@ function MoveModal({ a, onClose }: { a: Appointment; onClose: () => void }) {
                 { id: a.id, time },
                 {
                   onSuccess: (res) => {
-                    toast.success(t('moved', { time: res.local_time }))
+                    toast.success(t('moved', { time: dt.clock(res.local_time) }))
                     onClose()
                   },
                   onError: (err) => {
@@ -82,6 +84,7 @@ function MoveModal({ a, onClose }: { a: Appointment; onClose: () => void }) {
 
 export default function MyAppointmentsPage() {
   const t = useTranslations('appointments.mine')
+  const dt = useDateTime()
   const tStatus = useTranslations('appointments.status')
   const [page, setPage] = useState(1)
   const { data, isLoading, isError, refetch } = useMyAppointments(page)
@@ -128,7 +131,7 @@ export default function MyAppointmentsPage() {
                 <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-medium', STATUS_TONE[a.status])}>{tStatus(a.status)}</span>
               </div>
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-[var(--fg)]">
-                <span><Clock className="me-1 inline h-4 w-4 text-[var(--fg-muted)]" aria-hidden="true" />{a.local_date} · {a.local_time}–{a.local_end_time}</span>
+                <span><Clock className="me-1 inline h-4 w-4 text-[var(--fg-muted)]" aria-hidden="true" />{dt.day(a.local_date)} · {dt.clock(a.local_time)}–{dt.clock(a.local_end_time)}</span>
                 <span><UserRound className="me-1 inline h-4 w-4 text-[var(--fg-muted)]" aria-hidden="true" />{a.provider_name}</span>
                 <span className="font-mono text-[var(--fg-muted)]">{a.code}</span>
               </div>
@@ -159,7 +162,7 @@ export default function MyAppointmentsPage() {
       <Modal open={cancelling !== null} onClose={() => setCancelling(null)} title={t('cancelTitle')} size="sm">
         {cancelling && (
           <div className="space-y-4">
-            <p className="text-sm text-[var(--fg)]">{t('cancelConfirm', { service: cancelling.service_name, time: cancelling.local_time, date: cancelling.local_date })}</p>
+            <p className="text-sm text-[var(--fg)]">{t('cancelConfirm', { service: cancelling.service_name, time: dt.clock(cancelling.local_time), date: dt.day(cancelling.local_date) })}</p>
             <div className="flex justify-end gap-2">
               <Button variant="ghost" onClick={() => setCancelling(null)}>{t('keep')}</Button>
               <Button

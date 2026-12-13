@@ -33,6 +33,7 @@ import type {
   CustomerTagColor, CustomerPayment, OrderType, PaymentMethod,
 } from '@/types'
 import { useDateTime } from '@/i18n/hooks'
+import { branchTimeZone } from '@/lib/datetime'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -465,7 +466,7 @@ function OrdersPanel({ id }: { id: string }) {
                 </p>
               )}
               {order.created_at && (
-                <p className="text-xs text-[var(--fg-muted)] mt-1">{dt.format(order.created_at, 'date')}</p>
+                <p className="text-xs text-[var(--fg-muted)] mt-1">{dt.format(order.created_at, 'date', branchTimeZone(order.time_zone))}</p>
               )}
             </div>
             <div className="text-end shrink-0">
@@ -494,6 +495,7 @@ const RESERVATION_STATUS_KEY: Record<string, string> = {
 
 function ReservationsPanel({ id }: { id: string }) {
   const t = useTranslations('console')
+  const dt = useDateTime()
   const { data, isLoading } = useCustomerReservations360(id)
 
   if (isLoading) return <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-[var(--fg-muted)]"/></div>
@@ -511,7 +513,7 @@ function ReservationsPanel({ id }: { id: string }) {
           <div className="flex items-start justify-between gap-3">
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-sm font-semibold text-[var(--fg)]">{t('dateAtTime', { date: res.date, time: res.time })}</span>
+                <span className="text-sm font-semibold text-[var(--fg)]">{t('dateAtTime', { date: dt.day(res.date), time: dt.clock(res.time) })}</span>
                 <span className={`text-xs font-medium capitalize ${statusColor[res.status] ?? 'text-[var(--fg-muted)]'}`}>{RESERVATION_STATUS_KEY[res.status] ? t(RESERVATION_STATUS_KEY[res.status]) : res.status}</span>
               </div>
               <p className="text-xs text-[var(--fg-muted)] mt-1">{t('guestsCountAnd', { count: res.guests, name: res.name })}</p>

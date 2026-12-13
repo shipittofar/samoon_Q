@@ -9,6 +9,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
+import { useDateTime } from '@/i18n/hooks'
 import { ArrowLeft, ChevronLeft, ChevronRight, GanttChart, LayoutGrid, Map as MapIcon, MousePointerClick, RefreshCw } from 'lucide-react'
 import { Skeleton } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
@@ -33,6 +34,7 @@ type View = 'floor' | 'timeline'
 
 function Waiting({ rows, branchId, title }: { rows: LiveReservation[]; branchId: string; title?: string }) {
   const t = useTranslations('console.floorLive')
+  const dt = useDateTime()
   const canManage = usePermission('reservations.manage')
   const [placing, setPlacing] = useState<LiveReservation | null>(null)
   if (!rows.length) return null
@@ -44,7 +46,7 @@ function Waiting({ rows, branchId, title }: { rows: LiveReservation[]; branchId:
           <li key={r.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--border)] px-3 py-2 text-sm">
             <span className="font-medium text-[var(--fg)]">{guestName(r, t('walkIn'))}</span>
             <span className="text-[var(--fg-muted)]">
-              <span dir="ltr">{r.time}</span> · {t('guestCount', { count: r.party_size })}
+              <span dir="ltr">{dt.clock(r.time)}</span> · {t('guestCount', { count: r.party_size })}
             </span>
             {r.status === 'seated' && <span className="text-xs text-[var(--fg-muted)]">{t('states.seated')}</span>}
             {r.late && <span className="text-xs font-medium text-[var(--danger-text)]">{t('late')}</span>}
@@ -61,6 +63,7 @@ function Waiting({ rows, branchId, title }: { rows: LiveReservation[]; branchId:
 
 function Content() {
   const t = useTranslations('console.floorLive')
+  const dt = useDateTime()
   const tPlan = useTranslations('console.floorPlan')
   const tenantId = useConsoleTenantId() ?? ''
   const canManage = usePermission('reservations.manage')
@@ -103,10 +106,10 @@ function Content() {
     const state = row?.state ?? 'free'
     const label = row?.reservation?.late && state === 'due' ? t('states.late') : t(`states.${state}`)
     const who = row?.reservation
-      ? `, ${guestName(row.reservation, t('walkIn'))}, ${row.reservation.time}, ${t('guestCount', { count: row.reservation.party_size })}`
+      ? `, ${guestName(row.reservation, t('walkIn'))}, ${dt.clock(row.reservation.time)}, ${t('guestCount', { count: row.reservation.party_size })}`
       : ''
     return `${t('tableAria', { code: tb.code, seats: tb.seats })}: ${label}${who}`
-  }, [t])
+  }, [t, dt])
 
   const pickBranch = (id: string) => {
     setPicked(id)
@@ -142,7 +145,7 @@ function Content() {
               aria-label={t('refresh')} data-testid="live-refresh"
             >
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
-              <span dir="ltr">{live.data.time}</span>
+              <span dir="ltr">{dt.clock(live.data.time)}</span>
             </Button>
           )}
         </div>

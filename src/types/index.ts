@@ -395,6 +395,8 @@ export interface Order {
   user?: User
   branch_id: string
   branch?: Branch
+  /** The branch's time zone (IANA): the order's times are shown there. */
+  time_zone?: string
   /** Public tenant slug from GET /orders/{id}/ — preferred for branch menu URLs. */
   tenant_slug?: string
   /** Public branch slug from GET /orders/{id}/ — preferred for branch menu URLs. */
@@ -464,6 +466,8 @@ export interface Reservation {
   confirmation_code?: string
   /** Exact time (ISO), when the backend sends one. */
   reserved_at?: string
+  /** The branch's time zone (IANA): the reservation's times are shown there. */
+  time_zone?: string
   branch_name?: string
   business_name?: string
   /** Local end time ("21:00") and length. */

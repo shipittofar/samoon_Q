@@ -21,6 +21,7 @@ import { BulkActionBar } from '@/components/admin/BulkActionBar'
 import { PreviewButton } from '@/components/admin/PreviewButton'
 import { CodeCheckButton } from '@/components/loyalty/CodeCheck'
 import { useDateTime } from '@/i18n/hooks'
+import { branchTimeZone } from '@/lib/datetime'
 
 
 const ORDER_TYPE_KEY: Record<OrderType, string> = {
@@ -308,7 +309,7 @@ export default function AdminOrdersPage() {
                             </Badge>
                             {order.ready_at && (
                               <span className="ms-1.5 whitespace-nowrap text-xs text-[var(--warning-text)]" data-testid="order-ready-at">
-                                {t('readyByTime', { time: dt.format(order.ready_at, 'time') })}
+                                {t('readyByTime', { time: dt.format(order.ready_at, 'time', branchTimeZone(order.time_zone)) })}
                               </span>
                             )}
                           </td>

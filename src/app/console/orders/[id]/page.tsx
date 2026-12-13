@@ -25,6 +25,7 @@ import { staffOrderService } from '@/services/staff-order.service'
 import { ORDER_STATUS_CONFIG, getOrderStatusMeta } from '@/lib/order-status'
 import type { OrderStatusHistory, OrderType, PaymentMethod, PaymentStatus } from '@/types'
 import { useDateTime } from '@/i18n/hooks'
+import { branchTimeZone } from '@/lib/datetime'
 
 const ORDER_TYPE_KEY: Record<OrderType, string> = { delivery: 'delivery', pickup: 'pickup', dine_in: 'dineIn' }
 const PAYMENT_METHOD_KEY: Record<PaymentMethod, string> = { card: 'card', cash: 'cash', online: 'online', wallet: 'wallet' }
@@ -139,7 +140,7 @@ function OrderDetailContent({ id }: { id: string }) {
             <h1 className="text-lg font-semibold">{t('orderNumberHeading', { number: order.order_number })}</h1>
             <Badge variant={statusMeta.badge}>{statusLabel}</Badge>
           </div>
-          <span className="text-xs text-[var(--fg-subtle)]">{dt.format(order.created_at)}</span>
+          <span className="text-xs text-[var(--fg-subtle)]">{dt.format(order.created_at, 'dateTime', branchTimeZone(order.time_zone))}</span>
         </div>
       </div>
 
@@ -174,11 +175,11 @@ function OrderDetailContent({ id }: { id: string }) {
           {(order.table_code || order.table_number != null) && <Row label={t('table')} value={order.table_code || order.table_number} />}
           {order.guest_name && <Row label={tTake('guestRow')} value={order.guest_name} />}
           {order.taken_by_name && <Row label={tTake('takenByRow')} value={order.taken_by_name} />}
-          <Row label={t('created')} value={dt.format(order.created_at)} />
-          <Row label={t('updated')} value={dt.format(order.updated_at)} />
+          <Row label={t('created')} value={dt.format(order.created_at, 'dateTime', branchTimeZone(order.time_zone))} />
+          <Row label={t('updated')} value={dt.format(order.updated_at, 'dateTime', branchTimeZone(order.time_zone))} />
           {order.estimated_time != null && <Row label={t('estPrepTime')} value={t('minutesShort', { minutes: order.estimated_time })} />}
           {order.ready_at && (
-            <Row label={t('readyAt')} value={dt.format(order.ready_at, 'time')} />
+            <Row label={t('readyAt')} value={dt.format(order.ready_at, 'time', branchTimeZone(order.time_zone))} />
           )}
           {order.notes && <Row label={t('notes')} value={order.notes} />}
         </Section>

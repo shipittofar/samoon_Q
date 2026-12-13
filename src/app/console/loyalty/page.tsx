@@ -9,6 +9,7 @@
 import { useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { useFormatter, useTranslations } from 'next-intl'
+import { useDateTime } from '@/i18n/hooks'
 import toast from 'react-hot-toast'
 import { ChevronLeft, ChevronRight, Gift, Heart, Pencil, Search } from 'lucide-react'
 import { Skeleton } from '@/components/ui'
@@ -303,6 +304,7 @@ function AdjustModal({ member, onClose }: { member: ClubMember; onClose: () => v
 
 function Members({ canManage }: { canManage: boolean }) {
   const t = useTranslations('loyaltyConsole.members')
+  const dt = useDateTime()
   const tc = useTranslations('loyaltyConsole')
   const format = useFormatter()
   const [search, setSearch] = useState('')
@@ -362,7 +364,7 @@ function Members({ canManage }: { canManage: boolean }) {
                   <td className="px-4 py-2.5 text-end font-semibold tabular-nums text-[var(--fg)]">{format.number(m.points)}</td>
                   <td className="hidden px-4 py-2.5 text-end tabular-nums text-[var(--fg-muted)] sm:table-cell">{format.number(m.lifetime_points)}</td>
                   <td className="hidden px-4 py-2.5 text-[var(--fg-muted)] md:table-cell">
-                    {m.last_activity_at ? format.dateTime(new Date(m.last_activity_at), { dateStyle: 'medium' }) : '—'}
+                    {m.last_activity_at ? dt.format(m.last_activity_at, 'date') : '—'}
                   </td>
                   {canManage && (
                     <td className="px-4 py-2.5 text-end">

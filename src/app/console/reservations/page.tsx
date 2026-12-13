@@ -323,10 +323,10 @@ export default function AdminReservationsPage() {
                           </td>
                           <td className="px-4 py-3.5 whitespace-nowrap">
                             <div className="flex items-center gap-1.5 text-[var(--fg)]">
-                              <Calendar className="h-3.5 w-3.5 text-[var(--accent-text)]"/>{res.date}
+                              <Calendar className="h-3.5 w-3.5 text-[var(--accent-text)]"/>{dt.day(res.date)}
                             </div>
                             <div className="flex items-center gap-1.5 text-[var(--fg-muted)] mt-0.5">
-                              <Clock className="h-3.5 w-3.5"/><span dir="ltr">{res.end_time ? `${res.time}–${res.end_time}` : res.time}</span>
+                              <Clock className="h-3.5 w-3.5"/><span dir="ltr">{res.end_time ? `${dt.clock(res.time)}–${dt.clock(res.end_time)}` : dt.clock(res.time)}</span>
                             </div>
                           </td>
                           <td className="px-4 py-3.5">

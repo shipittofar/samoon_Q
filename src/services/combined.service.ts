@@ -37,6 +37,8 @@ export interface ReservationApi {
   guest_phone: string
   party_size: number
   reserved_at: string
+  /** The branch's time zone (IANA). */
+  time_zone?: string
   /** In the branch's own time zone. */
   local_date: string
   local_time: string
@@ -61,6 +63,7 @@ export function normalizeReservation(r: ReservationApi): Reservation {
     branch_id: r.branch_id,
     branch_name: r.branch_name,
     business_name: r.business_name,
+    time_zone: r.time_zone,
     date: r.local_date,
     time: r.local_time,
     end_time: r.local_end_time,

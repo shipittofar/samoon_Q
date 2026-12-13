@@ -6,6 +6,7 @@
  * and a badge for open orders. Tables are buttons (click, Enter or Space).
  */
 import type { KeyboardEvent } from 'react'
+import { useDateTime } from '@/i18n/hooks'
 import type { PlanFixture, PlanFloor, PlanTable } from '@/types/floor-plan'
 import type { LiveTable, LiveTableState } from '@/services/floor-live.service'
 import { AreaShape, FixtureShape, FloorBackdrop, TableShape, type TableTone } from './PlanShapes'
@@ -51,10 +52,10 @@ export function contentBox(floor: PlanFloor): { x: number; y: number; width: num
 }
 
 /** What a table shows under its code: guests at it, the time they come, or its seats. */
-export function captionFor(table: PlanTable, live: LiveTable | undefined): string {
+export function captionFor(table: PlanTable, live: LiveTable | undefined, clock: (hhmm: string) => string = (c) => c): string {
   const r = live?.reservation
   if (live?.state === 'seated' && r) return `${r.party_size}/${table.seats}`
-  if ((live?.state === 'due' || live?.state === 'reserved') && r) return r.time
+  if ((live?.state === 'due' || live?.state === 'reserved') && r) return clock(r.time)
   return `${table.seats}`
 }
 
@@ -67,6 +68,7 @@ export function LiveFloorCanvas({ floor, live, selectedId, onSelect, fixtureLabe
   /** The table's accessible name, with its state. */
   tableLabel: (t: PlanTable, live: LiveTable | undefined) => string
 }) {
+  const dt = useDateTime()
   const press = (e: KeyboardEvent, id: string) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
@@ -104,7 +106,7 @@ export function LiveFloorCanvas({ floor, live, selectedId, onSelect, fixtureLabe
             onKeyDown={(e) => press(e, t.id)}
             className="cursor-pointer outline-none focus-visible:[&>g]:opacity-80"
           >
-            <TableShape table={t} highlight={selected} tone={toneFor(state)} caption={captionFor(t, state)} />
+            <TableShape table={t} highlight={selected} tone={toneFor(state)} caption={captionFor(t, state, dt.clock)} />
             {orders > 0 && (
               <g transform={`translate(${t.x + t.width / 2} ${t.y - t.height / 2})`} style={{ pointerEvents: 'none' }}>
                 <circle r={badge} fill={state?.orders.ready ? 'var(--warning)' : 'var(--fg)'} />

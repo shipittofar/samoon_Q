@@ -11,6 +11,7 @@
  */
 import { useState, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
+import { useDateTime } from '@/i18n/hooks'
 import Link from 'next/link'
 import {
   AlarmClock, CalendarCheck, CheckCircle2, ChevronLeft, MapPin, Navigation, Phone, RotateCcw, ShoppingBag, UtensilsCrossed, type LucideIcon,
@@ -147,6 +148,7 @@ export function OnTheMove(p: OnTheMoveProps) {
 
 function NextStopCard({ next, tNear, ...p }: OnTheMoveProps & { next: PlannedStop; tNear: ReturnType<typeof useTranslations> }) {
   const t = useTranslations('planner')
+  const dt = useDateTime()
   const actions = p.actionsFor(next)
   const bookings = p.bookingsFor(next.taskId)
   const km = p.located ? distanceKm(p.from, next.candidate.point) : null
@@ -229,7 +231,7 @@ function NextStopCard({ next, tNear, ...p }: OnTheMoveProps & { next: PlannedSto
           <ul className="space-y-2" data-testid="move-show-staff">
             {bookings.map((b, i) => (
               <li key={i} className="rounded-2xl bg-[var(--success-subtle)] px-4 py-3 text-[var(--success-text)]">
-                <span className="block text-xs">{b.kind === 'order' ? t('showOrder') : b.kind === 'appointment' ? t('showAppointment', { time: b.at }) : t('showTable', { time: b.at })}</span>
+                <span className="block text-xs">{b.kind === 'order' ? t('showOrder') : b.kind === 'appointment' ? t('showAppointment', { time: dt.clock(b.at) }) : t('showTable', { time: dt.clock(b.at) })}</span>
                 <span className="block text-2xl font-bold tracking-wide" dir="ltr">{b.ref || '—'}</span>
               </li>
             ))}
@@ -239,7 +241,7 @@ function NextStopCard({ next, tNear, ...p }: OnTheMoveProps & { next: PlannedSto
             {bookings.map((b, i) => (
               <li key={i} className="inline-flex items-center gap-1 rounded-full bg-[var(--success-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--success-text)]">
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                {b.kind === 'reservation' ? t('bookedReservation', { time: b.at }) : b.kind === 'appointment' ? t('bookedAppointment', { time: b.at }) : b.at ? t('bookedOrder', { time: b.at }) : t('bookedOrderAsap')}
+                {b.kind === 'reservation' ? t('bookedReservation', { time: dt.clock(b.at) }) : b.kind === 'appointment' ? t('bookedAppointment', { time: dt.clock(b.at) }) : b.at ? t('bookedOrder', { time: dt.clock(b.at) }) : t('bookedOrderAsap')}
               </li>
             ))}
           </ul>

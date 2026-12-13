@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
 import { Card } from '@/components/ui'
 import { MapViewLazy } from '@/components/maps'
+import { CitySelect } from '@/components/address/CitySelect'
 import { ErrorBox, StatusBadge, selectClass } from '@/components/superadmin/shared'
 import {
   BUSINESS_TYPE_VALUES,
@@ -251,14 +252,14 @@ function RegisterBusinessContent() {
                 required
                 maxLength={30}
               />
-              <Input
-                label={t('register.city')}
-                value={form.city}
-                onChange={(e) => set('city', e.target.value)}
-                error={errors.city}
-                required
-                maxLength={100}
-              />
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="register-city" className="text-sm font-medium text-[var(--fg)]">
+                  {t('register.city')}<span className="text-[var(--danger)] ms-1" aria-hidden="true">*</span>
+                </label>
+                {/* Businesses join from Iran: its cities, picked from the list. */}
+                <CitySelect id="register-city" country="IR" value={form.city} onChange={(name) => set('city', name)} required className={selectClass} />
+                {errors.city && <p className="text-xs text-[var(--danger-text)]">{errors.city}</p>}
+              </div>
             </div>
             <Textarea label={t('register.address')} value={form.address} onChange={(e) => set('address', e.target.value)} rows={2} />
 

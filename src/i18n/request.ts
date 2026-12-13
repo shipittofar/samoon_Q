@@ -1,8 +1,7 @@
 import { getRequestConfig } from 'next-intl/server'
 import { cookies, headers } from 'next/headers'
 import { resolveRequestLocale, loadMessages, recordMissingTranslation } from './runtime'
-import { getLanguageMetadata } from './language-registry'
-import { resolveTimeZone, TIME_ZONE_COOKIE } from '@/lib/datetime'
+import { PLATFORM_TIME_ZONE } from '@/lib/datetime'
 
 export default getRequestConfig(async () => {
   const cookieStore = await cookies()
@@ -22,9 +21,9 @@ export default getRequestConfig(async () => {
 
   // next-intl requires an explicit IANA time zone; without it, render emits
   // ENVIRONMENT_FALLBACK (and can surface as Internal Server Error in dev).
-  // The device's zone (cookie written by TimeZoneSync) wins; a first visit
-  // falls back to the language's default zone.
-  const timeZone = resolveTimeZone(cookieStore.get(TIME_ZONE_COOKIE)?.value, getLanguageMetadata(locale)?.defaultTimezone)
+  // Always the platform's zone, never the viewer's device: times are read
+  // where the branch is (a branch's own zone is passed where it differs).
+  const timeZone = PLATFORM_TIME_ZONE
 
   return {
     locale,
