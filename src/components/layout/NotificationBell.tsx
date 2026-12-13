@@ -193,7 +193,7 @@ export function NotificationBell({ tenantId, branchId, className }: Notification
               // A 384px panel hung off a mid-row icon ran off the screen.
               // `!` because the build turns end-0 into :lang()-qualified
               // left/right rules that outrank a plain class.
-              'max-sm:fixed max-sm:mt-0 max-sm:w-auto max-sm:left-2! max-sm:right-2!',
+              'max-sm:fixed max-sm:mt-0 max-sm:w-auto max-sm:inset-x-2!',
               'max-sm:top-[var(--bell-panel-top)] max-sm:max-h-[calc(100dvh-var(--bell-panel-top)-0.5rem)]',
             )}
           >
