@@ -111,6 +111,7 @@ interface NotificationBellProps {
 
 export function NotificationBell({ tenantId, branchId, className }: NotificationBellProps) {
   const t = useTranslations('notifications')
+  const tc = useTranslations('common')
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -134,6 +135,23 @@ export function NotificationBell({ tenantId, branchId, className }: Notification
     }
     if (open) document.addEventListener('mousedown', handleClick)
     return () => document.removeEventListener('mousedown', handleClick)
+  }, [open])
+
+  // On phones the panel is pinned to the screen edges just below the bell
+  // instead of hanging off the bell (384px off a mid-row icon runs off-screen).
+  // Both possible containing blocks (the viewport, or the fixed full-width
+  // header once backdrop-blur applies) start at the viewport's top-left, so
+  // the bell's viewport bottom works as the panel's top in either case.
+  const [panelTop, setPanelTop] = useState(72)
+  useEffect(() => {
+    if (!open) return
+    function measure() {
+      const rect = ref.current?.getBoundingClientRect()
+      if (rect) setPanelTop(Math.round(rect.bottom + 8))
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
   }, [open])
 
   return (
@@ -166,25 +184,37 @@ export function NotificationBell({ tenantId, branchId, className }: Notification
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.97 }}
             transition={{ duration: 0.15 }}
-            className="absolute end-0 top-full mt-2 w-96 max-h-[480px] flex flex-col bg-card border border-border rounded-xl shadow-xl z-50 overflow-hidden"
+            style={{ '--bell-panel-top': `${panelTop}px` } as React.CSSProperties}
+            className={cn(
+              'flex flex-col bg-card border border-border rounded-xl shadow-xl z-50 overflow-hidden',
+              // Larger screens: the usual dropdown under the bell.
+              'absolute end-0 top-full mt-2 w-96 max-h-[480px]',
+              // Phones: full width minus a small gutter, just under the bell.
+              // A 384px panel hung off a mid-row icon ran off the screen.
+              // `!` because the build turns end-0 into :lang()-qualified
+              // left/right rules that outrank a plain class.
+              'max-sm:fixed max-sm:mt-0 max-sm:w-auto max-sm:left-2! max-sm:right-2!',
+              'max-sm:top-[var(--bell-panel-top)] max-sm:max-h-[calc(100dvh-var(--bell-panel-top)-0.5rem)]',
+            )}
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-              <div className="flex items-center gap-2">
-                <Bell className="w-4 h-4"/>
-                <span className="font-semibold text-sm">{t('title')}</span>
+            <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-border">
+              {/* Wraps on narrow screens so the actions and close button stay visible. */}
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+                <Bell className="w-4 h-4 shrink-0"/>
+                <span className="font-semibold text-sm whitespace-nowrap">{t('title')}</span>
                 {unreadCount > 0 && (
-                  <Badge variant="info"className="text-xs">
+                  <Badge variant="info"className="text-xs whitespace-nowrap">
                     {t('unreadCount', { count: unreadCount })}
                   </Badge>
                 )}
                 {urgentCount > 0 && (
-                  <Badge variant="danger"className="text-xs">
+                  <Badge variant="danger"className="text-xs whitespace-nowrap">
                     {t('urgentCount', { count: urgentCount })}
                   </Badge>
                 )}
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 shrink-0">
                 {unreadCount > 0 && (
                   <Button
                     variant="ghost"
@@ -195,7 +225,7 @@ export function NotificationBell({ tenantId, branchId, className }: Notification
                     {t('markAllRead')}
                   </Button>
                 )}
-                <button onClick={() => setOpen(false)} className="p-1 rounded hover:bg-muted">
+                <button onClick={() => setOpen(false)} aria-label={tc('close')} className="p-1 rounded hover:bg-muted">
                   <X className="w-4 h-4"/>
                 </button>
               </div>
