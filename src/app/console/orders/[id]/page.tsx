@@ -191,8 +191,13 @@ function OrderDetailContent({ id }: { id: string }) {
             {order.items.map((item, i) => (
               <div key={i} className="flex justify-between text-sm py-1.5 border-b last:border-0">
                 <div>
-                  <span className="font-medium">{item.menu_item?.name ?? t('item')}</span>
+                  <span className="font-medium">{item.name || item.menu_item?.name || t('item')}</span>
                   <span className="text-[var(--fg-subtle)] ms-2">× {item.quantity}</span>
+                  {item.extras.length > 0 && (
+                    <div className="text-xs text-[var(--fg-muted)] mt-0.5">
+                      {t('orderItemExtras', { extras: item.extras.map((e) => e.name).join(' · ') })}
+                    </div>
+                  )}
                   {item.notes && (
                     <div className="text-xs text-[var(--fg-muted)] mt-0.5">{item.notes}</div>
                   )}

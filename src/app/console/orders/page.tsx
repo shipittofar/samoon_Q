@@ -1,9 +1,9 @@
 'use client'
 
-import { useMemo, useState, useEffect } from 'react'
+import { Fragment, useMemo, useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
-import { Search, Package, RefreshCw, AlertCircle, Loader2, Plus } from 'lucide-react'
+import { Search, Package, RefreshCw, AlertCircle, Loader2, Plus, ChevronDown } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Badge, Ltr } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
@@ -19,6 +19,7 @@ import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { BulkActionBar } from '@/components/admin/BulkActionBar'
 import { PreviewButton } from '@/components/admin/PreviewButton'
+import { OrderItemsList } from '@/components/admin/orders/OrderItemsList'
 import { CodeCheckButton } from '@/components/loyalty/CodeCheck'
 import { useDateTime } from '@/i18n/hooks'
 import { branchTimeZone } from '@/lib/datetime'
@@ -52,6 +53,8 @@ export default function AdminOrdersPage() {
   const [allOrdersMode, setAllOrdersMode] = useState(false)
   const [page, setPage] = useState(1)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  // The order whose items are open under its row.
+  const [expandedId, setExpandedId] = useState<string | null>(null)
   const {
     activeTenantId,
     selectedBranchId,
@@ -65,6 +68,7 @@ export default function AdminOrdersPage() {
   useEffect(() => {
     setPage(1)
     setSelectedIds(new Set())
+    setExpandedId(null)
   }, [ordersScope, activeTenantId, selectedBranchId, statusFilter, branchFilter, search])
 
   const filters = useMemo<Parameters<typeof useAdminOrders>[0]>(() => ({
@@ -278,9 +282,11 @@ export default function AdminOrdersPage() {
                       const cfg = getOrderStatusMeta(order.status)
                       const nextStatus = getNextOrderStatus(order)
                       const isPending = updateStatus.isPending && updateStatus.variables?.id === order.id
+                      const expanded = expandedId === order.id
+                      const itemCount = order.items.reduce((n, item) => n + item.quantity, 0)
                       return (
+                        <Fragment key={order.id}>
                         <motion.tr
-                          key={order.id}
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
                           transition={{ delay: i * 0.04 }}
@@ -295,12 +301,31 @@ export default function AdminOrdersPage() {
                               className="rounded border-[var(--border)]"
                             />
                           </td>
-                          <td className="px-4 py-3.5 font-mono font-semibold text-[var(--fg)]"><Ltr>{order.order_number}</Ltr></td>
+                          <td className="px-4 py-3.5 font-mono font-semibold text-[var(--fg)]">
+                            <Link
+                              href={`/console/orders/${order.id}`}
+                              className="hover:underline hover:text-[var(--accent)]"
+                              title={t('openOrderDetails')}
+                            >
+                              <Ltr>{order.order_number}</Ltr>
+                            </Link>
+                          </td>
                           <td className="px-4 py-3.5">
                             <span className="font-medium text-[var(--fg)]">{orderCustomerName(order)}</span>
                           </td>
-                          <td className="px-4 py-3.5 text-[var(--fg-muted)] max-w-40">
-                            <span className="truncate block">{orderItemNames(order).join(', ')}</span>
+                          <td className="px-4 py-3.5 text-[var(--fg-muted)] max-w-56">
+                            <button
+                              type="button"
+                              onClick={() => setExpandedId(expanded ? null : order.id)}
+                              aria-expanded={expanded}
+                              aria-controls={`order-items-${order.id}`}
+                              className="flex w-full items-center gap-1.5 text-start hover:text-[var(--fg)]"
+                              data-testid="order-items-toggle"
+                            >
+                              <ChevronDown className={cn('h-3.5 w-3.5 shrink-0 transition-transform', expanded && 'rotate-180')} aria-hidden="true" />
+                              <span className="truncate">{orderItemNames(order).join(', ') || t('noOrderItems')}</span>
+                              <span className="sr-only">{expanded ? t('hideOrderItems') : t('showOrderItems', { count: itemCount })}</span>
+                            </button>
                           </td>
                           <td className="px-4 py-3.5">
                             <Badge variant="secondary"className="capitalize text-xs">
@@ -340,6 +365,15 @@ export default function AdminOrdersPage() {
                             )}
                           </td>
                         </motion.tr>
+                        {expanded && (
+                          <tr id={`order-items-${order.id}`} className="bg-[var(--card-hover)]" data-testid="order-items-panel">
+                            <td />
+                            <td colSpan={8} className="px-4 py-3">
+                              <OrderItemsList order={order} />
+                            </td>
+                          </tr>
+                        )}
+                        </Fragment>
                       )
                     })}
                   </tbody>
