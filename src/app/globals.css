@@ -536,13 +536,16 @@ html[dir="rtl"] .flip-rtl {
 
 /* Left-to-right islands inside RTL text: phone numbers, emails and codes
    (order numbers, IDs — the font-mono spans) keep their own order, so
-   "+98 912…" or "#ORD-…" never get their "+" / "#" moved to the far end. */
-html[dir="rtl"] :is(a[href^="tel:"], a[href^="mailto:"], span.font-mono, code, bdi[dir="ltr"]) {
+   "+98 912…" or "#ORD-…" never get their "+" / "#" moved to the far end.
+   A link that also holds an icon is left alone: turning it around would put
+   the icon on the wrong side; its value sits in <Ltr> instead. */
+html[dir="rtl"] :is(a[href^="tel:"]:not(:has(svg)), a[href^="mailto:"]:not(:has(svg)), span.font-mono, code, bdi[dir="ltr"]) {
   direction: ltr;
   unicode-bidi: isolate;
 }
-/* Typed values are LTR; the field still lines up with the RTL form. */
-html[dir="rtl"] input:is([type="tel"], [type="email"], [type="url"]) {
+/* Typed values are LTR; the field still lines up with the RTL form —
+   unless the whole row is LTR (the phone field: +98 first, number after). */
+html[dir="rtl"] input:is([type="tel"], [type="email"], [type="url"]):not([dir="ltr"] input) {
   direction: ltr;
   text-align: right;
 }

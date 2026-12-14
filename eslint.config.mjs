@@ -128,9 +128,14 @@ const ltrValues = {
       shown: '`.{{field}}` reads left to right; wrap it in <Ltr> from @/components/ui (or give its element dir="ltr").',
       message: '`.{{field}}` reads left to right; pass it to t() as ltr(value) from @/utils/bidi.',
       input: 'This field holds a left-to-right value ({{what}}); give it dir="ltr".',
+      icon: 'dir="ltr" here also turns the row around, so the icon lands on the wrong side in Persian/Arabic; put only the value in <Ltr>.',
     },
   },
   create(context) {
+    // Icons: lucide components imported in this file, or a raw <svg>.
+    const icons = new Set()
+    const hasIcon = (el) => el.children.some((c) => c.type === 'JSXElement' && c.openingElement.name.type === 'JSXIdentifier'
+      && (c.openingElement.name.name === 'svg' || icons.has(c.openingElement.name.name)))
     const isolated = (el) => {
       const o = el?.openingElement
       if (!o) return false
@@ -141,11 +146,21 @@ const ltrValues = {
         const href = jsxAttr(o, 'href')?.value
         const lead = href?.type === 'Literal' ? href.value
           : href?.expression?.type === 'TemplateLiteral' ? href.expression.quasis[0].value.cooked : ''
-        if (/^(tel|mailto):/.test(lead ?? '')) return true
+        // globals.css makes a tel:/mailto: link LTR only when it holds no icon
+        if (/^(tel|mailto):/.test(lead ?? '') && !hasIcon(el)) return true
       }
       return false
     }
     return {
+      ImportDeclaration(node) {
+        if (node.source.value !== 'lucide-react') return
+        for (const sp of node.specifiers) icons.add(sp.local.name)
+      },
+      JSXElement(node) {
+        const o = node.openingElement
+        if (o.name.type !== 'JSXIdentifier' || /^(input|textarea|select|svg)$/.test(o.name.name)) return
+        if (attrText(jsxAttr(o, 'dir')) === 'ltr' && hasIcon(node)) context.report({ node: o, messageId: 'icon' })
+      },
       JSXExpressionContainer(node) {
         if (node.parent.type !== 'JSXElement') return
         const e = node.expression

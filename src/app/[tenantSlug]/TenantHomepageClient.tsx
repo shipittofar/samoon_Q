@@ -351,7 +351,7 @@ function BusinessInfo({ meta }: { meta: MarketplaceMeta }) {
               className="flex items-center gap-3 min-h-[24px] py-1 text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors"
             >
               <Phone className="w-4 h-4 shrink-0"aria-hidden="true"/>
-              {meta.phone_number}
+              <Ltr>{meta.phone_number}</Ltr>
             </a>
           )}
           {meta.email && (
@@ -360,7 +360,7 @@ function BusinessInfo({ meta }: { meta: MarketplaceMeta }) {
               className="flex items-center gap-3 min-h-[24px] py-1 text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors"
             >
               <Mail className="w-4 h-4 shrink-0"aria-hidden="true"/>
-              {meta.email}
+              <Ltr>{meta.email}</Ltr>
             </a>
           )}
           {meta.website && (
@@ -426,7 +426,7 @@ function BranchCard({ branch, tenantSlug }: { branch: PublicBranchInfo; tenantSl
             className="text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] flex items-center gap-1.5 min-h-[24px] py-1 mb-2"
           >
             <Phone className="w-3.5 h-3.5 shrink-0"aria-hidden="true"/>
-            {branch.phone_number}
+            <Ltr>{branch.phone_number}</Ltr>
           </a>
         )}
         <Link

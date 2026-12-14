@@ -10,7 +10,7 @@ import { useState } from 'react'
 import { useFormatter, useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
 import { BellRing, Globe, ListPlus, Phone, UserRoundX } from 'lucide-react'
-import { Skeleton } from '@/components/ui'
+import { Skeleton, Ltr } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { QuantityStepper } from '@/components/ui/QuantityStepper'
@@ -117,9 +117,9 @@ function Entry({ entry, list, branchId, canManage, place }: {
         {entry.guest_phone && (
           <>
             {' · '}
-            <a href={`tel:${entry.guest_phone}`} dir="ltr" className="inline-flex items-center gap-1 hover:underline">
+            <a href={`tel:${entry.guest_phone}`} className="inline-flex items-center gap-1 hover:underline">
               <Phone className="h-3 w-3" aria-hidden="true" />
-              {entry.guest_phone}
+              <Ltr>{entry.guest_phone}</Ltr>
             </a>
           </>
         )}

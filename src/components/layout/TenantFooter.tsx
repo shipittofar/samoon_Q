@@ -136,7 +136,7 @@ export function TenantFooter({ tenantName, tenantSlug, meta }: TenantFooterProps
                       className="flex items-center gap-2 min-h-[24px] py-1 text-sm text-[var(--fg-muted)] hover:text-[var(--accent-text)] transition-colors"
                     >
                       <Phone className="h-4 w-4 text-[var(--accent-text)] shrink-0"/>
-                      {meta.phone_number}
+                      <Ltr>{meta.phone_number}</Ltr>
                     </a>
                   </li>
                 )}
@@ -147,7 +147,7 @@ export function TenantFooter({ tenantName, tenantSlug, meta }: TenantFooterProps
                       className="flex items-center gap-2 min-h-[24px] py-1 text-sm text-[var(--fg-muted)] hover:text-[var(--accent-text)] transition-colors"
                     >
                       <Mail className="h-4 w-4 text-[var(--accent-text)] shrink-0"/>
-                      {meta.email}
+                      <Ltr>{meta.email}</Ltr>
                     </a>
                   </li>
                 )}

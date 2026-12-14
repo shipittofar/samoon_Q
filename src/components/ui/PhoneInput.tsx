@@ -976,7 +976,10 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
         </label>
       )}
 
+      {/* A phone number reads left to right in every language: the dial code
+          (+98) comes first, on the left, then the number. */}
       <div
+        dir="ltr"
         className={cn(
           'flex items-stretch rounded-xl border bg-[var(--input-bg)] transition-shadow',
           error
@@ -994,9 +997,15 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
           aria-haspopup="dialog"
           aria-expanded={pickerOpen}
           className={cn(
-            'flex items-center gap-1.5 ps-3 pe-2 py-2.5 shrink-0',
-            'border-e border-[var(--border)] hover:bg-[var(--card-hover)]',
-            'rounded-s-xl transition-colors',
+            // The row is always LTR (dial code on the left), but the build turns
+            // logical sides into physical ones by the page language, so on a
+            // Persian page ps/border-e/rounded-s would land on the wrong edges.
+            // eslint-disable-next-line samoon/logical-classes
+            'flex items-center gap-1.5 pl-3 pr-2 py-2.5 shrink-0',
+            // eslint-disable-next-line samoon/logical-classes
+            'border-r border-[var(--border)] hover:bg-[var(--card-hover)]',
+            // eslint-disable-next-line samoon/logical-classes
+            'rounded-l-xl transition-colors',
             'focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[var(--accent)]',
           )}
         >

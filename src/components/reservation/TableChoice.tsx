@@ -10,7 +10,7 @@
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Armchair, List, Map as MapIcon, Sparkles } from 'lucide-react'
-import { Skeleton } from '@/components/ui'
+import { Skeleton, Ltr } from '@/components/ui'
 import { usePublicFloorPlan } from '@/hooks/floor-plans'
 import type { FreeTable } from '@/services/reservation-tables.service'
 import type { ReservationTable } from '@/types'
@@ -93,9 +93,9 @@ export function TableChoice({
   const tableBody = (table: FreeTable) => (
     <>
       <span className="flex items-center justify-between gap-2">
-        <span className="flex items-center gap-1.5 text-sm font-semibold text-[var(--fg)]" dir="ltr">
+        <span className="flex items-center gap-1.5 text-sm font-semibold text-[var(--fg)]">
           <Armchair className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
-          {table.code}
+          <Ltr>{table.code}</Ltr>
         </span>
         <span className="text-xs text-[var(--fg-muted)]">{t('seats', { count: table.seats })}</span>
       </span>

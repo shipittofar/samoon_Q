@@ -249,6 +249,11 @@ describe('the guest', () => {
 
 describe('mock waitlist', () => {
   it('seeds a branch, adds, seats through the live floor and lets guests join and leave', async () => {
+    // The seed sits around "now" (an online guest wanted later today): pin the
+    // clock to mid-afternoon so late at night it does not slip into tomorrow.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    const afternoon = new Date(); afternoon.setHours(14, 0, 0, 0)
+    vi.setSystemTime(afternoon)
     vi.resetModules()
     vi.stubEnv('NEXT_PUBLIC_USE_MOCK', 'true')
     const { mockWaitlist } = await import('@/lib/mock-waitlist')
@@ -274,5 +279,6 @@ describe('mock waitlist', () => {
     await mockWaitlist.leave(mine.id)
     expect(await mockWaitlist.mine()).toHaveLength(0)
     vi.stubEnv('NEXT_PUBLIC_USE_MOCK', 'false')
+    vi.useRealTimers()
   }, 60_000)
 })

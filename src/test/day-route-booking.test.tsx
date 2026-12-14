@@ -142,6 +142,11 @@ describe('screen 4: reserve inside the route', () => {
 
 describe('screen 5: order ready on arrival', () => {
   it('pickup with a ready time, paid at the counter', async () => {
+    // Arrival is 23:50 today: pin the clock to the afternoon, or late at night
+    // 23:50 is already "as soon as possible".
+    vi.useFakeTimers({ toFake: ['Date'] })
+    const afternoon = new Date(); afternoon.setHours(14, 0, 0, 0)
+    vi.setSystemTime(afternoon)
     const user = userEvent.setup()
     h.order.mockImplementation((_p, { onSuccess }) => onSuccess({ order_number: '#3902', status: 'pending' }))
     const { OrderSheet } = await import('@/components/plan/OrderSheet')
@@ -164,6 +169,7 @@ describe('screen 5: order ready on arrival', () => {
     })
     expect(new Date(payload.ready_at).getHours()).toBe(23)
     expect(useDayPlanStore.getState().bookings['task-1']![0]).toMatchObject({ kind: 'order', at: '23:50', ref: '#3902' })
+    vi.useRealTimers()
   })
 
   it('no pickup here → points to the menu instead', async () => {
