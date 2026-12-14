@@ -731,10 +731,11 @@ describe('architecture contracts', () => {
   })
 
   it('does not listen for a fake message event', () => {
-    const hooks = readSrc('hooks/index.ts')
-    const block = hooks.slice(hooks.indexOf('function useBroadcastInvalidation'))
-    expect(block).not.toMatch(/socket\.on\('message'/)
-    expect(block).toContain("socket.on(eventType")
+    // The broadcast invalidation helper is gone; console events are wired by name.
+    expect(readSrc('hooks/index.ts')).not.toContain('function useBroadcastInvalidation')
+    const realtime = readSrc('hooks/console-realtime.ts')
+    expect(realtime).not.toMatch(/socket\.on\('message'/)
+    expect(realtime).toContain("socket.on('order.changed'")
   })
 
   it('registers pending-count keys as branch-scoped', () => {

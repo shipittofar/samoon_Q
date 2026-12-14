@@ -86,9 +86,10 @@ export function attachConsolePendingCountHandlers(opts: {
     if (!isCurrent()) return
     if (!eventMatchesWorkspace(data, tenantId, branchId)) return
     invalidatePendingOrdersCountQueries(qc, tenantId, branchId)
-    qc.invalidateQueries({ queryKey: ['live-orders', tenantId, branchId] })
     // The kitchen display's queue.
     qc.invalidateQueries({ queryKey: ['kitchen-queue', tenantId, branchId] })
+    // The live operations board.
+    qc.invalidateQueries({ queryKey: ['operations-board', tenantId, branchId] })
     // Open orders at a table show on the live floor.
     qc.invalidateQueries({ queryKey: ['floor-live', tenantId, branchId] })
     // Open order lists and the changed order's page update without a refresh.
@@ -101,7 +102,7 @@ export function attachConsolePendingCountHandlers(opts: {
     if (!isCurrent()) return
     if (!eventMatchesWorkspace(data, tenantId, branchId)) return
     invalidatePendingReservationsCountQueries(qc, tenantId, branchId)
-    qc.invalidateQueries({ queryKey: ['live-reservations', tenantId, branchId] })
+    qc.invalidateQueries({ queryKey: ['operations-board', tenantId, branchId] })
     qc.invalidateQueries({ queryKey: ['floor-live', tenantId, branchId] })
     qc.invalidateQueries({ queryKey: ['floor-timeline', tenantId, branchId] })
     // Tables freed or taken change who on the waitlist fits where.
@@ -115,6 +116,7 @@ export function attachConsolePendingCountHandlers(opts: {
     if (!isCurrent()) return
     if (!eventMatchesWorkspace(data, tenantId, branchId)) return
     qc.invalidateQueries({ queryKey: ['waitlist', tenantId, branchId] })
+    qc.invalidateQueries({ queryKey: ['operations-board', tenantId, branchId] })
   })
 
   const offAppointment = socket.on('appointment.changed', (data) => {

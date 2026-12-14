@@ -264,29 +264,10 @@ describe('P7.8-H: WebSocket sync hooks', () => {
     expect(typeof (hooks as Record<string, unknown>).useWebSocketStatus).toBe('function')
   })
 
-  it('useOrdersBroadcastSync is exported', async () => {
+  it('the mock broadcast sync hooks are gone (the console socket handlers refetch instead)', async () => {
     const hooks = await import('@/hooks')
-    expect(typeof (hooks as Record<string, unknown>).useOrdersBroadcastSync).toBe('function')
-  })
-
-  it('useReservationsBroadcastSync is exported', async () => {
-    const hooks = await import('@/hooks')
-    expect(typeof (hooks as Record<string, unknown>).useReservationsBroadcastSync).toBe('function')
-  })
-
-  it('useStaffBroadcastSync is exported', async () => {
-    const hooks = await import('@/hooks')
-    expect(typeof (hooks as Record<string, unknown>).useStaffBroadcastSync).toBe('function')
-  })
-
-  it('useNotificationsBroadcastSync is exported', async () => {
-    const hooks = await import('@/hooks')
-    expect(typeof (hooks as Record<string, unknown>).useNotificationsBroadcastSync).toBe('function')
-  })
-
-  it('useAuditBroadcastSync is exported', async () => {
-    const hooks = await import('@/hooks')
-    expect(typeof (hooks as Record<string, unknown>).useAuditBroadcastSync).toBe('function')
+    expect((hooks as Record<string, unknown>).useOrdersBroadcastSync).toBeUndefined()
+    expect((hooks as Record<string, unknown>).useStaffBroadcastSync).toBeUndefined()
   })
 })
 
