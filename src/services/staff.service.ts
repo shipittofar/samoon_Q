@@ -22,6 +22,7 @@ import type {
   StaffStatus,
   InviteStatus,
   InviteStaffPayload,
+  StaffUserLookup,
   UpdateStaffRolesPayload,
   StaffAnalytics,
   StaffAuditEvent,
@@ -646,9 +647,7 @@ export const staffService = {
       return { ...invite }
     }
     const res = await invitationsApi.inviteStaff(tenantId, {
-      email: payload.email,
-      first_name: payload.firstName,
-      last_name: payload.lastName,
+      user_id: payload.userId,
       role_id: payload.role_id,
       location_ids: payload.location_ids,
       all_locations: payload.all_locations,
@@ -657,6 +656,35 @@ export const staffService = {
       valid_until: payload.valid_until,
     })
     return res
+  },
+
+  /** One account by its full email or phone number — no partial search. */
+  async lookupUser(tenantId: string, identifier: string): Promise<StaffUserLookup> {
+    if (USE_MOCK) {
+      await delay()
+      const typed = identifier.trim().toLowerCase()
+      const member = MOCK_STAFF_LIST.find(
+        (s) => s.tenantId === tenantId && s.email.toLowerCase() === typed,
+      )
+      if (member) {
+        return {
+          found: true,
+          user: { id: member.userId, firstName: member.firstName, lastName: member.lastName, contact: member.email },
+          membershipStatus: member.status,
+          isOwner: false,
+        }
+      }
+      if (typed === 'new.hire@test.com' || typed === '09121234567') {
+        return {
+          found: true,
+          user: { id: 'user-new-hire', firstName: 'رضا', lastName: 'احمدی', contact: '+98912***4567' },
+          membershipStatus: null,
+          isOwner: false,
+        }
+      }
+      return { found: false }
+    }
+    return invitationsApi.lookupStaffUser(tenantId, identifier)
   },
 
   async cancelInvite(tenantId: string, id: string): Promise<StaffInvite> {

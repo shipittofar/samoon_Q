@@ -58,9 +58,8 @@ describe('Phase C — staffService.inviteStaff() persists D2 assignment fields',
   it('the created invite carries role_id and location_ids', async () => {
     const { staffService } = await freshStaffService()
     const invite = await staffService.inviteStaff('tenant-samoon-01', {
+      userId: 'user-new-hire',
       email: 'new.cashier@test.com',
-      firstName: 'New',
-      lastName: 'Cashier',
       role_id: 'cashier',
       location_ids: ['branch-1'],
       all_locations: false,
@@ -73,6 +72,7 @@ describe('Phase C — staffService.inviteStaff() persists D2 assignment fields',
   it('tenant-wide invite omits location ids', async () => {
     const { staffService } = await freshStaffService()
     const invite = await staffService.inviteStaff('tenant-samoon-01', {
+      userId: 'user-new-hire',
       email: 'owner-invite@test.com',
       role_id: 'admin',
       location_ids: [],
@@ -88,6 +88,7 @@ describe('Phase C — accepting an invite carries locations onto the created Sta
   it('the returned StaffMember includes the locations the invite granted', async () => {
     const { staffService } = await freshStaffService()
     const invite = await staffService.inviteStaff('tenant-samoon-01', {
+      userId: 'user-new-hire',
       email: 'accept-branches@test.com',
       role_id: 'waiter',
       location_ids: ['branch-1', 'branch-2'],
@@ -133,26 +134,66 @@ describe('Phase C — StaffInviteModal validation', () => {
     expect(requiresAssignmentLocations(false, ['branch-1'])).toBe(false)
   })
 
-  it('submitting with no email/role shows validation errors and does not submit', async () => {
+  const identifierField = () => screen.getByLabelText("User's email or mobile number")
+
+  async function findAndSelect(user: ReturnType<typeof userEvent.setup>, typed: string) {
+    await user.type(identifierField(), typed)
+    await user.click(screen.getByRole('button', { name: 'Find' }))
+    await user.click(await screen.findByRole('button', { name: 'Select' }, { timeout: 3000 }))
+  }
+
+  it('submitting with no user/role shows validation errors and does not submit', async () => {
     const user = userEvent.setup()
     render(withProviders(<StaffInviteModal tenantId="tenant-samoon-01" open onClose={() => {}} />))
 
     await user.click(screen.getByRole('button', { name: 'Send Invite' }))
 
-    expect(await screen.findByText('Email is required')).toBeTruthy()
+    expect(await screen.findByText('Find and select the user first.')).toBeTruthy()
     expect(screen.getByText('Select at least one role')).toBeTruthy()
+  })
+
+  it('finds one user by full phone number and shows the masked contact', async () => {
+    const user = userEvent.setup()
+    render(withProviders(<StaffInviteModal tenantId="tenant-samoon-01" open onClose={() => {}} />))
+
+    await findAndSelect(user, '09121234567')
+
+    expect(screen.getByText('+98912***4567')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Change' })).toBeTruthy()
+  })
+
+  it('an unknown email says the person must sign up first', async () => {
+    const user = userEvent.setup()
+    render(withProviders(<StaffInviteModal tenantId="tenant-samoon-01" open onClose={() => {}} />))
+
+    await user.type(identifierField(), 'nobody@test.com{Enter}')
+
+    expect(
+      await screen.findByText('No Samoon account has this email or number. They need to sign up first.', {}, { timeout: 3000 }),
+    ).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Select' })).toBeNull()
   })
 
   it('selecting a role with no location shows the location-required error', async () => {
     const user = userEvent.setup()
     render(withProviders(<StaffInviteModal tenantId="tenant-samoon-01" open onClose={() => {}} />))
 
-    await user.type(screen.getByLabelText('Email'), 'valid@test.com')
-    const roleSelect = screen.getByLabelText('Roles')
-    await user.selectOptions(roleSelect, 'cashier')
+    await findAndSelect(user, 'new.hire@test.com')
+    await user.selectOptions(screen.getByLabelText('Roles'), 'cashier')
     await user.click(screen.getByRole('button', { name: 'Send Invite' }))
 
     expect(await screen.findByText('Select at least one branch for the selected role(s)')).toBeTruthy()
+  })
+
+  it('Today and Now fill Valid from', async () => {
+    const user = userEvent.setup()
+    render(withProviders(<StaffInviteModal tenantId="tenant-samoon-01" open onClose={() => {}} />))
+
+    const timeInput = () => screen.getAllByLabelText('Time')[0] as HTMLInputElement
+    await user.click(screen.getByRole('button', { name: 'Today' }))
+    expect(timeInput().value).toBe('00:00')
+    await user.click(screen.getByRole('button', { name: 'Now' }))
+    expect(timeInput().value).toMatch(/^\d{2}:\d{2}$/)
   })
 
   it('tenant-wide submission closes the modal on success', async () => {
@@ -160,14 +201,12 @@ describe('Phase C — StaffInviteModal validation', () => {
     const onClose = vi.fn()
     render(withProviders(<StaffInviteModal tenantId="tenant-samoon-01" open onClose={onClose} />))
 
-    await user.type(screen.getByLabelText('Email'), 'valid.owner@test.com')
+    await findAndSelect(user, 'new.hire@test.com')
     await user.click(screen.getByLabelText(/All locations/i))
-    const roleSelect = screen.getByLabelText('Roles')
-    await user.selectOptions(roleSelect, 'owner')
+    await user.selectOptions(screen.getByLabelText('Roles'), 'owner')
     await user.click(screen.getByRole('button', { name: 'Send Invite' }))
 
     await waitFor(() => expect(onClose).toHaveBeenCalled(), { timeout: 3000 })
-    expect(screen.queryByText('Email is required')).toBeNull()
   })
 })
 
@@ -175,6 +214,7 @@ describe('Phase C — InviteStaffPayload D2 shape', () => {
   it('invite with assignment fields works in mock mode', async () => {
     const { staffService } = await freshStaffService()
     const invite = await staffService.inviteStaff('tenant-samoon-01', {
+      userId: 'user-new-hire',
       email: 'legacy@test.com',
       role_id: 'waiter',
       location_ids: [],

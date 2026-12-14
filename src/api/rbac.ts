@@ -131,9 +131,8 @@ export interface ListStaffMembershipsParams {
 }
 
 export interface CreateStaffMembershipPayload {
-  email: string
-  first_name?: string
-  last_name?: string
+  /** The invited account's id, from the lookup. */
+  user: string
   role_id: string
   location_ids: string[]
   all_locations: boolean
@@ -189,9 +188,7 @@ export async function createStaffMembership(
   const { data } = await api.post<unknown>(
     ENDPOINTS.RBAC.STAFF_MEMBERSHIPS(tenantId),
     {
-      email: payload.email,
-      first_name: payload.first_name,
-      last_name: payload.last_name,
+      user: payload.user,
       role_id: payload.role_id,
       location_ids: payload.location_ids,
       all_locations: payload.all_locations,

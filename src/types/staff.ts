@@ -118,10 +118,28 @@ export interface StaffAnalytics {
 
 // ── DTOs ─────────────────────────────────────────────────────────────────────
 
+/** Result of looking up one account by its full email or phone number. */
+export type StaffUserLookup =
+  | { found: false }
+  | {
+      found: true
+      user: {
+        id: string
+        firstName: string
+        lastName: string
+        /** Masked email or phone, e.g. "+98912***4567". */
+        contact: string
+      }
+      /** How the person already stands in this tenant; null when not a member. */
+      membershipStatus: StaffStatus | null
+      isOwner: boolean
+    }
+
 export interface InviteStaffPayload {
+  /** Account id from the lookup. */
+  userId: string
+  /** What the admin typed (email or phone) — for the audit log and mock data. */
   email: string
-  firstName?: string
-  lastName?: string
   role_id: string
   location_ids: string[]
   all_locations: boolean

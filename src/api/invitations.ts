@@ -6,7 +6,9 @@ import {
   getStaffMembership,
 } from './rbac'
 import { normalizeStaffMember } from './staff'
-import type { StaffInvite, InviteStatus } from '@/types/staff'
+import api from './client'
+import { ENDPOINTS } from '@/services/endpoints'
+import type { StaffInvite, InviteStatus, StaffStatus, StaffUserLookup } from '@/types/staff'
 import type { Role } from '@/types/rbac'
 import type { AssignmentMode } from '@/types/rbac-api'
 import type { StaffMember } from '@/types/staff'
@@ -95,9 +97,7 @@ function normalizeInvite(raw: unknown): StaffInvite | null {
 }
 
 export interface InviteStaffBody {
-  email: string
-  first_name?: string
-  last_name?: string
+  user_id: string
   role_id: string
   location_ids: string[]
   all_locations: boolean
@@ -115,9 +115,7 @@ export async function listInvites(tenantId: string): Promise<StaffInvite[]> {
 
 export async function inviteStaff(tenantId: string, body: InviteStaffBody): Promise<StaffInvite> {
   const data = await createStaffMembership(tenantId, {
-    email: body.email,
-    first_name: body.first_name,
-    last_name: body.last_name,
+    user: body.user_id,
     role_id: body.role_id,
     location_ids: body.location_ids,
     all_locations: body.all_locations,
@@ -128,6 +126,31 @@ export async function inviteStaff(tenantId: string, body: InviteStaffBody): Prom
   const invite = normalizeInvite(data)
   if (!invite) throw new Error('Invalid invite response')
   return invite
+}
+
+/** One account by its full email or phone number; the identifier goes in the body. */
+export async function lookupStaffUser(tenantId: string, identifier: string): Promise<StaffUserLookup> {
+  const { data } = await api.post<unknown>(ENDPOINTS.RBAC.STAFF_USER_LOOKUP(tenantId), { identifier })
+  const r = asRecord(data)
+  const userObj = r ? asRecord(r.user) : null
+  const userId = userObj ? pickString(userObj, 'id') : undefined
+  if (!r || r.found !== true || !userObj || !userId) return { found: false }
+  const statusRaw = pickString(r, 'membership_status', 'membershipStatus')
+  const membershipStatus: StaffStatus | null =
+    statusRaw === 'pending' || statusRaw === 'active' || statusRaw === 'suspended' || statusRaw === 'removed'
+      ? statusRaw
+      : null
+  return {
+    found: true,
+    user: {
+      id: userId,
+      firstName: pickString(userObj, 'first_name', 'firstName') ?? '',
+      lastName: pickString(userObj, 'last_name', 'lastName') ?? '',
+      contact: pickString(userObj, 'contact') ?? '',
+    },
+    membershipStatus,
+    isOwner: r.is_owner === true || r.isOwner === true,
+  }
 }
 
 export async function cancelInvite(tenantId: string, membershipId: string): Promise<StaffInvite> {

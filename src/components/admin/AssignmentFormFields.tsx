@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { useAdminBranches, useTenantRoles } from '@/hooks'
+import { useDateTime } from '@/i18n/hooks'
 import type { AssignmentMode } from '@/types/rbac-api'
 import { DateTimeField } from '@/components/ui/DateField'
 
@@ -46,6 +47,7 @@ export function AssignmentFormFields({
   locationsError,
 }: AssignmentFormFieldsProps) {
   const t = useTranslations('console')
+  const dt = useDateTime()
   const { data: roleCatalog = [], isLoading: rolesLoading } = useTenantRoles(tenantId)
   const { data: branches = [], isLoading: branchesLoading } = useAdminBranches(tenantId)
 
@@ -60,31 +62,47 @@ export function AssignmentFormFields({
 
   return (
     <div className="space-y-4">
-      {showRoleSelect && (
+      <div className={showRoleSelect ? 'grid gap-3 sm:grid-cols-2' : undefined}>
+        {showRoleSelect && (
+          <div>
+            <label htmlFor="assignment-role-select" className="block text-sm font-medium mb-1">
+              {t('rolesLabel')}
+            </label>
+            {rolesLoading ? (
+              <p className="text-sm text-[var(--fg-muted)]">{t('loadingStaffEllipsis')}</p>
+            ) : (
+              <select
+                id="assignment-role-select"
+                value={form.roleId}
+                onChange={(e) => onChange({ ...form, roleId: e.target.value })}
+                className="w-full rounded-md border px-3 py-2 text-sm"
+              >
+                <option value="">{t('selectRolePlaceholder')}</option>
+                {roleCatalog.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                  </option>
+                ))}
+              </select>
+            )}
+            {roleError && <p className="text-xs text-[var(--danger-text)] mt-1">{roleError}</p>}
+          </div>
+        )}
         <div>
-          <label htmlFor="assignment-role-select"className="block text-sm font-medium mb-1">
-            {t('rolesLabel')}
+          <label htmlFor="assignment-mode-select" className="block text-sm font-medium mb-1">
+            {t('assignmentModeLabel')}
           </label>
-          {rolesLoading ? (
-            <p className="text-sm text-[var(--fg-muted)]">{t('loadingStaffEllipsis')}</p>
-          ) : (
-            <select
-              id="assignment-role-select"
-              value={form.roleId}
-              onChange={(e) => onChange({ ...form, roleId: e.target.value })}
-              className="w-full rounded-md border px-3 py-2 text-sm"
-            >
-              <option value="">{t('selectRolePlaceholder')}</option>
-              {roleCatalog.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name}
-                </option>
-              ))}
-            </select>
-          )}
-          {roleError && <p className="text-xs text-[var(--danger-text)] mt-1">{roleError}</p>}
+          <select
+            id="assignment-mode-select"
+            value={form.mode}
+            onChange={(e) => onChange({ ...form, mode: e.target.value as AssignmentMode })}
+            className="w-full rounded-md border px-3 py-2 text-sm"
+          >
+            <option value="manage">{t('assignmentModeManage')}</option>
+            <option value="read">{t('assignmentModeRead')}</option>
+          </select>
         </div>
-      )}
+      </div>
 
       <div>
         <label className="block text-sm font-medium mb-1">{t('locationAssignmentLabel')}</label>
@@ -104,7 +122,7 @@ export function AssignmentFormFields({
             ) : branches.length === 0 ? (
               <p className="text-sm text-[var(--fg-muted)]">{t('noBranchesConfigured')}</p>
             ) : (
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {branches.map((b) => (
                   <label
                     key={b.id}
@@ -125,22 +143,13 @@ export function AssignmentFormFields({
         {locationsError && <p className="text-xs text-[var(--danger-text)] mt-1">{locationsError}</p>}
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="block text-sm font-medium mb-1">{t('assignmentModeLabel')}</label>
-          <select
-            value={form.mode}
-            onChange={(e) => onChange({ ...form, mode: e.target.value as AssignmentMode })}
-            className="w-full rounded-md border px-3 py-2 text-sm"
-          >
-            <option value="manage">{t('assignmentModeManage')}</option>
-            <option value="read">{t('assignmentModeRead')}</option>
-          </select>
-        </div>
+      <div className="grid gap-3 sm:grid-cols-2">
         <DateTimeField
           label={t('validFromLabel')}
           value={form.validFrom}
           onChange={(v) => onChange({ ...form, validFrom: v })}
+          quickPicks
+          quickPickZone={dt.timeZone}
         />
         <DateTimeField
           label={t('validUntilLabel')}

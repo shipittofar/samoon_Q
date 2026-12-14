@@ -23,6 +23,7 @@ import {
   weekStartOf,
   weekdayNames,
 } from '@/lib/calendar-month'
+import { branchTimeZone, todayIn, wallClockIn } from '@/lib/datetime'
 import { cn } from '@/utils'
 
 const triggerBase =
@@ -309,22 +310,61 @@ export interface DateTimeFieldProps extends Omit<DateFieldProps, 'value' | 'onCh
   /** `YYYY-MM-DDTHH:MM` (what `<input type="datetime-local">` used), or '' for none. */
   value: string
   onChange: (value: string) => void
+  /** Adds "Today" and "Now" buttons beside the label. */
+  quickPicks?: boolean
+  /** Whose clock "Today" and "Now" read: a branch's zone, else the platform's — never the device's. */
+  quickPickZone?: string
 }
 
 /** A day from the calendar plus a wall-clock time. */
-export function DateTimeField({ value, onChange, label, id, disabled, required, ...rest }: DateTimeFieldProps) {
+export function DateTimeField({
+  value,
+  onChange,
+  label,
+  id,
+  disabled,
+  required,
+  quickPicks,
+  quickPickZone,
+  ...rest
+}: DateTimeFieldProps) {
   const t = useTranslations('datePicker')
   const autoId = useId()
   const fieldId = id ?? `datetime-${autoId}`
   const [day = '', clock = ''] = value ? value.split('T') : []
   const time = clock.slice(0, 5)
+  const zone = branchTimeZone(quickPickZone)
+  const pickToday = () => onChange(`${todayIn(zone)}T00:00`)
+  const pickNow = () => {
+    const wall = wallClockIn(zone)
+    const pad = (n: number) => String(n).padStart(2, '0')
+    onChange(`${wall.date}T${pad(Math.floor(wall.minutes / 60))}:${pad(wall.minutes % 60)}`)
+  }
+  const quickButton =
+    'rounded-lg border border-[var(--border-input)] px-2.5 py-0.5 text-xs font-medium text-[var(--fg)] hover:bg-[var(--card-hover)] disabled:opacity-50'
   return (
     <div className="flex flex-col gap-1.5">
-      {label && (
-        <label htmlFor={fieldId} className="text-sm font-medium text-[var(--fg)]">
-          {label}
-          {required && <span className="text-[var(--danger)] ms-1" aria-hidden="true">*</span>}
-        </label>
+      {(label || quickPicks) && (
+        <div className="flex min-h-7 items-center justify-between gap-2">
+          {label ? (
+            <label htmlFor={fieldId} className="text-sm font-medium text-[var(--fg)]">
+              {label}
+              {required && <span className="text-[var(--danger)] ms-1" aria-hidden="true">*</span>}
+            </label>
+          ) : (
+            <span />
+          )}
+          {quickPicks && (
+            <span className="flex gap-1.5">
+              <button type="button" className={quickButton} disabled={disabled} onClick={pickToday}>
+                {t('today')}
+              </button>
+              <button type="button" className={quickButton} disabled={disabled} onClick={pickNow}>
+                {t('now')}
+              </button>
+            </span>
+          )}
+        </div>
       )}
       <div className="flex gap-2">
         <div className="min-w-0 flex-1">

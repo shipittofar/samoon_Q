@@ -401,6 +401,9 @@ export const ENDPOINTS = {
     TENANT_ROLES: (tenantId: string) => `/tenants/${tenantId}/roles/`,
     STAFF_MEMBERSHIPS: (tenantId: string) =>
       `/authorization/tenants/${tenantId}/staff-memberships/`,
+    /** POST {identifier}: one user by full email or phone (never in the URL). */
+    STAFF_USER_LOOKUP: (tenantId: string) =>
+      `/authorization/tenants/${tenantId}/staff-memberships/lookup-user/`,
     STAFF_MEMBERSHIP: (tenantId: string, membershipId: string) =>
       `/authorization/tenants/${tenantId}/staff-memberships/${membershipId}/`,
     STAFF_MEMBERSHIP_REMOVE: (tenantId: string, membershipId: string) =>

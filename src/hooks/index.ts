@@ -3746,6 +3746,13 @@ export function useInvites(tenantId: string) {
   })
 }
 
+/** Find one account to invite by its full email or phone (run on demand, not as you type). */
+export function useLookupStaffUser(tenantId: string) {
+  return useMutation({
+    mutationFn: (identifier: string) => staffService.lookupUser(tenantId, identifier),
+  })
+}
+
 export function useInviteStaff(tenantId: string) {
   const qc = useQueryClient()
   const user = useAuthStore((s) => s.user)

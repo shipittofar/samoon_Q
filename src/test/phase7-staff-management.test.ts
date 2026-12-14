@@ -275,6 +275,7 @@ describe('F. inviteStaff', () => {
   it('F1: creates a pending invite', async () => {
     const { staffService } = await freshService()
     const invite = await staffService.inviteStaff('tenant-samoon-01', {
+      userId: 'user-new-hire',
       email: 'new.hire@test.com',
       role_id: 'waiter',
       location_ids: [],
@@ -287,6 +288,7 @@ describe('F. inviteStaff', () => {
   it('F2: invite has correct email', async () => {
     const { staffService } = await freshService()
     const invite = await staffService.inviteStaff('tenant-samoon-01', {
+      userId: 'user-new-hire',
       email: 'hire2@test.com',
       role_id: 'cashier',
       location_ids: [],
@@ -299,6 +301,7 @@ describe('F. inviteStaff', () => {
   it('F3: invite has correct roles', async () => {
     const { staffService } = await freshService()
     const invite = await staffService.inviteStaff('tenant-samoon-01', {
+      userId: 'user-new-hire',
       email: 'hire3@test.com',
       role_id: 'manager',
       location_ids: [],
@@ -311,6 +314,7 @@ describe('F. inviteStaff', () => {
   it('F4: invite appears in getInvites', async () => {
     const { staffService } = await freshService()
     await staffService.inviteStaff('tenant-samoon-01', {
+      userId: 'user-new-hire',
       email: 'hire4@test.com',
       role_id: 'support',
       location_ids: [],
@@ -326,6 +330,7 @@ describe('F. inviteStaff', () => {
     const events: Array<{ action: string }> = []
     staffAuditHooks.subscribe((e) => events.push(e))
     await staffService.inviteStaff('tenant-samoon-01', {
+      userId: 'user-new-hire',
       email: 'audit.hire@test.com',
       role_id: 'waiter',
       location_ids: [],
@@ -339,6 +344,7 @@ describe('F. inviteStaff', () => {
   it('F6: invite has expiresAt in the future', async () => {
     const { staffService } = await freshService()
     const invite = await staffService.inviteStaff('tenant-samoon-01', {
+      userId: 'user-new-hire',
       email: 'future@test.com',
       role_id: 'waiter',
       location_ids: [],
@@ -351,6 +357,7 @@ describe('F. inviteStaff', () => {
   it('F7: invite has id', async () => {
     const { staffService } = await freshService()
     const invite = await staffService.inviteStaff('tenant-samoon-01', {
+      userId: 'user-new-hire',
       email: 'idholder@test.com',
       role_id: 'kitchen',
       location_ids: [],
@@ -364,6 +371,7 @@ describe('F. inviteStaff', () => {
   it('F8: invite has correct tenantId', async () => {
     const { staffService } = await freshService()
     const invite = await staffService.inviteStaff('tenant-samoon-01', {
+      userId: 'user-new-hire',
       email: 'tenant@test.com',
       role_id: 'marketing',
       location_ids: [],
@@ -911,6 +919,7 @@ describe('R. _resetMockStore', () => {
     const { staffService } = await freshService()
     const before = (await staffService.getStaff('tenant-samoon-01')).length
     await staffService.inviteStaff('tenant-samoon-01', {
+      userId: 'user-new-hire',
       email: 'x@x.com',
       role_id: 'waiter',
       location_ids: [],
@@ -925,6 +934,7 @@ describe('R. _resetMockStore', () => {
   it('R2: restores original invite count after mutation', async () => {
     const { staffService } = await freshService()
     await staffService.inviteStaff('tenant-samoon-01', {
+      userId: 'user-new-hire',
       email: 'x@x.com',
       role_id: 'waiter',
       location_ids: [],
@@ -1124,6 +1134,7 @@ describe('U. StaffAuditEvent shape', () => {
     const events: Array<{ inviteId?: string }> = []
     staffAuditHooks.subscribe((e) => events.push(e as { inviteId?: string }))
     await staffService.inviteStaff('tenant-samoon-01', {
+      userId: 'user-new-hire',
       email: 'x@x.com',
       role_id: 'waiter',
       location_ids: [],
