@@ -401,6 +401,10 @@ export const ENDPOINTS = {
     TENANT_ROLES: (tenantId: string) => `/tenants/${tenantId}/roles/`,
     STAFF_MEMBERSHIPS: (tenantId: string) =>
       `/authorization/tenants/${tenantId}/staff-memberships/`,
+    /** The signed-in person's own pending staff invitations. */
+    MY_INVITATIONS: '/authorization/my-invitations/',
+    MY_INVITATION_ANSWER: (membershipId: string, answer: 'accept' | 'decline') =>
+      `/authorization/my-invitations/${membershipId}/${answer}/`,
     /** POST {identifier}: one user by full email or phone (never in the URL). */
     STAFF_USER_LOOKUP: (tenantId: string) =>
       `/authorization/tenants/${tenantId}/staff-memberships/lookup-user/`,

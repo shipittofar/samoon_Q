@@ -203,8 +203,9 @@ export async function createStaffMembership(
 export async function removeStaffMembership(
   tenantId: string,
   membershipId: string,
-): Promise<void> {
-  await api.delete(ENDPOINTS.RBAC.STAFF_MEMBERSHIP_REMOVE(tenantId, membershipId))
+): Promise<unknown> {
+  const { data } = await api.delete<unknown>(ENDPOINTS.RBAC.STAFF_MEMBERSHIP_REMOVE(tenantId, membershipId))
+  return data
 }
 
 export async function resendStaffMembershipInvite(

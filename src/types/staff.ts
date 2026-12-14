@@ -73,7 +73,14 @@ export interface StaffMember {
 export interface StaffInvite {
   id: string
   tenantId: string
+  /** Email, or the phone number for a phone-only account. */
   email: string
+  /** The invited account — for its role grants and for editing them. */
+  userId?: string
+  firstName?: string
+  lastName?: string
+  /** When the invitation was sent (or last resent). */
+  invitedAt?: string
   /** Initial role slug/name from assignment preview (D2). */
   role?: string
   roleId?: string
@@ -117,6 +124,24 @@ export interface StaffAnalytics {
 }
 
 // ── DTOs ─────────────────────────────────────────────────────────────────────
+
+/** One of the signed-in person's own pending invitations to join a business's staff. */
+export interface MyInvitation {
+  id: string
+  invitedAt: string
+  business: { id: string; name: string; slug: string }
+  invitedBy: string | null
+  roles: Array<{
+    name: string
+    slug: string
+    mode: AssignmentMode
+    allLocations: boolean
+    /** Branch names; empty when allLocations. */
+    locations: string[]
+    validFrom: string | null
+    validUntil: string | null
+  }>
+}
 
 /** Result of looking up one account by its full email or phone number. */
 export type StaffUserLookup =

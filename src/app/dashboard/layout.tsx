@@ -6,14 +6,14 @@ import Link from 'next/link'
 import { motion } from 'framer-motion'
 import {
   LayoutDashboard, Package, Heart, MapPin, Calendar, CalendarClock, Settings, Wallet, Bell, Gift,
-  User, LogOut, ChevronRight, Monitor, type LucideIcon
+  User, UserPlus, LogOut, ChevronRight, Monitor, type LucideIcon
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Header } from '@/components/layout/Header'
 import { Avatar, Ltr } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import { useAuthStore } from '@/stores'
-import { useLogout } from '@/hooks'
+import { useLogout, useMyInvitations } from '@/hooks'
 import { isBusinessAccount } from '@/lib/console-account-access'
 import { cn } from '@/utils'
 import { getDashboardNav } from '@/modules/registry'
@@ -30,6 +30,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   Settings,
   Wallet,
   Bell,
+  UserPlus,
 }
 
 // Maps DASHBOARD_MODULE.navItems (src/modules/registry.ts) hrefs to `dashboard`
@@ -46,6 +47,7 @@ const NAV_LABEL_KEYS: Record<string, string> = {
   '/dashboard/loyalty': 'loyaltyClubs',
   '/dashboard/wallet': 'wallet',
   '/dashboard/notifications': 'notifications',
+  '/dashboard/invitations': 'invitations',
   '/dashboard/settings': 'settings',
 }
 
@@ -56,6 +58,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const { mutate: logout } = useLogout()
   const showBusinessConsoleNav = isBusinessAccount(user)
   const t = useTranslations('dashboard')
+  const { data: invitations = [] } = useMyInvitations(isAuthenticated)
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -114,7 +117,17 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                         {IconComponent && <IconComponent className={cn('h-4 w-4', active ? 'text-[var(--accent-text)]' : 'text-[var(--fg-subtle)]')} />}
                         {labelKey ? t(labelKey) : item.label}
                       </span>
-                      {active && <ChevronRight className="h-3.5 w-3.5 text-[var(--accent-text)]"/>}
+                      <span className="flex items-center gap-2">
+                        {item.href === '/dashboard/invitations' && invitations.length > 0 && (
+                          <span
+                            className="min-w-5 rounded-full bg-[var(--accent)] px-1.5 text-center text-xs font-semibold text-[var(--accent-fg)]"
+                            aria-label={t('invitationsPending', { count: invitations.length })}
+                          >
+                            {invitations.length}
+                          </span>
+                        )}
+                        {active && <ChevronRight className="h-3.5 w-3.5 text-[var(--accent-text)]"/>}
+                      </span>
                     </Link>
                   )
                 })}

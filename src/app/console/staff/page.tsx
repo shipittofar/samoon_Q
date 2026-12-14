@@ -25,11 +25,15 @@ import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { StaffInviteModal } from '@/components/admin/StaffInviteModal'
+import { StaffEditAssignmentModal } from '@/components/admin/StaffEditAssignmentModal'
+import { getApiErrorMessage } from '@/api/errors'
+import toast from 'react-hot-toast'
 import { StaffRoleBadges } from '@/components/admin/StaffRoleBadges'
 import { groupAssignmentsByUserId, userHasLocationAccess } from '@/lib/assignments'
-import type { StaffMember } from '@/types/staff'
+import type { StaffInvite, StaffMember } from '@/types/staff'
 import { useDateTime } from '@/i18n/hooks'
 import { Ltr } from '@/components/ui'
+import { ltr } from '@/utils/bidi'
 
 export default function StaffManagementPage() {
   return (
@@ -61,6 +65,7 @@ function StaffManagementContent() {
   const { data: assignmentPage } = useAssignments(tenantId, { page_size: 500 })
   const assignmentsByUser = groupAssignmentsByUserId(assignmentPage?.results ?? [])
   const [inviteModalOpen, setInviteModalOpen] = useState(false)
+  const [editingInvite, setEditingInvite] = useState<StaffInvite | null>(null)
   const suspendStaff = useSuspendStaff()
   const activateStaff = useActivateStaff()
   const removeStaff = useRemoveStaff()
@@ -121,6 +126,14 @@ function StaffManagementContent() {
         open={inviteModalOpen}
         onClose={() => setInviteModalOpen(false)}
       />
+
+      {editingInvite?.userId && (
+        <StaffEditAssignmentModal
+          open
+          onClose={() => setEditingInvite(null)}
+          member={inviteAsMember(editingInvite)}
+        />
+      )}
 
       {/* Analytics Summary */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -183,35 +196,67 @@ function StaffManagementContent() {
           {pendingInvites.length === 0 && (
             <p className="text-sm text-[var(--fg-muted)]">{t('noPendingInvitationsPeriod')}</p>
           )}
-          {pendingInvites.map((invite) => (
-            <div
-              key={invite.id}
-              className="flex items-center justify-between rounded-lg border p-3"
-            >
-              <div>
-                <p className="font-medium"><Ltr>{invite.email}</Ltr></p>
-                <p className="text-sm text-[var(--fg-muted)]">
-                  {t('expiresDateLabel', { date: dt.format(invite.expiresAt, 'date') })}
-                </p>
-              </div>
-              <PermissionGuard permission="staff.manage">
-                <div className="flex gap-2">
-                  <button
-                    className="text-xs text-[var(--info-text)] hover:underline"
-                    onClick={() => resendInvite.mutate(invite.id)}
-                  >
-                    {t('resendLabel')}
-                  </button>
-                  <button
-                    className="text-xs text-[var(--danger-text)] hover:underline"
-                    onClick={() => cancelInvite.mutate(invite.id)}
-                  >
-                    {t('cancel')}
-                  </button>
+          {pendingInvites.map((invite) => {
+            const name = `${invite.firstName ?? ''} ${invite.lastName ?? ''}`.trim()
+            return (
+              <div
+                key={invite.id}
+                className="flex items-center justify-between gap-3 rounded-lg border p-3 flex-wrap"
+              >
+                <div className="min-w-0">
+                  <p className="font-medium">{name || <Ltr>{invite.email}</Ltr>}</p>
+                  {name && <p className="text-sm text-[var(--fg-muted)]"><Ltr>{invite.email}</Ltr></p>}
+                  {invite.invitedAt && (
+                    <p className="text-xs text-[var(--fg-muted)]">
+                      {t('invitedOnLabel', { date: dt.format(invite.invitedAt, 'date') })}
+                    </p>
+                  )}
+                  {invite.userId && (
+                    <div className="flex gap-1 mt-1 flex-wrap">
+                      <StaffRoleBadges assignments={assignmentsByUser.get(invite.userId) ?? []} />
+                    </div>
+                  )}
                 </div>
-              </PermissionGuard>
-            </div>
-          ))}
+                <PermissionGuard permission="staff.manage">
+                  <div className="flex gap-3">
+                    {invite.userId && (
+                      <button
+                        className="text-xs text-[var(--fg)] hover:underline"
+                        onClick={() => setEditingInvite(invite)}
+                      >
+                        {t('editLabel')}
+                      </button>
+                    )}
+                    <button
+                      className="text-xs text-[var(--info-text)] hover:underline disabled:opacity-50"
+                      disabled={resendInvite.isPending}
+                      onClick={() =>
+                        resendInvite.mutate(invite.id, {
+                          onSuccess: () => toast.success(t('inviteResentToast')),
+                          onError: (err) => toast.error(getApiErrorMessage(err, t('inviteResendFailed'))),
+                        })
+                      }
+                    >
+                      {t('resendLabel')}
+                    </button>
+                    <button
+                      className="text-xs text-[var(--danger-text)] hover:underline disabled:opacity-50"
+                      disabled={cancelInvite.isPending}
+                      onClick={() => {
+                        if (!window.confirm(t('inviteCancelConfirm', { name: name || ltr(invite.email) }))) return
+                        cancelInvite.mutate(invite.id, {
+                          onSuccess: () => toast.success(t('inviteCancelledToast')),
+                          onError: (err) => toast.error(getApiErrorMessage(err, t('inviteCancelFailed'))),
+                        })
+                      }}
+                    >
+                      {t('cancelInviteLabel')}
+                    </button>
+                  </div>
+                </PermissionGuard>
+              </div>
+            )
+          })}
         </div>
       </section>
 
@@ -243,6 +288,23 @@ function StaffManagementContent() {
       )}
     </div>
   )
+}
+
+/** A pending invite in the shape the assignment editor takes (its role grants are the user's). */
+function inviteAsMember(invite: StaffInvite): StaffMember {
+  return {
+    id: invite.id,
+    membershipId: invite.id,
+    tenantId: invite.tenantId,
+    userId: invite.userId ?? '',
+    email: invite.email,
+    firstName: invite.firstName ?? '',
+    lastName: invite.lastName ?? '',
+    status: 'pending',
+    roles: [],
+    invitedAt: invite.invitedAt ?? '',
+    createdBy: invite.invitedBy,
+  }
 }
 
 /** Canonical staff access management destination: /console/permissions/{userId} */

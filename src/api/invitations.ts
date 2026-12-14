@@ -8,7 +8,7 @@ import {
 import { normalizeStaffMember } from './staff'
 import api from './client'
 import { ENDPOINTS } from '@/services/endpoints'
-import type { StaffInvite, InviteStatus, StaffStatus, StaffUserLookup } from '@/types/staff'
+import type { MyInvitation, StaffInvite, InviteStatus, StaffStatus, StaffUserLookup } from '@/types/staff'
 import type { Role } from '@/types/rbac'
 import type { AssignmentMode } from '@/types/rbac-api'
 import type { StaffMember } from '@/types/staff'
@@ -87,6 +87,13 @@ export function normalizeInvite(raw: unknown, fallbackTenantId?: string): StaffI
     id,
     tenantId,
     email,
+    userId:
+      pickString(r, 'user_id', 'userId') ??
+      pickString(r, 'user') ??
+      (userObj ? pickString(userObj, 'id') : undefined),
+    firstName: pickString(r, 'first_name', 'firstName') ?? (userObj ? pickString(userObj, 'first_name') : undefined),
+    lastName: pickString(r, 'last_name', 'lastName') ?? (userObj ? pickString(userObj, 'last_name') : undefined),
+    invitedAt: pickString(r, 'updated_at', 'updatedAt', 'created_at', 'createdAt'),
     role,
     roleId,
     mode,
@@ -159,12 +166,13 @@ export async function lookupStaffUser(tenantId: string, identifier: string): Pro
   }
 }
 
+/** Withdraw a pending invite (the backend soft-removes the membership and tells the person). */
 export async function cancelInvite(tenantId: string, membershipId: string): Promise<StaffInvite> {
-  const existing = await getStaffMembership(tenantId, membershipId)
-  await removeStaffMembership(tenantId, membershipId)
-  const invite = normalizeInvite(existing, tenantId)
-  if (!invite) throw new Error(`Invite not found: ${membershipId}`)
-  return { ...invite, status: 'cancelled' }
+  const data = await removeStaffMembership(tenantId, membershipId)
+  const invite = normalizeInvite(data, tenantId)
+  return invite
+    ? { ...invite, status: 'cancelled' }
+    : { id: membershipId, tenantId, email: '', invitedBy: '', expiresAt: '', status: 'cancelled' }
 }
 
 export async function resendInvite(tenantId: string, membershipId: string): Promise<StaffInvite> {
@@ -178,4 +186,45 @@ export async function acceptInvite(tenantId: string, membershipId: string): Prom
   const data = await getStaffMembership(tenantId, membershipId)
   const member = normalizeStaffMember(data)
   return member
+}
+
+function normalizeMyInvitation(raw: unknown): MyInvitation | null {
+  const r = asRecord(raw)
+  const business = r ? asRecord(r.business) : null
+  const id = r ? pickString(r, 'id') : undefined
+  if (!r || !business || !id) return null
+  const roles = Array.isArray(r.roles) ? r.roles : []
+  return {
+    id,
+    invitedAt: pickString(r, 'invited_at', 'invitedAt') ?? '',
+    business: {
+      id: pickString(business, 'id') ?? '',
+      name: pickString(business, 'name') ?? '',
+      slug: pickString(business, 'slug') ?? '',
+    },
+    invitedBy: pickString(r, 'invited_by', 'invitedBy') ?? null,
+    roles: roles
+      .map((entry) => asRecord(entry))
+      .filter((x): x is WireRecord => x !== null)
+      .map((a) => ({
+        name: pickString(a, 'name') ?? '',
+        slug: pickString(a, 'slug') ?? '',
+        mode: pickString(a, 'mode') === 'read' ? ('read' as const) : ('manage' as const),
+        allLocations: a.all_locations === true || a.allLocations === true,
+        locations: Array.isArray(a.locations) ? a.locations.filter((x): x is string => typeof x === 'string') : [],
+        validFrom: pickString(a, 'valid_from', 'validFrom') ?? null,
+        validUntil: pickString(a, 'valid_until', 'validUntil') ?? null,
+      })),
+  }
+}
+
+/** The signed-in person's own pending invitations. */
+export async function listMyInvitations(): Promise<MyInvitation[]> {
+  const { data } = await api.get<unknown>(ENDPOINTS.RBAC.MY_INVITATIONS)
+  const rows = Array.isArray(data) ? data : []
+  return rows.map(normalizeMyInvitation).filter((x): x is MyInvitation => x !== null)
+}
+
+export async function answerMyInvitation(membershipId: string, answer: 'accept' | 'decline'): Promise<void> {
+  await api.post(ENDPOINTS.RBAC.MY_INVITATION_ANSWER(membershipId, answer))
 }

@@ -27,6 +27,8 @@ import { tenantService, TenantNotFoundError } from '@/services/tenant.service'
 import { PUBLIC_TENANTS_QUERY_KEY, fetchPublicTenantBySlug } from '@/lib/public-tenant-resolution'
 import { resolveStatusUpdate, type OrderStatusContext } from '@/lib/order-status'
 import { staffService } from '@/services/staff.service'
+import { answerMyInvitation, listMyInvitations } from '@/api/invitations'
+import { refreshSession } from '@/lib/live-updates'
 import type {
   InviteStaffPayload,
   UpdateStaffRolesPayload,
@@ -3743,6 +3745,34 @@ export function useInvites(tenantId: string) {
     queryFn: () => staffService.getInvites(tenantId),
     staleTime: STALE_TIME,
     enabled: !!tenantId,
+  })
+}
+
+/** The signed-in person's own pending staff invitations (their account, not the console). */
+export function useMyInvitations(enabled = true) {
+  return useQuery({
+    queryKey: ['my-invitations'],
+    queryFn: () => listMyInvitations(),
+    staleTime: STALE_TIME,
+    enabled,
+  })
+}
+
+/** Accept or decline one of my invitations; accepting re-reads the session so the console opens. */
+export function useAnswerInvitation() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, answer }: { id: string; answer: 'accept' | 'decline' }) => answerMyInvitation(id, answer),
+    onSuccess: async (_data, { answer }) => {
+      qc.invalidateQueries({ queryKey: ['my-invitations'] })
+      if (answer === 'accept') {
+        try {
+          await refreshSession(qc)
+        } catch {
+          // The membership is active; the next session check picks it up.
+        }
+      }
+    },
   })
 }
 
