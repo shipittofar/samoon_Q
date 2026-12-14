@@ -12,12 +12,14 @@ import React from 'react'
 import en from '@/i18n/locales/en.json'
 import fa from '@/i18n/locales/fa.json'
 import ar from '@/i18n/locales/ar.json'
-import type { KitchenOrder, KitchenQueue } from '@/services/kitchen.service'
+import type { KitchenBatch, KitchenItem, KitchenOrder, KitchenQueue, KitchenSettings } from '@/services/kitchen.service'
 
 const h = vi.hoisted(() => ({
   perms: new Set<string>(['kitchen.view', 'kitchen.manage']),
   queue: vi.fn(),
   step: vi.fn(),
+  itemStep: vi.fn(),
+  updateSettings: vi.fn(),
 }))
 
 vi.mock('next/navigation', () => ({
@@ -28,10 +30,11 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/hooks', () => ({ usePermission: (p: string) => h.perms.has(p) }))
 vi.mock('@/services/kitchen.service', async (orig) => ({
   ...(await orig<typeof import('@/services/kitchen.service')>()),
-  kitchenService: { queue: h.queue, step: h.step },
+  kitchenService: { queue: h.queue, step: h.step, itemStep: h.itemStep, updateSettings: h.updateSettings },
 }))
 
 import { KitchenDisplay } from '@/components/admin/KitchenDisplay'
+import { KitchenSettingsPanel } from '@/components/admin/KitchenSettingsPanel'
 
 const order = (over: Partial<KitchenOrder> = {}): KitchenOrder => ({
   id: 'o1', order_number: 'ORD-20261214-0042', status: 'accepted', order_type: 'dine_in', table_number: 4,
@@ -165,3 +168,171 @@ describe('KitchenDisplay', () => {
   })
 })
 
+
+const SETTINGS: KitchenSettings = {
+  timing_enabled: true, batch_alerts_enabled: true, batch_window_minutes: 2, default_prep_minutes: 10,
+}
+
+const dish = (over: Partial<KitchenItem> = {}): KitchenItem => ({
+  id: '11', menu_item_id: 'm1', name: 'Kebab', quantity: 2, notes: '', extras: [],
+  prep_minutes: 15, prep_known: true, added_at: '2026-12-14T10:00:00Z',
+  start_by: '2026-12-14T10:07:00Z', started_at: null, done_at: null, batch: null,
+  ...over,
+})
+
+// Server time 10:07: the kebab (15 min) starts now, the salad (5 min) at 10:17.
+const timedOrder = (over: Partial<KitchenOrder> = {}) => order({
+  target_at: '2026-12-14T10:22:00Z',
+  items: [
+    dish({ id: '12', name: 'Salad', quantity: 1, prep_minutes: 5, start_by: '2026-12-14T10:17:00Z' }),
+    dish(),
+  ],
+  ...over,
+})
+
+describe('KitchenDisplay timing and batches', () => {
+  beforeEach(() => {
+    h.perms = new Set(['kitchen.view', 'kitchen.manage'])
+    h.queue.mockReset()
+    h.itemStep.mockReset()
+    h.updateSettings.mockReset()
+  })
+
+  it('orders dishes by when to start them, so the order is ready together', async () => {
+    h.queue.mockResolvedValue(queue([timedOrder()], { settings: SETTINGS, batches: [] }))
+    renderDisplay()
+    const card = await screen.findByTestId('kitchen-card')
+    expect(within(card).getByText(/^All ready together at/)).toBeInTheDocument()
+    const dishes = within(card).getAllByTestId('kitchen-dish')
+    expect(within(dishes[0]).getByText('Kebab')).toBeInTheDocument()
+    expect(within(dishes[0]).getByText('Start now')).toBeInTheDocument()
+    expect(within(dishes[1]).getByText('Salad')).toBeInTheDocument()
+    expect(within(dishes[1]).getByText('Start in 10 min')).toBeInTheDocument()
+  })
+
+  it('starts and finishes one dish', async () => {
+    h.queue.mockResolvedValue(queue([timedOrder()], { settings: SETTINGS, batches: [] }))
+    const after = queue([timedOrder({
+      status: 'preparing',
+      items: [dish({ started_at: '2026-12-14T10:07:00Z', start_by: null }), dish({ id: '12', name: 'Salad', quantity: 1, prep_minutes: 5, start_by: '2026-12-14T10:17:00Z' })],
+    })], { settings: SETTINGS, batches: [] })
+    h.itemStep.mockResolvedValue(after)
+    renderDisplay()
+    const user = userEvent.setup()
+    const [kebab] = await screen.findAllByTestId('kitchen-dish')
+    await user.click(within(kebab).getByRole('button', { name: 'Start' }))
+    expect(h.itemStep).toHaveBeenCalledWith('t1', 'b1', ['11'], 'start')
+    const cooking = (await screen.findAllByTestId('kitchen-dish'))[1]
+    await waitFor(() => expect(within(screen.getAllByTestId('kitchen-dish').find((d) => within(d).queryByText('Kebab'))!).getByText('Cooking · 15 min left')).toBeInTheDocument())
+    expect(cooking).toBeDefined()
+  })
+
+  it('says a dish has no time on the menu', async () => {
+    h.queue.mockResolvedValue(queue([timedOrder({ items: [dish({ prep_known: false, prep_minutes: 10 })] })], { settings: SETTINGS, batches: [] }))
+    renderDisplay()
+    expect(await screen.findByText('No time on the menu · 10 min used')).toBeInTheDocument()
+  })
+
+  it('shows the same dish of two orders as one batch and starts it together', async () => {
+    const batch: KitchenBatch = {
+      key: 'm1:11', menu_item_id: 'm1', name: 'Kebab', start_at: '2026-12-14T10:07:00Z',
+      total_quantity: 3, started_quantity: 0,
+      lines: [
+        { item_id: '11', order_id: 'o1', order_number: 'ORD-20261214-0042', table_number: 4, quantity: 2, notes: '', started: false, added_at: '2026-12-14T10:00:00Z' },
+        { item_id: '21', order_id: 'o2', order_number: 'ORD-20261214-0043', table_number: 7, quantity: 1, notes: '', started: false, added_at: '2026-12-14T10:06:00Z' },
+      ],
+    }
+    h.queue.mockResolvedValue(queue([
+      timedOrder({ items: [dish({ batch: 'm1:11' })] }),
+      timedOrder({ id: 'o2', order_number: 'ORD-20261214-0043', table_number: 7, items: [dish({ id: '21', quantity: 1, batch: 'm1:11' })] }),
+    ], { settings: SETTINGS, batches: [batch] }))
+    h.itemStep.mockResolvedValue(queue([], { settings: SETTINGS, batches: [] }))
+    renderDisplay()
+    const banner = await screen.findByTestId('kitchen-batches')
+    expect(within(banner).getByText('Make Kebab ×3 together (2 orders)')).toBeInTheDocument()
+    expect(screen.getAllByText('With others: Kebab ×3')).toHaveLength(2)
+    await userEvent.setup().click(within(banner).getByRole('button', { name: 'Start all' }))
+    expect(h.itemStep).toHaveBeenCalledWith('t1', 'b1', ['11', '21'], 'start')
+  })
+
+  it('tells the cook to add more when the dish is already on the fire', async () => {
+    const batch: KitchenBatch = {
+      key: 'm1:11', menu_item_id: 'm1', name: 'Kebab', start_at: '2026-12-14T10:06:00Z',
+      total_quantity: 3, started_quantity: 2,
+      lines: [
+        { item_id: '11', order_id: 'o1', order_number: 'ORD-20261214-0042', table_number: 4, quantity: 2, notes: '', started: true, added_at: '2026-12-14T10:00:00Z' },
+        { item_id: '21', order_id: 'o2', order_number: 'ORD-20261214-0043', table_number: 7, quantity: 1, notes: '', started: false, added_at: '2026-12-14T10:06:00Z' },
+      ],
+    }
+    h.queue.mockResolvedValue(queue([], { settings: SETTINGS, batches: [batch] }))
+    h.itemStep.mockResolvedValue(queue([], { settings: SETTINGS, batches: [] }))
+    renderDisplay()
+    const banner = await screen.findByTestId('kitchen-batches')
+    expect(within(banner).getByText('Add 1 more Kebab to the pan · 3 in all')).toBeInTheDocument()
+    await userEvent.setup().click(within(banner).getByRole('button', { name: 'Added' }))
+    expect(h.itemStep).toHaveBeenCalledWith('t1', 'b1', ['21'], 'start')
+  })
+
+  it('works as before when both are off', async () => {
+    h.queue.mockResolvedValue(queue([timedOrder({ items: [dish({ batch: 'm1:11' })] })], {
+      settings: { ...SETTINGS, timing_enabled: false, batch_alerts_enabled: false },
+      batches: [],
+    }))
+    renderDisplay()
+    const card = await screen.findByTestId('kitchen-card')
+    expect(within(card).queryByText(/All ready together/)).toBeNull()
+    expect(within(card).queryByText('Start now')).toBeNull()
+    expect(within(card).queryByText(/With others/)).toBeNull()
+    expect(screen.queryByTestId('kitchen-batches')).toBeNull()
+    // Only the order's own button.
+    expect(within(card).getAllByRole('button', { name: 'Start' })).toHaveLength(1)
+  })
+})
+
+function renderPanel() {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  render(
+    <QueryClientProvider client={qc}>
+      <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+        <KitchenSettingsPanel tenantId="t1" branchId="b1" />
+      </NextIntlClientProvider>
+    </QueryClientProvider>,
+  )
+}
+
+describe('KitchenSettingsPanel', () => {
+  beforeEach(() => {
+    h.perms = new Set(['kitchen.view', 'kitchen.manage'])
+    h.queue.mockReset()
+    h.updateSettings.mockReset()
+  })
+
+  it('turns dish timing off for the branch', async () => {
+    h.queue.mockResolvedValue(queue([], { settings: SETTINGS, batches: [] }))
+    h.updateSettings.mockResolvedValue({ ...SETTINGS, timing_enabled: false })
+    renderPanel()
+    const toggle = await screen.findByRole('switch', { name: 'Dish timing' })
+    expect(toggle).toHaveAttribute('aria-checked', 'true')
+    // The server's queue after the save.
+    h.queue.mockResolvedValue(queue([], { settings: { ...SETTINGS, timing_enabled: false }, batches: [] }))
+    await userEvent.setup().click(toggle)
+    expect(h.updateSettings).toHaveBeenCalledWith('t1', 'b1', { timing_enabled: false })
+    await waitFor(() => expect(screen.getByRole('switch', { name: 'Dish timing' })).toHaveAttribute('aria-checked', 'false'))
+  })
+
+  it('changes the batch window', async () => {
+    h.queue.mockResolvedValue(queue([], { settings: SETTINGS, batches: [] }))
+    h.updateSettings.mockResolvedValue({ ...SETTINGS, batch_window_minutes: 3 })
+    renderPanel()
+    await userEvent.setup().selectOptions(await screen.findByLabelText('Counts as together within'), '3')
+    expect(h.updateSettings).toHaveBeenCalledWith('t1', 'b1', { batch_window_minutes: 3 })
+  })
+
+  it('is read-only without kitchen.manage', async () => {
+    h.perms = new Set(['kitchen.view', 'orders.manage'])
+    h.queue.mockResolvedValue(queue([], { settings: SETTINGS, batches: [] }))
+    renderPanel()
+    expect(await screen.findByRole('switch', { name: 'Dish timing' })).toBeDisabled()
+    expect(screen.getByText('Only the head cook or the manager can change these.')).toBeInTheDocument()
+  })
+})

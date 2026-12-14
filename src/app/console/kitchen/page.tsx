@@ -4,12 +4,13 @@ import { useState, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
 import { useQueryClient } from '@tanstack/react-query'
 import { KitchenDisplay } from '@/components/admin/KitchenDisplay'
+import { KitchenSettingsPanel } from '@/components/admin/KitchenSettingsPanel'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { useSelectedBranch, useBranchState, useIsBranchReady, useConsoleTenantId, useWebSocketStatus } from '@/hooks'
 import { kitchenQueueKey } from '@/hooks/kitchen'
-import { Maximize2, Minimize2, RefreshCw, Volume2, VolumeX, Wifi, WifiOff } from 'lucide-react'
+import { Maximize2, Minimize2, RefreshCw, Settings2, Volume2, VolumeX, Wifi, WifiOff } from 'lucide-react'
 
 /**
  * Fallback refetch while the console socket is down; with it up, the screen
@@ -53,6 +54,7 @@ function KitchenPageContent() {
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [refreshMs, setRefreshMs] = useState(30_000)
   const [sound, setSound] = useState(false)
+  const [showSettings, setShowSettings] = useState(false)
 
   const branchId = useIsBranchReady() ? selectedBranch?.id ?? '' : ''
   const tenantId = useConsoleTenantId() ?? ''
@@ -129,6 +131,17 @@ function KitchenPageContent() {
               {sound ? <Volume2 className="h-4 w-4"/> : <VolumeX className="h-4 w-4"/>}
             </button>
             <button
+              onClick={() => setShowSettings((on) => !on)}
+              aria-pressed={showSettings}
+              aria-expanded={showSettings}
+              disabled={!branchId}
+              className={`p-1.5 rounded-lg border border-[var(--border)] transition-colors disabled:opacity-50 ${showSettings ? 'bg-[var(--accent)] text-[var(--accent-fg)]' : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'}`}
+              title={tk('settingsTitle')}
+              aria-label={tk('settingsTitle')}
+            >
+              <Settings2 className="h-4 w-4"/>
+            </button>
+            <button
               onClick={refresh}
               className="p-1.5 rounded-lg border border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors"
               title={t('refreshNow')}
@@ -158,7 +171,14 @@ function KitchenPageContent() {
             <p className="text-sm text-[var(--fg-muted)]">{t('selectBranchToViewKitchenQueue')}</p>
           </div>
         ) : (
-          <KitchenDisplay branchId={branchId} tenantId={tenantId} refetchMs={refreshMs} sound={sound} />
+          <>
+            {showSettings && (
+              <div className="mb-4 max-w-xl rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
+                <KitchenSettingsPanel tenantId={tenantId} branchId={branchId} />
+              </div>
+            )}
+            <KitchenDisplay branchId={branchId} tenantId={tenantId} refetchMs={refreshMs} sound={sound} />
+          </>
         )}
       </div>
     </div>

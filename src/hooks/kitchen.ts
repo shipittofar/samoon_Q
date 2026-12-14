@@ -2,7 +2,13 @@
 
 /** The kitchen display: one branch's queue, and the kitchen's two steps. */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { kitchenService, type KitchenOrderStatus, type KitchenQueue } from '@/services/kitchen.service'
+import {
+  kitchenService,
+  type KitchenItemStep,
+  type KitchenOrderStatus,
+  type KitchenQueue,
+  type KitchenSettings,
+} from '@/services/kitchen.service'
 
 export const kitchenQueueKey = (tenantId: string, branchId: string) => ['kitchen-queue', tenantId, branchId] as const
 
@@ -51,6 +57,45 @@ export function useKitchenStep(tenantId: string, branchId: string) {
     onSettled: () => {
       qc.invalidateQueries({ queryKey: key })
       qc.invalidateQueries({ queryKey: ['admin-orders'] })
+    },
+  })
+}
+
+/** Start, finish or reset dishes; the answer is the new queue. */
+export function useKitchenItemStep(tenantId: string, branchId: string) {
+  const qc = useQueryClient()
+  const key = kitchenQueueKey(tenantId, branchId)
+  return useMutation({
+    mutationFn: ({ itemIds, step }: { itemIds: string[]; step: KitchenItemStep }) =>
+      kitchenService.itemStep(tenantId, branchId, itemIds, step),
+    onSuccess: (queue) => {
+      qc.setQueryData<KitchenQueue>(key, queue)
+      qc.invalidateQueries({ queryKey: ['admin-orders'] })
+    },
+    onError: () => {
+      qc.invalidateQueries({ queryKey: key })
+    },
+  })
+}
+
+/** Change the branch's kitchen settings (kitchen.manage); the screen follows at once. */
+export function useUpdateKitchenSettings(tenantId: string, branchId: string) {
+  const qc = useQueryClient()
+  const key = kitchenQueueKey(tenantId, branchId)
+  return useMutation({
+    mutationFn: (patch: Partial<KitchenSettings>) => kitchenService.updateSettings(tenantId, branchId, patch),
+    onMutate: async (patch) => {
+      await qc.cancelQueries({ queryKey: key })
+      const before = qc.getQueryData<KitchenQueue>(key)
+      if (before?.settings) qc.setQueryData<KitchenQueue>(key, { ...before, settings: { ...before.settings, ...patch } })
+      return { before }
+    },
+    onError: (_err, _patch, ctx) => {
+      if (ctx?.before) qc.setQueryData(key, ctx.before)
+    },
+    // Start times and batches are worked out again on the server.
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: key })
     },
   })
 }

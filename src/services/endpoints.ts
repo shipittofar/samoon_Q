@@ -80,6 +80,12 @@ export const ENDPOINTS = {
     /** The kitchen display queue: accepted, preparing and ready orders (kitchen.view or orders.view). */
     KITCHEN_QUEUE: (tenantId: string, branchId: string) =>
       `/orders/console-orders/tenants/${tenantId}/branches/${branchId}/kitchen/`,
+    /** Start, finish or reset dishes; answers with the queue (kitchen.manage or orders.manage). */
+    KITCHEN_ITEMS: (tenantId: string, branchId: string) =>
+      `/orders/console-orders/tenants/${tenantId}/branches/${branchId}/kitchen/items/`,
+    /** Timing and batch settings of the kitchen (GET kitchen.view; PATCH kitchen.manage). */
+    KITCHEN_SETTINGS: (tenantId: string, branchId: string) =>
+      `/orders/console-orders/tenants/${tenantId}/branches/${branchId}/kitchen/settings/`,
     /** The live operations board: open orders, today's reservations and counts (operations.view). */
     LIVE_BOARD: (tenantId: string, branchId: string) =>
       `/orders/console-orders/tenants/${tenantId}/branches/${branchId}/live/`,
