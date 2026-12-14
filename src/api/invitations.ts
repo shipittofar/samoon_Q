@@ -29,15 +29,21 @@ function pickString(record: WireRecord, ...keys: string[]): string | undefined {
   return undefined
 }
 
-function normalizeInvite(raw: unknown): StaffInvite | null {
+/**
+ * A membership row as an invite. The backend sends the tenant as `tenant` and
+ * a phone-only account has no email — the phone number stands in for it.
+ */
+export function normalizeInvite(raw: unknown, fallbackTenantId?: string): StaffInvite | null {
   const r = asRecord(raw)
   if (!r) return null
   const id = pickString(r, 'id', 'membership_id', 'membershipId')
-  const tenantId = pickString(r, 'tenantId', 'tenant_id')
-  const userObj = asRecord(r.user)
+  const tenantId = pickString(r, 'tenantId', 'tenant_id', 'tenant') ?? fallbackTenantId
+  const userObj = asRecord(r.user) ?? asRecord(r.user_data)
   const email =
     pickString(r, 'email') ??
-    (userObj ? pickString(userObj, 'email') : undefined)
+    (userObj ? pickString(userObj, 'email') : undefined) ??
+    pickString(r, 'phone_number', 'phoneNumber') ??
+    (userObj ? pickString(userObj, 'phone_number', 'phoneNumber') : undefined)
   if (!id || !tenantId || !email) return null
 
   const rolesRaw = r.roles
@@ -109,7 +115,7 @@ export interface InviteStaffBody {
 export async function listInvites(tenantId: string): Promise<StaffInvite[]> {
   const page = await listStaffMemberships(tenantId, { status: 'pending' })
   return page.results
-    .map((row) => normalizeInvite(row))
+    .map((row) => normalizeInvite(row, tenantId))
     .filter((i): i is StaffInvite => i !== null)
 }
 
@@ -123,7 +129,7 @@ export async function inviteStaff(tenantId: string, body: InviteStaffBody): Prom
     valid_from: body.valid_from ?? null,
     valid_until: body.valid_until ?? null,
   })
-  const invite = normalizeInvite(data)
+  const invite = normalizeInvite(data, tenantId)
   if (!invite) throw new Error('Invalid invite response')
   return invite
 }
@@ -156,14 +162,14 @@ export async function lookupStaffUser(tenantId: string, identifier: string): Pro
 export async function cancelInvite(tenantId: string, membershipId: string): Promise<StaffInvite> {
   const existing = await getStaffMembership(tenantId, membershipId)
   await removeStaffMembership(tenantId, membershipId)
-  const invite = normalizeInvite(existing)
+  const invite = normalizeInvite(existing, tenantId)
   if (!invite) throw new Error(`Invite not found: ${membershipId}`)
   return { ...invite, status: 'cancelled' }
 }
 
 export async function resendInvite(tenantId: string, membershipId: string): Promise<StaffInvite> {
   const data = await resendStaffMembershipInvite(tenantId, membershipId)
-  const invite = normalizeInvite(data)
+  const invite = normalizeInvite(data, tenantId)
   if (!invite) throw new Error(`Invite not found: ${membershipId}`)
   return invite
 }

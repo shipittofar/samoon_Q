@@ -58,9 +58,12 @@ export function normalizeStaffMember(raw: unknown): StaffMember | null {
   const userId =
     pickString(r, 'userId', 'user_id') ??
     (userObj ? pickString(userObj, 'id') : undefined)
+  // A phone-only account has no email; its phone number stands in for it.
   const email =
     pickString(r, 'email') ??
-    (userObj ? pickString(userObj, 'email') : undefined)
+    (userObj ? pickString(userObj, 'email') : undefined) ??
+    pickString(r, 'phone_number', 'phoneNumber') ??
+    (userObj ? pickString(userObj, 'phone_number', 'phoneNumber') : undefined)
 
   if (!id || !tenantId || !email) return null
 
