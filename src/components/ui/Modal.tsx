@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { motion, AnimatePresence, useDragControls, useReducedMotion } from 'framer-motion'
 import { X } from 'lucide-react'
 import { cn } from '@/utils'
+import { lockPageScroll } from '@/lib/scroll-lock'
 import { Button } from './Button'
 
 // ── Overlay portal ─────────────────────────────────────────────────────────────
@@ -89,13 +90,13 @@ export function Modal({
     }
 
     document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
+    const unlockScroll = lockPageScroll()
 
     return () => {
       cancelAnimationFrame(frameId)
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-      previousFocus?.focus()
+      unlockScroll()
+      previousFocus?.focus({ preventScroll: true })
     }
   }, [open])
 
@@ -258,12 +259,12 @@ export function Drawer({
     }
 
     document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
+    const unlockScroll = lockPageScroll()
     return () => {
       cancelAnimationFrame(frameId)
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-      previousFocus?.focus()
+      unlockScroll()
+      previousFocus?.focus({ preventScroll: true })
     }
   }, [open])
 
@@ -286,8 +287,9 @@ export function Drawer({
           className={cn(
             'fixed inset-0 z-50 flex',
             isBottom && 'flex-col justify-end',
-            side === 'left' && 'justify-start',
-            side === 'right' && 'justify-end',
+            // left/right are physical, but flex start/end follow the page direction.
+            side === 'left' && (rtl ? 'justify-end' : 'justify-start'),
+            side === 'right' && (rtl ? 'justify-start' : 'justify-end'),
           )}
         >
           <motion.div
@@ -299,7 +301,7 @@ export function Drawer({
               'absolute inset-0',
               overlay === 'subtle'
                 ? 'bg-[var(--search-sheet-overlay)]'
-                : 'bg-[var(--overlay)] backdrop-blur-sm',
+                : 'bg-[var(--overlay)]',
             )}
             onClick={onClose}
             aria-hidden="true"
@@ -312,7 +314,7 @@ export function Drawer({
             initial={reduceMotion ? { opacity: 0 } : motionForSide.hidden}
             animate={reduceMotion ? { opacity: 1, x: 0, y: 0 } : motionForSide.visible}
             exit={reduceMotion ? { opacity: 0 } : motionForSide.hidden}
-            transition={reduceMotion ? { duration } : { type: 'spring', damping: 32, stiffness: 380, mass: 0.8 }}
+            transition={reduceMotion ? { duration } : { type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
             drag={isBottom && !reduceMotion ? 'y' : false}
             dragControls={dragControls}
             dragListener={false}

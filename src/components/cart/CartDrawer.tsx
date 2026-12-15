@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Trash2, Tag, ShoppingBag, ArrowRight } from 'lucide-react'
 import Image from 'next/image'
@@ -29,10 +29,11 @@ function CartItemRow({ item }: { item: CartItem }) {
   const lineMoney = money.cartLine(item)
   return (
     <motion.div
-      layout
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -20 }}
+      layout="position"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.18 }}
       className="flex gap-3 py-4 border-b border-[var(--border)] last:border-0"
     >
       <div className="relative h-16 w-16 rounded-xl overflow-hidden shrink-0 bg-[var(--card-hover)]">
@@ -76,6 +77,7 @@ function CartItemRow({ item }: { item: CartItem }) {
 
 export function CartDrawer() {
   const t = useTranslations('cart')
+  const tCommon = useTranslations('common')
   const tNotifications = useTranslations('notifications')
   const { items, isOpen, setOpen, discountCode, discountAmount, setDiscount, clearCart, getSubtotal, getTax, getServiceCharge, getTotal, ownership } = useCartStore()
   const { mutate: validateDiscount, isPending: validating } = useValidateDiscount()
@@ -84,12 +86,22 @@ export function CartDrawer() {
   const pathname = usePathname()
   const {
     authModalOpen,
+    isAuthenticated,
     requestCheckout,
     handleAuthSuccess,
     handleAuthClose,
   } = useCheckoutAuthGate()
   const cartOwnership = getActiveCartContext(items, ownership)
   const orderingEnabled = isActiveCartCheckoutEnabled(cartOwnership)
+
+  // The drawer lives above the pages, so leaving a page does not unmount it:
+  // close it on every navigation (checkout, links, browser back).
+  const lastPathname = useRef(pathname)
+  useEffect(() => {
+    if (lastPathname.current === pathname) return
+    lastPathname.current = pathname
+    setOpen(false)
+  }, [pathname, setOpen])
 
   const handleBrowseMenu = () => {
     setOpen(false)
@@ -128,12 +140,15 @@ export function CartDrawer() {
       setOpen(false)
       return
     }
+    // Guests sign in on top of the cart; signed-in customers leave now, so the
+    // cart must not wait for the checkout page to load.
+    if (isAuthenticated) setOpen(false)
     requestCheckout('/checkout')
   }
 
   return (
     <>
-    <Drawer open={isOpen} onClose={() => setOpen(false)} title={t('title')} side="right"size="md">
+    <Drawer open={isOpen} onClose={() => setOpen(false)} title={t('title')} side="end" size="md" closeLabel={tCommon('close')}>
       <div className="flex flex-col h-full">
         {items.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center p-8 text-center gap-4">
@@ -160,7 +175,7 @@ export function CartDrawer() {
                   })}
                 </p>
               )}
-              <AnimatePresence mode="popLayout">
+              <AnimatePresence mode="popLayout" initial={false}>
                 {items.map((item) => (
                   <CartItemRow key={item.id} item={item} />
                 ))}
@@ -255,20 +270,26 @@ export function CartDrawer() {
 // ── Floating Cart Button ───────────────────────────────────────────────────────
 export function FloatingCart() {
   const t = useTranslations('cart')
-  const { setOpen, getTotal, getSubtotal, items: floatingItems } = useCartStore()
+  const { setOpen, isOpen, getTotal, getSubtotal, items: floatingItems } = useCartStore()
+  const pathname = usePathname()
   const floatingMoney = useMoney()
   const count = useCartItemCount()
+  // Checkout already shows the order, and the bar would cover its pay button.
+  const visible = count > 0 && !isOpen && !pathname?.startsWith('/checkout')
 
   return (
+    // Placed by flex, not by md:end-*: the dev CSS pipeline drops logical
+    // utilities that carry a breakpoint, which pinned the bar to the wrong edge.
+    <div className="pointer-events-none fixed bottom-6 start-4 end-4 z-30 flex justify-end">
     <AnimatePresence>
-      {count > 0 && (
+      {visible && (
         <motion.button
-          initial={{ opacity: 0, y: 80, scale: 0.8 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 80, scale: 0.8 }}
-          transition={{ type: 'spring', damping: 20, stiffness: 300 }}
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 24 }}
+          transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
           onClick={() => setOpen(true)}
-          className="fixed bottom-6 inset-x-4 md:inset-x-auto md:end-6 md:w-auto z-30 bg-[var(--accent)] text-[var(--accent-fg)] rounded-2xl shadow-[var(--shadow-brand)] flex items-center justify-between md:justify-center gap-4 px-5 py-3.5 md:py-3 hover:bg-[var(--accent-hover)] transition-colors active:scale-[0.98]"
+          className="pointer-events-auto w-full md:w-auto bg-[var(--accent)] text-[var(--accent-fg)] rounded-2xl shadow-[var(--shadow-brand)] flex items-center justify-between md:justify-center gap-4 px-5 py-3.5 md:py-3 hover:bg-[var(--accent-hover)] transition-colors active:scale-[0.98]"
           aria-label={t('viewCartAria', { count })}
         >
           <div className="flex items-center gap-2.5">
@@ -280,9 +301,10 @@ export function FloatingCart() {
             </div>
             <span className="font-medium text-sm">{t('viewCart')}</span>
           </div>
-          <span className="font-bold text-sm md:ms-2">{floatingMoney.cartSummary(floatingItems, { subtotal: getSubtotal(), total: getTotal() }).total}</span>
+          <span className="font-bold text-sm">{floatingMoney.cartSummary(floatingItems, { subtotal: getSubtotal(), total: getTotal() }).total}</span>
         </motion.button>
       )}
     </AnimatePresence>
+    </div>
   )
 }

@@ -289,7 +289,6 @@ export const useCartStore = create<CartState>()(
         items: state.items,
         discountCode: state.discountCode,
         discountAmount: state.discountAmount,
-        isOpen: state.isOpen,
         ownership: state.ownership,
       }),
       migrate: (persisted) => {
@@ -297,7 +296,6 @@ export const useCartStore = create<CartState>()(
           items?: unknown
           discountCode?: string
           discountAmount?: number
-          isOpen?: boolean
           ownership?: unknown
         }
         const items = normalizeCartItems(raw.items)
@@ -305,10 +303,16 @@ export const useCartStore = create<CartState>()(
           items,
           discountCode: raw.discountCode ?? '',
           discountAmount: raw.discountAmount ?? 0,
-          isOpen: raw.isOpen ?? false,
           ownership: coalesceCartOwnership(raw.ownership, items),
         }
       },
+      // An open cart belongs to the moment, not to the next page load. Older
+      // saved carts may still carry isOpen: ignore it.
+      merge: (persisted, current) => ({
+        ...current,
+        ...(persisted as Partial<CartState> | undefined),
+        isOpen: current.isOpen,
+      }),
       onRehydrateStorage: () => (state, error) => {
         if (error) {
           useCartStore.setState({ hasHydrated: true })

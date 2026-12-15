@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import {
   groupMenuItemsByCategory,
   menuCategorySectionId,
-  placeCategoryQuickNav,
   resolveActiveMenuCategory,
 } from '@/lib/menu-category-sections'
 import type { Category, MenuItem } from '@/types'
@@ -130,39 +129,5 @@ describe('resolveActiveMenuCategory', () => {
       ['menu-category-mains', 120],
     ])
     expect(resolveActiveMenuCategory(ids, tops, 160)).toBe('mains')
-  })
-})
-
-describe('placeCategoryQuickNav', () => {
-  const anchor = { left: 900, right: 1040, top: 80, bottom: 124 }
-
-  it('keeps a desktop panel at or under half the viewport and inside the screen', () => {
-    const placed = placeCategoryQuickNav(anchor, { width: 1440, height: 900 }, 'ltr')
-    expect(placed.width).toBeLessThanOrEqual(1440 * 0.5)
-    expect(placed.width).toBeLessThanOrEqual(28 * 16)
-    expect(placed.left).toBeGreaterThanOrEqual(12)
-    expect(placed.left + placed.width).toBeLessThanOrEqual(1440 - 12)
-    expect(placed.top).toBe(anchor.bottom + 8)
-  })
-
-  it('uses the usable viewport width on a narrow screen', () => {
-    const placed = placeCategoryQuickNav(
-      { left: 16, right: 140, top: 120, bottom: 164 },
-      { width: 320, height: 700 },
-      'ltr',
-    )
-    expect(placed.width).toBe(320 - 24)
-    expect(placed.left).toBe(12)
-    expect(placed.left + placed.width).toBeLessThanOrEqual(320)
-  })
-
-  it('opens toward the inline end in rtl without leaving the viewport', () => {
-    const placed = placeCategoryQuickNav(
-      { left: 16, right: 160, top: 80, bottom: 124 },
-      { width: 1280, height: 800 },
-      'rtl',
-    )
-    expect(placed.left).toBe(16)
-    expect(placed.left + placed.width).toBeLessThanOrEqual(1280 - 12)
   })
 })

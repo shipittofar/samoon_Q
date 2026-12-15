@@ -60,7 +60,12 @@ const LANGUAGES = resolveSupportedLocales().map((code) => ({
   flag: FLAG_BY_CODE[code] ?? '🌐',
 }))
 
-export function TenantHeader() {
+interface TenantHeaderProps {
+  /** Slides the bar out of view on phones (the menu page, while scrolling down). */
+  tucked?: boolean
+}
+
+export function TenantHeader({ tucked = false }: TenantHeaderProps = {}) {
   const t = useTranslations('header')
   const tVerticals = useTranslations('verticals')
   const { vertical, term } = useCatalogTerms()
@@ -198,6 +203,7 @@ export function TenantHeader() {
         className={cn(
           'fixed top-0 inset-x-0 z-40 bg-[var(--card)]/95 backdrop-blur-xl border-b border-[var(--border)] transition-all duration-300',
           scrolled ? 'shadow-sm' : 'shadow-none',
+          tucked && !mobileOpen && 'max-md:-translate-y-full max-md:focus-within:translate-y-0',
         )}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

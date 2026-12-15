@@ -42,9 +42,11 @@ const LANGUAGES = resolveSupportedLocales().map((code) => ({
 
 interface HeaderProps {
   overlay?: boolean
+  /** Slides the bar out of view on phones (the menu page, while scrolling down). */
+  tucked?: boolean
 }
 
-export function Header({ overlay = false }: HeaderProps) {
+export function Header({ overlay = false, tucked = false }: HeaderProps) {
   const t = useTranslations('header')
   const pathname = usePathname()
   const { isAuthenticated, user } = useAuthStore()
@@ -107,6 +109,7 @@ export function Header({ overlay = false }: HeaderProps) {
         scrolled
           ? 'bg-[var(--card)]/90 backdrop-blur-xl border-b border-[var(--border)] shadow-sm'
           : 'bg-transparent',
+        tucked && !mobileOpen && 'max-md:-translate-y-full max-md:focus-within:translate-y-0',
       )}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

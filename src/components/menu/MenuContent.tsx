@@ -1,8 +1,10 @@
 'use client'
 
-import { useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo } from 'react'
+import { useState, useRef, useCallback, useEffect, useMemo } from 'react'
+import { flushSync } from 'react-dom'
 import { useSearchParams, useRouter, usePathname } from 'next/navigation'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
+import { Header } from '@/components/layout/Header'
 import { TenantHeader } from '@/components/layout/TenantHeader'
 import { Footer } from '@/components/layout/Footer'
 import { FoodCard } from '@/components/menu/FoodCard'
@@ -11,29 +13,28 @@ import { MenuTagLabel } from '@/components/menu/MenuTagBadge'
 import { FoodCardSkeleton } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import { useCategories, useMenuItems, useAvailableMenuTags, useActiveBranchId } from '@/hooks'
-import { useRecentlyViewedStore, useCartItemCount } from '@/stores'
+import { useRecentlyViewedStore, useCartItemCount, useTenantStore } from '@/stores'
 import { cn, debounce } from '@/utils'
 import { useTranslations } from 'next-intl'
 import { useCatalogTerms } from '@/hooks/verticals'
-import { ChevronDown, CircleCheck, LayoutGrid } from 'lucide-react'
-import { CategoryQuickNav } from '@/components/menu/CategoryQuickNav'
+import { Search, SlidersHorizontal, X } from 'lucide-react'
+import { MenuCategoryRail, type MenuRailCategory } from '@/components/menu/MenuCategoryRail'
+import { useMenuScroll } from '@/components/menu/useMenuScroll'
 import type { MenuItem } from '@/types'
 import type { MenuFilters } from '@/services/menu.service'
 import { DEFAULT_PAGE_SIZE } from '@/utils/pagination'
+import { resolveMediaUrl } from '@/utils/media-url'
 import {
   MENU_ALL_ANCHOR_ID,
   groupMenuItemsByCategory,
   menuCategorySectionId,
-  resolveActiveMenuCategory,
 } from '@/lib/menu-category-sections'
 import {
   SearchField,
-  ScopeScroller,
   FilterSheet,
   FilterSection,
   FilterChip,
   ActiveFilterRow,
-  ResultToolbar,
   EmptySearch,
   CollectionRail,
   CollectionRailCard,
@@ -86,6 +87,27 @@ function MenuItemGrid({
     </motion.div>
   )
 }
+
+function MenuSectionHeading({ id, name, count }: { id: string; name: string; count: string }) {
+  return (
+    <div className="mb-4 flex items-center gap-3">
+      <h2 id={id} className="font-[var(--font-display)] text-2xl font-bold text-[var(--fg)]">
+        {name}
+      </h2>
+      <span className="h-px flex-1 bg-[var(--border)]" aria-hidden="true" />
+      <span className="text-xs text-[var(--fg-muted)]">{count}</span>
+    </div>
+  )
+}
+
+const BAR_BUTTON = cn(
+  'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border)]',
+  'bg-[var(--card)] text-[var(--fg)] transition-colors hover:bg-[var(--card-hover)]',
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]',
+)
+
+/** The unfiltered menu. One constant so the rail and the list share a cached request. */
+const WHOLE_MENU: MenuFilters = { sort: 'popular', page: 1, page_size: DEFAULT_PAGE_SIZE }
 
 interface MenuContentProps {
   /** Branch slug to scope the menu to. Falls back to the customer's active branch (useBranchStore) when omitted. */
@@ -148,20 +170,20 @@ export function MenuContent({ branchId }: MenuContentProps = {}) {
   const [onlyAvailable, setOnlyAvailable] = useState(false)
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
-  const categoryBarRef = useRef<HTMLDivElement>(null)
   const toolbarRef = useRef<HTMLDivElement>(null)
-  const categoriesButtonRef = useRef<HTMLButtonElement>(null)
-  const [quickNavOpen, setQuickNavOpen] = useState(false)
-  const [quickNavCategoryId, setQuickNavCategoryId] = useState('')
-  const [openQuickNavWhenReady, setOpenQuickNavWhenReady] = useState(false)
-  const [scrollOffset, setScrollOffset] = useState(0)
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const searchButtonRef = useRef<HTMLButtonElement>(null)
+  const [searchOpen, setSearchOpen] = useState(false)
   const recents = useRecentSearches('menu')
   const { items: recentlyViewed } = useRecentlyViewedStore()
   const cartCount = useCartItemCount()
+  const hasTenant = useTenantStore((s) => !!s.tenant)
   const fallbackBranchId = useActiveBranchId()
   const scopedBranchId = branchId ?? fallbackBranchId
 
   const isSearching = debouncedSearch.trim().length > 0
+  // A shared link with ?q= opens with its search visible.
+  const searchVisible = searchOpen || search.length > 0
 
   const debouncedSetSearch = useCallback(
     debounce((v: string) => setDebouncedSearch(v), 350),
@@ -207,13 +229,44 @@ export function MenuContent({ branchId }: MenuContentProps = {}) {
 
   const { data, isLoading } = useMenuItems(branchId, filters)
   const items = data?.results || []
+  // Pictures for the categories, whatever the list is filtered to right now.
+  const { data: wholeMenu } = useMenuItems(branchId, WHOLE_MENU)
 
   const { sections, unmatched } = useMemo(
     () => groupMenuItemsByCategory(categoriesError ? undefined : categories, items),
     [categories, categoriesError, items],
   )
   const showCategorySections = browsingAll && !categoriesError && sections.length > 0 && !isLoading
-  const canQuickNav = showCategorySections
+  // Tapping a category scrolls to it only when every item is on the page;
+  // on a longer menu a section may be cut short, so the tap filters instead.
+  const jumpsToSections = showCategorySections && (data?.count ?? 0) <= items.length
+
+  const sectionIds = useMemo(
+    () => (showCategorySections ? sections.map((section) => section.id) : []),
+    [showCategorySections, sections],
+  )
+  const { activeId: readingId, tucked, jumpTo } = useMenuScroll({
+    sectionIds,
+    toolbarRef,
+    reduceMotion: !!reduceMotion,
+  })
+
+  const railCategories: MenuRailCategory[] = useMemo(() => {
+    const withSection = new Set(sectionIds)
+    const all = [...(categories ?? [])].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+    const shown = jumpsToSections ? all.filter((cat) => withSection.has(cat.id)) : all
+    return [
+      { id: '', name: t('allCategories') },
+      ...shown.map((cat) => ({
+        id: cat.id,
+        name: cat.name,
+        icon: cat.icon,
+        image:
+          resolveMediaUrl(cat.image) ||
+          wholeMenu?.results.find((item) => item.category_id === cat.id && item.image)?.image,
+      })),
+    ]
+  }, [categories, jumpsToSections, sectionIds, wholeMenu, t])
 
   const replaceParams = (mutate: (params: URLSearchParams) => void) => {
     const params = new URLSearchParams(searchParams.toString())
@@ -262,109 +315,28 @@ export function MenuContent({ branchId }: MenuContentProps = {}) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedSearch, priceBands])
 
-  useEffect(() => {
-    if (!categoryBarRef.current) return
-    const active = categoryBarRef.current.querySelector('[aria-selected="true"]') as HTMLElement | null
-    active?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest', inline: 'center' })
-  }, [activeCategory, reduceMotion])
-
-  useEffect(() => {
-    if (canQuickNav || openQuickNavWhenReady) return
-    setQuickNavOpen(false)
-    setQuickNavCategoryId('')
-  }, [canQuickNav, openQuickNavWhenReady])
-
-  useEffect(() => {
-    if (!openQuickNavWhenReady) return
-    if (activeCategory || categoriesError) {
-      setOpenQuickNavWhenReady(false)
+  const selectCategory = (id: string) => {
+    if (jumpsToSections) {
+      jumpTo(id)
       return
     }
-    if (!canQuickNav) return
-    setQuickNavCategoryId('')
-    setQuickNavOpen(true)
-    setOpenQuickNavWhenReady(false)
-  }, [openQuickNavWhenReady, canQuickNav, activeCategory, categoriesError])
-
-  useLayoutEffect(() => {
-    const toolbar = toolbarRef.current
-    if (!toolbar) return
-    const update = () => {
-      const headerHeight = document.querySelector('header')?.getBoundingClientRect().height ?? 0
-      const toolbarHeight = toolbar.getBoundingClientRect().height
-      setScrollOffset(Math.ceil(headerHeight + toolbarHeight + 12))
-    }
-    update()
-    const observer = new ResizeObserver(update)
-    observer.observe(toolbar)
-    window.addEventListener('resize', update)
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', update)
-    }
-  }, [catsLoading, isLoading])
-
-  useEffect(() => {
-    if (!showCategorySections) return
-    const nodes = sections
-      .map((section) => document.getElementById(menuCategorySectionId(section.id)))
-      .filter((node): node is HTMLElement => node instanceof HTMLElement)
-    if (nodes.length === 0) return
-
-    const sectionIds = sections.map((section) => section.id)
-    const observer = new IntersectionObserver(
-      () => {
-        const tops = new Map<string, number>()
-        for (const node of nodes) tops.set(node.id, node.getBoundingClientRect().top)
-        const next = resolveActiveMenuCategory(sectionIds, tops, scrollOffset)
-        setQuickNavCategoryId((prev) => (prev === next ? prev : next))
-      },
-      {
-        root: null,
-        rootMargin: `-${scrollOffset}px 0px -40% 0px`,
-        threshold: [0, 0.25, 0.5, 1],
-      },
-    )
-    nodes.forEach((node) => observer.observe(node))
-    return () => observer.disconnect()
-  }, [showCategorySections, sections, scrollOffset])
-
-  const closeQuickNav = () => {
-    setQuickNavOpen(false)
-    categoriesButtonRef.current?.focus({ preventScroll: true })
+    handleCategoryChange(categories?.find((cat) => cat.id === id)?.slug ?? '')
+    jumpTo('')
   }
 
-  const scrollToCategorySection = (categoryId: string) => {
-    const targetId = categoryId ? menuCategorySectionId(categoryId) : MENU_ALL_ANCHOR_ID
-    const target = document.getElementById(targetId)
-    if (!target) return
-    setQuickNavCategoryId(categoryId)
-    target.scrollIntoView({
-      behavior: reduceMotion ? 'auto' : 'smooth',
-      block: 'start',
+  const openSearch = () => {
+    // Focus inside the tap itself: iOS opens the keyboard only then.
+    flushSync(() => setSearchOpen(true))
+    searchInputRef.current?.focus()
+  }
+
+  const closeSearch = () => {
+    flushSync(() => {
+      setSearchOpen(false)
+      setSearch('')
+      setDebouncedSearch('')
     })
-  }
-
-  const chooseQuickNavCategory = (categoryId: string) => {
-    setQuickNavOpen(false)
-    scrollToCategorySection(categoryId)
-    categoriesButtonRef.current?.focus({ preventScroll: true })
-  }
-
-  const handleCategoriesButtonClick = () => {
-    if (quickNavOpen) {
-      setQuickNavOpen(false)
-      setOpenQuickNavWhenReady(false)
-      return
-    }
-    if (activeCategory) {
-      handleCategoryChange('')
-      setQuickNavCategoryId('')
-      setOpenQuickNavWhenReady(true)
-      return
-    }
-    if (!canQuickNav) return
-    setQuickNavOpen(true)
+    searchButtonRef.current?.focus({ preventScroll: true })
   }
 
   const handleOpenDetail = (item: MenuItem) => {
@@ -394,28 +366,27 @@ export function MenuContent({ branchId }: MenuContentProps = {}) {
     })
   }
 
-  const sheetDirty = priceBands.length > 0 || selectedTagIds.length > 0
+  const sortChanged = !!sort && sort !== 'popular'
+  const filterCount =
+    priceBands.length + selectedTagIds.length + (onlyAvailable ? 1 : 0) + (sortChanged ? 1 : 0)
 
   const showTagFilters = !!scopedBranchId && !tagsError && (tagsLoading || (availableTags?.length ?? 0) > 0)
 
-  const categoryItems = useMemo(
-    () => [
-      { id: '', label: t('allCategories') },
-      ...(categories ?? []).map((cat) => ({ id: cat.slug, label: cat.name })),
-    ],
-    [categories, t],
-  )
-
   const activeFilterChips: ActiveFilter[] = useMemo(() => {
     const chips: ActiveFilter[] = []
+    if (onlyAvailable) chips.push({ id: 'available', label: t('availableOnly') })
     priceBands.forEach((b) => chips.push({ id: `price-${b}`, label: PRICE_LEVEL_SYMBOLS[b] ?? String(b) }))
     availableTags
       ?.filter((tag) => selectedTagIds.includes(tag.id))
       .forEach((tag) => chips.push({ id: `tag-${tag.id}`, label: tag.name }))
     return chips
-  }, [priceBands, availableTags, selectedTagIds])
+  }, [onlyAvailable, priceBands, availableTags, selectedTagIds, t])
 
   function removeActiveFilter(id: string) {
+    if (id === 'available') {
+      setOnlyAvailable(false)
+      return
+    }
     if (id.startsWith('price-')) {
       const n = Number(id.slice(6))
       setPriceBands((prev) => prev.filter((b) => b !== n))
@@ -431,140 +402,123 @@ export function MenuContent({ branchId }: MenuContentProps = {}) {
     ? t('resultsForQuery', { count: items.length, query: debouncedSearch })
     : t('itemsFound', { count: items.length })
 
+  const narrowed = isSearching || filterCount > 0
+
   const showRecent = !isSearching && !activeCategory && recentlyViewed.length > 0
 
   return (
     <div className="min-h-screen bg-[var(--bg)]">
-      <TenantHeader />
+      {/* /menu has no business in its URL; TenantHeader renders nothing without one. */}
+      {hasTenant ? <TenantHeader tucked={tucked} /> : <Header tucked={tucked} />}
 
-      <div ref={toolbarRef} className="sticky top-16 z-30 bg-[var(--bg)]/95 backdrop-blur-xl border-b border-[var(--border)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 space-y-1.5">
-          <form
-            role="search"
-            className="flex flex-nowrap items-center gap-2"
-            onSubmit={(e) => {
-              e.preventDefault()
-              setDebouncedSearch(search)
-              if (search.trim()) recents.add(search.trim())
-            }}
-          >
-            <SearchField
-              className="min-w-0 flex-1"
-              variant="chrome"
-              value={search}
-              onChange={handleSearch}
-              onClear={() => {
-                setSearch('')
-                setDebouncedSearch('')
+      <div
+        ref={toolbarRef}
+        className={cn(
+          'sticky z-30 bg-[var(--card)]/95 backdrop-blur-xl border-b border-[var(--border)]',
+          'transition-[top] duration-300 motion-reduce:transition-none',
+          tucked ? 'top-0' : 'top-16',
+        )}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-2">
+          {searchVisible ? (
+            <form
+              role="search"
+              className="flex min-w-0 flex-1 items-center gap-2"
+              onSubmit={(e) => {
+                e.preventDefault()
+                setDebouncedSearch(search)
+                if (search.trim()) recents.add(search.trim())
               }}
-              label={isFood ? t('searchAriaLabel') : term('searchPlaceholder')}
-              clearLabel={t('clearSearch')}
-              placeholder={isFood ? t('searchPlaceholder') : term('searchPlaceholder')}
-            />
-            <div className="flex items-center gap-2 shrink-0">
+            >
+              <SearchField
+                ref={searchInputRef}
+                className="min-w-0 flex-1"
+                variant="chrome"
+                value={search}
+                onChange={(value) => {
+                  // Emptying the field keeps it open; only the close button leaves search.
+                  setSearchOpen(true)
+                  handleSearch(value)
+                }}
+                onClear={() => {
+                  setSearch('')
+                  setDebouncedSearch('')
+                  searchInputRef.current?.focus()
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') closeSearch()
+                }}
+                label={isFood ? t('searchAriaLabel') : term('searchPlaceholder')}
+                clearLabel={t('clearSearch')}
+                placeholder={isFood ? t('searchPlaceholder') : term('searchPlaceholder')}
+              />
               <button
                 type="button"
-                aria-pressed={onlyAvailable}
-                aria-label={t('availableToggleAria')}
-                onClick={() => setOnlyAvailable((v) => !v)}
-                className={cn(
-                  'inline-flex items-center justify-center gap-1 shrink-0 min-h-11 rounded-xl text-sm font-medium border',
-                  'w-11 px-0 min-[480px]:w-auto min-[480px]:px-3',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]',
-                  onlyAvailable
-                    ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-transparent'
-                    : 'bg-[var(--card)] text-[var(--fg-muted)] border-[var(--border)]',
-                )}
+                aria-label={t('closeSearch')}
+                onClick={closeSearch}
+                className={BAR_BUTTON}
               >
-                <CircleCheck className="h-5 w-5 shrink-0 min-[480px]:hidden" aria-hidden="true" />
-                <span className="hidden min-[480px]:inline">{t('available')}</span>
+                <X className="h-5 w-5" aria-hidden="true" />
               </button>
+            </form>
+          ) : (
+            <>
               <button
-                ref={categoriesButtonRef}
+                ref={searchButtonRef}
                 type="button"
-                aria-expanded={quickNavOpen}
-                aria-controls="menu-category-quick-nav"
-                aria-label={t('categoriesNavAria')}
-                disabled={!canQuickNav && !activeCategory && !openQuickNavWhenReady}
-                onClick={handleCategoriesButtonClick}
-                className={cn(
-                  'inline-flex items-center justify-center gap-1 shrink-0 min-h-11 rounded-xl text-sm font-medium border',
-                  'w-11 px-0 min-[480px]:w-auto min-[480px]:px-3',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]',
-                  'disabled:opacity-50 disabled:cursor-not-allowed',
-                  quickNavOpen
-                    ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-transparent'
-                    : 'bg-[var(--card)] text-[var(--fg-muted)] border-[var(--border)]',
-                )}
+                aria-label={isFood ? t('searchAriaLabel') : term('searchPlaceholder')}
+                onClick={openSearch}
+                className={BAR_BUTTON}
               >
-                <LayoutGrid className="h-5 w-5 shrink-0 min-[480px]:hidden" aria-hidden="true" />
-                <span className="hidden min-[480px]:inline">{t('categoriesNav')}</span>
-                <ChevronDown
-                  className={cn(
-                    'hidden min-[480px]:block h-3.5 w-3.5 motion-reduce:transition-none transition-transform duration-[var(--search-motion)]',
-                    quickNavOpen && 'rotate-180',
-                  )}
-                  aria-hidden="true"
-                />
+                <Search className="h-5 w-5" aria-hidden="true" />
               </button>
-            </div>
-          </form>
-
-          <CategoryQuickNav
-            open={quickNavOpen}
-            anchorRef={categoriesButtonRef}
-            sections={sections}
-            activeId={quickNavCategoryId}
-            title={t('categoriesNav')}
-            allLabel={t('allCategories')}
-            closeLabel={tCommon('close')}
-            listLabel={t('categoryQuickNavAria')}
-            onClose={closeQuickNav}
-            onSelect={chooseQuickNavCategory}
-          />
-
-          <div ref={categoryBarRef} className="flex items-center gap-2">
-            <div className="min-w-0 flex-1">
               {catsLoading ? (
-                <div className="flex gap-2 overflow-hidden py-1">
+                <div className="flex min-w-0 flex-1 gap-2 overflow-hidden" aria-hidden="true">
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <div key={i} className="h-11 w-24 rounded-lg bg-[var(--card-hover)] animate-pulse shrink-0" />
+                    <div key={i} className="h-11 w-28 shrink-0 rounded-full bg-[var(--card-hover)] animate-pulse" />
                   ))}
                 </div>
               ) : (
-                <ScopeScroller
-                  items={categoryItems}
-                  selected={activeCategory}
-                  onChange={handleCategoryChange}
+                <MenuCategoryRail
+                  categories={railCategories}
+                  activeId={activeCategory ? categoryFilterId ?? '' : readingId}
+                  onSelect={selectCategory}
                   ariaLabel={t('categoriesAriaLabel')}
-                  variant="nav"
+                  reduceMotion={!!reduceMotion}
                 />
               )}
-            </div>
-            <FilterChip
-              selected={sheetDirty}
-              onClick={() => setShowFilters(true)}
-              count={sheetDirty ? priceBands.length + selectedTagIds.length : undefined}
-            >
-              {tSearch('filters')}
-            </FilterChip>
-          </div>
+            </>
+          )}
+          <button
+            type="button"
+            aria-label={filterCount > 0 ? `${tSearch('filters')} (${filterCount})` : tSearch('filters')}
+            aria-haspopup="dialog"
+            onClick={() => setShowFilters(true)}
+            className={cn(BAR_BUTTON, 'relative', filterCount > 0 && 'border-[var(--accent-border)] text-[var(--accent-text)]')}
+          >
+            <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
+            {filterCount > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute -top-1 -end-1 h-4 min-w-4 rounded-full bg-[var(--accent)] px-1 text-[10px] font-bold text-[var(--accent-fg)] inline-flex items-center justify-center"
+              >
+                {filterCount}
+              </span>
+            )}
+          </button>
         </div>
       </div>
 
       <main className={cn('max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6', cartCount > 0 && 'pb-28')}>
-        <div className="mb-4 space-y-3">
-          <ResultToolbar
-            resultLabel={
-              isLoading || (browsingAll && catsLoading && !categories)
-                ? tCommon('loading')
-                : resultLabel
-            }
-            sortValue={sort ?? 'popular'}
-            sortOptions={SORT_OPTIONS.map((o) => ({ value: o.value ?? 'popular', label: o.label }))}
-            onSortChange={(v) => setSort(v as MenuFilters['sort'])}
-            sortAriaLabel={t('sortAriaLabel')}
-          />
+        <div className={cn(narrowed && 'mb-4 space-y-3')}>
+          {/* Plain browsing needs no count; it is still announced to screen readers. */}
+          <p
+            className={narrowed ? 'text-sm text-[var(--fg-muted)]' : 'sr-only'}
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            {isLoading || (browsingAll && catsLoading && !categories) ? tCommon('loading') : resultLabel}
+          </p>
           <ActiveFilterRow
             filters={activeFilterChips}
             onRemove={removeActiveFilter}
@@ -604,20 +558,18 @@ export function MenuContent({ branchId }: MenuContentProps = {}) {
             )}
           </EmptySearch>
         ) : showCategorySections ? (
-          <div id={MENU_ALL_ANCHOR_ID} className="space-y-10" style={{ scrollMarginTop: scrollOffset }}>
+          <div id={MENU_ALL_ANCHOR_ID} className="space-y-10">
             {sections.map((section) => (
               <section
                 key={section.id}
                 id={menuCategorySectionId(section.id)}
                 aria-labelledby={`menu-category-heading-${section.id}`}
-                style={{ scrollMarginTop: scrollOffset }}
               >
-                <h2
+                <MenuSectionHeading
                   id={`menu-category-heading-${section.id}`}
-                  className="mb-4 font-[var(--font-display)] text-xl font-semibold text-[var(--fg)]"
-                >
-                  {section.name}
-                </h2>
+                  name={section.name}
+                  count={t('itemsFoundShort', { count: section.items.length })}
+                />
                 <MenuItemGrid
                   items={section.items}
                   reduceMotion={!!reduceMotion}
@@ -628,14 +580,12 @@ export function MenuContent({ branchId }: MenuContentProps = {}) {
             {unmatched.length > 0 && (
               <section
                 aria-labelledby="menu-category-heading-unassigned"
-                style={{ scrollMarginTop: scrollOffset }}
               >
-                <h2
+                <MenuSectionHeading
                   id="menu-category-heading-unassigned"
-                  className="mb-4 font-[var(--font-display)] text-xl font-semibold text-[var(--fg)]"
-                >
-                  {t('otherCategory')}
-                </h2>
+                  name={t('otherCategory')}
+                  count={t('itemsFoundShort', { count: unmatched.length })}
+                />
                 <MenuItemGrid
                   items={unmatched}
                   reduceMotion={!!reduceMotion}
@@ -673,12 +623,30 @@ export function MenuContent({ branchId }: MenuContentProps = {}) {
         open={showFilters}
         onClose={() => setShowFilters(false)}
         title={tSearch('filters')}
-        dirty={sheetDirty}
+        dirty={filterCount > 0}
         onReset={() => {
+          setSort('popular')
+          setOnlyAvailable(false)
           setPriceBands([])
           syncTagsToUrl([])
         }}
       >
+        <FilterSection title={t('sortBy')}>
+          {SORT_OPTIONS.map((option) => (
+            <FilterChip
+              key={option.value}
+              selected={(sort ?? 'popular') === option.value}
+              onClick={() => setSort(option.value as MenuFilters['sort'])}
+            >
+              {option.label}
+            </FilterChip>
+          ))}
+        </FilterSection>
+        <FilterSection title={t('availability')}>
+          <FilterChip selected={onlyAvailable} onClick={() => setOnlyAvailable((v) => !v)}>
+            {t('availableOnly')}
+          </FilterChip>
+        </FilterSection>
         <FilterSection title={t('priceBand')}>
           {([1, 2, 3] as const).map((band) => (
             <FilterChip

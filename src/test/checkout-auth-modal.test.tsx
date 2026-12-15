@@ -12,7 +12,7 @@ import { authService } from '@/services/auth.service'
 import { orderService } from '@/services/order.service'
 import { useAuthStore, useCartStore, useTenantStore, useBranchStore } from '@/stores'
 import { AuthModal } from '@/components/auth/AuthModal'
-import { CartDrawer } from '@/components/cart/CartDrawer'
+import { CartDrawer, FloatingCart } from '@/components/cart/CartDrawer'
 import CheckoutPage from '@/app/checkout/page'
 import { useCheckoutAuthGate } from '@/hooks/use-checkout-auth-gate'
 import type { MenuItem, User } from '@/types'
@@ -347,6 +347,29 @@ describe('Cart → Checkout authentication gate', () => {
     expect(screen.queryByRole('dialog', { name: /welcome/i })).not.toBeInTheDocument()
     expect(mockPush).toHaveBeenCalledWith('/checkout')
     expect(mockReplace).not.toHaveBeenCalledWith(expect.stringContaining('/login'))
+    expect(useCartStore.getState().isOpen).toBe(false)
+  })
+
+  it('closes the cart whenever the page changes', async () => {
+    seedCart()
+    const { rerender } = render(<CartDrawer />, { wrapper: qcWrapper })
+    expect(useCartStore.getState().isOpen).toBe(true)
+
+    navState.pathname = '/discover'
+    rerender(<CartDrawer />)
+    await waitFor(() => expect(useCartStore.getState().isOpen).toBe(false))
+  })
+
+  it('hides the floating cart bar on checkout', () => {
+    seedCart()
+    useCartStore.setState({ isOpen: false })
+    const { unmount } = render(<FloatingCart />, { wrapper: qcWrapper })
+    expect(screen.getByRole('button')).toBeInTheDocument()
+    unmount()
+
+    navState.pathname = '/checkout'
+    render(<FloatingCart />, { wrapper: qcWrapper })
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
   it('closes the cart on /checkout without navigating again', async () => {

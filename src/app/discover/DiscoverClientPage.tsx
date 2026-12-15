@@ -628,7 +628,6 @@ export function DiscoverClientPage() {
                     selected={selectedCategory}
                     onChange={setSelectedCategory}
                     ariaLabel={tMarket('filterByBusinessTypeAria')}
-                    variant="filter"
                   />
                 </div>
                 <FilterChip
