@@ -4,7 +4,7 @@ import { MapPin, Phone, Mail, Clock, Globe } from 'lucide-react'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { Badge, Ltr } from '@/components/ui'
+import { Badge, Ltr, PhoneLink } from '@/components/ui'
 import { BranchMapPreview } from '@/components/location/BranchMapPreview'
 import { fetchPublicTenantBySlug } from '@/lib/public-tenant-resolution'
 import { resolvePublicBranchList } from '@/lib/public-branches'
@@ -146,10 +146,7 @@ export default async function RestaurantPage() {
                     <span>{branch.address}<br />{branch.city}</span>
                   </div>
                   {branch.phone_number && (
-                    <div className="flex items-center gap-2">
-                      <Phone className="h-4 w-4 text-[var(--accent-text)]"/>
-                      <a href={`tel:${branch.phone_number}`} className="hover:text-[var(--accent-text)] transition-colors">{branch.phone_number}</a>
-                    </div>
+                    <div><PhoneLink value={branch.phone_number} iconClassName="h-4 w-4 text-[var(--accent-text)]" className="gap-2 hover:text-[var(--accent-text)] transition-colors" /></div>
                   )}
                   {branch.hours && (
                     <div className="flex items-start gap-2">

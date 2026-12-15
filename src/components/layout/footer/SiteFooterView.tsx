@@ -13,7 +13,7 @@
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import { Coffee, Moon, Sun, Sunrise, Sunset, ArrowUpLeft, ArrowUpRight, Mail, Phone, MapPin, ChevronDown, ChevronUp } from 'lucide-react'
+import { Coffee, Moon, Sun, Sunrise, Sunset, ArrowUpLeft, ArrowUpRight, MapPin, ChevronDown, ChevronUp } from 'lucide-react'
 import {
   OCCASION_STYLE,
   activeOccasion,
@@ -25,6 +25,7 @@ import {
   type SlotIcon,
   type SocialNetwork,
 } from '@/lib/site-footer'
+import { PhoneLink, EmailLink } from '@/components/ui'
 import styles from './SiteFooter.module.css'
 
 const SLOT_ICON: Record<SlotIcon, typeof Sun> = { sunrise: Sunrise, sun: Sun, coffee: Coffee, sunset: Sunset, moon: Moon }
@@ -300,12 +301,10 @@ function ReceiptHalf({ config, now }: { config: SiteFooterConfig; now: Date | nu
         {(contact.email || contact.phone || address) && (
           <ul className={`${styles.dashed} mt-5 space-y-1.5 pt-4 text-xs`} aria-label={t('contactTitle')} style={{ color: 'var(--ink-soft)' }}>
             {contact.email && (
-              <li className="flex items-center gap-2"><Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                <a href={`mailto:${contact.email}`} className={styles.lineLink} dir="ltr">{contact.email}</a></li>
+              <li><EmailLink value={contact.email} className={`${styles.lineLink} gap-2`} /></li>
             )}
             {contact.phone && (
-              <li className="flex items-center gap-2"><Phone className="h-3.5 w-3.5" aria-hidden="true" />
-                <a href={`tel:${contact.phone.replace(/[^0-9+]/g, '')}`} className={styles.lineLink} dir="ltr">{contact.phone}</a></li>
+              <li><PhoneLink value={contact.phone} className={`${styles.lineLink} gap-2`} /></li>
             )}
             {address && <li className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5" aria-hidden="true" />{address}</li>}
           </ul>

@@ -2,12 +2,12 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, MapPin, Phone, Calendar, FileText } from 'lucide-react'
+import { ArrowLeft, MapPin, Calendar, FileText } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useParams } from 'next/navigation'
 import toast from 'react-hot-toast'
 import { Button } from '@/components/ui/Button'
-import { Card, Ltr } from '@/components/ui'
+import { Card, Ltr, PhoneLink } from '@/components/ui'
 import { Modal } from '@/components/ui/Modal'
 import {
   AddressTypeChip,
@@ -110,9 +110,8 @@ export default function AddressDetailPage() {
         )}
 
         {address.phone && (
-          <section className="flex items-center gap-2 text-sm text-[var(--fg)]">
-            <Phone className="h-4 w-4 text-[var(--accent-text)]"/>
-            <Ltr>{address.phone}</Ltr>
+          <section>
+            <PhoneLink value={address.phone} iconClassName="h-4 w-4 text-[var(--accent-text)]" className="gap-2 text-sm text-[var(--fg)]" />
           </section>
         )}
 

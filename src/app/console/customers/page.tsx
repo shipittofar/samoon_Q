@@ -4,8 +4,8 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { useTranslations } from 'next-intl'
-import { Search, Users, Mail, Phone, ShoppingBag, Star, TrendingUp, Loader2, AlertCircle, RefreshCw } from 'lucide-react'
-import { Avatar, PaginationControls, Ltr } from '@/components/ui'
+import { Search, Users, ShoppingBag, Star, TrendingUp, Loader2, AlertCircle, RefreshCw } from 'lucide-react'
+import { Avatar, PaginationControls, PhoneLink, EmailLink } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import { cn } from '@/utils'
 import { getTotalPages } from '@/utils/pagination'
@@ -287,8 +287,9 @@ export default function AdminCustomersPage() {
                           </Link>
                         </td>
                         <td className="px-4 py-3">
-                          <div className="flex items-center gap-1 text-xs text-[var(--fg-muted)]"><Mail className="h-3 w-3"/>{c.email ? <Ltr>{c.email}</Ltr> : '—'}</div>
-                          {c.phone_number && <div className="flex items-center gap-1 text-xs text-[var(--fg-muted)] mt-0.5"><Phone className="h-3 w-3"/><Ltr>{c.phone_number}</Ltr></div>}
+                          {!c.email && !c.phone_number && <span className="text-xs text-[var(--fg-muted)]">—</span>}
+                          <div><EmailLink value={c.email} iconClassName="h-3 w-3" className="text-xs text-[var(--fg-muted)]" /></div>
+                          <div><PhoneLink value={c.phone_number} iconClassName="h-3 w-3" className="text-xs text-[var(--fg-muted)]" /></div>
                         </td>
                         <td className="px-4 py-3 font-medium text-[var(--fg)]">{c.orders_count}</td>
                         <td className="px-4 py-3 font-medium text-[var(--fg)]">{c.reservations_count}</td>

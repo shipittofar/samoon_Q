@@ -12,7 +12,7 @@ import { useFormatter, useTranslations } from 'next-intl'
 import { useDateTime } from '@/i18n/hooks'
 import toast from 'react-hot-toast'
 import { ChevronLeft, ChevronRight, Gift, Heart, Pencil, Search } from 'lucide-react'
-import { Skeleton } from '@/components/ui'
+import { Skeleton, PhoneLink } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
@@ -358,7 +358,7 @@ function Members({ canManage }: { canManage: boolean }) {
                 <tr key={m.id} className="border-b border-[var(--border)] last:border-0" data-testid="club-member">
                   <td className="px-4 py-2.5">
                     <p className="font-medium text-[var(--fg)]">{m.name || t('unnamed')}</p>
-                    {m.phone && <p className="text-xs text-[var(--fg-muted)]" dir="ltr">{m.phone}</p>}
+                    <PhoneLink value={m.phone} iconClassName="h-3 w-3" className="text-xs text-[var(--fg-muted)]" />
                   </td>
                   <td className="px-4 py-2.5"><TierBadge tier={m.tier} /></td>
                   <td className="px-4 py-2.5 text-end font-semibold tabular-nums text-[var(--fg)]">{format.number(m.points)}</td>

@@ -4,9 +4,9 @@ import Link from 'next/link'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useParams } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import { ArrowLeft, ExternalLink, MapPin, Phone } from 'lucide-react'
+import { ArrowLeft, ExternalLink, MapPin } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
-import { Badge, Card } from '@/components/ui'
+import { Badge, Card, PhoneLink, EmailLink } from '@/components/ui'
 import {
   BusinessTypeLabel,
   ErrorBox,
@@ -137,10 +137,10 @@ export default function PlatformBusinessDetailPage() {
           <dl className="space-y-3">
             <Field label={t('businesses.owner')}>{data.owner.full_name || '—'}</Field>
             <Field label={t('detail.phone')}>
-              <span dir="ltr">{data.owner.phone_number || '—'}</span>
+              {data.owner.phone_number ? <PhoneLink value={data.owner.phone_number} icon={false} /> : '—'}
             </Field>
             <Field label={t('detail.email')}>
-              <span dir="ltr">{data.owner.email || '—'}</span>
+              {data.owner.email ? <EmailLink value={data.owner.email} icon={false} /> : '—'}
             </Field>
             <Field label={t('businesses.status')}>
               <StatusBadge status={data.owner.status} />
@@ -203,10 +203,7 @@ export default function PlatformBusinessDetailPage() {
                     </p>
                   )}
                   {b.phone && (
-                    <p className="flex items-center gap-1.5">
-                      <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span dir="ltr">{b.phone}</span>
-                    </p>
+                    <p><PhoneLink value={b.phone} iconClassName="h-4 w-4" className="gap-1.5" /></p>
                   )}
                   {b.delivery_radius_km ? <p>{t('detail.radius', { km: b.delivery_radius_km })}</p> : null}
                 </div>

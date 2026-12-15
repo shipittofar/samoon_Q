@@ -6,8 +6,8 @@ import { Fragment, useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useCatalogTerms, usePublicLinkLabel } from '@/hooks/verticals'
 import {
-  Star, MapPin, Phone, Mail, Globe, Clock,
-  UtensilsCrossed, Share2, Check, ExternalLink,
+  Star, MapPin, Clock,
+  UtensilsCrossed, Share2, Check,
   ChevronRight, Store, ArrowLeft,
 } from 'lucide-react'
 import { TenantHeader } from '@/components/layout/TenantHeader'
@@ -38,7 +38,7 @@ import {
   heroSlideshowTransitionMs,
   resolveHeroBackgroundImages,
 } from '@/lib/hero-background'
-import { Ltr } from '@/components/ui'
+import { PhoneLink, EmailLink, WebsiteLink } from '@/components/ui'
 
 // ── Price level helper ────────────────────────────────────────────────────────
 
@@ -346,34 +346,13 @@ function BusinessInfo({ meta }: { meta: MarketplaceMeta }) {
         {/* Contact info */}
         <div className="space-y-3">
           {meta.phone_number && (
-            <a
-              href={`tel:${meta.phone_number}`}
-              className="flex items-center gap-3 min-h-[24px] py-1 text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors"
-            >
-              <Phone className="w-4 h-4 shrink-0"aria-hidden="true"/>
-              <Ltr>{meta.phone_number}</Ltr>
-            </a>
+            <PhoneLink value={meta.phone_number} iconClassName="w-4 h-4" className="flex w-fit gap-3 min-h-[24px] py-1 text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors" />
           )}
           {meta.email && (
-            <a
-              href={`mailto:${meta.email}`}
-              className="flex items-center gap-3 min-h-[24px] py-1 text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors"
-            >
-              <Mail className="w-4 h-4 shrink-0"aria-hidden="true"/>
-              <Ltr>{meta.email}</Ltr>
-            </a>
+            <EmailLink value={meta.email} iconClassName="w-4 h-4" className="flex w-fit gap-3 min-h-[24px] py-1 text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors" />
           )}
           {meta.website && (
-            <a
-              href={meta.website}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-3 min-h-[24px] py-1 text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors"
-            >
-              <Globe className="w-4 h-4 shrink-0"aria-hidden="true"/>
-              <Ltr>{meta.website.replace(/^https?:\/\//, '')}</Ltr>
-              <ExternalLink className="w-3 h-3 shrink-0"aria-hidden="true"/>
-            </a>
+            <WebsiteLink value={meta.website} iconClassName="w-4 h-4" className="flex w-fit gap-3 min-h-[24px] py-1 text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors" />
           )}
         </div>
       </div>
@@ -421,13 +400,7 @@ function BranchCard({ branch, tenantSlug }: { branch: PublicBranchInfo; tenantSl
           </p>
         )}
         {branch.phone_number && (
-          <a
-            href={`tel:${branch.phone_number}`}
-            className="text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] flex items-center gap-1.5 min-h-[24px] py-1 mb-2"
-          >
-            <Phone className="w-3.5 h-3.5 shrink-0"aria-hidden="true"/>
-            <Ltr>{branch.phone_number}</Ltr>
-          </a>
+          <PhoneLink value={branch.phone_number} className="flex w-fit text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] gap-1.5 min-h-[24px] py-1 mb-2" />
         )}
         <Link
           href={`/${tenantSlug}/${branch.slug}`}

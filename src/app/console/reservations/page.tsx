@@ -5,10 +5,10 @@ import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { useTranslations } from 'next-intl'
 import {
-  Calendar, Search, Users, Clock, Phone, Mail, Check, X,
+  Calendar, Search, Users, Clock, Check, X,
   ChevronLeft, ChevronRight, Loader2, AlertCircle, Armchair,
 } from 'lucide-react'
-import { Badge, Ltr } from '@/components/ui'
+import { Badge, Ltr, PhoneLink, EmailLink } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 
 import { useAdminReservations, useConfirmReservation, useCancelReservation, useAdminBranches, useBulkConfirmReservations, useBulkCancelReservations, useConsoleTenantId, usePermission } from '@/hooks'
@@ -344,14 +344,8 @@ export default function AdminReservationsPage() {
                             {getBranchName(res.branch_id)}
                           </td>
                           <td className="px-4 py-3.5">
-                            <div className="flex items-center gap-1 text-xs text-[var(--fg-muted)]">
-                              <Phone className="h-3 w-3"/><Ltr>{res.phone_number}</Ltr>
-                            </div>
-                            {res.email && (
-                              <div className="flex items-center gap-1 text-xs text-[var(--fg-muted)] mt-0.5">
-                                <Mail className="h-3 w-3"/><Ltr>{res.email}</Ltr>
-                              </div>
-                            )}
+                            <div><PhoneLink value={res.phone_number} iconClassName="h-3 w-3" className="text-xs text-[var(--fg-muted)]" /></div>
+                            <div><EmailLink value={res.email} iconClassName="h-3 w-3" className="text-xs text-[var(--fg-muted)]" /></div>
                           </td>
                           <td className="px-4 py-3.5 text-xs text-[var(--fg-muted)] max-w-32">
                             <span className="truncate block italic">{res.notes || '—'}</span>

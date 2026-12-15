@@ -22,7 +22,7 @@ import { PreviewButton } from '@/components/admin/PreviewButton'
 import { Modal } from '@/components/ui/Modal'
 import type { BranchStatus } from '@/types/branch'
 import toast from 'react-hot-toast'
-import { Ltr } from '@/components/ui'
+import { Ltr, PhoneLink, EmailLink } from '@/components/ui'
 import { ltr } from '@/utils/bidi'
 
 const STATUS_COLORS: Record<BranchStatus, string> = {
@@ -160,8 +160,8 @@ function BranchDetailContent({ id }: { id: string }) {
       {(branch.contact.phone_number || branch.contact.email || branch.contact.website) && (
         <section className="rounded-lg border p-4">
           <h2 className="mb-2 font-semibold">{t('contactLabel')}</h2>
-          {branch.contact.phone_number && <p>{t('phoneColonValue', { value: ltr(branch.contact.phone_number) })}</p>}
-          {branch.contact.email && <p>{t('emailColonValue', { value: ltr(branch.contact.email) })}</p>}
+          {branch.contact.phone_number && <p>{t('phoneLabel')}: <PhoneLink value={branch.contact.phone_number} icon={false} /></p>}
+          {branch.contact.email && <p>{t('emailLabel')}: <EmailLink value={branch.contact.email} icon={false} /></p>}
           {branch.contact.website && <p>{t('websiteColonValue', { value: ltr(branch.contact.website) })}</p>}
         </section>
       )}

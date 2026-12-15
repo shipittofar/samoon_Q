@@ -129,11 +129,13 @@ const ltrValues = {
       message: '`.{{field}}` reads left to right; pass it to t() as ltr(value) from @/utils/bidi.',
       input: 'This field holds a left-to-right value ({{what}}); give it dir="ltr".',
       icon: 'dir="ltr" here also turns the row around, so the icon lands on the wrong side in Persian/Arabic; put only the value in <Ltr>.',
+      contact: 'The phone/email icon must stay on the left of its value in every language, and the number must be a call link; use <PhoneLink> / <EmailLink> from @/components/ui.',
     },
   },
   create(context) {
     // Icons: lucide components imported in this file, or a raw <svg>.
     const icons = new Set()
+    const contactIcons = new Set()
     const hasIcon = (el) => el.children.some((c) => c.type === 'JSXElement' && c.openingElement.name.type === 'JSXIdentifier'
       && (c.openingElement.name.name === 'svg' || icons.has(c.openingElement.name.name)))
     const isolated = (el) => {
@@ -154,12 +156,21 @@ const ltrValues = {
     return {
       ImportDeclaration(node) {
         if (node.source.value !== 'lucide-react') return
-        for (const sp of node.specifiers) icons.add(sp.local.name)
+        for (const sp of node.specifiers) {
+          icons.add(sp.local.name)
+          if (/^(Phone|Mail)$/.test(sp.imported?.name ?? '')) contactIcons.add(sp.local.name)
+        }
       },
       JSXElement(node) {
         const o = node.openingElement
         if (o.name.type !== 'JSXIdentifier' || /^(input|textarea|select|svg)$/.test(o.name.name)) return
-        if (attrText(jsxAttr(o, 'dir')) === 'ltr' && hasIcon(node)) context.report({ node: o, messageId: 'icon' })
+        // A phone/mail icon next to the value itself, in a hand-made row
+        const isValue = (c) => c.type === 'JSXExpressionContainer'
+          ? [c.expression, c.expression.consequent, c.expression.alternate].some((e) => e && ltrField(e))
+          : c.type === 'JSXElement' && isolated(c)
+        const contact = node.children.some((c) => c.type === 'JSXElement' && contactIcons.has(c.openingElement.name.name))
+        if (contact && node.children.some(isValue)) context.report({ node: o, messageId: 'contact' })
+        else if (attrText(jsxAttr(o, 'dir')) === 'ltr' && hasIcon(node)) context.report({ node: o, messageId: 'icon' })
       },
       JSXExpressionContainer(node) {
         if (node.parent.type !== 'JSXElement') return

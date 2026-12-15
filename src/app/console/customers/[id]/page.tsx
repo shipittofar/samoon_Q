@@ -4,13 +4,13 @@ import { use, useState, useRef } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import {
-  ArrowLeft, Mail, Phone, ShoppingBag, Star, TrendingUp,
+  ArrowLeft, ShoppingBag, Star, TrendingUp,
   Calendar, Clock, Award, Loader2, AlertCircle, User, MessageSquare,
   Gift, GitBranch, FileText, Tag, Megaphone, BarChart2,
   ChevronDown, ChevronUp, CheckCircle, XCircle, AlertTriangle,
   CreditCard, Ticket, Plus, Pencil, Trash2, Check, X, RotateCcw,
 } from 'lucide-react'
-import { Badge, Ltr } from '@/components/ui'
+import { Badge, Ltr, PhoneLink, EmailLink } from '@/components/ui'
 import { Avatar } from '@/components/ui'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
@@ -1123,16 +1123,10 @@ function CustomerDetailContent({ id }: { id: string }) {
             {/* Contact info */}
             <div className="mt-2 space-y-1">
               {customer.email && (
-                <div className="flex items-center gap-2 text-sm text-[var(--fg-muted)]">
-                  <Mail className="h-3.5 w-3.5 shrink-0"/>
-                  <Ltr>{customer.email}</Ltr>
-                </div>
+                <div><EmailLink value={customer.email} className="gap-2 text-sm text-[var(--fg-muted)]" /></div>
               )}
               {customer.phone_number && (
-                <div className="flex items-center gap-2 text-sm text-[var(--fg-muted)]">
-                  <Phone className="h-3.5 w-3.5 shrink-0"/>
-                  <Ltr>{customer.phone_number}</Ltr>
-                </div>
+                <div><PhoneLink value={customer.phone_number} className="gap-2 text-sm text-[var(--fg-muted)]" /></div>
               )}
               <div className="flex items-center gap-2 text-sm text-[var(--fg-muted)]">
                 <Calendar className="h-3.5 w-3.5 shrink-0"/>

@@ -12,7 +12,7 @@ import toast from 'react-hot-toast'
 import { CheckCircle2, AlertTriangle, Search } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
-import { Card, Ltr } from '@/components/ui'
+import { Card, Ltr, PhoneLink, EmailLink } from '@/components/ui'
 import { PageHeader, selectClass } from '@/components/superadmin/shared'
 import { apiErrorMessage } from '@/services/superadmin.service'
 import {
@@ -167,9 +167,10 @@ function UserPanel({ userId, currencies }: { userId: string; currencies: string[
     <Card padding="sm" className="space-y-4">
       <div>
         <p className="font-semibold text-[var(--fg)]">{data.name || <Ltr>{data.phone || data.email}</Ltr>}</p>
-        <p className="text-xs text-[var(--fg-muted)]" dir="ltr">
-          {data.phone} {data.email}
-        </p>
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--fg-muted)]">
+          <PhoneLink value={data.phone} />
+          <EmailLink value={data.email} />
+        </div>
       </div>
       <div className="flex flex-wrap gap-2">
         {data.accounts.map((a) => (

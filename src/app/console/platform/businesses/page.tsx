@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl'
 import { ExternalLink, Search } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
-import { Card, PaginationControls } from '@/components/ui'
+import { Card, PaginationControls, PhoneLink, EmailLink } from '@/components/ui'
 import {
   BusinessTypeLabel,
   ErrorBox,
@@ -197,8 +197,10 @@ function BusinessesList() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="text-[var(--fg)]">{row.owner?.full_name || '—'}</div>
-                    <div className="text-xs text-[var(--fg-muted)]" dir="ltr">
-                      {row.owner?.phone_number || row.owner?.email || ''}
+                    <div className="text-xs text-[var(--fg-muted)]">
+                      {row.owner?.phone_number
+                        ? <PhoneLink value={row.owner.phone_number} iconClassName="h-3 w-3" />
+                        : <EmailLink value={row.owner?.email} iconClassName="h-3 w-3" />}
                     </div>
                     {row.owner_status !== 'active' && (
                       <div className="mt-1">

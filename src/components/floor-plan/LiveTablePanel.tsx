@@ -10,7 +10,7 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { useDateTime } from '@/i18n/hooks'
 import toast from 'react-hot-toast'
-import { Armchair, Clock, ExternalLink, Footprints, Phone, ReceiptText, Users } from 'lucide-react'
+import { Armchair, Clock, ExternalLink, Footprints, ReceiptText, Users } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { QuantityStepper } from '@/components/ui/QuantityStepper'
@@ -21,6 +21,7 @@ import { useSeatWalkIn } from '@/hooks/floor-live'
 import { apiErrorMessage } from '@/services/superadmin.service'
 import { asReservation, walkInRoom, type LiveFloor, type LiveReservation, type LiveTable } from '@/services/floor-live.service'
 import type { PlanTable } from '@/types/floor-plan'
+import { PhoneLink } from '@/components/ui'
 import { STATE_TONE, toneFor } from './LiveFloorCanvas'
 
 const MAX_GUESTS = 50
@@ -60,10 +61,9 @@ export function ReservationCard({ r, branchId, canManage }: { r: LiveReservation
           <dd dir="ltr">{dt.clock(r.time)}–{dt.clock(r.ends)}</dd>
         </div>
         {r.guest_phone && (
-          <div className="flex items-center gap-2">
-            <Phone className="h-4 w-4 shrink-0 text-[var(--fg-muted)]" aria-hidden="true" />
+          <div>
             <dt className="sr-only">{t('phone')}</dt>
-            <dd><a href={`tel:${r.guest_phone}`} dir="ltr" className="hover:underline">{r.guest_phone}</a></dd>
+            <dd><PhoneLink value={r.guest_phone} iconClassName="h-4 w-4 text-[var(--fg-muted)]" className="gap-2" /></dd>
           </div>
         )}
         {r.table_codes.length > 1 && (

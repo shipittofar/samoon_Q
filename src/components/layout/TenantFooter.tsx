@@ -3,13 +3,13 @@
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { usePublicLinkLabel } from '@/hooks/verticals'
-import { Mail, Phone, Globe, Instagram, Twitter, MapPin } from 'lucide-react'
+import { Instagram, Twitter, MapPin } from 'lucide-react'
 import type { MarketplaceMeta } from '@/types/marketplace'
 import { useTenantStore } from '@/stores'
 import { usePublicBranches } from '@/hooks'
 import { buildFooterLinks } from '@/utils'
 import { pickReservationBranch } from '@/lib/reservation-rule'
-import { Ltr } from '@/components/ui'
+import { PhoneLink, EmailLink, WebsiteLink } from '@/components/ui'
 
 interface TenantFooterProps {
   tenantName: string
@@ -131,37 +131,17 @@ export function TenantFooter({ tenantName, tenantSlug, meta }: TenantFooterProps
                 )}
                 {meta.phone_number && (
                   <li>
-                    <a
-                      href={`tel:${meta.phone_number}`}
-                      className="flex items-center gap-2 min-h-[24px] py-1 text-sm text-[var(--fg-muted)] hover:text-[var(--accent-text)] transition-colors"
-                    >
-                      <Phone className="h-4 w-4 text-[var(--accent-text)] shrink-0"/>
-                      <Ltr>{meta.phone_number}</Ltr>
-                    </a>
+                    <PhoneLink value={meta.phone_number} iconClassName="h-4 w-4 text-[var(--accent-text)]" className="gap-2 min-h-[24px] py-1 text-sm text-[var(--fg-muted)] hover:text-[var(--accent-text)] transition-colors" />
                   </li>
                 )}
                 {meta.email && (
                   <li>
-                    <a
-                      href={`mailto:${meta.email}`}
-                      className="flex items-center gap-2 min-h-[24px] py-1 text-sm text-[var(--fg-muted)] hover:text-[var(--accent-text)] transition-colors"
-                    >
-                      <Mail className="h-4 w-4 text-[var(--accent-text)] shrink-0"/>
-                      <Ltr>{meta.email}</Ltr>
-                    </a>
+                    <EmailLink value={meta.email} iconClassName="h-4 w-4 text-[var(--accent-text)]" className="gap-2 min-h-[24px] py-1 text-sm text-[var(--fg-muted)] hover:text-[var(--accent-text)] transition-colors" />
                   </li>
                 )}
                 {meta.website && (
                   <li>
-                    <a
-                      href={meta.website}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 min-h-[24px] py-1 text-sm text-[var(--fg-muted)] hover:text-[var(--accent-text)] transition-colors"
-                    >
-                      <Globe className="h-4 w-4 text-[var(--accent-text)] shrink-0"/>
-                      <Ltr>{meta.website.replace(/^https?:\/\//, '')}</Ltr>
-                    </a>
+                    <WebsiteLink value={meta.website} iconClassName="h-4 w-4 text-[var(--accent-text)]" className="gap-2 min-h-[24px] py-1 text-sm text-[var(--fg-muted)] hover:text-[var(--accent-text)] transition-colors" />
                   </li>
                 )}
               </ul>

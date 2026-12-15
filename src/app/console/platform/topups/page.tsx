@@ -11,7 +11,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
 import { Search, Settings } from 'lucide-react'
-import { Badge, Card, Ltr } from '@/components/ui'
+import { Badge, Card, Ltr, PhoneLink } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { PageHeader, selectClass } from '@/components/superadmin/shared'
@@ -180,7 +180,7 @@ export default function PlatformTopUpsPage() {
                 {open === tp.id && (
                   <div className="mt-2 space-y-2 text-xs text-[var(--fg-muted)]">
                     <p dir="ltr" className="break-all">
-                      {tp.user.phone} {tp.user.email} · ref {tp.gatewayRef || '—'}
+                      <PhoneLink value={tp.user.phone} icon={false} /> {tp.user.email} · ref {tp.gatewayRef || '—'}
                       {tp.receiptRef ? ` · ${t('txHash')} ${tp.receiptRef}` : ''}
                       {tp.cardPan ? ` · ${tp.cardPan}` : ''}
                     </p>

@@ -15,11 +15,12 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { ArrowRight, Phone } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { useRegister } from '@/hooks'
+import { PhoneLink } from '@/components/ui'
 import toast from 'react-hot-toast'
 
 // ── Schema ─────────────────────────────────────────────────────────────────────
@@ -117,8 +118,7 @@ function CompleteProfileInner() {
         {/* Phone number — read-only, for context */}
         {phone_number && (
           <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-[var(--card)] border border-[var(--border)] mb-6">
-            <Phone className="h-4 w-4 text-[var(--accent-text)] shrink-0"aria-hidden="true"/>
-            <span className="text-sm text-[var(--fg)] font-mono">{phone_number}</span>
+            <PhoneLink value={phone_number} link={false} iconClassName="h-4 w-4 text-[var(--accent-text)]" className="gap-2 text-sm text-[var(--fg)] font-mono" />
             <span className="ms-auto text-xs text-[var(--success-text)] font-medium">{t('verified')}</span>
           </div>
         )}

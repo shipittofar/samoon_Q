@@ -19,7 +19,7 @@ import {
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
-import { Badge } from '@/components/ui'
+import { Badge, PhoneLink, EmailLink } from '@/components/ui'
 import { useAdminReservation } from '@/hooks'
 import { ReservationDuration } from '@/components/admin/ReservationDuration'
 import { ReservationActions } from '@/components/admin/ReservationActions'
@@ -128,8 +128,8 @@ function ReservationDetailContent({ id }: { id: string }) {
         {/* Guest Info */}
         <Section title={t('guestInformation')}>
           <InfoRow icon={User} label={t('name')} value={reservation.name || (reservation.source === 'walk_in' ? t('floorLive.walkIn') : '—')} />
-          <InfoRow icon={Phone} label={t('phone_number')} value={reservation.phone_number} />
-          {reservation.email && <InfoRow icon={Mail} label={t('email')} value={reservation.email} />}
+          <InfoRow icon={Phone} label={t('phone_number')} value={reservation.phone_number ? <PhoneLink value={reservation.phone_number} icon={false} /> : '—'} />
+          {reservation.email && <InfoRow icon={Mail} label={t('email')} value={<EmailLink value={reservation.email} icon={false} />} />}
           {(reservation.customer_id ?? reservation.user?.id) && (
             <div className="mt-3 pt-3 border-t text-xs text-[var(--fg-muted)]">
               <Link href={`/console/customers/${reservation.customer_id ?? reservation.user?.id}`} className="text-[var(--info-text)] hover:underline">

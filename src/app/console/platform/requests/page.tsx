@@ -3,11 +3,11 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import { Check, MapPin, Phone, X } from 'lucide-react'
+import { Check, MapPin, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Textarea } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
-import { Card, PaginationControls } from '@/components/ui'
+import { Card, PaginationControls, PhoneLink, EmailLink } from '@/components/ui'
 import { cn } from '@/utils'
 import {
   BusinessTypeLabel,
@@ -146,14 +146,11 @@ export default function PlatformRequestsPage() {
                 <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--fg-muted)]">
                   <span>
                     {t('requests.applicant')}: {item.applicant?.full_name || '—'}{' '}
-                    <span dir="ltr">{item.applicant?.phone_number || item.applicant?.email || ''}</span>
+                    {item.applicant?.phone_number
+                      ? <PhoneLink value={item.applicant.phone_number} />
+                      : <EmailLink value={item.applicant?.email} />}
                   </span>
-                  {item.phone && (
-                    <span className="inline-flex items-center gap-1">
-                      <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span dir="ltr">{item.phone}</span>
-                    </span>
-                  )}
+                  <PhoneLink value={item.phone} />
                   {(item.city || item.address) && (
                     <span className="inline-flex items-center gap-1">
                       <MapPin className="h-3.5 w-3.5" aria-hidden="true" />

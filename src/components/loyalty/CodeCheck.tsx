@@ -17,6 +17,7 @@ import { useConsoleBranchId, usePermission } from '@/hooks'
 import { useLookupCode, useUseCode } from '@/hooks/loyalty'
 import { useTenantStore } from '@/stores'
 import type { Redemption } from '@/types/loyalty'
+import { PhoneLink } from '@/components/ui'
 import { cn } from '@/utils'
 
 /** Who may mark a code used (the same list the server checks; cashiers and waiters have orders.manage). */
@@ -93,7 +94,7 @@ export function CodeCheck({ bare = false }: { bare?: boolean }) {
             <p className="text-[var(--fg)]">{t('reward')}: <span className="font-medium">{found.reward_name}</span> · {t('points', { count: found.points })}</p>
             <p className="text-[var(--fg-muted)]">
               {t('customer')}: {found.customer_name || '—'}
-              {found.customer_phone && <span className="ms-2" dir="ltr">{found.customer_phone}</span>}
+              {found.customer_phone && <span className="ms-2"><PhoneLink value={found.customer_phone} /></span>}
             </p>
             {found.status === 'used' && found.used_at && (
               <p className="text-[var(--fg-muted)]">

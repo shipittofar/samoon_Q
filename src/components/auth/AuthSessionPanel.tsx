@@ -11,7 +11,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useTranslations } from 'next-intl'
 import {
-  ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail, Phone, RefreshCw,
+  ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail, RefreshCw,
 } from 'lucide-react'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
@@ -23,6 +23,7 @@ import { ForgotPasswordPanel } from '@/app/login/ForgotPasswordPanel'
 import { LOGIN_LIMIT } from '@/lib/rate-limit'
 import { getApiErrorMessage } from '@/api/errors'
 import toast from 'react-hot-toast'
+import { PhoneLink } from '@/components/ui'
 import Link from 'next/link'
 
 const FALLBACK_RESEND_SECONDS = 60
@@ -503,8 +504,7 @@ export function AuthSessionPanel({ onAuthenticated }: AuthSessionPanelProps) {
         <form onSubmit={profileForm.handleSubmit(onCompleteProfile)} className="space-y-4" noValidate>
           {phoneE164 && (
             <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-[var(--card-hover)] border border-[var(--border)]">
-              <Phone className="h-4 w-4 text-[var(--accent-text)] shrink-0" />
-              <span className="text-sm font-mono">{phoneE164}</span>
+              <PhoneLink value={phoneE164} link={false} iconClassName="h-4 w-4 text-[var(--accent-text)]" className="gap-2 text-sm font-mono" />
             </div>
           )}
           <div className="grid grid-cols-2 gap-3">

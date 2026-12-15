@@ -10,8 +10,8 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { useDateTime } from '@/i18n/hooks'
 import toast from 'react-hot-toast'
-import { CalendarClock, ChevronLeft, ChevronRight, Phone, Settings2 } from 'lucide-react'
-import { Skeleton, Ltr } from '@/components/ui'
+import { CalendarClock, ChevronLeft, ChevronRight, Settings2 } from 'lucide-react'
+import { Skeleton, PhoneLink } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
@@ -54,10 +54,7 @@ function Row({ a, canManage }: { a: Appointment; canManage: boolean }) {
         <p className="text-sm text-[var(--fg-muted)]">
           {a.guest_name}
           {a.guest_phone && (
-            <a href={`tel:${a.guest_phone}`} className="ms-2 inline-flex items-center gap-1 text-[var(--accent-text)]">
-              <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-              <Ltr>{a.guest_phone}</Ltr>
-            </a>
+            <span className="ms-2"><PhoneLink value={a.guest_phone} className="text-[var(--accent-text)]" /></span>
           )}
         </p>
         {a.notes && <p className="text-sm text-[var(--fg)]">“{a.notes}”</p>}

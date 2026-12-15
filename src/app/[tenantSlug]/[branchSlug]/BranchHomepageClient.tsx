@@ -29,6 +29,8 @@ import { AddToRouteButton } from '@/components/plan/AddToRouteButton'
 import { BranchMapPreview } from '@/components/location/BranchMapPreview'
 import { useTenantVertical } from '@/hooks/verticals'
 import type { Tenant, MenuItem, Category, PromotionRule } from '@/types'
+import { PhoneLink } from '@/components/ui'
+import { telHref } from '@/utils/phone'
 import { resolveTenantBranding } from '@/lib/tenant-branding'
 
 // ── Breadcrumb ────────────────────────────────────────────────────────────────
@@ -175,6 +177,7 @@ function QuickActions({
   tenant: { id: string; name: string }
 }) {
   const t = useTranslations('branch')
+  const callHref = telHref(branch.phone_number)
   const publicLinkLabel = usePublicLinkLabel()
   const [copied, setCopied] = useState(false)
   const pageUrl = typeof window !== 'undefined' ? window.location.href : `/${tenantSlug}/${branchSlug}`
@@ -211,9 +214,9 @@ function QuickActions({
         ))}
 
         {/* Branch-specific CTAs — not feature-flag-gated; always shown when available */}
-        {branch.phone_number && (
+        {callHref && (
           <a
-            href={`tel:${branch.phone_number.replace(/\s/g, '')}`}
+            href={callHref}
             className="inline-flex items-center gap-1.5 px-4 py-2 border border-[var(--border)] rounded-xl text-sm font-medium text-[var(--fg)] hover:bg-[var(--card-hover)] transition-colors"
           >
             <Phone className="w-4 h-4"aria-hidden="true"/>{t('call')}
@@ -261,10 +264,7 @@ function BranchInfo({ branch }: { branch: PublicBranchInfo }) {
           </div>
         </div>
         {branch.phone_number && (
-          <div className="flex items-center gap-3 text-[var(--fg-muted)]">
-            <Phone className="w-4 h-4 shrink-0 text-[var(--accent)]"aria-hidden="true"/>
-            <a href={`tel:${branch.phone_number.replace(/\s/g, '')}`} className="inline-flex items-center min-h-[24px] py-1 hover:text-[var(--fg)] transition-colors">{branch.phone_number}</a>
-          </div>
+          <PhoneLink value={branch.phone_number} iconClassName="w-4 h-4 text-[var(--accent)]" className="flex w-fit gap-3 min-h-[24px] py-1 text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors" />
         )}
         {branch.todayHours && (
           <div className="flex items-center gap-3 text-[var(--fg-muted)]">

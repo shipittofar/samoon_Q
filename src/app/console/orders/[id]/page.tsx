@@ -17,7 +17,7 @@ import {
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
-import { Badge, Ltr } from '@/components/ui'
+import { Badge, Ltr, PhoneLink, EmailLink } from '@/components/ui'
 import { formatCurrency } from '@/utils'
 import { useConsoleOrder, usePermission } from '@/hooks'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -237,8 +237,8 @@ function OrderDetailContent({ id }: { id: string }) {
               <User className="w-5 h-5 text-[var(--fg-subtle)] mt-0.5 shrink-0"/>
               <div className="text-sm space-y-0.5">
                 <div className="font-medium">{order.user.first_name} {order.user.last_name}</div>
-                {order.user.email && <div className="text-[var(--fg-muted)]"><Ltr>{order.user.email}</Ltr></div>}
-                {order.user.phone_number && <div className="text-[var(--fg-muted)]"><Ltr>{order.user.phone_number}</Ltr></div>}
+                {order.user.email && <div><EmailLink value={order.user.email} className="text-[var(--fg-muted)]" /></div>}
+                {order.user.phone_number && <div><PhoneLink value={order.user.phone_number} className="text-[var(--fg-muted)]" /></div>}
               </div>
             </div>
           </Section>

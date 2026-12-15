@@ -3,8 +3,8 @@
 import { use } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { ArrowLeft, Star, ShoppingBag, DollarSign, Percent, Loader2, AlertCircle, Mail, Phone } from 'lucide-react'
-import { Badge, Ltr } from '@/components/ui'
+import { ArrowLeft, Star, ShoppingBag, DollarSign, Percent, Loader2, AlertCircle } from 'lucide-react'
+import { Badge, PhoneLink, EmailLink } from '@/components/ui'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
@@ -90,18 +90,12 @@ function VendorDetailContent({ id }: { id: string }) {
         <div className="mt-4 pt-4 border-t grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
           <div>
             <p className="text-[var(--fg-subtle)] text-xs">{t('contactEmailLabel')}</p>
-            <div className="flex items-center gap-1.5 mt-0.5">
-              <Mail className="w-3.5 h-3.5 text-[var(--fg-subtle)]"/>
-              <span className="text-[var(--fg-secondary)]">{vendor.contactEmail}</span>
-            </div>
+            <EmailLink value={vendor.contactEmail} iconClassName="text-[var(--fg-subtle)]" className="gap-1.5 mt-0.5 text-[var(--fg-secondary)]" />
           </div>
           {vendor.contactPhone && (
             <div>
               <p className="text-[var(--fg-subtle)] text-xs">{t('contactPhoneLabel')}</p>
-              <div className="flex items-center gap-1.5 mt-0.5">
-                <Phone className="w-3.5 h-3.5 text-[var(--fg-subtle)]"/>
-                <Ltr className="text-[var(--fg-secondary)]">{vendor.contactPhone}</Ltr>
-              </div>
+              <PhoneLink value={vendor.contactPhone} iconClassName="text-[var(--fg-subtle)]" className="gap-1.5 mt-0.5 text-[var(--fg-secondary)]" />
             </div>
           )}
           <div>

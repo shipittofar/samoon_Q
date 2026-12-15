@@ -537,8 +537,9 @@ html[dir="rtl"] .flip-rtl {
 /* Left-to-right islands inside RTL text: phone numbers, emails and codes
    (order numbers, IDs — the font-mono spans) keep their own order, so
    "+98 912…" or "#ORD-…" never get their "+" / "#" moved to the far end.
-   A link that also holds an icon is left alone: turning it around would put
-   the icon on the wrong side; its value sits in <Ltr> instead. */
+   Phone and email links that carry an icon come from <PhoneLink>/<EmailLink>
+   (dir="ltr": icon always on the left). Any other link with an icon, such as
+   a "Call" button, keeps the page's direction. */
 html[dir="rtl"] :is(a[href^="tel:"]:not(:has(svg)), a[href^="mailto:"]:not(:has(svg)), span.font-mono, code, bdi[dir="ltr"]) {
   direction: ltr;
   unicode-bidi: isolate;
