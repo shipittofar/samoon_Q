@@ -187,6 +187,6 @@ describe('Phase 9.4 — direct URL to an inaccessible branch never fires the bra
       render(withIntl(<BranchAnalyticsPage params={Promise.resolve({ id: 'branch-1' })} />))
     })
     expect(useAdminBranchSpy).toHaveBeenCalledWith('branch-1')
-    expect(useBranchAnalyticsSpy).toHaveBeenCalledWith('branch-1')
+    expect(useBranchAnalyticsSpy).toHaveBeenCalledWith('branch-1', 1)
   })
 })

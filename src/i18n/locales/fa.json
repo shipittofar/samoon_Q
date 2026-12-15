@@ -398,7 +398,7 @@
       },
       "marketing": {
         "label": "بازاریابی",
-        "description": "آنالیتیکس و تخفیف‌ها"
+        "description": "تحلیل‌ها و تخفیف‌ها"
       },
       "support": {
         "label": "پشتیبانی",
@@ -2086,7 +2086,7 @@
       "branches": "شعب",
       "tenants": "مستأجران",
       "staff": "کارکنان",
-      "analytics": "آنالیتیکس",
+      "analytics": "تحلیل‌ها",
       "notifications": "اعلان‌ها",
       "auditLogs": "گزارش‌های حسابرسی",
       "liveOperations": "عملیات زنده",
@@ -2143,7 +2143,7 @@
     "bulkActionsAria": "اقدامات دسته‌ای",
     "clearSelectionAria": "پاک کردن انتخاب",
     "exportDomains": {
-      "summary": "خلاصه آنالیتیکس",
+      "summary": "خلاصه آمار",
       "revenue": "درآمد",
       "reservations": "رزروها",
       "loyalty": "وفاداری",
@@ -3300,7 +3300,7 @@
     "galleryImageUrlsLabel": "آدرس‌های تصاویر گالری",
     "galleryImageUrlsHint": "یک آدرس در هر خط. در بخش گالری صفحه کسب‌وکار شما نمایش داده می‌شود.",
     "revenueAnalyticsAria": "تحلیل درآمد",
-    "dailyRevenue30Days": "درآمد روزانه (۳۰ روز)",
+    "dailyRevenueDays": "درآمد روزانه ({days, number} روز اخیر)",
     "dailyRevenueBarChartAria": "نمودار میله‌ای درآمد روزانه",
     "topItemsByOrders": "پرفروش‌ترین اقلام بر اساس سفارش",
     "reservationAnalyticsAria": "تحلیل رزرو",
@@ -3308,7 +3308,7 @@
     "occupancyRate": "نرخ اشغال",
     "statusBreakdown": "تفکیک وضعیت",
     "tableOccupancyRatio": "اشغال میز: {occupied}/{total}",
-    "dailyReservations30Days": "رزروهای روزانه (۳۰ روز)",
+    "dailyReservationsDays": "رزروهای روزانه ({days, number} روز اخیر)",
     "dailyReservationsSparklineAria": "نمودار خطی رزروهای روزانه",
     "loyaltyAnalyticsAria": "تحلیل وفاداری",
     "totalMembers": "مجموع اعضا",
@@ -3740,6 +3740,14 @@
     "loadingAnalyticsEllipsis": "بارگذاری تحلیل‌ها…",
     "nameEmdashAnalytics": "{name} — تحلیل‌ها",
     "backArrowToBranch": "← بازگشت به شعبه",
+    "analyticsPeriodAria": "دوره آمار",
+    "analyticsPeriods": {
+      "m1": "ماهانه",
+      "m3": "۳ ماهه",
+      "m6": "۶ ماهه",
+      "m9": "۹ ماهه",
+      "m12": "۱۲ ماهه"
+    },
     "revenuePeriodLabel": "درآمد ({period})",
     "revenueChangeLabel": "تغییر درآمد",
     "deliveredLabel": "تحویل داده شد",

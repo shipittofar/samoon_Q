@@ -20,10 +20,12 @@ import {
 import { MiniBarChart } from '@/components/charts/MiniBarChart'
 import { Sparkline } from '@/components/charts/Sparkline'
 import { AnalyticsExport } from '@/components/admin/AnalyticsExport'
+import { AnalyticsPeriodPicker } from '@/components/admin/AnalyticsPeriodPicker'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import type { AnalyticsSummary } from '@/types/analytics'
+import { analyticsPeriodDays, type AnalyticsMonths } from '@/lib/analytics-period'
 import { useMoney } from '@/hooks/use-money'
 import { isFeatureLocked } from '@/config/locked-features'
 
@@ -33,6 +35,11 @@ const SHOW_LOYALTY_ANALYTICS = false
 function useAmount() {
   const money = useMoney()
   return (value: number, currency?: string) => money.formatIn(value, currency)
+}
+
+/** Days the daily chart covers: the backend sends at most its last three months. */
+function chartDays(months: AnalyticsMonths, sent: number) {
+  return Math.min(analyticsPeriodDays(months), sent)
 }
 
 // ── Shared primitives ─────────────────────────────────────────────────────────
@@ -99,9 +106,9 @@ function DrillDownPanel({ children }: { children: React.ReactNode }) {
 
 // ── Revenue Section ───────────────────────────────────────────────────────────
 
-function RevenueSection() {
+function RevenueSection({ months }: { months: AnalyticsMonths }) {
   const t = useTranslations('console')
-  const { data, isLoading } = useRevenueAnalytics()
+  const { data, isLoading } = useRevenueAnalytics(months)
   const amount = useAmount()
   const [expanded, setExpanded] = useState<'revenue' | 'orders' | null>(null)
 
@@ -126,7 +133,7 @@ function RevenueSection() {
 
       {expanded === 'revenue' && (
         <DrillDownPanel>
-          <p className="text-sm font-medium text-[var(--fg-muted)] mb-3">{t('dailyRevenue30Days')}</p>
+          <p className="text-sm font-medium text-[var(--fg-muted)] mb-3">{t('dailyRevenueDays', { days: chartDays(months, data.dailyRevenue.length) })}</p>
           <MiniBarChart data={data.dailyRevenue} height={56} aria-label={t('dailyRevenueBarChartAria')} />
         </DrillDownPanel>
       )}
@@ -154,9 +161,9 @@ function RevenueSection() {
 
 // ── Reservations Section ──────────────────────────────────────────────────────
 
-function ReservationsSection() {
+function ReservationsSection({ months }: { months: AnalyticsMonths }) {
   const t = useTranslations('console')
-  const { data, isLoading } = useReservationAnalytics()
+  const { data, isLoading } = useReservationAnalytics(months)
   const [expanded, setExpanded] = useState(false)
 
   if (isLoading) return <LoadingPlaceholder />
@@ -199,7 +206,7 @@ function ReservationsSection() {
           <div className="h-2 rounded-full bg-[var(--border)] overflow-hidden mb-4">
             <div className="h-full bg-[var(--accent)] rounded-full"style={{ width: `${data.occupancyRate}%` }} />
           </div>
-          <p className="text-xs text-[var(--fg-muted)] mb-2">{t('dailyReservations30Days')}</p>
+          <p className="text-xs text-[var(--fg-muted)] mb-2">{t('dailyReservationsDays', { days: chartDays(months, data.dailyReservations.length) })}</p>
           <Sparkline data={data.dailyReservations} height={40} aria-label={t('dailyReservationsSparklineAria')} />
         </DrillDownPanel>
       )}
@@ -363,9 +370,9 @@ function VendorsSection() {
 
 // ── Menu Performance Section ──────────────────────────────────────────────────
 
-function MenuSection() {
+function MenuSection({ months }: { months: AnalyticsMonths }) {
   const t = useTranslations('console')
-  const { data, isLoading } = useMenuAnalytics()
+  const { data, isLoading } = useMenuAnalytics(months)
   const amount = useAmount()
   const [tab, setTab] = useState<'top' | 'slow' | 'category'>('top')
 
@@ -561,7 +568,8 @@ function ComparisonSection() {
 
 export default function AdminAnalyticsPage() {
   const t = useTranslations('console')
-  const { data: summary, isLoading: summaryLoading } = useAnalyticsSummary()
+  const [months, setMonths] = useState<AnalyticsMonths>(1)
+  const { data: summary, isLoading: summaryLoading } = useAnalyticsSummary(months)
   const amount = useAmount()
   // Phase 3.2 — this page previously read `activeBranch` (the unrelated,
   // unvalidated customer-storefront branch) for its branch-context
@@ -599,8 +607,12 @@ export default function AdminAnalyticsPage() {
               {t('viewBranchAnalyticsArrow')}
             </Link>
           )}
-          <AnalyticsExport />
+          <AnalyticsExport months={months} />
         </div>
+      </div>
+
+      <div className="mb-4">
+        <AnalyticsPeriodPicker value={months} onChange={setMonths} />
       </div>
 
       {/* Summary KPIs */}
@@ -621,13 +633,13 @@ export default function AdminAnalyticsPage() {
       <ComparisonSection />
 
       <SectionHeader title={t('revenueAndOrders')} />
-      <RevenueSection />
+      <RevenueSection months={months} />
 
       <SectionHeader title={t('breadcrumbs.reservations')} />
-      <ReservationsSection />
+      <ReservationsSection months={months} />
 
       <SectionHeader title={t('menuPerformance')} />
-      <MenuSection />
+      <MenuSection months={months} />
 
       {/* Parked features (src/config/locked-features.ts) stay off the page. */}
       {/* The club's own numbers are on /console/loyalty (Overview); this older

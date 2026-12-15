@@ -31,8 +31,8 @@ function mockData(branchId: string) {
 }
 
 export const branchAnalyticsService = {
-  /** One branch, last 30 days: GET /admin/analytics/branches/<id>/ (mock data in mock mode). */
-  async getBranchAnalytics(tenantId: string, branchId: string): Promise<BranchAnalytics> {
+  /** One branch, the last 30 days or from `dateFrom`: GET /admin/analytics/branches/<id>/ (mock data in mock mode). */
+  async getBranchAnalytics(tenantId: string, branchId: string, params?: { dateFrom?: string }): Promise<BranchAnalytics> {
     if (USE_MOCK) {
       const [revenue, orders, reservations] = await Promise.all([
         this.getBranchRevenueAnalytics(branchId),
@@ -41,7 +41,7 @@ export const branchAnalyticsService = {
       ])
       return { revenue, orders, reservations }
     }
-    const { data } = await api.get<BranchAnalytics>(ENDPOINTS.ANALYTICS.BRANCH(branchId), { params: { tenantId } })
+    const { data } = await api.get<BranchAnalytics>(ENDPOINTS.ANALYTICS.BRANCH(branchId), { params: { tenantId, ...params } })
     return data
   },
 

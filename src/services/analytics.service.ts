@@ -11,6 +11,12 @@ import type {
   TimeSeries,
 } from '@/types/analytics'
 
+/** ISO dates; with none, the backend answers for the last 30 days. */
+interface AnalyticsPeriodParams {
+  dateFrom?: string
+  dateTo?: string
+}
+
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true'
 
 function delay(ms: number) {
@@ -132,7 +138,7 @@ function mockTenantScale(tenantId: string): number {
 export const analyticsService = {
   async getAnalyticsSummary(
     tenantId: string,
-    params?: { dateFrom?: string; dateTo?: string },
+    params?: AnalyticsPeriodParams,
   ): Promise<AnalyticsSummary> {
     if (USE_MOCK) {
       await delay(200)
@@ -161,7 +167,7 @@ export const analyticsService = {
     return data
   },
 
-  async getRevenueAnalytics(tenantId: string): Promise<RevenueAnalytics> {
+  async getRevenueAnalytics(tenantId: string, params?: AnalyticsPeriodParams): Promise<RevenueAnalytics> {
     if (USE_MOCK) {
       await delay(200)
       const scale = mockTenantScale(tenantId)
@@ -174,11 +180,11 @@ export const analyticsService = {
         topItems: MOCK_TOP_ITEMS.map((i) => ({ ...i, revenue: Math.round(i.revenue * scale) })),
       }
     }
-    const { data } = await api.get<RevenueAnalytics>(ENDPOINTS.ANALYTICS.REVENUE, { params: { tenantId } })
+    const { data } = await api.get<RevenueAnalytics>(ENDPOINTS.ANALYTICS.REVENUE, { params: { tenantId, ...params } })
     return data
   },
 
-  async getReservationAnalytics(tenantId: string): Promise<ReservationAnalytics> {
+  async getReservationAnalytics(tenantId: string, params?: AnalyticsPeriodParams): Promise<ReservationAnalytics> {
     if (USE_MOCK) {
       await delay(200)
       const scale = mockTenantScale(tenantId)
@@ -194,7 +200,7 @@ export const analyticsService = {
       }
     }
     const { data } = await api.get<ReservationAnalytics>(ENDPOINTS.ANALYTICS.RESERVATIONS, {
-      params: { tenantId },
+      params: { tenantId, ...params },
     })
     return data
   },
@@ -251,7 +257,7 @@ export const analyticsService = {
     return data
   },
 
-  async getMenuAnalytics(tenantId: string): Promise<MenuAnalytics> {
+  async getMenuAnalytics(tenantId: string, params?: AnalyticsPeriodParams): Promise<MenuAnalytics> {
     if (USE_MOCK) {
       await delay(200)
       const scale = mockTenantScale(tenantId)
@@ -276,7 +282,7 @@ export const analyticsService = {
         totalMenuRevenue: Math.round(MOCK_MENU_ANALYTICS_DATA.totalMenuRevenue * scale),
       }
     }
-    const { data } = await api.get<MenuAnalytics>(ENDPOINTS.ANALYTICS.MENU, { params: { tenantId } })
+    const { data } = await api.get<MenuAnalytics>(ENDPOINTS.ANALYTICS.MENU, { params: { tenantId, ...params } })
     return data
   },
 }

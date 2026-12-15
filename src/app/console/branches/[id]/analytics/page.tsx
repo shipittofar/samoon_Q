@@ -1,11 +1,13 @@
 'use client'
 
-import { use } from 'react'
+import { use, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useAdminBranch, useBranchAnalytics, useBranchAccess } from '@/hooks'
 import { useMoney } from '@/hooks/use-money'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
+import { AnalyticsPeriodPicker } from '@/components/admin/AnalyticsPeriodPicker'
+import type { AnalyticsMonths } from '@/lib/analytics-period'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import Link from 'next/link'
 
@@ -24,10 +26,12 @@ const FINISHED = ['served', 'delivered', 'completed', 'picked_up']
 function BranchAnalyticsContent({ id }: { id: string }) {
   const money = useMoney()
   const t = useTranslations('console')
+  const [months, setMonths] = useState<AnalyticsMonths>(1)
+  const period = t(`analyticsPeriods.m${months}`)
   const { data: branch, isLoading: branchLoading } = useAdminBranch(id)
-  const { data: analytics, isLoading: analyticsLoading } = useBranchAnalytics(id)
+  const { data: analytics, isLoading: analyticsLoading } = useBranchAnalytics(id, months)
 
-  if (branchLoading || analyticsLoading) return <p className="p-6 text-[var(--fg-muted)]">{t('loadingAnalyticsEllipsis')}</p>
+  if (branchLoading) return <p className="p-6 text-[var(--fg-muted)]">{t('loadingAnalyticsEllipsis')}</p>
   if (!branch) return <p className="p-6 text-[var(--danger-text)]">{t('branchNotFoundPeriod')}</p>
 
   return (
@@ -45,11 +49,15 @@ function BranchAnalyticsContent({ id }: { id: string }) {
         </Link>
       </div>
 
+      <AnalyticsPeriodPicker value={months} onChange={setMonths} />
+
+      {analyticsLoading && <p className="text-[var(--fg-muted)]">{t('loadingAnalyticsEllipsis')}</p>}
+
       {analytics && (
         <>
           {/* Revenue */}
           <section className="rounded-lg border p-4">
-            <h2 className="mb-3 font-semibold">{t('revenuePeriodLabel', { period: analytics.revenue.period })}</h2>
+            <h2 className="mb-3 font-semibold">{t('revenuePeriodLabel', { period })}</h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <MetricCard label={t('totalRevenue')} value={money.formatIn(analytics.revenue.totalRevenue, analytics.currency)} />
               <MetricCard label={t('totalOrders')} value={analytics.revenue.totalOrders} />
@@ -60,7 +68,7 @@ function BranchAnalyticsContent({ id }: { id: string }) {
 
           {/* Orders */}
           <section className="rounded-lg border p-4">
-            <h2 className="mb-3 font-semibold">{t('breadcrumbs.orders')} ({analytics.orders.period})</h2>
+            <h2 className="mb-3 font-semibold">{t('breadcrumbs.orders')} ({period})</h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               <MetricCard label={t('totalOrders')} value={analytics.orders.totalOrders} />
               <MetricCard label={t('statusCompleted')} value={FINISHED.reduce((n, s) => n + (analytics.orders.ordersByStatus[s] ?? 0), 0)} />
@@ -73,7 +81,7 @@ function BranchAnalyticsContent({ id }: { id: string }) {
 
           {/* Reservations */}
           <section className="rounded-lg border p-4">
-            <h2 className="mb-3 font-semibold">{t('breadcrumbs.reservations')} ({analytics.reservations.period})</h2>
+            <h2 className="mb-3 font-semibold">{t('breadcrumbs.reservations')} ({period})</h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <MetricCard label={t('totalLabel')} value={analytics.reservations.totalReservations} />
               <MetricCard label={t('statusUpcoming')} value={analytics.reservations.upcomingReservations} />
@@ -84,7 +92,7 @@ function BranchAnalyticsContent({ id }: { id: string }) {
         </>
       )}
 
-      {!analytics && (
+      {!analytics && !analyticsLoading && (
         <p className="text-[var(--fg-muted)]">{t('noAnalyticsAvailableForBranch')}</p>
       )}
     </div>

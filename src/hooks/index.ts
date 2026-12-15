@@ -1771,31 +1771,33 @@ export function useSetLocale() {
 }
 
 // P6.13 — Analytics hooks
-export function useAnalyticsSummary() {
+import { analyticsPeriodParams, type AnalyticsMonths } from '@/lib/analytics-period'
+
+export function useAnalyticsSummary(months: AnalyticsMonths = 1) {
   const tenantId = useConsoleTenantId()
   return useQuery({
-    queryKey: ['analytics-summary', tenantId],
-    queryFn: () => analyticsService.getAnalyticsSummary(tenantId!),
+    queryKey: ['analytics-summary', tenantId, months],
+    queryFn: () => analyticsService.getAnalyticsSummary(tenantId!, analyticsPeriodParams(months)),
     staleTime: STALE_TIME,
     enabled: Boolean(tenantId),
   })
 }
 
-export function useRevenueAnalytics() {
+export function useRevenueAnalytics(months: AnalyticsMonths = 1) {
   const tenantId = useConsoleTenantId()
   return useQuery({
-    queryKey: ['analytics-revenue', tenantId],
-    queryFn: () => analyticsService.getRevenueAnalytics(tenantId!),
+    queryKey: ['analytics-revenue', tenantId, months],
+    queryFn: () => analyticsService.getRevenueAnalytics(tenantId!, analyticsPeriodParams(months)),
     staleTime: STALE_TIME,
     enabled: Boolean(tenantId),
   })
 }
 
-export function useReservationAnalytics() {
+export function useReservationAnalytics(months: AnalyticsMonths = 1) {
   const tenantId = useConsoleTenantId()
   return useQuery({
-    queryKey: ['analytics-reservations', tenantId],
-    queryFn: () => analyticsService.getReservationAnalytics(tenantId!),
+    queryKey: ['analytics-reservations', tenantId, months],
+    queryFn: () => analyticsService.getReservationAnalytics(tenantId!, analyticsPeriodParams(months)),
     staleTime: STALE_TIME,
     enabled: Boolean(tenantId),
   })
@@ -1831,11 +1833,11 @@ export function useVendorAnalytics() {
   })
 }
 
-export function useMenuAnalytics() {
+export function useMenuAnalytics(months: AnalyticsMonths = 1) {
   const tenantId = useConsoleTenantId()
   return useQuery({
-    queryKey: ['analytics-menu', tenantId],
-    queryFn: () => analyticsService.getMenuAnalytics(tenantId!),
+    queryKey: ['analytics-menu', tenantId, months],
+    queryFn: () => analyticsService.getMenuAnalytics(tenantId!, analyticsPeriodParams(months)),
     staleTime: STALE_TIME,
     enabled: Boolean(tenantId),
   })
@@ -4010,13 +4012,13 @@ export function useBranchReservations(branchId: string) {
 }
 
 /** Fetches branch-scoped analytics (revenue, orders, reservations). */
-export function useBranchAnalytics(branchId: string) {
+export function useBranchAnalytics(branchId: string, months: AnalyticsMonths = 1) {
   const tenantId = useConsoleTenantId()
   return useQuery({
-    queryKey: ['branch-analytics', tenantId, branchId],
+    queryKey: ['branch-analytics', tenantId, branchId, months],
     enabled: !!branchId && !!tenantId,
     staleTime: 30_000,
-    queryFn: () => branchAnalyticsService.getBranchAnalytics(tenantId!, branchId),
+    queryFn: () => branchAnalyticsService.getBranchAnalytics(tenantId!, branchId, analyticsPeriodParams(months)),
   })
 }
 
@@ -4316,16 +4318,17 @@ function toPDF(data: unknown, domain: string, timestamp: string): string {
 export function useExportAnalytics() {
   const tenantId = useConsoleTenantId()
   return useMutation({
-    mutationFn: async ({ domain, format }: { domain: ExportDomain; format: ExportFormat }) => {
+    mutationFn: async ({ domain, format, months = 1 }: { domain: ExportDomain; format: ExportFormat; months?: AnalyticsMonths }) => {
       if (!tenantId) throw new Error('No active tenant')
+      const period = analyticsPeriodParams(months)
       const fetchMap: Record<ExportDomain, () => Promise<unknown>> = {
-        summary: () => analyticsService.getAnalyticsSummary(tenantId),
-        revenue: () => analyticsService.getRevenueAnalytics(tenantId),
-        reservations: () => analyticsService.getReservationAnalytics(tenantId),
+        summary: () => analyticsService.getAnalyticsSummary(tenantId, period),
+        revenue: () => analyticsService.getRevenueAnalytics(tenantId, period),
+        reservations: () => analyticsService.getReservationAnalytics(tenantId, period),
         loyalty: () => analyticsService.getLoyaltyAnalytics(tenantId),
         promotions: () => analyticsService.getPromotionAnalytics(tenantId),
         vendors: () => analyticsService.getVendorAnalytics(tenantId),
-        menu: () => analyticsService.getMenuAnalytics(tenantId),
+        menu: () => analyticsService.getMenuAnalytics(tenantId, period),
       }
       const data = await fetchMap[domain]()
       const timestamp = new Date().toISOString().split('T')[0]

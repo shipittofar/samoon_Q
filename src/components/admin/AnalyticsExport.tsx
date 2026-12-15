@@ -5,6 +5,7 @@ import { Download, Loader2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useExportAnalytics } from '@/hooks'
 import type { ExportDomain, ExportFormat } from '@/hooks'
+import type { AnalyticsMonths } from '@/lib/analytics-period'
 import { isFeatureLocked, type LockedFeature } from '@/config/locked-features'
 
 // Parked features (src/config/locked-features.ts) have nothing to export yet.
@@ -14,10 +15,12 @@ const DOMAINS: ExportDomain[] = (['summary', 'revenue', 'reservations', 'promoti
   .filter((d) => !PARKED[d] || !isFeatureLocked(PARKED[d]!))
 
 interface AnalyticsExportProps {
+  /** The period the page shows; the file covers the same one. */
+  months?: AnalyticsMonths
   className?: string
 }
 
-export function AnalyticsExport({ className }: AnalyticsExportProps) {
+export function AnalyticsExport({ months = 1, className }: AnalyticsExportProps) {
   const t = useTranslations('console')
   const [domain, setDomain] = useState<ExportDomain>('summary')
   const [format, setFormat] = useState<ExportFormat>('csv')
@@ -46,7 +49,7 @@ export function AnalyticsExport({ className }: AnalyticsExportProps) {
       </select>
 
       <button
-        onClick={() => exportData({ domain, format })}
+        onClick={() => exportData({ domain, format, months })}
         disabled={isPending}
         className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-md bg-[var(--info)] text-[var(--info-fg)] hover:bg-[var(--info-hover)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
       >
