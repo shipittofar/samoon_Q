@@ -8,8 +8,9 @@ import { Avatar, Ltr } from '@/components/ui'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
-import { useAdminCustomer, useAdminCustomerReviews } from '@/hooks'
+import { useCustomerProfile, useAdminCustomerReviews } from '@/hooks'
 import { useDateTime } from '@/i18n/hooks'
+import { ltr } from '@/utils/bidi'
 
 
 function StarRating({ rating }: { rating: number }) {
@@ -28,7 +29,7 @@ function StarRating({ rating }: { rating: number }) {
 function ReviewsContent({ id }: { id: string }) {
   const dt = useDateTime()
   const t = useTranslations('console')
-  const { data: customer, isLoading: customerLoading, isError: customerError } = useAdminCustomer(id)
+  const { data: customer, isLoading: customerLoading, isError: customerError } = useCustomerProfile(id)
   const { data: reviews = [], isLoading: reviewsLoading } = useAdminCustomerReviews(id)
 
   if (customerLoading || reviewsLoading) {
@@ -69,12 +70,14 @@ function ReviewsContent({ id }: { id: string }) {
       {/* Customer summary */}
       <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6">
         <div className="flex items-center gap-3">
-          <Avatar firstName={customer.first_name} lastName={customer.last_name} size="md"/>
+          <Avatar firstName={customer.first_name ?? ''} lastName={customer.last_name ?? ''} size="md"/>
           <div>
             <h1 className="text-lg font-bold text-[var(--fg)]">
               {customer.first_name} {customer.last_name}
             </h1>
-            <p className="text-sm text-[var(--fg-muted)]"><Ltr>{customer.email}</Ltr></p>
+            {(customer.email || customer.phone_number) && (
+              <p className="text-sm text-[var(--fg-muted)]"><Ltr>{customer.email || customer.phone_number}</Ltr></p>
+            )}
           </div>
         </div>
       </div>
@@ -120,10 +123,12 @@ function ReviewsContent({ id }: { id: string }) {
               {review.comment && (
                 <p className="text-sm text-[var(--fg)]">{review.comment}</p>
               )}
-              <p className="text-xs text-[var(--fg-muted)] font-mono">
-                {t('itemLabel', { item: review.menu_item_id })}
-                {review.order_id && ` · ${t('orderLabel', { order: review.order_id })}`}
-              </p>
+              {review.menu_item_id && (
+                <p className="text-xs text-[var(--fg-muted)]">{t('itemLabel', { item: review.menu_item_name ?? review.menu_item_id })}</p>
+              )}
+              {review.order_id && (
+                <p className="text-xs text-[var(--fg-muted)]">{t('orderLabel', { order: ltr(review.order_number ?? review.order_id) })}</p>
+              )}
             </div>
           ))
         )}

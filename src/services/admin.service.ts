@@ -16,7 +16,9 @@
  *   ⚠️  GET   /console/orders/              — falls back to /orders/ in real mode
  *   ⚠️  GET   /console/reservations/        — falls back to /reservations/ in real mode
  *   ✅  GET   /orders/console-orders/tenants/{id}/customers/ — list (branch via ?branch_id)
- *   ⚠️  GET   /console/customers/{id}/stats/ — no backend route yet
+ *   ✅  GET   /orders/console-orders/tenants/{id}/customers/{userId}/ — one customer (+ reviews/)
+ *   ⚠️  customer timeline, notes, tags, marketing, analytics — mock only; the
+ *       customer page hides those tabs in live mode (CUSTOMER_CRM_EXTRAS)
  */
 import api from './axios.instance'
 import { ENDPOINTS } from './endpoints'
@@ -28,6 +30,7 @@ import type {
   AdminCustomer,
   AdminCustomerFilters,
   ConsoleCustomer,
+  ConsoleCustomerDetail,
   AdminCustomerStats,
   AdminOrderFilters,
   AdminOrdersRequest,
@@ -54,6 +57,9 @@ import type {
 } from '@/types'
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true'
+
+/** Customer timeline, notes, tags, marketing and analytics have no backend yet. */
+export const CUSTOMER_CRM_EXTRAS = USE_MOCK
 const delay = (ms = 600) => new Promise((r) => setTimeout(r, ms))
 
 export interface PendingCountResponse {
@@ -512,6 +518,41 @@ export const adminService = {
     return data
   },
 
+  /** One customer's profile at this business: identity, counts, spending, branches. */
+  async getCustomerProfile(id: string, tenantId: string): Promise<ConsoleCustomerDetail> {
+    if (USE_MOCK) {
+      const customer = await adminService.getCustomer(id, tenantId)
+      const bc = MOCK_BUSINESS_CUSTOMERS.find((b) => b.userId === customer.id && b.tenantId === tenantId)
+      const lastActivity = bc?.lastInteractionAt ?? customer.created_at
+      return {
+        id: customer.id,
+        first_name: customer.first_name,
+        last_name: customer.last_name,
+        email: customer.email || null,
+        phone_number: customer.phone_number || null,
+        is_verified: customer.is_verified,
+        orders_count: customer.order_count,
+        reservations_count: bc?.reservationsCount ?? 0,
+        currency: 'IRT',
+        total_spent: customer.total_spent,
+        avg_order_value: customer.avg_order_value,
+        favorite_item: null,
+        last_order_at: customer.last_order_at ?? null,
+        first_activity_at: bc?.firstInteractionAt ?? customer.created_at,
+        last_activity_at: lastActivity,
+        branches: MOCK_BRANCH_CUSTOMERS.filter((b) => b.businessCustomerId === bc?.id).map((b) => ({
+          branch_id: b.branchId,
+          branch_name: b.branchId.replace(/-/g, ' '),
+          orders_count: b.ordersCount,
+          reservations_count: b.reservationsCount,
+          last_activity_at: b.lastVisit ?? lastActivity,
+        })),
+      }
+    }
+    const { data } = await api.get<ConsoleCustomerDetail>(ENDPOINTS.ORDERS.CONSOLE_CUSTOMER(tenantId, id))
+    return data
+  },
+
   async getCustomer(id: string, tenantId?: string): Promise<AdminCustomer> {
     if (USE_MOCK) {
       await delay(300)
@@ -548,7 +589,7 @@ export const adminService = {
     return data
   },
 
-  async getCustomerReviews(customerId: string, tenantId?: string): Promise<Review[]> {
+  async getCustomerReviews(customerId: string, tenantId: string): Promise<Review[]> {
     if (USE_MOCK) {
       await delay(300)
       const pu = MOCK_PLATFORM_USERS.find((u) => u.id === customerId)
@@ -576,7 +617,7 @@ export const adminService = {
         },
       ]
     }
-    const { data } = await api.get<Review[]>(`/console/customers/${customerId}/reviews/`)
+    const { data } = await api.get<Review[]>(ENDPOINTS.ORDERS.CONSOLE_CUSTOMER_REVIEWS(tenantId, customerId))
     return data
   },
 
@@ -783,28 +824,20 @@ export const adminService = {
     return data
   },
 
-  // ⚠️ Backend blocker: GET /admin/customers/{id}/orders/ not yet deployed
-  async getCustomerOrders(userId: string, tenantId: string): Promise<PaginatedResponse<Order>> {
+  async getCustomerOrders(userId: string, tenantId: string, page = 1): Promise<PaginatedResponse<Order>> {
     if (USE_MOCK) {
       await delay(400)
       // Return general mock orders as a stub — real impl would filter by userId+tenantId
-      return paginate(MOCK_ORDERS as Order[], 1, 20)
+      return paginate(MOCK_ORDERS as Order[], page, 20)
     }
-    const { data } = await api.get<PaginatedResponse<Order>>(`/admin/customers/${userId}/orders/`, {
-      params: { tenantId },
-    })
-    return data
+    return adminService.getAdminOrders({ scope: 'global', tenantId, filters: { customer: userId, page } })
   },
 
-  // ⚠️ Backend blocker: GET /admin/customers/{id}/reservations/ not yet deployed
-  async getCustomerReservations(userId: string, tenantId: string): Promise<PaginatedResponse<Reservation>> {
+  async getCustomerReservations(userId: string, tenantId: string, page = 1): Promise<PaginatedResponse<Reservation>> {
     if (USE_MOCK) {
       await delay(350)
-      return paginate(MOCK_RESERVATIONS, 1, 20)
+      return paginate(MOCK_RESERVATIONS, page, 20)
     }
-    const { data } = await api.get<PaginatedResponse<Reservation>>(`/admin/customers/${userId}/reservations/`, {
-      params: { tenantId },
-    })
-    return data
+    return adminService.getAdminReservations({ tenantId, customer: userId, page })
   },
 }

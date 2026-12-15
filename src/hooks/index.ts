@@ -2121,23 +2121,15 @@ export function useAdminCustomers(
   })
 }
 
-export function useAdminCustomer(id: string) {
+/** One customer's profile at this business, in a single request. */
+export function useCustomerProfile(id: string) {
   const tenantId = useConsoleTenantId()
   return useQuery({
-    queryKey: ['admin-customer', tenantId, id],
-    queryFn: () => adminService.getCustomer(id, tenantId ?? undefined),
+    queryKey: ['customer-profile', tenantId, id],
+    queryFn: () => adminService.getCustomerProfile(id, tenantId!),
     enabled: !!id && !!tenantId,
     staleTime: STALE_TIME,
-  })
-}
-
-export function useAdminCustomerStats(id: string) {
-  const tenantId = useConsoleTenantId()
-  return useQuery({
-    queryKey: ['admin-customer-stats', tenantId, id],
-    queryFn: () => adminService.getCustomerStats(id, tenantId ?? undefined),
-    enabled: !!id && !!tenantId,
-    staleTime: STALE_TIME,
+    meta: { silent: true }, // the page shows its own error
   })
 }
 
@@ -2145,30 +2137,8 @@ export function useAdminCustomerReviews(id: string) {
   const tenantId = useConsoleTenantId()
   return useQuery({
     queryKey: ['admin-customer-reviews', tenantId, id],
-    queryFn: () => adminService.getCustomerReviews(id, tenantId ?? undefined),
+    queryFn: () => adminService.getCustomerReviews(id, tenantId!),
     enabled: !!id && !!tenantId,
-    staleTime: STALE_TIME,
-  })
-}
-
-// ── P8.9.6 — BusinessCustomer / BranchCustomer hooks ─────────────────────────
-
-export function useBusinessCustomer(userId: string) {
-  const tenantId = useConsoleTenantId()
-  return useQuery({
-    queryKey: ['business-customer', tenantId, userId],
-    queryFn: () => adminService.getBusinessCustomer(userId, tenantId ?? ''),
-    enabled: !!userId && !!tenantId,
-    staleTime: STALE_TIME,
-  })
-}
-
-export function useBranchCustomers(userId: string) {
-  const tenantId = useConsoleTenantId()
-  return useQuery({
-    queryKey: ['branch-customers', tenantId, userId],
-    queryFn: () => adminService.getBranchCustomers(userId, tenantId ?? ''),
-    enabled: !!userId && !!tenantId,
     staleTime: STALE_TIME,
   })
 }
@@ -2293,21 +2263,21 @@ export function useCustomerPayments(userId: string) {
   })
 }
 
-export function useCustomerOrders360(userId: string) {
+export function useCustomerOrders360(userId: string, page = 1) {
   const tenantId = useConsoleTenantId()
   return useQuery({
-    queryKey: ['customer-orders-360', tenantId, userId],
-    queryFn: () => adminService.getCustomerOrders(userId, tenantId ?? ''),
+    queryKey: ['customer-orders-360', tenantId, userId, page],
+    queryFn: () => adminService.getCustomerOrders(userId, tenantId ?? '', page),
     enabled: !!userId && !!tenantId,
     staleTime: STALE_TIME,
   })
 }
 
-export function useCustomerReservations360(userId: string) {
+export function useCustomerReservations360(userId: string, page = 1) {
   const tenantId = useConsoleTenantId()
   return useQuery({
-    queryKey: ['customer-reservations-360', tenantId, userId],
-    queryFn: () => adminService.getCustomerReservations(userId, tenantId ?? ''),
+    queryKey: ['customer-reservations-360', tenantId, userId, page],
+    queryFn: () => adminService.getCustomerReservations(userId, tenantId ?? '', page),
     enabled: !!userId && !!tenantId,
     staleTime: STALE_TIME,
   })

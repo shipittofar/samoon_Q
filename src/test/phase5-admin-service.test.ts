@@ -432,8 +432,8 @@ describe('hooks/index.ts — P5.1 admin hooks source', () => {
     expect(src()).toContain('export function useAdminCustomers')
   })
 
-  it('exports useAdminCustomerStats', () => {
-    expect(src()).toContain('export function useAdminCustomerStats')
+  it('exports useCustomerProfile', () => {
+    expect(src()).toContain('export function useCustomerProfile')
   })
 
   it('exports useCreateMenuItem', () => {
@@ -517,10 +517,10 @@ describe('admin hooks — query keys', () => {
     expect(block.slice(0, 600)).toContain("'admin-customers'")
   })
 
-  it('useAdminCustomerStats uses admin-customer-stats key', async () => {
+  it('useCustomerProfile uses customer-profile key', async () => {
     const src = readSrc('hooks/index.ts')
-    const block = src.slice(src.indexOf('function useAdminCustomerStats'))
-    expect(block.slice(0, 200)).toContain("'admin-customer-stats'")
+    const block = src.slice(src.indexOf('function useCustomerProfile'))
+    expect(block.slice(0, 200)).toContain("'customer-profile'")
   })
 })
 

@@ -2772,6 +2772,7 @@
     "paymentHistory": "تاریخچه پرداخت",
     "loadingCustomer": "در حال بارگذاری مشتری…",
     "customerNotFound": "مشتری یافت نشد.",
+    "failedToLoadCustomer": "بارگذاری اطلاعات مشتری ناموفق بود.",
     "backToCustomers": "بازگشت به مشتریان",
     "unverified": "تأییدنشده",
     "inactive": "غیرفعال",

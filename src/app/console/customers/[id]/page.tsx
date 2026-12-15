@@ -4,20 +4,20 @@ import { use, useState, useRef } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import {
-  ArrowLeft, ShoppingBag, Star, TrendingUp,
+  ArrowLeft, ShoppingBag, Star,
   Calendar, Clock, Award, Loader2, AlertCircle, User, MessageSquare,
   Gift, GitBranch, FileText, Tag, Megaphone, BarChart2,
   ChevronDown, ChevronUp, CheckCircle, XCircle, AlertTriangle,
   CreditCard, Ticket, Plus, Pencil, Trash2, Check, X, RotateCcw,
 } from 'lucide-react'
-import { Badge, Ltr, PhoneLink, EmailLink } from '@/components/ui'
+import { Badge, Ltr, PaginationControls, PhoneLink, EmailLink } from '@/components/ui'
 import { Avatar } from '@/components/ui'
+import { Button } from '@/components/ui/Button'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import {
-  useAdminCustomer, useAdminCustomerStats,
-  useBusinessCustomer, useBranchCustomers, useCustomerLoyalty,
+  useCustomerProfile, useCustomerLoyalty,
   useCustomerTimeline, useCustomerNotes, useCreateCustomerNote,
   useUpdateCustomerNote, useDeleteCustomerNote,
   useCustomerTags, useTenantTagDefinitions, useUpdateCustomerTags,
@@ -27,9 +27,11 @@ import {
 } from '@/hooks'
 import { useLoyaltyProgram } from '@/hooks/loyalty'
 import { formatCurrency } from '@/utils'
+import { getTotalPages } from '@/utils/pagination'
+import { CUSTOMER_CRM_EXTRAS } from '@/services/admin.service'
 import { getOrderStatusLabelKey } from '@/lib/order-status'
 import type {
-  AdminCustomerTier, CustomerTimelineEvent, CustomerNote,
+  ConsoleCustomerDetail, CustomerTimelineEvent, CustomerNote,
   CustomerTagColor, CustomerPayment, OrderType, PaymentMethod,
 } from '@/types'
 import { useDateTime } from '@/i18n/hooks'
@@ -37,17 +39,7 @@ import { branchTimeZone } from '@/lib/datetime'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const TIER_BADGE: Record<AdminCustomerTier, 'default' | 'success' | 'info'> = {
-  vip: 'default',
-  regular: 'success',
-  new: 'info',
-}
-
-const TIER_KEY: Record<AdminCustomerTier, string> = {
-  vip: 'tierVip',
-  regular: 'tierRegular',
-  new: 'tierNew',
-}
+const LIST_PAGE_SIZE = 20
 
 const ORDER_TYPE_KEY: Record<OrderType, string> = { delivery: 'delivery', pickup: 'pickup', dine_in: 'dineIn' }
 const PAYMENT_METHOD_KEY: Record<PaymentMethod, string> = { card: 'card', cash: 'cash', online: 'online', wallet: 'wallet' }
@@ -143,6 +135,10 @@ const TABS: Array<{ id: TabId; labelKey: string; icon: React.ElementType }> = [
   { id: 'analytics',     labelKey: 'customerTabAnalytics',     icon: BarChart2 },
 ]
 
+/** Tabs whose data only exists in mock mode; live they would only ask for missing pages. */
+const MOCK_ONLY_TABS: ReadonlySet<TabId> = new Set(['timeline', 'notes', 'tags', 'marketing', 'analytics'])
+const VISIBLE_TABS = TABS.filter((tab) => CUSTOMER_CRM_EXTRAS || !MOCK_ONLY_TABS.has(tab.id))
+
 // ── Small shared components ────────────────────────────────────────────────────
 
 function SectionCard({ title, children, action }: {
@@ -183,110 +179,92 @@ function EmptyState({ message }: { message: string }) {
   )
 }
 
+function PanelPages({ page, count, next, previous, onPageChange }: {
+  page: number
+  count: number
+  next?: string | null
+  previous?: string | null
+  onPageChange: (page: number) => void
+}) {
+  const t = useTranslations('console')
+  if (count <= LIST_PAGE_SIZE) return null
+  return (
+    <PaginationControls
+      page={page}
+      pageSize={LIST_PAGE_SIZE}
+      count={count}
+      next={next}
+      previous={previous}
+      onPageChange={onPageChange}
+      previousLabel={t('previousLabel')}
+      nextLabel={t('nextLabel')}
+      pageOfLabel={t('pageOfTotalCount', { page, totalPages: getTotalPages(count, LIST_PAGE_SIZE), count })}
+    />
+  )
+}
+
 // ── Tab panels ─────────────────────────────────────────────────────────────────
 
-function OverviewPanel({ id }: { id: string }) {
+function OverviewPanel({ customer, onOpenTab }: { customer: ConsoleCustomerDetail; onOpenTab: (tab: TabId) => void }) {
   const dt = useDateTime()
   const t = useTranslations('console')
-  const { data: stats }   = useAdminCustomerStats(id)
-  const { data: bc }      = useBusinessCustomer(id)
-  const { data: branches } = useBranchCustomers(id)
-  const { data: loyalty }  = useCustomerLoyalty(id)
-  const { data: analytics } = useCustomerAnalytics(id)
+  const tLoyalty = useTranslations('loyalty')
+  const { data: loyalty } = useCustomerLoyalty(customer.id)
+  const linkClass = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] text-[var(--fg)] hover:bg-[var(--card-hover)] transition-colors'
 
   return (
     <div className="space-y-4">
-      {/* KPI row */}
       <KpiRow items={[
-        { label: t('lifetimeSpend'),   value: formatCurrency(bc?.totalSpent ?? 0) },
-        { label: t('totalOrders'),     value: (bc?.ordersCount ?? 0).toString() },
-        { label: t('breadcrumbs.reservations'), value: (bc?.reservationsCount ?? 0).toString() },
-        { label: t('loyaltyPoints'),   value: (loyalty?.points ?? 0).toLocaleString(), sub: loyalty?.tier ?? '' },
+        { label: t('lifetimeSpend'), value: formatCurrency(customer.total_spent, customer.currency) },
+        { label: t('totalOrders'), value: customer.orders_count.toLocaleString() },
+        { label: t('breadcrumbs.reservations'), value: customer.reservations_count.toLocaleString() },
+        { label: t('loyaltyPoints'), value: (loyalty?.points ?? 0).toLocaleString(), sub: loyalty ? tLoyalty(`tiers.${loyalty.tier}`) : '' },
       ]} />
 
-      {/* Activity summary */}
-      {stats && (
-        <SectionCard title={t('activitySummary')}>
-          <dl className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
-            {stats.favorite_item && (
-              <div>
-                <dt className="text-[var(--fg-muted)] text-xs mb-0.5">{t('favouriteItem')}</dt>
-                <dd className="font-medium text-[var(--fg)]">{stats.favorite_item}</dd>
-              </div>
-            )}
-            {stats.last_order_at && (
-              <div>
-                <dt className="text-[var(--fg-muted)] text-xs mb-0.5">{t('lastOrder')}</dt>
-                <dd className="font-medium text-[var(--fg)]">{dt.format(stats.last_order_at, 'date')}</dd>
-              </div>
-            )}
+      <SectionCard title={t('activitySummary')}>
+        <dl className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
+          <div>
+            <dt className="text-[var(--fg-muted)] text-xs mb-0.5">{t('avgOrderValue')}</dt>
+            <dd className="font-medium text-[var(--fg)]">{formatCurrency(customer.avg_order_value, customer.currency)}</dd>
+          </div>
+          {customer.favorite_item && (
             <div>
-              <dt className="text-[var(--fg-muted)] text-xs mb-0.5">{t('avgOrderValue')}</dt>
-              <dd className="font-medium text-[var(--fg)]">{formatCurrency(stats.avg_order_value)}</dd>
+              <dt className="text-[var(--fg-muted)] text-xs mb-0.5">{t('favouriteItem')}</dt>
+              <dd className="font-medium text-[var(--fg)]">{customer.favorite_item}</dd>
             </div>
-          </dl>
-        </SectionCard>
-      )}
+          )}
+          {customer.last_order_at && (
+            <div>
+              <dt className="text-[var(--fg-muted)] text-xs mb-0.5">{t('lastOrder')}</dt>
+              <dd className="font-medium text-[var(--fg)]">{dt.format(customer.last_order_at, 'date')}</dd>
+            </div>
+          )}
+          <div>
+            <dt className="text-[var(--fg-muted)] text-xs mb-0.5">{t('firstInteraction')}</dt>
+            <dd className="font-medium text-[var(--fg)]">{dt.format(customer.first_activity_at, 'date')}</dd>
+          </div>
+          <div>
+            <dt className="text-[var(--fg-muted)] text-xs mb-0.5">{t('lastInteraction')}</dt>
+            <dd className="font-medium text-[var(--fg)]">{dt.format(customer.last_activity_at, 'date')}</dd>
+          </div>
+        </dl>
+      </SectionCard>
 
-      {/* Interaction timeline */}
-      {bc && (
-        <SectionCard title={t('relationshipDetails')}>
-          <dl className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
-            <div>
-              <dt className="text-[var(--fg-muted)] text-xs mb-0.5">{t('firstInteraction')}</dt>
-              <dd className="font-medium text-[var(--fg)]">{dt.format(bc.firstInteractionAt, 'date')}</dd>
-            </div>
-            <div>
-              <dt className="text-[var(--fg-muted)] text-xs mb-0.5">{t('lastInteraction')}</dt>
-              <dd className="font-medium text-[var(--fg)]">{dt.format(bc.lastInteractionAt, 'date')}</dd>
-            </div>
-            {analytics && (
-              <div>
-                <dt className="text-[var(--fg-muted)] text-xs mb-0.5">{t('visitFrequency')}</dt>
-                <dd className="font-medium text-[var(--fg)]">{t('everyNDays', { days: analytics.visitFrequencyDays })}</dd>
-              </div>
-            )}
-            {analytics?.favoriteBranchName && (
-              <div>
-                <dt className="text-[var(--fg-muted)] text-xs mb-0.5">{t('favouriteBranch')}</dt>
-                <dd className="font-medium text-[var(--fg)]">{analytics.favoriteBranchName}</dd>
-              </div>
-            )}
-            {analytics?.favoriteWeekday && (
-              <div>
-                <dt className="text-[var(--fg-muted)] text-xs mb-0.5">{t('favouriteDay')}</dt>
-                <dd className="font-medium text-[var(--fg)]">{analytics.favoriteWeekday}</dd>
-              </div>
-            )}
-            {analytics && (
-              <div>
-                <dt className="text-[var(--fg-muted)] text-xs mb-0.5">{t('daysSinceLastVisit')}</dt>
-                <dd className="font-medium text-[var(--fg)]">{t('nDays', { days: analytics.daysSinceLastVisit })}</dd>
-              </div>
-            )}
-          </dl>
-        </SectionCard>
-      )}
-
-      {/* Branch breakdown */}
-      {branches && branches.length > 0 && (
+      {customer.branches.length > 0 && (
         <SectionCard title={t('branchActivity')}>
           <div className="divide-y divide-[var(--border)]">
-            {branches.map((brc) => (
-              <div key={brc.id} className="py-3 first:pt-0 last:pb-0 flex items-center gap-3 text-sm">
+            {customer.branches.map((branch) => (
+              <div key={branch.branch_id} className="py-3 first:pt-0 last:pb-0 flex items-center gap-3 text-sm">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <GitBranch className="h-3.5 w-3.5 text-[var(--fg-muted)] shrink-0"/>
-                    <span className="font-medium text-[var(--fg)] truncate capitalize">{brc.branchId.replace(/-/g, ' ')}</span>
-                    {brc.favoriteBranch && <Star className="h-3 w-3 text-[var(--rating)] shrink-0"/>}
+                    <span className="font-medium text-[var(--fg)] truncate">{branch.branch_name}</span>
                   </div>
-                  {brc.lastVisit && (
-                    <p className="text-xs text-[var(--fg-muted)] mt-0.5 ps-5">{t('lastVisitLabel', { date: dt.format(brc.lastVisit, 'date') })}</p>
-                  )}
+                  <p className="text-xs text-[var(--fg-muted)] mt-0.5 ps-5">{t('lastInteraction')}: {dt.format(branch.last_activity_at, 'date')}</p>
                 </div>
                 <div className="text-end shrink-0">
-                  <p className="font-medium text-[var(--fg)]">{t('visitsCount', { count: brc.visits })}</p>
-                  <p className="text-xs text-[var(--fg-muted)]">{t('ordersCount', { count: brc.ordersCount })}</p>
+                  <p className="font-medium text-[var(--fg)]">{t('ordersCount', { count: branch.orders_count })}</p>
+                  <p className="text-xs text-[var(--fg-muted)]">{t('breadcrumbs.reservations')}: {branch.reservations_count}</p>
                 </div>
               </div>
             ))}
@@ -294,27 +272,17 @@ function OverviewPanel({ id }: { id: string }) {
         </SectionCard>
       )}
 
-      {/* Quick Links */}
       <SectionCard title={t('quickLinks')}>
         <div className="flex flex-wrap gap-3 text-sm">
-          <Link
-            href={`/console/orders?customer=${encodeURIComponent(id)}`}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] text-[var(--fg)] hover:bg-[var(--card-hover)] transition-colors"
-          >
+          <button type="button" onClick={() => onOpenTab('orders')} className={linkClass}>
             <ShoppingBag className="h-3.5 w-3.5"/>
             {t('viewOrders')}
-          </Link>
-          <Link
-            href={`/console/reservations?customer=${encodeURIComponent(id)}`}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] text-[var(--fg)] hover:bg-[var(--card-hover)] transition-colors"
-          >
+          </button>
+          <button type="button" onClick={() => onOpenTab('reservations')} className={linkClass}>
             <Clock className="h-3.5 w-3.5"/>
             {t('viewReservations')}
-          </Link>
-          <Link
-            href={`/console/customers/${id}/reviews`}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] text-[var(--fg)] hover:bg-[var(--card-hover)] transition-colors"
-          >
+          </button>
+          <Link href={`/console/customers/${customer.id}/reviews`} className={linkClass}>
             <MessageSquare className="h-3.5 w-3.5"/>
             {t('viewReviews')}
           </Link>
@@ -430,7 +398,8 @@ function OrdersPanel({ id }: { id: string }) {
   const t = useTranslations('console')
   const tOrder = useTranslations('order')
   const tCheckout = useTranslations('checkout')
-  const { data, isLoading } = useCustomerOrders360(id)
+  const [page, setPage] = useState(1)
+  const { data, isLoading } = useCustomerOrders360(id, page)
 
   if (isLoading) return <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-[var(--fg-muted)]"/></div>
   if (!data?.results.length) return <EmptyState message={t('noOrdersFoundForCustomer')} />
@@ -470,13 +439,13 @@ function OrdersPanel({ id }: { id: string }) {
               )}
             </div>
             <div className="text-end shrink-0">
-              <p className="text-sm font-bold text-[var(--fg)]">{formatCurrency(order.total ?? 0)}</p>
+              <p className="text-sm font-bold text-[var(--fg)]">{formatCurrency(order.total ?? 0, order.currency)}</p>
               <p className="text-xs text-[var(--fg-muted)] capitalize">{order.payment_method ? tCheckout(PAYMENT_METHOD_KEY[order.payment_method as PaymentMethod] ?? order.payment_method) : ''}</p>
             </div>
           </div>
           <div className="mt-3 flex gap-2 flex-wrap">
             <Link
-              href={`/console/orders?search=${order.order_number}`}
+              href={`/console/orders/${order.id}`}
               className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] text-[var(--fg)] hover:bg-[var(--card-hover)] transition-colors"
             >
               <ShoppingBag className="h-3 w-3"/>
@@ -485,6 +454,7 @@ function OrdersPanel({ id }: { id: string }) {
           </div>
         </div>
       ))}
+      <PanelPages page={page} count={data.count} next={data.next} previous={data.previous} onPageChange={setPage} />
     </div>
   )
 }
@@ -496,7 +466,8 @@ const RESERVATION_STATUS_KEY: Record<string, string> = {
 function ReservationsPanel({ id }: { id: string }) {
   const t = useTranslations('console')
   const dt = useDateTime()
-  const { data, isLoading } = useCustomerReservations360(id)
+  const [page, setPage] = useState(1)
+  const { data, isLoading } = useCustomerReservations360(id, page)
 
   if (isLoading) return <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-[var(--fg-muted)]"/></div>
   if (!data?.results.length) return <EmptyState message={t('noReservationsFoundForCustomer')} />
@@ -525,6 +496,7 @@ function ReservationsPanel({ id }: { id: string }) {
           </div>
         </div>
       ))}
+      <PanelPages page={page} count={data.count} next={data.next} previous={data.previous} onPageChange={setPage} />
     </div>
   )
 }
@@ -534,7 +506,6 @@ function LoyaltyPanel({ id }: { id: string }) {
   const tLoyalty = useTranslations('loyalty')
   const { data: loyalty, isLoading } = useCustomerLoyalty(id)
   const { data: program } = useLoyaltyProgram()
-  const { data: bc } = useBusinessCustomer(id)
 
   if (isLoading) return <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-[var(--fg-muted)]"/></div>
   if (!loyalty) return <EmptyState message={t('noLoyaltyAccountFound')} />
@@ -578,17 +549,6 @@ function LoyaltyPanel({ id }: { id: string }) {
           </div>
         </div>
       </div>
-
-      {/* Business customer loyalty stats */}
-      {bc && (
-        <KpiRow items={[
-          { label: t('loyaltyPoints'),   value: bc.loyaltyPoints.toLocaleString() },
-          { label: t('lifetimeValue'),   value: formatCurrency(bc.lifetimeValue) },
-          { label: t('loyaltyTier'),     value: tLoyalty(`tiers.${bc.loyaltyTier}`) },
-          { label: t('totalSpent'),      value: formatCurrency(bc.totalSpent) },
-        ]} />
-      )}
-
     </div>
   )
 }
@@ -1043,18 +1003,32 @@ function AnalyticsPanel({ id }: { id: string }) {
 
 // ── Main page ─────────────────────────────────────────────────────────────────
 
+/** Tags next to the name (mock only until tags have a backend). */
+function HeaderTags({ id }: { id: string }) {
+  const { data } = useCustomerTags(id)
+  if (!data?.tags.length) return null
+  return (
+    <div className="flex flex-wrap gap-1 mt-2">
+      {data.tags.map((tag) => (
+        <span key={tag.id} className={`text-xs px-2 py-0.5 rounded-full font-medium ${TAG_COLOR_CLASSES[tag.color]}`}>
+          {tag.label}
+        </span>
+      ))}
+    </div>
+  )
+}
+
 function CustomerDetailContent({ id }: { id: string }) {
   const dt = useDateTime()
   const t = useTranslations('console')
   const tLoyalty = useTranslations('loyalty')
-  const { data: customer, isLoading, isError } = useAdminCustomer(id)
-  const { data: businessCustomer } = useBusinessCustomer(id)
+  const tCommon = useTranslations('common')
+  const { data: customer, isPending, error, refetch } = useCustomerProfile(id)
   const { data: loyaltyAccount } = useCustomerLoyalty(id)
-  const { data: tagAssignment } = useCustomerTags(id)
   const [activeTab, setActiveTab] = useState<TabId>('overview')
   const [showFullId, setShowFullId] = useState(false)
 
-  if (isLoading) {
+  if (isPending) {
     return (
       <div className="flex items-center justify-center h-48 gap-2 text-[var(--fg-muted)]">
         <Loader2 className="h-5 w-5 animate-spin"/>
@@ -1063,11 +1037,14 @@ function CustomerDetailContent({ id }: { id: string }) {
     )
   }
 
-  if (isError || !customer) {
+  if (!customer) {
+    const status = (error as { response?: { status?: number } } | null)?.response?.status
+    const missing = status === 404 || (CUSTOMER_CRM_EXTRAS && !status)
     return (
       <div className="flex flex-col items-center justify-center h-48 gap-3">
         <AlertCircle className="h-8 w-8 text-[var(--danger-text)]"/>
-        <p className="text-sm text-[var(--fg-muted)]">{t('customerNotFound')}</p>
+        <p className="text-sm text-[var(--fg-muted)]">{missing ? t('customerNotFound') : t('failedToLoadCustomer')}</p>
+        {!missing && <Button variant="secondary" size="sm" onClick={() => refetch()}>{tCommon('retry')}</Button>}
         <Link href="/console/customers"className="text-sm text-[var(--info-text)] hover:underline">
           {t('backToCustomers')}
         </Link>
@@ -1089,7 +1066,7 @@ function CustomerDetailContent({ id }: { id: string }) {
       {/* Profile header card */}
       <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6">
         <div className="flex items-start gap-4 flex-wrap">
-          <Avatar firstName={customer.first_name} lastName={customer.last_name} size="lg"/>
+          <Avatar firstName={customer.first_name ?? ''} lastName={customer.last_name ?? ''} size="lg"/>
 
           <div className="flex-1 min-w-0">
             {/* Name + badges */}
@@ -1097,28 +1074,11 @@ function CustomerDetailContent({ id }: { id: string }) {
               <h1 className="text-xl font-bold text-[var(--fg)]">
                 {customer.first_name} {customer.last_name}
               </h1>
-              <Badge variant={TIER_BADGE[customer.tier]}>{t(TIER_KEY[customer.tier])}</Badge>
+              {loyaltyAccount && <Badge variant="default">{tLoyalty(`tiers.${loyaltyAccount.tier}`)}</Badge>}
               {!customer.is_verified && <Badge variant="secondary">{t('unverified')}</Badge>}
-              {businessCustomer?.status === 'inactive' && (
-                <Badge variant="secondary">{t('inactive')}</Badge>
-              )}
-              {businessCustomer?.favorite && (
-                <span className="inline-flex items-center gap-1 text-xs text-[var(--warning-text)]">
-                  <Star className="h-3 w-3 fill-current"/> {t('tierVip')}
-                </span>
-              )}
             </div>
 
-            {/* Tags inline */}
-            {tagAssignment?.tags && tagAssignment.tags.length > 0 && (
-              <div className="flex flex-wrap gap-1 mt-2">
-                {tagAssignment.tags.map((tag) => (
-                  <span key={tag.id} className={`text-xs px-2 py-0.5 rounded-full font-medium ${TAG_COLOR_CLASSES[tag.color]}`}>
-                    {tag.label}
-                  </span>
-                ))}
-              </div>
-            )}
+            {CUSTOMER_CRM_EXTRAS && <HeaderTags id={id} />}
 
             {/* Contact info */}
             <div className="mt-2 space-y-1">
@@ -1130,7 +1090,7 @@ function CustomerDetailContent({ id }: { id: string }) {
               )}
               <div className="flex items-center gap-2 text-sm text-[var(--fg-muted)]">
                 <Calendar className="h-3.5 w-3.5 shrink-0"/>
-                <span>{t('customerSinceLabel', { date: dt.format(customer.created_at, 'date') })}</span>
+                <span>{t('customerSinceLabel', { date: dt.format(customer.first_activity_at, 'date') })}</span>
               </div>
             </div>
           </div>
@@ -1138,11 +1098,11 @@ function CustomerDetailContent({ id }: { id: string }) {
           {/* Compact KPIs */}
           <div className="flex flex-col gap-2 text-end">
             <div>
-              <p className="text-lg font-bold text-[var(--fg)]">{formatCurrency(customer.total_spent)}</p>
+              <p className="text-lg font-bold text-[var(--fg)]">{formatCurrency(customer.total_spent, customer.currency)}</p>
               <p className="text-xs text-[var(--fg-muted)]">{t('lifetimeSpend')}</p>
             </div>
             <div>
-              <p className="text-base font-semibold text-[var(--fg)]">{t('ordersCount', { count: customer.order_count })}</p>
+              <p className="text-base font-semibold text-[var(--fg)]">{t('ordersCount', { count: customer.orders_count })}</p>
             </div>
             {loyaltyAccount && (
               <div className="flex items-center gap-1 justify-end">
@@ -1164,7 +1124,6 @@ function CustomerDetailContent({ id }: { id: string }) {
         {showFullId && (
           <div className="mt-2 p-3 bg-[var(--bg)] rounded-lg text-xs font-mono text-[var(--fg-muted)] space-y-1">
             <p><span className="text-[var(--fg-muted)]">{t('platformUserLabel')} </span>{customer.id}</p>
-            {businessCustomer && <p><span className="text-[var(--fg-muted)]">{t('businessCustomerLabel')} </span>{businessCustomer.id}</p>}
           </div>
         )}
       </div>
@@ -1172,7 +1131,7 @@ function CustomerDetailContent({ id }: { id: string }) {
       {/* Tab bar */}
       <div className="overflow-x-auto">
         <div className="flex gap-1 border-b border-[var(--border)] min-w-max">
-          {TABS.map((tab) => {
+          {VISIBLE_TABS.map((tab) => {
             const Icon = tab.icon
             return (
               <button
@@ -1194,7 +1153,7 @@ function CustomerDetailContent({ id }: { id: string }) {
 
       {/* Tab content */}
       <div>
-        {activeTab === 'overview'     && <OverviewPanel id={id} />}
+        {activeTab === 'overview'     && <OverviewPanel customer={customer} onOpenTab={setActiveTab} />}
         {activeTab === 'timeline'     && <TimelinePanel id={id} />}
         {activeTab === 'orders'       && <OrdersPanel id={id} />}
         {activeTab === 'reservations' && <ReservationsPanel id={id} />}

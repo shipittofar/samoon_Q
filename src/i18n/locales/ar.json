@@ -2772,6 +2772,7 @@
     "paymentHistory": "سجل المدفوعات",
     "loadingCustomer": "جارٍ تحميل العميل…",
     "customerNotFound": "لم يتم العثور على العميل.",
+    "failedToLoadCustomer": "تعذّر تحميل بيانات العميل.",
     "backToCustomers": "العودة إلى العملاء",
     "unverified": "غير موثّق",
     "inactive": "غير نشط",

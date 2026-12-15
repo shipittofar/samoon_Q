@@ -1072,8 +1072,11 @@ export interface ApiError {
 export interface Review {
   id: string
   user: User
-  menu_item_id?: string
-  order_id?: string
+  menu_item_id?: string | null
+  order_id?: string | null
+  /** Sent with a customer's reviews in the console. */
+  menu_item_name?: string | null
+  order_number?: string | null
   rating: number
   comment?: string
   created_at: string
@@ -1191,6 +1194,8 @@ export interface AdminStats {
 
 /** Filter params accepted by getAdminOrders() */
 export interface AdminOrderFilters {
+  /** One customer's orders (tenant-wide list only). */
+  customer?: string
   status?: OrderStatus
   order_type?: OrderType
   branch_id?: string
@@ -1212,6 +1217,8 @@ export interface AdminOrdersRequest {
 
 /** Filter params accepted by getAdminReservations() */
 export interface AdminReservationFilters {
+  /** One customer's reservations, latest first. */
+  customer?: string
   tenantId?: string
   status?: ReservationStatus
   branch_id?: string
@@ -1237,6 +1244,37 @@ export interface ConsoleCustomer {
   orders_count: number
   reservations_count: number
   last_activity_at: string | null
+}
+
+export interface ConsoleCustomerBranch {
+  branch_id: string
+  branch_name: string
+  orders_count: number
+  reservations_count: number
+  last_activity_at: string
+}
+
+/**
+ * One customer at one business — GET /orders/console-orders/tenants/{id}/customers/{userId}/.
+ * Every number is this business's only; money leaves out cancelled orders.
+ */
+export interface ConsoleCustomerDetail {
+  id: string
+  first_name: string | null
+  last_name: string | null
+  email: string | null
+  phone_number: string | null
+  is_verified: boolean
+  orders_count: number
+  reservations_count: number
+  currency: string
+  total_spent: string | number
+  avg_order_value: string | number
+  favorite_item: string | null
+  last_order_at: string | null
+  first_activity_at: string
+  last_activity_at: string
+  branches: ConsoleCustomerBranch[]
 }
 
 /** Filter params accepted by getCustomers() — list API only. `tier` is UI-only and must not be sent to the backend. */

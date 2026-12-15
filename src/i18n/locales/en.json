@@ -2772,6 +2772,7 @@
     "paymentHistory": "Payment History",
     "loadingCustomer": "Loading customer…",
     "customerNotFound": "Customer not found.",
+    "failedToLoadCustomer": "Could not load this customer.",
     "backToCustomers": "Back to Customers",
     "unverified": "Unverified",
     "inactive": "Inactive",

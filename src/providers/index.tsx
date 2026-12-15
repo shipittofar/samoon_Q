@@ -166,7 +166,10 @@ function makeQueryClient() {
         staleTime: STALE_TIME,
         gcTime: CACHE_TIME,
         retry: (count, err: any) => {
-          if (err?.response?.status === 401) return false
+          // A refused request (not found, not allowed, bad input) gets the same
+          // answer again; only timeouts and rate limits are worth a retry.
+          const status = err?.response?.status
+          if (status >= 400 && status < 500 && status !== 408 && status !== 429) return false
           return count < 2
         },
       },

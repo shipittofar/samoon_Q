@@ -72,6 +72,10 @@ export const ENDPOINTS = {
       `/orders/console-orders/tenants/${tenantId}/branches/${branchId}/pending-count/`,
     CONSOLE_CUSTOMERS: (tenantId: string) =>
       `/orders/console-orders/tenants/${tenantId}/customers/`,
+    CONSOLE_CUSTOMER: (tenantId: string, userId: string) =>
+      `/orders/console-orders/tenants/${tenantId}/customers/${userId}/`,
+    CONSOLE_CUSTOMER_REVIEWS: (tenantId: string, userId: string) =>
+      `/orders/console-orders/tenants/${tenantId}/customers/${userId}/reviews/`,
     /** Orders taken by staff (waiter / cashier). */
     STAFF_TAKE: (tenantId: string, branchId: string) =>
       `/orders/console-orders/tenants/${tenantId}/branches/${branchId}/take/`,

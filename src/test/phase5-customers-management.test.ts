@@ -92,8 +92,8 @@ describe('Types — AdminCustomerStats defined', () => {
     expect(types).toMatch(/total_spent.*number/)
   })
 
-  it('D: useAdminCustomerStats hook exists', () => {
-    expect(hooks).toMatch(/export function useAdminCustomerStats/)
+  it('D: useCustomerProfile hook exists', () => {
+    expect(hooks).toMatch(/export function useCustomerProfile/)
   })
 })
 
