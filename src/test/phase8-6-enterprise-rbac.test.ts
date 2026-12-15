@@ -8,7 +8,7 @@
  *  E  — validatePermissionGrant
  *  F  — resolveWithDependencies
  *  G  — rbac-audit.service exports
- *  H  — Module registry: USERS_NAV_ITEM in all 6 modules
+ *  H  — Module registry: one People entry (users merged into staff)
  *  I  — Module registry: ADMIN_USERS_ROUTES in all 6 modules
  *  J  — Admin pages exist (source-text)
  *  R  — Regression: backward-compatible after P8.6 changes
@@ -356,20 +356,21 @@ describe('G — rbac-audit.service exports', () => {
   })
 })
 
-// ── H — USERS_NAV_ITEM in all 6 modules ──────────────────────────────────────
+// ── H — users merged into staff ──────────────────────────────────────────────
 
-describe('H — USERS_NAV_ITEM in registry', () => {
-  const registrySrc = () => src('src/modules/registry.ts')
-
-  it('registry exports USERS_NAV_ITEM', () => {
-    expect(registrySrc()).toContain("href: '/console/users'")
+describe('H — users merged into staff', () => {
+  it('the menu has no separate users entry', () => {
+    const content = src('src/modules/registry.ts')
+    expect(content).not.toContain("href: '/console/users'")
+    expect(content).toContain("href: '/console/staff'")
   })
 
-  it('all 6 modules include USERS_NAV_ITEM', () => {
-    const content = registrySrc()
-    const count = (content.match(/USERS_NAV_ITEM/g) ?? []).length
-    // 1 declaration + 6 uses = 7 minimum
-    expect(count).toBeGreaterThanOrEqual(7)
+  it('the staff page has the search and filters the users page had', () => {
+    const content = src('src/app/console/staff/page.tsx')
+    expect(content).toContain('searchStaffPlaceholder')
+    expect(content).toContain('allRolesOption')
+    expect(content).toContain('allStatusOption')
+    expect(content).toContain('lastSeenLabel')
   })
 })
 
@@ -390,10 +391,9 @@ describe('I — ADMIN_USERS_ROUTES in registry', () => {
 // ── J — Admin pages exist ─────────────────────────────────────────────────────
 
 describe('J — P8.6 admin pages exist', () => {
-  it('/console/users/page.tsx exists and uses PermissionGuard', () => {
+  it('/console/users/page.tsx redirects to the staff page', () => {
     const content = src('src/app/console/users/page.tsx')
-    expect(content).toContain('PermissionGuard')
-    expect(content).toContain('staff.manage')
+    expect(content).toContain("redirect('/console/staff')")
   })
 
   it('/console/users/[id]/page.tsx exists and uses PermissionGuard', () => {
@@ -412,12 +412,6 @@ describe('J — P8.6 admin pages exist', () => {
     const content = src('src/app/console/permissions/simulator/page.tsx')
     expect(content).toContain('PermissionGuard')
     expect(content).toContain('rbac.manage_roles')
-  })
-
-  it('/console/users/page.tsx renders user list', () => {
-    const content = src('src/app/console/users/page.tsx')
-    expect(content).toContain('userManagementTitle')
-    expect(content).toContain('inviteUserLabel')
   })
 
   it('/console/users/[id]/page.tsx redirects to permissions RBAC page', () => {

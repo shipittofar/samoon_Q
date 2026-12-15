@@ -3,10 +3,11 @@
 import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { ChevronRight, Shield } from 'lucide-react'
+import { ChevronRight, Filter, Search, Shield } from 'lucide-react'
 import { BranchContextIndicator } from '@/components/admin/RealtimeDashboardWidgets'
 import {
   useStaff,
+  useStaffPage,
   useInvites,
   useAssignments,
   useSuspendStaff,
@@ -29,11 +30,14 @@ import { StaffEditAssignmentModal } from '@/components/admin/StaffEditAssignment
 import { getApiErrorMessage } from '@/api/errors'
 import toast from 'react-hot-toast'
 import { StaffRoleBadges } from '@/components/admin/StaffRoleBadges'
-import { groupAssignmentsByUserId, userHasLocationAccess } from '@/lib/assignments'
-import type { StaffInvite, StaffMember } from '@/types/staff'
+import { activeRoleLabels, groupAssignmentsByUserId, userHasLocationAccess } from '@/lib/assignments'
+import type { StaffInvite, StaffMember, StaffStatus } from '@/types/staff'
 import { useDateTime } from '@/i18n/hooks'
 import { Ltr } from '@/components/ui'
 import { ltr } from '@/utils/bidi'
+
+const FILTER_CLASS =
+  'border border-[var(--border)] rounded-lg bg-[var(--card)] text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]'
 
 export default function StaffManagementPage() {
   return (
@@ -66,6 +70,15 @@ function StaffManagementContent() {
   const assignmentsByUser = groupAssignmentsByUserId(assignmentPage?.results ?? [])
   const [inviteModalOpen, setInviteModalOpen] = useState(false)
   const [editingInvite, setEditingInvite] = useState<StaffInvite | null>(null)
+  const [search, setSearch] = useState('')
+  const [roleFilter, setRoleFilter] = useState('all')
+  const [statusFilter, setStatusFilter] = useState<StaffStatus | 'all'>('all')
+  // Removed members are only asked for when that filter is picked.
+  const showRemoved = statusFilter === 'removed'
+  const { data: removedPage, isLoading: removedLoading } = useStaffPage(
+    showRemoved ? tenantId : '',
+    { status: 'removed', page_size: 100 },
+  )
   const suspendStaff = useSuspendStaff()
   const activateStaff = useActivateStaff()
   const removeStaff = useRemoveStaff()
@@ -79,15 +92,27 @@ function StaffManagementContent() {
     return userAssignments.some((a) => a.status === 'active' && a.role === 'owner')
   })
 
-  const filteredStaff = branchState === 'ready' && selectedBranch
+  const branchStaff = branchState === 'ready' && selectedBranch
     ? staff.filter((m) => userHasLocationAccess(assignmentsByUser.get(m.userId) ?? [], selectedBranch.id))
     : staff
 
-  const analytics = staffService.computeAnalytics(filteredStaff, invites, assignmentPage?.results)
+  const roleOptions = activeRoleLabels(assignmentPage?.results ?? [])
+  const query = search.trim().toLowerCase()
+  const isFiltering = query !== '' || roleFilter !== 'all' || statusFilter !== 'all'
+  const matchesFilters = (person: Pick<StaffInvite, 'firstName' | 'lastName' | 'email' | 'userId'>) =>
+    `${person.firstName ?? ''} ${person.lastName ?? ''} ${person.email}`.toLowerCase().includes(query) &&
+    (roleFilter === 'all' ||
+      activeRoleLabels(assignmentsByUser.get(person.userId ?? '') ?? []).includes(roleFilter))
+  const showsStatus = (status: StaffStatus) => statusFilter === 'all' || statusFilter === status
 
-  const activeStaff = filteredStaff.filter((s) => s.status === 'active')
-  const suspendedStaff = filteredStaff.filter((s) => s.status === 'suspended')
-  const pendingInvites = invites.filter((i) => i.status === 'pending')
+  const analytics = staffService.computeAnalytics(branchStaff, invites, assignmentPage?.results)
+
+  const activeStaff = branchStaff.filter((s) => s.status === 'active' && matchesFilters(s))
+  const suspendedStaff = branchStaff.filter((s) => s.status === 'suspended' && matchesFilters(s))
+  const pendingInvites = invites.filter((i) => i.status === 'pending' && matchesFilters(i))
+  const removedStaff = (removedPage?.results ?? []).filter(
+    (s) => s.status === 'removed' && matchesFilters(s),
+  )
 
   if (staffLoading || invitesLoading) {
     return <div className="p-6">{t('loadingStaffEllipsis')}</div>
@@ -143,11 +168,58 @@ function StaffManagementContent() {
         <StatCard label={t('statusSuspended')} value={analytics.suspendedStaff} />
       </div>
 
+      <div className="flex flex-wrap gap-3">
+        <div className="relative flex-1 min-w-[12rem]">
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--fg-subtle)]" />
+          <input
+            type="search"
+            aria-label={t('searchStaffPlaceholder')}
+            placeholder={t('searchStaffPlaceholder')}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className={`${FILTER_CLASS} w-full ps-9`}
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Filter className="w-4 h-4 text-[var(--fg-subtle)]" />
+          <select
+            aria-label={t('rolesTabLabel')}
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value)}
+            className={FILTER_CLASS}
+          >
+            <option value="all">{t('allRolesOption')}</option>
+            {roleOptions.map((role) => (
+              <option key={role} value={role}>
+                {role}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label={t('tableHeaders.status')}
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value as StaffStatus | 'all')}
+            className={FILTER_CLASS}
+          >
+            <option value="all">{t('allStatusOption')}</option>
+            <option value="active">{t('statusActive')}</option>
+            <option value="pending">{t('statusPending')}</option>
+            <option value="suspended">{t('statusSuspended')}</option>
+            <option value="removed">{t('staffStatusRemoved')}</option>
+          </select>
+        </div>
+      </div>
+
       {/* Active Staff */}
+      {showsStatus('active') && (
       <section>
         <h2 className="text-lg font-semibold mb-3">{t('activeStaffLabel')}</h2>
         <div className="space-y-2">
-          {activeStaff.length === 0 && <p className="text-sm text-[var(--fg-muted)]">{t('noActiveStaffPeriod')}</p>}
+          {activeStaff.length === 0 && (
+            <p className="text-sm text-[var(--fg-muted)]">
+              {t(isFiltering ? 'noStaffMatchFilters' : 'noActiveStaffPeriod')}
+            </p>
+          )}
           {activeStaff.map((member) => (
             <StaffRow
               key={member.id}
@@ -188,13 +260,17 @@ function StaffManagementContent() {
           ))}
         </div>
       </section>
+      )}
 
       {/* Pending Invitations */}
+      {showsStatus('pending') && (
       <section>
         <h2 className="text-lg font-semibold mb-3">{t('pendingInvitationsLabel')}</h2>
         <div className="space-y-2">
           {pendingInvites.length === 0 && (
-            <p className="text-sm text-[var(--fg-muted)]">{t('noPendingInvitationsPeriod')}</p>
+            <p className="text-sm text-[var(--fg-muted)]">
+              {t(isFiltering ? 'noStaffMatchFilters' : 'noPendingInvitationsPeriod')}
+            </p>
           )}
           {pendingInvites.map((invite) => {
             const name = `${invite.firstName ?? ''} ${invite.lastName ?? ''}`.trim()
@@ -259,12 +335,16 @@ function StaffManagementContent() {
           })}
         </div>
       </section>
+      )}
 
       {/* Suspended Staff */}
-      {suspendedStaff.length > 0 && (
+      {showsStatus('suspended') && (suspendedStaff.length > 0 || statusFilter === 'suspended') && (
         <section>
           <h2 className="text-lg font-semibold mb-3">{t('suspendedStaffLabel')}</h2>
           <div className="space-y-2">
+            {suspendedStaff.length === 0 && (
+              <p className="text-sm text-[var(--fg-muted)]">{t('noStaffMatchFilters')}</p>
+            )}
             {suspendedStaff.map((member) => (
               <StaffRow
                 key={member.id}
@@ -281,6 +361,28 @@ function StaffManagementContent() {
                     </button>
                   </PermissionGuard>
                 }
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Removed Staff */}
+      {showRemoved && (
+        <section>
+          <h2 className="text-lg font-semibold mb-3">{t('staffStatusRemoved')}</h2>
+          <div className="space-y-2">
+            {removedStaff.length === 0 && (
+              <p className="text-sm text-[var(--fg-muted)]">
+                {t(removedLoading ? 'loadingStaffEllipsis' : 'noStaffMatchFilters')}
+              </p>
+            )}
+            {removedStaff.map((member) => (
+              <StaffRow
+                key={member.id}
+                member={member}
+                assignments={assignmentsByUser.get(member.userId) ?? []}
+                dimmed
               />
             ))}
           </div>
@@ -333,6 +435,9 @@ function StaffRow({
   actions?: ReactNode
   dimmed?: boolean
 }) {
+  const dt = useDateTime()
+  const t = useTranslations('console')
+  const lastSeen = dt.format(member.lastSeenAt, 'date')
   return (
     <div
       className={`flex items-center justify-between gap-3 rounded-lg border p-3 flex-wrap ${
@@ -347,8 +452,19 @@ function StaffRow({
         <div className="flex gap-1 mt-1 flex-wrap">
           <StaffRoleBadges assignments={assignments} />
         </div>
+        {lastSeen && (
+          <p className="text-xs text-[var(--fg-muted)] mt-1">
+            {t('lastSeenLabel')}: {lastSeen}
+          </p>
+        )}
       </div>
       <div className="flex items-center gap-3 flex-wrap justify-end">
+        <Link
+          href={`/console/staff/${member.id}`}
+          className="text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] hover:underline"
+        >
+          {t('viewStaffProfileLabel')}
+        </Link>
         <ManagePermissionsLink userId={member.userId} />
         {actions}
       </div>

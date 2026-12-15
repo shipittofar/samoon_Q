@@ -23,8 +23,8 @@ function UserDetailRedirect() {
   return (
     <main className="p-6 space-y-4">
       <p className="text-sm text-[var(--fg-muted)]">{t('loadingEllipsis')}</p>
-      <Link href="/console/users"className="text-[var(--info-text)] hover:underline text-sm">
-        {t('backToUsers')}
+      <Link href="/console/staff" className="text-[var(--info-text)] hover:underline text-sm">
+        {t('staffManagementTitle')}
       </Link>
     </main>
   )

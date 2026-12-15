@@ -535,12 +535,21 @@ function setStaffStatus(id: string, status: StaffStatus): StaffMember {
 
 // ── Service ───────────────────────────────────────────────────────────────────
 
+/** Safety stop for getStaff: 50 pages of 100. */
+const MAX_STAFF_PAGES = 50
+
 export const staffService = {
   // ── Reads ──────────────────────────────────────────────────────────────────
 
+  /** Every staff member that matches, following the backend's pages to the end. */
   async getStaff(tenantId: string, params?: staffApi.ListStaffParams): Promise<StaffMember[]> {
-    const page = await this.listStaffPage(tenantId, params)
-    return page.results
+    const all: StaffMember[] = []
+    for (let page = 1; page <= MAX_STAFF_PAGES; page++) {
+      const result = await this.listStaffPage(tenantId, { page_size: 100, ...params, page })
+      all.push(...result.results)
+      if (!result.next) break
+    }
+    return all
   },
 
   async listStaffPage(

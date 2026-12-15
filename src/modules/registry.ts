@@ -235,16 +235,6 @@ const RBAC_AUDIT_NAV_ITEM = {
   permissionKey: 'audit.view',
 } as const
 
-// P8.6 — User management nav item
-const USERS_NAV_ITEM = {
-  href: '/console/users',
-  label: 'Users',
-  icon: 'UserCog',
-  group: 'People',
-  featureFlagKey: 'admin.staff.enabled',
-  permissionKey: 'staff.manage',
-} as const
-
 const REVIEWS_NAV_ITEM = {
   href: '/console/reviews',
   label: 'Reviews',
@@ -391,7 +381,7 @@ export const ADMIN_QR_ROUTES: readonly string[] = ['/console/qr']
 
 export const ADMIN_SETTLEMENT_ROUTES: readonly string[] = ['/console/settlement', '/console/billing']
 
-/** User management routes (P8.6) — spread into each module's routes array. */
+/** Old user management addresses; they redirect to staff and permissions — spread into each module's routes array. */
 export const ADMIN_USERS_ROUTES: readonly string[] = ['/console/users', '/console/users/[id]']
 
 /** Review management routes (P8.8.5) — spread into each module's routes array. */
@@ -447,7 +437,6 @@ export const RESTAURANT_MODULE: Module = {
     BRANCH_ANALYTICS_NAV_ITEM,
     // People
     STAFF_NAV_ITEM,
-    USERS_NAV_ITEM,
     PERMISSIONS_NAV_ITEM,
     ROLES_NAV_ITEM,
     // Platform
@@ -556,7 +545,6 @@ export const CAFE_MODULE: Module = {
     PLATFORM_CONFIGURATION_NAV_ITEM,
     PERMISSIONS_NAV_ITEM,
     ROLES_NAV_ITEM,
-    USERS_NAV_ITEM,
     WEBSITE_BUILDER_NAV_ITEM,
   ],
   enabled: true,
@@ -644,7 +632,6 @@ export const BAR_MODULE: Module = {
     PLATFORM_CONFIGURATION_NAV_ITEM,
     PERMISSIONS_NAV_ITEM,
     ROLES_NAV_ITEM,
-    USERS_NAV_ITEM,
     WEBSITE_BUILDER_NAV_ITEM,
   ],
   enabled: true,
@@ -730,7 +717,6 @@ export const FOOD_COURT_MODULE: Module = {
     PLATFORM_CONFIGURATION_NAV_ITEM,
     PERMISSIONS_NAV_ITEM,
     ROLES_NAV_ITEM,
-    USERS_NAV_ITEM,
     WEBSITE_BUILDER_NAV_ITEM,
   ],
   enabled: true,
@@ -816,7 +802,6 @@ export const FOOD_TRUCK_MODULE: Module = {
     PLATFORM_CONFIGURATION_NAV_ITEM,
     PERMISSIONS_NAV_ITEM,
     ROLES_NAV_ITEM,
-    USERS_NAV_ITEM,
     WEBSITE_BUILDER_NAV_ITEM,
   ],
   enabled: true,
@@ -905,7 +890,6 @@ export const MOBILE_CAFE_MODULE: Module = {
     PLATFORM_CONFIGURATION_NAV_ITEM,
     PERMISSIONS_NAV_ITEM,
     ROLES_NAV_ITEM,
-    USERS_NAV_ITEM,
     WEBSITE_BUILDER_NAV_ITEM,
   ],
   enabled: true,
@@ -967,7 +951,6 @@ const SERVICE_VERTICAL_ADMIN_NAV: NavItem[] = [
   PLATFORM_CONFIGURATION_NAV_ITEM,
   PERMISSIONS_NAV_ITEM,
   ROLES_NAV_ITEM,
-  USERS_NAV_ITEM,
   WEBSITE_BUILDER_NAV_ITEM,
 ]
 
