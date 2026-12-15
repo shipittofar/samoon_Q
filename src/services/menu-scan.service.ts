@@ -233,6 +233,15 @@ export const menuScanService = {
     const { data } = await api.post<MenuScan>(`${base(branchId)}/${id}/apply/`, { version, visible })
     return data
   },
+  /** Items scans added that customers do not see yet (of one scan, or of the whole branch). */
+  async hiddenCount(branchId: string, scanId?: string): Promise<number> {
+    const { data } = await api.get<{ count: number }>(`${base(branchId)}/hidden/`, { params: scanId ? { import: scanId } : {} })
+    return data.count
+  },
+  async showHidden(branchId: string, scanId?: string): Promise<number> {
+    const { data } = await api.post<{ shown: number }>(`${base(branchId)}/hidden/`, scanId ? { import: scanId } : {})
+    return data.shown
+  },
   async discard(branchId: string, id: string): Promise<MenuScan> {
     const { data } = await api.post<MenuScan>(`${base(branchId)}/${id}/discard/`)
     return data

@@ -10,10 +10,11 @@ import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, Loader2, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { ErrorLine, Notice } from '@/components/menu/MenuScanButton'
+import { HiddenScanItems, refreshMenuLists } from '@/components/menu/HiddenScanItems'
 import { useIsBranchReady, useSelectedBranch } from '@/hooks'
 import { MENU_LANGUAGES } from '@/lib/menu-language'
 import {
@@ -83,7 +84,7 @@ export default function MenuScanReviewPage() {
       {(scan.status === 'queued' || scan.status === 'reading') && <Reading />}
       {scan.status === 'failed' && <Failed scan={scan} branchId={branchId} onChange={() => void query.refetch()} />}
       {scan.status === 'discarded' && <Notice tone="info">{t('discardedNote')}</Notice>}
-      {scan.status === 'applied' && <Applied scan={scan} />}
+      {scan.status === 'applied' && <Applied scan={scan} branchId={branchId} />}
       {scan.status === 'ready' && <Editor key={`${scan.id}-${scan.draftVersion}`} scan={scan} branchId={branchId} onChange={() => void query.refetch()} />}
     </div>
   )
@@ -142,7 +143,7 @@ function Failed({ scan, branchId, onChange }: { scan: MenuScan; branchId: string
   )
 }
 
-function Applied({ scan }: { scan: MenuScan }) {
+function Applied({ scan, branchId }: { scan: MenuScan; branchId: string }) {
   const t = useTranslations('menuScan')
   const r = scan.applyResult
   return (
@@ -153,7 +154,7 @@ function Applied({ scan }: { scan: MenuScan }) {
       {(r.hidden ?? 0) > 0 && <Notice tone="info">{t('appliedHiddenMissing', { count: r.hidden ?? 0 })}</Notice>}
       {(r.new_tags ?? 0) > 0 && <Notice tone="info">{t('appliedNewTags', { count: r.new_tags ?? 0 })}</Notice>}
       {(r.pictures ?? 0) > 0 && <Notice tone="info">{t('appliedPictures', { count: r.pictures ?? 0 })}</Notice>}
-      {!r.visible && (r.created ?? 0) > 0 && <Notice tone="warn">{t('appliedHidden')}</Notice>}
+      {!r.visible && (r.created ?? 0) > 0 && <HiddenScanItems branchId={branchId} scanId={scan.id} />}
       <Link href="/console/menu" className="inline-flex text-[var(--accent-text)] underline">{t('backToMenu')}</Link>
     </div>
   )
@@ -163,6 +164,7 @@ function Applied({ scan }: { scan: MenuScan }) {
 
 function Editor({ scan, branchId, onChange }: { scan: MenuScan; branchId: string; onChange: () => void }) {
   const t = useTranslations('menuScan')
+  const queryClient = useQueryClient()
   const [draft, setDraft] = useState<ScanDraft>(scan.draft as ScanDraft)
   const [version, setVersion] = useState(scan.draftVersion)
   const [dirty, setDirty] = useState(false)
@@ -213,6 +215,7 @@ function Editor({ scan, branchId, onChange }: { scan: MenuScan; branchId: string
     setError(null)
     try {
       setApplied(await menuScanService.apply(branchId, scan.id, v, visible))
+      refreshMenuLists(queryClient)
       onChange()
     } catch (e) {
       const err = scanError(e)
@@ -252,7 +255,7 @@ function Editor({ scan, branchId, onChange }: { scan: MenuScan; branchId: string
   const setMissing = (id: string, hide: boolean) =>
     change({ ...draft, missing: (draft.missing ?? []).map((m) => (m.id === id ? { ...m, hide } : m)) })
 
-  if (applied) return <Applied scan={applied} />
+  if (applied) return <Applied scan={applied} branchId={branchId} />
   const pages = scan.pages ?? []
   const current = pages.find((p) => p.page === page) ?? pages[0]
 

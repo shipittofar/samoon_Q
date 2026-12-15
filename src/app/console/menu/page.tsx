@@ -6,6 +6,7 @@ import { MenuTemplatesButton } from '@/components/superadmin/MenuTemplatesButton
 import { CatalogPickerButton } from '@/components/menu/CatalogPickerButton'
 import { MenuCsvButton } from '@/components/menu/MenuCsvButton'
 import { MenuScanButton } from '@/components/menu/MenuScanButton'
+import { HiddenScanItems } from '@/components/menu/HiddenScanItems'
 import Image from 'next/image'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
@@ -287,6 +288,8 @@ export default function AdminMenuPage() {
               <Button leftIcon={<Plus className="h-4 w-4"/>} onClick={openCreate} disabled={!adminBranchId}>{isFood ? t('addItem') : term('addItem')}</Button>
             </div>
           </div>
+
+          {adminBranchId && canManageMenuQr && <HiddenScanItems branchId={adminBranchId} className="mb-6" />}
 
           {adminBranchId ? (
             <div className="mb-6">
