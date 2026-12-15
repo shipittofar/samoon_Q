@@ -47,7 +47,7 @@ import { branchTakesReservations, pickReservationBranch } from '@/lib/reservatio
 import toast from 'react-hot-toast'
 import { useTranslations } from 'next-intl'
 import { resolveSupportedLocales, getLanguageInfo } from '@/i18n/runtime'
-import { useCatalogTerms } from '@/hooks/verticals'
+import { useTenantNavLabel } from '@/hooks/verticals'
 import { isKnownVertical, VERTICALS } from '@/verticals'
 import type { TenantNavLink } from '@/utils/navigation'
 
@@ -68,7 +68,7 @@ interface TenantHeaderProps {
 export function TenantHeader({ tucked = false }: TenantHeaderProps = {}) {
   const t = useTranslations('header')
   const tVerticals = useTranslations('verticals')
-  const { vertical, term } = useCatalogTerms()
+  const tenantNavLabel = useTenantNavLabel()
   const pathname = usePathname()
   const { isAuthenticated, user } = useAuthStore()
   const { setOpen: setCartOpen } = useCartStore()
@@ -170,16 +170,9 @@ export function TenantHeader({ tucked = false }: TenantHeaderProps = {}) {
     ? `${VERTICALS[primaryType].emoji} ${tVerticals(`labels.${primaryType}`)}`
     : getBusinessTypeBadge(tenant.businessTypes ?? [])
 
-  // Phase 1 — nav labels are localized and vertical-aware ("Services" / "Book"
-  // for a salon). Labels the owner customized in Website Builder are kept verbatim.
-  const navLabel = (link: TenantNavLink): string => {
-    if (link.customLabel) return link.label
-    if (link.key === 'menu') return term('catalog')
-    const verticalKey = `nav.${vertical.family}.${link.key}`
-    if (tVerticals.has(verticalKey)) return tVerticals(verticalKey)
-    const key = `tenantNav.${link.key}`
-    return t.has(key) ? t(key) : link.label
-  }
+  // Labels the owner customized in Website Builder are kept verbatim.
+  const navLabel = (link: TenantNavLink): string =>
+    link.customLabel ? link.label : tenantNavLabel(link.key, link.label)
 
   // Phase H: active state — exact for marketplace, prefix for business routes.
   const isActive = (href: string): boolean =>

@@ -56,6 +56,24 @@ export function useCatalogTerms(vertical?: VerticalDefinition) {
 }
 
 /**
+ * Localized, vertical-aware label for a business nav item ("Services" / "Book"
+ * for a salon). `key` is the item's route without the slash; `fallback` is the
+ * English label the module registry carries.
+ */
+export function useTenantNavLabel(): (key: string, fallback: string) => string {
+  const t = useTranslations('header')
+  const tVerticals = useTranslations('verticals')
+  const { vertical, term } = useCatalogTerms()
+  return (key, fallback) => {
+    if (key === 'menu') return term('catalog')
+    const verticalKey = `nav.${vertical.family}.${key}`
+    if (tVerticals.has(verticalKey)) return tVerticals(verticalKey)
+    const navKey = `tenantNav.${key}`
+    return t.has(navKey) ? t(navKey) : fallback
+  }
+}
+
+/**
  * Public CTA / footer links are built in plain utils (public-context.ts) with
  * English labels. This maps those known labels to localized, vertical-aware
  * text ("Reserve a Table" → "Book an appointment" for a salon). Unknown

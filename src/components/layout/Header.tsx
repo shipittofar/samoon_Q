@@ -8,6 +8,7 @@ import { ShoppingCart, Bell, User, Menu, X, Sun, Moon, Globe, ChevronDown, LogOu
 import { useCartStore, useCartItemCount, useAuthStore, useNotificationStore, useLangStore, useThemeStore, useTenantStore } from '@/stores'
 import type { NavItem } from '@/types'
 import { useLogout, useSetLocale, useModuleNav } from '@/hooks'
+import { useTenantNavLabel } from '@/hooks/verticals'
 import { UserMenuBusinessConsoleLink } from '@/components/layout/UserMenuBusinessConsoleLink'
 import { UserMenuPlatformLinks } from '@/components/layout/UserMenuPlatformLinks'
 
@@ -66,6 +67,9 @@ export function Header({ overlay = false, tucked = false }: HeaderProps) {
   // restaurant-specific module nav (P8.8.2 — Phase I).
   const moduleNav = useModuleNav()
   const navLinks = !tenant || tenant.slug === 'default' ? PLATFORM_NAV : moduleNav
+  const tenantNavLabel = useTenantNavLabel()
+  const navLabel = (link: NavItem) =>
+    link.labelKey ? t(link.labelKey) : tenantNavLabel(link.href.replace(/^\//, ''), link.label)
   const tenantImage = resolveTenantImage(tenant)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
@@ -159,7 +163,7 @@ export function Header({ overlay = false, tucked = false }: HeaderProps) {
                       : 'text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--card-hover)]',
                 )}
               >
-                {'labelKey'in link ? t((link as { labelKey: string }).labelKey) : link.label}
+                {navLabel(link)}
               </Link>
             ))}
           </nav>
@@ -372,7 +376,7 @@ export function Header({ overlay = false, tucked = false }: HeaderProps) {
                       : 'text-[var(--fg)] hover:bg-[var(--card-hover)]',
                   )}
                 >
-                  {'labelKey'in link ? t((link as { labelKey: string }).labelKey) : link.label}
+                  {navLabel(link)}
                 </Link>
               ))}
               {isAuthenticated && pathname.startsWith('/console') && (
