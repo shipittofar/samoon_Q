@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 import { EmailLink, PhoneLink } from '@/components/ui'
+import { Input } from '@/components/ui/Input'
 import { telHref } from '@/utils/phone'
 
 describe('telHref()', () => {
@@ -46,5 +47,16 @@ describe('<PhoneLink> / <EmailLink>', () => {
     expect(container.querySelector('a')).toBeNull()
     expect(container.textContent).toContain('+989123456789')
     expect(render(<PhoneLink value="" />).container.innerHTML).toBe('')
+  })
+})
+
+describe('phone fields', () => {
+  it('keep their icon on the left, other fields on the page side', () => {
+    const { container } = render(<><Input type="tel" leftIcon={<i />} /><Input leftIcon={<i />} /></>)
+    const [phone, name] = [...container.querySelectorAll('input')]
+    expect(phone.className).toContain('pl-10')
+    expect(phone.previousElementSibling?.className).toContain('left-3')
+    expect(name.className).toContain('ps-10')
+    expect(name.previousElementSibling?.className).toContain('start-3')
   })
 })

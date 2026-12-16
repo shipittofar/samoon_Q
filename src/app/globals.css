@@ -546,9 +546,15 @@ html[dir="rtl"] :is(a[href^="tel:"]:not(:has(svg)), a[href^="mailto:"]:not(:has(
 }
 /* Typed values are LTR; the field still lines up with the RTL form —
    unless the whole row is LTR (the phone field: +98 first, number after). */
-html[dir="rtl"] input:is([type="tel"], [type="email"], [type="url"]):not([dir="ltr"] input) {
+html[dir="rtl"] input:is([type="email"], [type="url"]):not([dir="ltr"] input) {
   direction: ltr;
   text-align: right;
+}
+/* Phone numbers start at the left edge, like the phone links: icon on the
+   left, number right after it (see Input). */
+html[dir="rtl"] input:is([type="tel"], [inputmode="tel"]) {
+  direction: ltr;
+  text-align: left;
 }
 /* Same for any other field marked dir="ltr" (URLs, slugs, codes, IBANs).
    Layered so a text-center utility (code boxes) still wins. Multi-line

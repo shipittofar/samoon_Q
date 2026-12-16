@@ -16,6 +16,9 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ className, label, error, hint, leftIcon, rightIcon, id, ...props }, ref) => {
     const inputId = id || label?.toLowerCase().replace(/\s+/g, '-')
+    // A phone field is left to right in every language: icon on the left,
+    // number after it. Physical sides, as ps/start follow the page.
+    const phone = props.type === 'tel' || props.inputMode === 'tel'
     return (
       <div className="flex flex-col gap-1.5">
         {label && (
@@ -26,20 +29,23 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         )}
         <div className="relative">
           {leftIcon && (
-            <span className="absolute start-3 top-1/2 -translate-y-1/2 text-[var(--fg-muted)]">
+            // eslint-disable-next-line samoon/logical-classes
+            <span className={cn('absolute top-1/2 -translate-y-1/2 text-[var(--fg-muted)]', phone ? 'left-3' : 'start-3')}>
               {leftIcon}
             </span>
           )}
           <input
             ref={ref}
             id={inputId}
-            className={cn(inputBase, leftIcon && 'ps-10', rightIcon && 'pe-10', error && 'border-[var(--danger)] focus:border-[var(--danger)] focus:ring-[var(--danger)]/40', className)}
+            // eslint-disable-next-line samoon/logical-classes
+            className={cn(inputBase, leftIcon && (phone ? 'pl-10' : 'ps-10'), rightIcon && (phone ? 'pr-10' : 'pe-10'), error && 'border-[var(--danger)] focus:border-[var(--danger)] focus:ring-[var(--danger)]/40', className)}
             aria-invalid={!!error}
             aria-describedby={error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined}
             {...props}
           />
           {rightIcon && (
-            <span className="absolute end-3 top-1/2 -translate-y-1/2 text-[var(--fg-muted)]">
+            // eslint-disable-next-line samoon/logical-classes
+            <span className={cn('absolute top-1/2 -translate-y-1/2 text-[var(--fg-muted)]', phone ? 'right-3' : 'end-3')}>
               {rightIcon}
             </span>
           )}
