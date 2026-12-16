@@ -178,5 +178,9 @@ export function sanitizeTenantSettingsPatch(
 ): Record<string, unknown> {
   const sanitized = sanitizeTenantSettings(patch, options) ?? {}
   const out: Record<string, unknown> = { ...sanitized }
+  // The backend leaves out keys alone, so an emptied contact is sent as ''.
+  for (const key of ['contactEmail', 'contactPhone'] as const) {
+    if (patch[key] === '') out[key] = ''
+  }
   return out
 }

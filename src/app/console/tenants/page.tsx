@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
+import { Pencil } from 'lucide-react'
 import { useConsoleTenants, useActivateTenant, useSuspendTenant, useArchiveTenant } from '@/hooks'
 import type { Tenant } from '@/types'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
@@ -92,12 +93,6 @@ function TenantRow({ tenant }: { tenant: Tenant }) {
           {tenant.name}
         </Link>
         <p className="text-xs text-[var(--fg-muted)] font-mono"><Ltr>{tenant.slug}</Ltr></p>
-        <Link
-          href={`/console/tenants/${tenant.id}/edit`}
-          className="text-xs text-accent hover:underline"
-        >
-          {t('editTenantSettingsLabel')}
-        </Link>
       </td>
       <td className="px-4 py-3 text-sm">
         {tenant.businessTypes?.[0]?.replace(/_/g, ' ') ?? '—'}
@@ -110,7 +105,15 @@ function TenantRow({ tenant }: { tenant: Tenant }) {
       <td className="px-4 py-3 text-sm text-[var(--fg-muted)]">
         {tenant.created_at ? dt.format(tenant.created_at, 'date') : '—'}
       </td>
-      <td className="px-4 py-3 text-sm space-x-2">
+      <td className="px-4 py-3 text-sm whitespace-nowrap space-x-2">
+        <Link
+          href={`/console/tenants/${tenant.id}/edit`}
+          aria-label={`${t('editTenantSettingsLabel')}: ${tenant.name}`}
+          className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-[var(--border-strong)] px-3 text-xs font-medium hover:bg-[var(--card-hover)]"
+        >
+          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+          {t('editLabel')}
+        </Link>
         {!operational && (
           <button
             type="button"

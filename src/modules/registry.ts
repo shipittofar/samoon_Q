@@ -95,7 +95,7 @@ const TENANTS_NAV_ITEM = {
   label: 'Tenants',
   icon: 'Layers',
   group: 'Platform',
-  featureFlagKey: 'admin.tenants.enabled',
+  // No feature flag: the switches for every other section live on this page.
   permissionKey: 'tenant.view',
 } as const
 
@@ -151,15 +151,6 @@ const OPERATIONS_NAV_ITEM = {
   group: 'Operations',
   featureFlagKey: 'operations.enabled',
   permissionKey: 'operations.view',
-} as const
-
-const SETTINGS_NAV_ITEM = {
-  href: '/console/settings',
-  label: 'Settings',
-  icon: 'Settings',
-  group: 'System',
-  featureFlagKey: 'admin.settings.enabled',
-  permissionKey: 'settings.view',
 } as const
 
 const QR_NAV_ITEM = {
@@ -447,7 +438,6 @@ export const RESTAURANT_MODULE: Module = {
     RBAC_AUDIT_NAV_ITEM,
     // System
     NOTIFICATIONS_NAV_ITEM,
-    SETTINGS_NAV_ITEM,
     QR_NAV_ITEM,
     SETTLEMENT_NAV_ITEM,
     BILLING_NAV_ITEM,
@@ -538,7 +528,6 @@ export const CAFE_MODULE: Module = {
     RBAC_AUDIT_NAV_ITEM,
     NOTIFICATIONS_NAV_ITEM,
     OPERATIONS_NAV_ITEM,
-    SETTINGS_NAV_ITEM,
     QR_NAV_ITEM,
     SETTLEMENT_NAV_ITEM,
     BILLING_NAV_ITEM,
@@ -625,7 +614,6 @@ export const BAR_MODULE: Module = {
     RBAC_AUDIT_NAV_ITEM,
     NOTIFICATIONS_NAV_ITEM,
     OPERATIONS_NAV_ITEM,
-    SETTINGS_NAV_ITEM,
     QR_NAV_ITEM,
     SETTLEMENT_NAV_ITEM,
     BILLING_NAV_ITEM,
@@ -710,7 +698,6 @@ export const FOOD_COURT_MODULE: Module = {
     RBAC_AUDIT_NAV_ITEM,
     NOTIFICATIONS_NAV_ITEM,
     OPERATIONS_NAV_ITEM,
-    SETTINGS_NAV_ITEM,
     QR_NAV_ITEM,
     SETTLEMENT_NAV_ITEM,
     BILLING_NAV_ITEM,
@@ -795,7 +782,6 @@ export const FOOD_TRUCK_MODULE: Module = {
     RBAC_AUDIT_NAV_ITEM,
     NOTIFICATIONS_NAV_ITEM,
     OPERATIONS_NAV_ITEM,
-    SETTINGS_NAV_ITEM,
     QR_NAV_ITEM,
     SETTLEMENT_NAV_ITEM,
     BILLING_NAV_ITEM,
@@ -883,7 +869,6 @@ export const MOBILE_CAFE_MODULE: Module = {
     RBAC_AUDIT_NAV_ITEM,
     NOTIFICATIONS_NAV_ITEM,
     OPERATIONS_NAV_ITEM,
-    SETTINGS_NAV_ITEM,
     QR_NAV_ITEM,
     SETTLEMENT_NAV_ITEM,
     BILLING_NAV_ITEM,
@@ -947,7 +932,6 @@ const SERVICE_VERTICAL_ADMIN_NAV: NavItem[] = [
   AUDIT_LOGS_NAV_ITEM,
   RBAC_AUDIT_NAV_ITEM,
   NOTIFICATIONS_NAV_ITEM,
-  SETTINGS_NAV_ITEM,
   PLATFORM_CONFIGURATION_NAV_ITEM,
   PERMISSIONS_NAV_ITEM,
   ROLES_NAV_ITEM,

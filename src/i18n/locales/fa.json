@@ -410,11 +410,11 @@
       },
       "owner": {
         "label": "مالک",
-        "description": "مدیریت مستأجر و همه چیز"
+        "description": "مدیریت کسب‌وکار و همه چیز"
       },
       "platformAdmin": {
         "label": "مدیر پلتفرم",
-        "description": "دسترسی پلتفرم بین‌مستأجری"
+        "description": "دسترسی پلتفرم به همه کسب‌وکارها"
       },
       "multiRole": {
         "label": "چند نقشی",
@@ -1451,6 +1451,128 @@
     "must_accept_terms": "باید شرایط را بپذیرید"
   },
   "console": {
+    "businessEdit": {
+      "subtitle": "اطلاعات، ظاهر و صفحه عمومی این کسب‌وکار",
+      "backToBusiness": "بازگشت به کسب‌وکار",
+      "viewPublicPage": "مشاهده صفحه عمومی",
+      "sectionsAria": "بخش‌های ویرایش",
+      "tabHasError": "نیاز به اصلاح دارد",
+      "tabs": {
+        "basics": "اطلاعات پایه",
+        "hours": "ساعت کاری",
+        "appearance": "ظاهر و تصاویر",
+        "public": "صفحه عمومی",
+        "modules": "بخش‌ها",
+        "qr": "کد QR"
+      },
+      "identity": {
+        "title": "نام و نشانی",
+        "lockedHint": "نام و نشانی هنگام ثبت کسب‌وکار تعیین شده‌اند و اینجا تغییر نمی‌کنند.",
+        "pageAddress": "نشانی صفحه",
+        "descriptionHint": "روی کارت کسب‌وکار در صفحه کشف نمایش داده می‌شود."
+      },
+      "contact": {
+        "title": "راه‌های تماس",
+        "hint": "وقتی شعبه‌ای شماره یا ایمیل خودش را نداشته باشد، این‌ها به مشتری نشان داده می‌شوند."
+      },
+      "delivery": {
+        "title": "امکانات تحویل",
+        "hint": "برای همه شعبه‌ها اعمال می‌شود. روش‌های سفارش، پرداخت و زبان برای هر شعبه جداگانه تنظیم می‌شوند.",
+        "branchesLink": "رفتن به شعبه‌ها"
+      },
+      "images": {
+        "title": "تصاویر",
+        "hint": "JPEG یا PNG، حداکثر ۵ مگابایت. می‌توانید فایل را روی کادر بکشید.",
+        "logo": "لوگو",
+        "logoHint": "بالای صفحه کسب‌وکار",
+        "card": "تصویر کارت",
+        "cardHint": "تصویر کوچک روی کارت در صفحه کشف",
+        "cover": "کاور کارت",
+        "coverHint": "تصویر پهن کارت در صفحه کشف",
+        "hero": "تصویر اصلی صفحه",
+        "heroHint": "پس‌زمینه بزرگ بالای صفحه کسب‌وکار"
+      },
+      "intro": {
+        "title": "معرفی",
+        "hint": "مشتریان این متن‌ها را در صفحه کسب‌وکار و کارت صفحه کشف می‌بینند.",
+        "taglineHint": "یک جمله کوتاه زیر نام کسب‌وکار",
+        "story": "درباره ما"
+      },
+      "discover": {
+        "title": "نمایش در صفحه کشف",
+        "hint": "به مشتریان کمک می‌کند این کسب‌وکار را پیدا کنند.",
+        "tags": "برچسب‌ها",
+        "tagsHint": "برچسب را بنویسید و Enter یا ویرگول بزنید.",
+        "removeTag": "حذف برچسب {tag}",
+        "priceNotSet": "نامشخص",
+        "featuredHint": "در ردیف ویژه‌ها نمایش داده شود",
+        "popularHint": "در ردیف محبوب‌ها نمایش داده شود",
+        "newHint": "در ردیف تازه‌ها نمایش داده شود"
+      },
+      "links": {
+        "title": "وب‌سایت و شبکه‌های اجتماعی",
+        "hint": "هر کدام را خالی بگذارید، در صفحه نمایش داده نمی‌شود.",
+        "instagram": "اینستاگرام",
+        "twitter": "ایکس (توییتر)"
+      },
+      "gallery": {
+        "title": "گالری",
+        "hint": "تصاویر بخش گالری در صفحه کسب‌وکار.",
+        "imageN": "تصویر {number}"
+      },
+      "notifications": {
+        "title": "اعلان‌ها",
+        "hint": "هر نفر در صفحه اعلان‌ها، زبانه ترجیحات، تعیین می‌کند از چه راهی خبردار شود.",
+        "link": "رفتن به اعلان‌ها"
+      },
+      "unsaved": "تغییرات ذخیره نشده‌اند",
+      "discard": "لغو تغییرات",
+      "saved": "تغییرات ذخیره شد.",
+      "saveFailed": "ذخیره نشد. دوباره تلاش کنید.",
+      "errors": {
+        "email": "ایمیل درست نیست؛ نمونه: info@example.com"
+      },
+      "hours": {
+        "hint": "ساعت کاری همه شعبه‌ها را همین‌جا ببینید و تغییر دهید. با «ذخیره تغییرات» فقط شعبه‌هایی که تغییر کرده‌اند ذخیره می‌شوند.",
+        "loadFailed": "شعبه‌ها بارگذاری نشدند.",
+        "retry": "تلاش دوباره",
+        "noBranches": "این کسب‌وکار هنوز شعبه‌ای ندارد.",
+        "addBranch": "افزودن شعبه",
+        "notSet": "ثبت نشده",
+        "notSetHint": "برای این شعبه هنوز ساعت کاری ثبت نشده است.",
+        "start": "ثبت ساعت کاری",
+        "changed": "ذخیره نشده",
+        "openOn": "{day} باز است",
+        "to": "تا",
+        "wrongDay": "ساعت باز شدن باید قبل از ساعت بسته شدن باشد.",
+        "sameAsFirst": "همه روزها مثل {day}",
+        "copyToAll": "اعمال برای همه شعبه‌ها"
+      },
+      "modules": {
+        "title": "بخش‌های فعال",
+        "hint": "بخشی را که لازم ندارید خاموش کنید تا از منو و صفحه‌ها برداشته شود. اطلاعات آن پاک نمی‌شود و هر وقت بخواهید دوباره روشنش می‌کنید.",
+        "menu": "منو و خدمات",
+        "menuHint": "منو در صفحه عمومی و بخش منو در پنل",
+        "ordering": "سفارش‌گیری",
+        "orderingHint": "ثبت سفارش مشتری، سفارش‌ها و آشپزخانه",
+        "reviews": "نظرات",
+        "reviewsHint": "نظر و امتیاز مشتریان",
+        "loyalty": "باشگاه مشتریان",
+        "loyaltyHint": "امتیاز و جایزه برای مشتریان همیشگی",
+        "analytics": "آمار",
+        "analyticsHint": "آمار فروش و بازدید در پنل",
+        "operations": "عملیات زنده",
+        "operationsHint": "نمای زنده سفارش‌ها برای کارکنان",
+        "notifications": "اعلان‌ها",
+        "notificationsHint": "صفحه اعلان‌ها در پنل",
+        "staff": "کارکنان",
+        "staffHint": "کارکنان، نقش‌ها و دسترسی‌ها",
+        "branches": "شعبه‌ها",
+        "branchesHint": "مدیریت و آمار شعبه‌ها",
+        "audit": "گزارش رویدادها",
+        "auditHint": "تاریخچه تغییرات در پنل"
+      }
+    },
     "waitlist": {
       "title": "لیست انتظار",
       "addGuests": "افزودن مهمان",
@@ -1784,14 +1906,14 @@
     "tenantNotFoundDesc": "کسب‌وکاری در این نشانی پیدا نشد. آدرس را بررسی کنید یا با مدیر خود تماس بگیرید.",
     "noActiveTenantTitle": "کسب‌وکار فعال وجود ندارد",
     "noActiveTenantDesc": "در حال حاضر هیچ کسب‌وکار فعالی به حساب شما اختصاص داده نشده است. لطفاً با مدیر خود تماس بگیرید.",
-    "noActiveTenantSwitcherLabel": "تنانت فعال وجود ندارد",
+    "noActiveTenantSwitcherLabel": "کسب‌وکار فعال وجود ندارد",
     "refreshSessionCta": "بازخوانی",
-    "refreshSessionAria": "بازخوانی نشست و بررسی تنانت فعال",
-    "selectTenantPromptDesc": "برای باز کردن فضای کاری، یک کسب‌وکار را از انتخابگر تنانت در بالا انتخاب کنید.",
+    "refreshSessionAria": "بازخوانی نشست و بررسی کسب‌وکار فعال",
+    "selectTenantPromptDesc": "برای باز کردن فضای کاری، یک کسب‌وکار را از فهرست بالا انتخاب کنید.",
     "tenantForbiddenTitle": "دسترسی موجود نیست",
     "tenantForbiddenDesc": "این کسب‌وکار در حال حاضر با حساب شما در دسترس نیست. ممکن است معلق یا بایگانی شده باشد، یا دسترسی نداشته باشید.",
     "tenantInactiveTitle": "این کسب‌وکار غیرفعال است",
-    "tenantInactiveDesc": "این تنانت غیرفعال است و در کنسول باز نمی‌شود. کسب‌وکار دیگری را از انتخابگر برگزینید یا با مدیر خود تماس بگیرید.",
+    "tenantInactiveDesc": "این کسب‌وکار غیرفعال است و در کنسول باز نمی‌شود. کسب‌وکار دیگری را از انتخابگر برگزینید یا با مدیر خود تماس بگیرید.",
     "tenantInactiveOptionLabel": "غیرفعال",
     "tenantErrorTitle": "مشکلی پیش آمد",
     "tenantErrorDesc": "در حال حاضر امکان بارگذاری این کسب‌وکار نبود. لطفاً کمی بعد دوباره تلاش کنید.",
@@ -1984,7 +2106,7 @@
     "openDocumentation": "باز کردن مستندات",
     "noDocumentationLink": "هیچ پیوند مستنداتی برای این فیلد تنظیم نشده است.",
     "levelPlatform": "پلتفرم",
-    "levelTenant": "مستأجر",
+    "levelTenant": "کسب‌وکار",
     "levelBranch": "شعبه",
     "levelUser": "کاربر",
     "inheritanceChainAria": "زنجیره وراثت",
@@ -2013,7 +2135,7 @@
     "unsavedBadge2": "ذخیره‌نشده",
     "fieldState_default": "پیش‌فرض",
     "fieldState_modified": "تغییریافته",
-    "fieldState_tenant_override": "بازنویسی مستأجر",
+    "fieldState_tenant_override": "بازنویسی کسب‌وکار",
     "fieldState_branch_override": "بازنویسی شعبه",
     "fieldState_user_override": "بازنویسی کاربر",
     "draftBadge": "پیش‌نویس",
@@ -2068,6 +2190,7 @@
     "breadcrumbAria": "مسیر ناوبری",
     "adminConsoleAria": "کنسول مدیریت",
     "breadcrumbs": {
+      "edit": "ویرایش",
       "floorPlan": "نقشه سالن",
       "liveFloor": "سالن زنده",
       "tableStats": "آمار میزها",
@@ -2084,7 +2207,7 @@
       "vendors": "فروشندگان",
       "promotions": "تخفیف‌ها",
       "branches": "شعب",
-      "tenants": "مستأجران",
+      "tenants": "کسب‌وکارها",
       "staff": "کارکنان",
       "analytics": "تحلیل‌ها",
       "notifications": "اعلان‌ها",
@@ -2113,9 +2236,9 @@
       "reservation": "رزرو"
     },
     "breadcrumbItemLabel": "{parent} {id}",
-    "switchTenantAria": "تغییر مستأجر",
-    "selectTenant": "انتخاب مستأجر",
-    "platformTenants": "مستأجران پلتفرم",
+    "switchTenantAria": "تغییر کسب‌وکار",
+    "selectTenant": "انتخاب کسب‌وکار",
+    "platformTenants": "کسب‌وکارهای پلتفرم",
     "switchBranchAria": "تغییر شعبه",
     "selectBranch": "انتخاب شعبه",
     "accessDenied": "دسترسی رد شد",
@@ -3082,7 +3205,7 @@
     "branchesTabDescription": "محتوای بخش قهرمان، تصاویر، توضیحات و شماره تلفن یک شعبه خاص را بدون تغییر وب‌سایت اصلی بازنویسی کنید.",
     "branchSlugLabel": "شناسه شعبه",
     "branchSlugPlaceholder": "مثلاً: مرکز شهر، غرب",
-    "noTenantSelected": "هیچ مستأجری انتخاب نشده است.",
+    "noTenantSelected": "هیچ کسب‌وکاری انتخاب نشده است.",
     "loadingWebsiteBuilder": "در حال بارگذاری سازنده وب‌سایت…",
     "failedToLoadWebsiteBuilder": "بارگذاری سازنده وب‌سایت ناموفق بود. لطفاً صفحه را تازه‌سازی کنید.",
     "websiteBuilderTitle": "سازنده وب‌سایت",
@@ -3123,12 +3246,12 @@
     "settingsTabGeneral": "عمومی",
     "settingsTabBranding": "برندسازی",
     "settingsTabBusinessHours": "ساعات کاری",
-    "hoursManagedPerBranch": "ساعات کاری، ارز، زبان و گزینه‌های سفارش در هر شعبه تنظیم می‌شوند، نه در تنظیمات مستأجر.",
-    "tenantEditAria": "ویرایش مستأجر",
-    "editTenantSettingsLabel": "ویرایش تنظیمات مستأجر",
-    "tenantIdentityReadOnlyHint": "نام و اسلاگ هنگام ایجاد اختصاص داده می‌شوند. این فرم فقط Tenant.settings را ویرایش می‌کند.",
-    "tenantAddressCapabilitiesLabel": "قابلیت‌های آدرس مستأجر",
-    "tenantAddressCapabilitiesHint": "پرچم‌های آدرس در سطح مستأجر. تسویه شعبه (تحویل، حضوری، پرداخت، ساعات) روی هر شعبه ویرایش می‌شود.",
+    "hoursManagedPerBranch": "ساعت کاری، واحد پول، زبان و روش‌های سفارش برای هر شعبه جداگانه تنظیم می‌شوند.",
+    "tenantEditAria": "ویرایش کسب‌وکار",
+    "editTenantSettingsLabel": "ویرایش کسب‌وکار",
+    "tenantIdentityReadOnlyHint": "نام و نامک هنگام ثبت کسب‌وکار تعیین شده‌اند و اینجا تغییر نمی‌کنند.",
+    "tenantAddressCapabilitiesLabel": "امکانات تحویل",
+    "tenantAddressCapabilitiesHint": "برای همه شعبه‌ها اعمال می‌شود. روش‌های سفارش، پرداخت و ساعت کاری در صفحه هر شعبه تنظیم می‌شوند.",
     "manageBranchesLink": "باز کردن تنظیمات شعبه",
     "isNewLabel": "جدید",
     "settingsTabPublicProfile": "پروفایل عمومی",
@@ -3154,7 +3277,7 @@
     "businessNameLabel": "نام کسب‌وکار",
     "managedByAccountSettings": "توسط تنظیمات حساب شما مدیریت می‌شود.",
     "businessTypeLabel": "نوع کسب‌وکار",
-    "tenantIdLabel": "شناسه مستأجر",
+    "tenantIdLabel": "شناسه کسب‌وکار",
     "publicUrlLabel": "آدرس عمومی",
     "currentPublicPageLabel": "صفحه عمومی فعلی",
     "businessQrSectionAria": "کد QR کسب‌وکار",
@@ -3209,19 +3332,19 @@
     "qrManagementNav": "مدیریت QR",
     "settlementNav": "تسویه حساب",
     "billingNav": "اعتبار خدمات",
-    "qrManagementSubtitle": "کدهای QR مستأجر، شعبه، منو و رزرو را از یک جا مدیریت کنید.",
+    "qrManagementSubtitle": "کدهای QR کسب‌وکار، شعبه، منو و رزرو را از یک جا مدیریت کنید.",
     "qrManagementAria": "مدیریت QR",
     "qrSearchLabel": "جستجو",
     "qrSearchPlaceholder": "جستجو بر اساس نام",
     "qrFilterTypeLabel": "نوع",
     "qrFilterStatusLabel": "وضعیت",
     "qrFilterTypeAll": "همه انواع",
-    "qrFilterTypeTenant": "مستأجر",
+    "qrFilterTypeTenant": "کسب‌وکار",
     "qrFilterTypeBranch": "شعبه",
     "qrFilterTypeMenu": "منو",
     "qrFilterTypeReservation": "رزرو",
     "qrFilterStatusAll": "همه وضعیت‌ها",
-    "qrTypeTenant": "مستأجر",
+    "qrTypeTenant": "کسب‌وکار",
     "qrTypeBranch": "شعبه",
     "qrTypeMenu": "منو",
     "qrTypeReservation": "رزرو",
@@ -3261,10 +3384,10 @@
     "settingsSectionComingSoon": "تنظیمات {section} به‌زودی ارائه می‌شود.",
     "sourceModuleDefault": "پیش‌فرض ماژول",
     "sourceCapability": "قابلیت",
-    "sourceTenantOverride": "بازنویسی مستأجر",
+    "sourceTenantOverride": "بازنویسی کسب‌وکار",
     "loadingFeatureFlags": "در حال بارگذاری پرچم‌های ویژگی…",
     "failedToLoadFeatureFlags": "بارگذاری پرچم‌های ویژگی ناموفق بود.",
-    "featureFlagsTabDescription": "پرچم‌های قابلیت این مستأجر را تغییر دهید. بازنویسی‌های مستأجر بر پیش‌فرض‌های ماژول اولویت دارند.",
+    "featureFlagsTabDescription": "پرچم‌های قابلیت این کسب‌وکار را تغییر دهید. بازنویسی‌های کسب‌وکار بر پیش‌فرض‌های ماژول اولویت دارند.",
     "toggleFlagAria": "تغییر وضعیت {key}",
     "noFeatureFlagsConfigured": "هیچ پرچم ویژگی‌ای پیکربندی نشده است.",
     "publicProfileDescription": "این اطلاعات به‌صورت عمومی در صفحه کسب‌وکار و کارت‌های اکتشاف شما نمایش داده می‌شود. تغییرات بلافاصله پس از ذخیره اعمال می‌شوند.",
@@ -3378,7 +3501,7 @@
     "resetLabel": "بازنشانی",
     "branchAccessLabel": "دسترسی شعبه",
     "globalRolesApplyLabel": "نقش‌های سراسری اعمال می‌شود",
-    "branchRoleOverridesHint": "بازنویسی نقش مخصوص شعبه را می‌توان برای هر تخصیص پیکربندی کرد. در حال حاضر از نقش‌های سراسری تنانت استفاده می‌شود.",
+    "branchRoleOverridesHint": "بازنویسی نقش مخصوص شعبه را می‌توان برای هر تخصیص پیکربندی کرد. در حال حاضر از نقش‌های سراسری کسب‌وکار استفاده می‌شود.",
     "permissionsSummaryLine": "{effective} مجوز مؤثر • {granted} مجوز اعطاشده با بازنویسی • {denied} مجوز رد شده با بازنویسی",
     "overrideLabel": "بازنویسی",
     "deniedLabel": "رد شده",
@@ -3398,7 +3521,7 @@
     "sessionCount": "{count} نشست",
     "dangerZoneLabel": "منطقه خطر",
     "deactivateAccountLabel": "غیرفعال‌سازی حساب",
-    "notifCategoryTenant": "تنانت",
+    "notifCategoryTenant": "کسب‌وکار",
     "notifCategoryPayments": "پرداخت‌ها",
     "notifCategorySystem": "سیستم",
     "notifCategoryRoute": "مسیر روز",
@@ -3447,30 +3570,30 @@
     "tenantStatusTrial": "آزمایشی",
     "tenantStatusChurned": "از دست رفته",
     "tenantStatusArchived": "بایگانی‌شده",
-    "tenantAnalyticsAria": "تحلیل تنانت",
-    "totalTenantsAria": "مجموع تنانت‌ها",
-    "totalTenantsLabel": "مجموع تنانت‌ها",
-    "activeTenantsAria": "تنانت‌های فعال",
-    "inactiveTenantsAria": "تنانت‌های غیرفعال",
-    "suspendedTenantsAria": "تنانت‌های معلق",
+    "tenantAnalyticsAria": "آمار کسب‌وکارها",
+    "totalTenantsAria": "مجموع کسب‌وکارها",
+    "totalTenantsLabel": "مجموع کسب‌وکارها",
+    "activeTenantsAria": "کسب‌وکارهای فعال",
+    "inactiveTenantsAria": "کسب‌وکارهای غیرفعال",
+    "suspendedTenantsAria": "کسب‌وکارهای معلق",
     "businessTypeDistributionAria": "توزیع نوع کسب‌وکار",
     "byTypeLabel": "بر اساس نوع",
     "activateLabel": "فعال‌سازی",
     "suspendNameAria": "تعلیق {name}",
     "suspendLabel": "تعلیق",
     "archiveNameAria": "بایگانی {name}",
-    "tenantManagementAria": "مدیریت تنانت",
-    "tenantsTitle": "تنانت‌ها",
-    "manageAndProvisionTenantsSubtitle": "مدیریت و راه‌اندازی تنانت‌ها",
+    "tenantManagementAria": "مدیریت کسب‌وکارها",
+    "tenantsTitle": "کسب‌وکارها",
+    "manageAndProvisionTenantsSubtitle": "مدیریت کسب‌وکارها و ثبت کسب‌وکار جدید",
     "previewPublicSiteLabel": "پیش‌نمایش سایت عمومی",
-    "createNewTenantAria": "ایجاد تنانت جدید",
-    "newTenantLabel": "تنانت جدید",
-    "loadingTenantsEllipsis": "بارگذاری تنانت‌ها…",
-    "tenantListAria": "فهرست تنانت‌ها",
+    "createNewTenantAria": "ثبت کسب‌وکار جدید",
+    "newTenantLabel": "کسب‌وکار جدید",
+    "loadingTenantsEllipsis": "بارگذاری کسب‌وکارها…",
+    "tenantListAria": "فهرست کسب‌وکارها",
     "nameSlashSlugLabel": "نام / شناسه",
     "createdLabel": "تاریخ ایجاد",
-    "noTenantsFound": "تنانتی یافت نشد.",
-    "tenantProfileAria": "پروفایل تنانت",
+    "noTenantsFound": "کسب‌وکاری یافت نشد.",
+    "tenantProfileAria": "پروفایل کسب‌وکار",
     "nameLabel": "نام",
     "slugLabel": "نامک",
     "idLabel": "شناسه",
@@ -3483,19 +3606,19 @@
     "disabledLabel": "غیرفعال",
     "statusManagementLabel": "مدیریت وضعیت",
     "currentStatusColon": "وضعیت فعلی: {status}",
-    "tenantArchivedCannotModifyHint": "این تنانت بایگانی شده و قابل تغییر نیست.",
-    "activateTenantAria": "فعال‌سازی تنانت",
+    "tenantArchivedCannotModifyHint": "این کسب‌وکار بایگانی شده و قابل تغییر نیست.",
+    "activateTenantAria": "فعال‌سازی کسب‌وکار",
     "activatingEllipsis": "در حال فعال‌سازی…",
-    "suspendTenantAria": "تعلیق تنانت",
+    "suspendTenantAria": "تعلیق کسب‌وکار",
     "suspendingEllipsis": "در حال تعلیق…",
-    "archiveTenantAria": "بایگانی تنانت",
+    "archiveTenantAria": "بایگانی کسب‌وکار",
     "archivingEllipsis": "در حال بایگانی…",
-    "tenantDetailAria": "جزئیات تنانت",
-    "loadingTenantEllipsis": "بارگذاری تنانت…",
-    "tenantNotFoundPeriod": "تنانت یافت نشد.",
-    "backToTenantsLabel": "بازگشت به تنانت‌ها",
-    "backArrowTenants": "← تنانت‌ها",
-    "previewTenantSiteLabel": "پیش‌نمایش سایت تنانت",
+    "tenantDetailAria": "جزئیات کسب‌وکار",
+    "loadingTenantEllipsis": "بارگذاری کسب‌وکار…",
+    "tenantNotFoundPeriod": "کسب‌وکار یافت نشد.",
+    "backToTenantsLabel": "بازگشت به کسب‌وکارها",
+    "backArrowTenants": "→ کسب‌وکارها",
+    "previewTenantSiteLabel": "پیش‌نمایش صفحه کسب‌وکار",
     "businessTypeRestaurant": "رستوران",
     "businessTypeCafe": "کافه",
     "businessTypeBar": "بار",
@@ -3507,15 +3630,15 @@
     "reviewLabel": "بازبینی",
     "provisionLabel": "راه‌اندازی",
     "stepOfTotalAria": "مرحله {current} از {total}",
-    "newTenantWizardAria": "ویزارد تنانت جدید",
-    "createNewTenantTitle": "ایجاد تنانت جدید",
+    "newTenantWizardAria": "ثبت کسب‌وکار جدید",
+    "createNewTenantTitle": "ثبت کسب‌وکار جدید",
     "stepColonLabel": "مرحله: {label}",
     "stepNumberColonLabel": "مرحله {number}: {label}",
-    "tenantNameLabel": "نام تنانت",
+    "tenantNameLabel": "نام کسب‌وکار",
     "tenantNamePlaceholder": "مثلاً رستوران ساوور",
     "tenantDescriptionLabel": "توضیحات",
-    "tenantDescriptionPlaceholder": "توضیح کوتاه عمومی این تنانت",
-    "tenantNameRequired": "نام تنانت الزامی است.",
+    "tenantDescriptionPlaceholder": "توضیح کوتاهی که مشتریان درباره کسب‌وکار می‌بینند",
+    "tenantNameRequired": "نام کسب‌وکار الزامی است.",
     "tenantDescriptionRequired": "توضیحات الزامی است.",
     "businessTypeRequired": "نوع کسب‌وکار الزامی است.",
     "colorRequired": "لطفاً یک پالت رنگ انتخاب کنید.",
@@ -3538,12 +3661,12 @@
     "readyToProvisionAsType": "آماده برای راه‌اندازی {name} به‌عنوان {type}.",
     "confirmProvisionAria": "تأیید راه‌اندازی",
     "provisioningEllipsis": "در حال راه‌اندازی…",
-    "provisionTenantLabel": "راه‌اندازی تنانت",
+    "provisionTenantLabel": "ثبت کسب‌وکار",
     "provisionSuccessAria": "راه‌اندازی موفق",
-    "tenantProvisionedSuccessfully": "تنانت با موفقیت راه‌اندازی شد!",
-    "tenantIdColonValue": "شناسه تنانت: {id}",
-    "provisionSlugMissingHint": "تنانت ایجاد شد، اما پاسخ شامل اسلاگ نبود. فهرست تنانت‌ها را تازه‌سازی کنید یا با پشتیبانی تماس بگیرید.",
-    "provisionInactiveNoBranchExplanation": "این تنانت با موفقیت ایجاد شد، اما چون هنوز شعبه‌ای ندارد غیرفعال است. برای فعال‌سازی، اولین شعبه را ایجاد کنید.",
+    "tenantProvisionedSuccessfully": "کسب‌وکار با موفقیت ثبت شد!",
+    "tenantIdColonValue": "شناسه کسب‌وکار: {id}",
+    "provisionSlugMissingHint": "کسب‌وکار ایجاد شد، اما پاسخ شامل اسلاگ نبود. فهرست کسب‌وکارها را تازه‌سازی کنید یا با پشتیبانی تماس بگیرید.",
+    "provisionInactiveNoBranchExplanation": "این کسب‌وکار با موفقیت ایجاد شد، اما چون هنوز شعبه‌ای ندارد غیرفعال است. برای فعال‌سازی، اولین شعبه را ایجاد کنید.",
     "createFirstBranchLabel": "ایجاد اولین شعبه",
     "provisionErrorAria": "خطای راه‌اندازی",
     "provisioningFailedLabel": "راه‌اندازی ناموفق بود",
@@ -3565,7 +3688,7 @@
     "staffMemberNotFound": "عضو کارکنان یافت نشد.",
     "derivedPermissionsLabel": "مجوزهای استنتاج‌شده",
     "membershipLabel": "عضویت",
-    "tenantLabelShort": "تنانت",
+    "tenantLabelShort": "کسب‌وکار",
     "invitedLabel": "دعوت‌شده",
     "activatedLabel": "فعال‌شده",
     "lastSeenLabel": "آخرین بازدید",
@@ -3673,7 +3796,7 @@
     "activeBranchesLabel": "شعبه‌های فعال",
     "underMaintenanceLabel": "در حال تعمیر",
     "inactiveBranchesLabel": "شعبه‌های غیرفعال",
-    "noBranchesFoundForTenant": "هیچ شعبه‌ای برای این تنانت یافت نشد.",
+    "noBranchesFoundForTenant": "هیچ شعبه‌ای برای این کسب‌وکار یافت نشد.",
     "branchManagementTitle": "مدیریت شعبه",
     "previewBranchLabel": "پیش‌نمایش شعبه",
     "addBranchLabel": "افزودن شعبه",
@@ -3704,13 +3827,13 @@
     "fillAllRequiredFieldsError": "لطفاً همه فیلدهای الزامی را پر کنید.",
     "branchCreatedSuccessfully": "شعبه با موفقیت ایجاد شد.",
     "failedToCreateBranchRetry": "ایجاد شعبه ناموفق بود. لطفاً دوباره تلاش کنید.",
-    "duplicateBranchNameError": "شعبه‌ای با این نام از قبل برای این تنانت وجود دارد.",
-    "branchCreateForbidden": "اجازه ایجاد شعبه برای این تنانت را ندارید.",
-    "branchCreateTenantNotFound": "تنانت یافت نشد.",
+    "duplicateBranchNameError": "شعبه‌ای با این نام از قبل برای این کسب‌وکار وجود دارد.",
+    "branchCreateForbidden": "اجازه ایجاد شعبه برای این کسب‌وکار را ندارید.",
+    "branchCreateTenantNotFound": "کسب‌وکار یافت نشد.",
     "branchCreateValidationError": "فرم را بررسی کنید. برخی مقادیر ذخیره نشد.",
     "invalidWebsiteError": "آدرس وب‌سایت معتبر با http:// یا https:// وارد کنید.",
     "createBranchForTenant": "ایجاد شعبه برای {name}",
-    "tenantContextAria": "تنانتی که این شعبه برای آن ایجاد می‌شود",
+    "tenantContextAria": "کسب‌وکاری که این شعبه برای آن ایجاد می‌شود",
     "stepBasicInformation": "اطلاعات پایه",
     "stepLocation": "موقعیت",
     "stepContact": "تماس",
@@ -3722,7 +3845,7 @@
     "branchCoverImageLabel": "تصویر کاور",
     "branchCoverImageHint": "کاور صفحه شعبه.",
     "branchHeroImageHint": "پس‌زمینه هیرو صفحه اصلی شعبه.",
-    "createNewBranchHint": "شعبه جدیدی برای این تنانت ایجاد کنید.",
+    "createNewBranchHint": "شعبه جدیدی برای این کسب‌وکار ایجاد کنید.",
     "basicInformationLabel": "اطلاعات پایه",
     "downtownBranchPlaceholder": "مثلاً شعبه مرکز شهر",
     "downtownBranchSlugPlaceholder": "مثلاً downtown-branch",
@@ -3814,7 +3937,7 @@
     "grantOverrideTitle": "اعطای بازنویسی",
     "denyOverrideTitle": "رد بازنویسی",
     "permissionManagementTitle": "مدیریت مجوزها",
-    "assignRolesConfigureOverridesHint": "نقش‌ها را اختصاص دهید و بازنویسی مجوز به‌ازای هر کاربر را برای این تنانت پیکربندی کنید.",
+    "assignRolesConfigureOverridesHint": "نقش‌ها را اختصاص دهید و بازنویسی مجوز به‌ازای هر کاربر را برای این کسب‌وکار پیکربندی کنید.",
     "noUsersMatchSearch": "هیچ کاربری با جستجوی شما مطابقت ندارد.",
     "permissionsLowercaseLabel": "مجوزها",
     "permissionFromRoleLabel": "مجوز از نقش",
@@ -3921,23 +4044,23 @@
     "paginationSummary": "صفحه {page} از {totalPages} ({count} ورودی)",
     "previousPageLabel": "قبلی",
     "nextPageLabel": "بعدی",
-    "toggleCapabilityFlagsHint": "پرچم‌های قابلیت را برای این تنانت تغییر دهید. بازنویسی‌های تنانت بر پیش‌فرض‌های ماژول اولویت دارند.",
+    "toggleCapabilityFlagsHint": "پرچم‌های قابلیت را برای این کسب‌وکار تغییر دهید. بازنویسی‌های کسب‌وکار بر پیش‌فرض‌های ماژول اولویت دارند.",
     "eventManagementTitle": "مدیریت رویداد",
     "previewEventsLabel": "پیش‌نمایش رویدادها",
-    "manageBarEventsHint": "رویدادهای زنده، بلیت‌فروشی و برنامه‌ها را برای مستأجران بار مدیریت کنید.",
+    "manageBarEventsHint": "رویدادهای زنده، بلیت‌فروشی و برنامه‌ها را برای کسب‌وکارهای بار مدیریت کنید.",
     "happyHourSettingsTitle": "تنظیمات ساعت شاد",
-    "configureHappyHourHint": "برنامه‌های ساعت شاد و پیشنهادهای ویژه نوشیدنی را برای مستأجران بار پیکربندی کنید.",
-    "configureHappyHourDiscountsHint": "برنامه‌های ساعت شاد و تخفیف‌ها را برای مستأجران کافه پیکربندی کنید.",
+    "configureHappyHourHint": "برنامه‌های ساعت شاد و پیشنهادهای ویژه نوشیدنی را برای کسب‌وکارهای بار پیکربندی کنید.",
+    "configureHappyHourDiscountsHint": "برنامه‌های ساعت شاد و تخفیف‌ها را برای کسب‌وکارهای کافه پیکربندی کنید.",
     "cafeLoyaltyManagementTitle": "مدیریت وفاداری کافه",
     "previewLoyaltyLabel": "پیش‌نمایش وفاداری",
-    "loyaltyProgrammeConfigCafeHint": "پیکربندی برنامه وفاداری برای مستأجران کافه.",
+    "loyaltyProgrammeConfigCafeHint": "پیکربندی برنامه وفاداری برای کسب‌وکارهای کافه.",
     "routeManagementTitle": "مدیریت مسیر",
-    "planManageRoutesFoodTruckHint": "مسیرها و مکان‌های روزانه را برای مستأجران کامیون غذا برنامه‌ریزی و مدیریت کنید.",
+    "planManageRoutesFoodTruckHint": "مسیرها و مکان‌های روزانه را برای کسب‌وکارهای کامیون غذا برنامه‌ریزی و مدیریت کنید.",
     "stopManagementTitle": "مدیریت توقف‌ها",
-    "configureStopsHint": "توقف‌های زمان‌بندی‌شده و زمان‌های ورود را برای مستأجران کامیون غذا پیکربندی کنید.",
+    "configureStopsHint": "توقف‌های زمان‌بندی‌شده و زمان‌های ورود را برای کسب‌وکارهای کامیون غذا پیکربندی کنید.",
     "loyaltyManagementTitle": "مدیریت وفاداری",
-    "configureLoyaltyRewardsMobileCafeHint": "پاداش‌های وفاداری و طرح‌های امتیاز را برای مستأجران کافه سیار پیکربندی کنید.",
-    "planManageRoutesMobileCafeHint": "مسیرها و مکان‌های روزانه را برای مستأجران کافه سیار برنامه‌ریزی و مدیریت کنید.",
+    "configureLoyaltyRewardsMobileCafeHint": "پاداش‌های وفاداری و طرح‌های امتیاز را برای کسب‌وکارهای کافه سیار پیکربندی کنید.",
+    "planManageRoutesMobileCafeHint": "مسیرها و مکان‌های روزانه را برای کسب‌وکارهای کافه سیار برنامه‌ریزی و مدیریت کنید.",
     "liveOrdersLabel": "سفارش‌های زنده",
     "liveReservationsLabel": "رزروهای زنده",
     "branchStatusLabel": "وضعیت شعبه",
@@ -4150,7 +4273,7 @@
     "timeZoneLabel": "منطقه زمانی",
     "currencyLabel": "واحد پول",
     "languageLabel": "زبان",
-    "defaultBranchLabel": "شعبه پیش‌فرض این مستأجر",
+    "defaultBranchLabel": "شعبه پیش‌فرض این کسب‌وکار",
     "orderingEnabledLabel": "سفارش‌گیری فعال",
     "deliveryEnabledLabel": "ارسال فعال",
     "pickupEnabledLabel": "دریافت حضوری فعال",
@@ -4168,7 +4291,7 @@
     "invalidEmailError": "لطفاً یک آدرس ایمیل معتبر وارد کنید.",
     "invalidPhoneError": "لطفاً یک شماره تلفن معتبر وارد کنید.",
     "invalidWorkingHoursError": "زمان باز شدن باید قبل از زمان بسته شدن در هر روز کاری باشد.",
-    "duplicateSlugError": "شعبه‌ای با این شناسه از قبل برای این مستأجر وجود دارد.",
+    "duplicateSlugError": "شعبه‌ای با این شناسه از قبل برای این کسب‌وکار وجود دارد.",
     "branchUpdatedSuccessfully": "شعبه با موفقیت به‌روزرسانی شد.",
     "failedToUpdateBranchRetry": "به‌روزرسانی شعبه ناموفق بود. لطفاً دوباره تلاش کنید.",
     "branchUpdateForbidden": "اجازه به‌روزرسانی این شعبه را ندارید.",
@@ -4183,7 +4306,7 @@
     "deleteBranchLabel": "حذف شعبه",
     "confirmDeleteBranch": "آیا مطمئن هستید که می‌خواهید {name} را حذف کنید؟ این عمل قابل بازگشت نیست.",
     "deleteActiveBranchWarning": "این شعبه فعال فعلی شما در کنسول است. حذف آن نیاز به انتخاب شعبه دیگری دارد.",
-    "cannotDeleteLastBranch": "این تنها شعبه این مستأجر است و قابل حذف نیست. یک مستأجر همیشه باید حداقل یک شعبه داشته باشد.",
+    "cannotDeleteLastBranch": "این تنها شعبه این کسب‌وکار است و قابل حذف نیست. یک کسب‌وکار همیشه باید حداقل یک شعبه داشته باشد.",
     "branchDeletedSuccessfully": "شعبه با موفقیت حذف شد.",
     "failedToDeleteBranchRetry": "حذف شعبه ناموفق بود. لطفاً دوباره تلاش کنید.",
     "deletingEllipsis": "در حال حذف...",
@@ -4313,7 +4436,7 @@
       },
       "phone_login_enabled": {
         "title": "ورود با شماره تلفن فعال",
-        "description": "تنظیمی متعلق به پلتفرم که فقط در سطح پلتفرم اعمال می‌شود؛ امکان بازنویسی در سطح مستأجر در طرح آماده است اما هنوز متصل نشده."
+        "description": "تنظیمی متعلق به پلتفرم که فقط در سطح پلتفرم اعمال می‌شود؛ امکان بازنویسی در سطح کسب‌وکار در طرح آماده است اما هنوز متصل نشده."
       },
       "email_login_enabled": {
         "title": "ورود با ایمیل فعال",
@@ -4364,7 +4487,7 @@
       },
       "default": {
         "title": "زبان پیش‌فرض",
-        "description": "زبانی که در نبود ترجیح کاربر یا بازنویسی مستأجر استفاده می‌شود."
+        "description": "زبانی که در نبود ترجیح کاربر یا بازنویسی کسب‌وکار استفاده می‌شود."
       },
       "rtl_locales": {
         "title": "زبان‌های راست‌به‌چپ",
@@ -4400,7 +4523,7 @@
       },
       "maintenance_mode": {
         "name": "حالت تعمیر",
-        "description": "حالت تعمیر سراسری پلتفرم — ترافیک مستأجران را در صورت فعال بودن مسدود می‌کند.",
+        "description": "حالت تعمیر سراسری پلتفرم — ترافیک کسب‌وکارها را در صورت فعال بودن مسدود می‌کند.",
         "general": {
           "title": "عمومی"
         },
@@ -4431,7 +4554,7 @@
       },
       "users": {
         "name": "کاربران پلتفرم",
-        "description": "کارکنان ساوور با دسترسی به مرکز مدیریت پلتفرم — جدا از کارکنان هر مستأجر.",
+        "description": "کارکنان ساوور با دسترسی به مرکز مدیریت پلتفرم — جدا از کارکنان هر کسب‌وکار.",
         "general": {
           "title": "عمومی"
         },
@@ -4693,12 +4816,12 @@
         }
       },
       "tenants": {
-        "name": "مستأجران",
+        "name": "کسب‌وکارها",
         "description": "تمام کسب‌وکارهای فعال در پلتفرم، به‌همراه وضعیت، طرح و پرچم‌های بررسی داخلی.",
         "group": "کسب‌وکارها",
         "registry": {
-          "title": "مستأجران",
-          "description": "تمام کسب‌وکارهای مستأجر در پلتفرم.",
+          "title": "کسب‌وکارها",
+          "description": "تمام کسب‌وکارهای پلتفرم.",
           "schema": {
             "status": {
               "title": "وضعیت",
@@ -4751,7 +4874,7 @@
       },
       "business_owners": {
         "name": "مالکان کسب‌وکار",
-        "description": "حساب مالک اصلی برای هر کسب‌وکار مستأجر.",
+        "description": "حساب مالک اصلی برای هر کسب‌وکار.",
         "group": "کسب‌وکارها",
         "require_verified_email": {
           "title": "الزام ایمیل تأییدشده"
@@ -4768,10 +4891,10 @@
       },
       "branches": {
         "name": "شعبه‌ها",
-        "description": "نمای سراسری پلتفرم از تمام شعبه‌ها/مکان‌های همه مستأجران.",
+        "description": "نمای سراسری پلتفرم از تمام شعبه‌ها/مکان‌های همه کسب‌وکارها.",
         "group": "کسب‌وکارها",
         "max_branches_per_tenant": {
-          "title": "حداکثر شعبه برای هر مستأجر"
+          "title": "حداکثر شعبه برای هر کسب‌وکار"
         },
         "require_address_verification": {
           "title": "الزام تأیید آدرس"
@@ -4782,7 +4905,7 @@
       },
       "plans": {
         "name": "طرح‌ها",
-        "description": "طرح‌های قیمت‌گذاری در دسترس مستأجران (مقدماتی، رشد، سازمانی).",
+        "description": "طرح‌های قیمت‌گذاری در دسترس کسب‌وکارها (مقدماتی، رشد، سازمانی).",
         "group": "اشتراک‌ها",
         "trial_days": {
           "title": "مدت آزمایشی پیش‌فرض (روز)"
@@ -4958,7 +5081,7 @@
       },
       "oauth_providers": {
         "name": "ارائه‌دهندگان OAuth",
-        "description": "ارائه‌دهندگان ورود OAuth شخص ثالث در دسترس مستأجران.",
+        "description": "ارائه‌دهندگان ورود OAuth شخص ثالث در دسترس کسب‌وکارها.",
         "group": "خودکارسازی",
         "google_enabled": {
           "title": "گوگل"
@@ -5176,7 +5299,7 @@
       },
       "activity_logs": {
         "name": "گزارش‌های فعالیت",
-        "description": "نگهداری و نمایش فید فعالیت کاربران در همه مستأجران.",
+        "description": "نگهداری و نمایش فید فعالیت کاربران در همه کسب‌وکارها.",
         "group": "پایش",
         "activity_log_retention_days": {
           "title": "مدت نگهداری گزارش فعالیت (روز)"
@@ -5187,7 +5310,7 @@
       },
       "analytics": {
         "name": "تحلیل‌ها",
-        "description": "پیکربندی تجمیع تحلیل‌ها در همه مستأجران.",
+        "description": "پیکربندی تجمیع تحلیل‌ها در همه کسب‌وکارها.",
         "group": "پایش",
         "aggregation_window": {
           "title": "بازه تجمیع پیش‌فرض",
@@ -5204,7 +5327,7 @@
           }
         },
         "include_churned_tenants": {
-          "title": "افزودن مستأجران خارج‌شده به تجمیع‌ها"
+          "title": "افزودن کسب‌وکارهای خارج‌شده به تجمیع‌ها"
         },
         "general": {
           "title": "عمومی"
@@ -5212,7 +5335,7 @@
       },
       "audit_logs": {
         "name": "گزارش‌های ممیزی پلتفرم",
-        "description": "ردپای ممیزی مدیریتی سراسری پلتفرم (بین‌مستأجری).",
+        "description": "ردپای ممیزی مدیریتی سراسری پلتفرم (همه کسب‌وکارها).",
         "group": "پایش",
         "audit_log_retention_days": {
           "title": "مدت نگهداری گزارش ممیزی (روز)"
@@ -5226,7 +5349,7 @@
       },
       "roles": {
         "name": "نقش‌ها",
-        "description": "نقش‌های سطح پلتفرم (متفاوت از کنترل دسترسی مستأجر) و مجوزهای هر یک.",
+        "description": "نقش‌های سطح پلتفرم (متفاوت از کنترل دسترسی کسب‌وکار) و مجوزهای هر یک.",
         "group": "امنیت",
         "allow_custom_roles": {
           "title": "اجازه نقش‌های سفارشی پلتفرم"
@@ -5387,10 +5510,10 @@
       },
       "api_keys": {
         "name": "کلیدهای API",
-        "description": "سیاست صدور کلید API برای پلتفرم و مستأجران.",
+        "description": "سیاست صدور کلید API برای پلتفرم و کسب‌وکارها.",
         "group": "توسعه‌دهنده",
         "max_keys_per_tenant": {
-          "title": "حداکثر کلید API هر مستأجر"
+          "title": "حداکثر کلید API هر کسب‌وکار"
         },
         "default_key_expiry_days": {
           "title": "انقضای پیش‌فرض کلید (روز، ۰ = هرگز)"
@@ -5404,7 +5527,7 @@
         "description": "سیاست ارسال و تلاش مجدد وب‌هوک خروجی.",
         "group": "توسعه‌دهنده",
         "max_endpoints_per_tenant": {
-          "title": "حداکثر نقاط پایانی وب‌هوک هر مستأجر"
+          "title": "حداکثر نقاط پایانی وب‌هوک هر کسب‌وکار"
         },
         "retry_backoff_seconds": {
           "title": "فاصله تلاش مجدد (ثانیه)"
@@ -5418,7 +5541,7 @@
       },
       "integrations": {
         "name": "یکپارچه‌سازی‌ها",
-        "description": "یکپارچه‌سازی‌های شخص ثالث در دسترس مستأجران.",
+        "description": "یکپارچه‌سازی‌های شخص ثالث در دسترس کسب‌وکارها.",
         "group": "توسعه‌دهنده",
         "allow_custom_integrations": {
           "title": "اجازه یکپارچه‌سازی سفارشی"
@@ -5751,7 +5874,7 @@
     },
     "feature_flags": {
       "name": "پرچم‌های ویژگی",
-      "description": "کلیدهای انتشار سطح پلتفرم که کل قابلیت‌ها را پیش از فعال‌سازی توسط مستأجران کنترل می‌کنند.",
+      "description": "کلیدهای انتشار سطح پلتفرم که کل قابلیت‌ها را پیش از فعال‌سازی توسط کسب‌وکارها کنترل می‌کنند.",
       "group": "پیکربندی",
       "platform": {
         "title": "قابلیت‌های پلتفرم"
@@ -5914,7 +6037,7 @@
         "title": "نقش‌ها"
       },
       "max_custom_roles_per_tenant": {
-        "title": "حداکثر نقش‌های سفارشی هر مستأجر"
+        "title": "حداکثر نقش‌های سفارشی هر کسب‌وکار"
       },
       "default_invite_role": {
         "title": "نقش پیش‌فرض دعوت",
@@ -5975,14 +6098,14 @@
     },
     "subscriptions": {
       "name": "اشتراک‌ها",
-      "description": "طرح‌های صورت‌حساب، مدت آزمایشی و سیاست دوره مهلت برای اشتراک مستأجران.",
+      "description": "طرح‌های صورت‌حساب، مدت آزمایشی و سیاست دوره مهلت برای اشتراک کسب‌وکارها.",
       "group": "اشتراک‌ها",
       "plans": {
         "title": "طرح‌ها"
       },
       "plans_catalog": {
         "title": "فهرست طرح‌ها",
-        "description": "طرح‌های تعریف‌شده توسط پلتفرم که مستأجران می‌توانند در آن‌ها مشترک شوند."
+        "description": "طرح‌های تعریف‌شده توسط پلتفرم که کسب‌وکارها می‌توانند در آن‌ها مشترک شوند."
       },
       "default_plan_id": {
         "title": "طرح پیش‌فرض",
@@ -6003,7 +6126,7 @@
       },
       "grace_period_days": {
         "title": "دوره مهلت پرداخت (روز)",
-        "description": "تعداد روزهایی که مستأجر پس از شکست در پرداخت، همچنان دسترسی دارد."
+        "description": "تعداد روزهایی که کسب‌وکار پس از شکست در پرداخت، همچنان دسترسی دارد."
       }
     },
     "system": {
@@ -6024,7 +6147,7 @@
       },
       "default_business_type": {
         "title": "نوع کسب‌وکار پیش‌فرض",
-        "description": "نوع کسب‌وکاری که در زمان راه‌اندازی مستأجر از پیش انتخاب می‌شود.",
+        "description": "نوع کسب‌وکاری که هنگام ثبت از پیش انتخاب می‌شود.",
         "options": {
           "restaurant": {
             "label": "رستوران"
@@ -6049,7 +6172,7 @@
     },
     "themes": {
       "name": "پوسته‌ها",
-      "description": "پالت پیش‌فرض برند و متغیرهای CSS که مستأجران مجاز به بازنویسی آن‌ها هستند.",
+      "description": "پالت پیش‌فرض برند و متغیرهای CSS که کسب‌وکارها مجاز به بازنویسی آن‌ها هستند.",
       "group": "پیکربندی",
       "palette": {
         "title": "پالت رنگی"
@@ -6070,7 +6193,7 @@
       },
       "primary_color": {
         "title": "رنگ اصلی",
-        "description": "رنگ تأکیدی را بازنویسی می‌کند. مستأجران می‌توانند آن را سفارشی کنند؛ شعبه‌ها مقدار مستأجر را به ارث می‌برند."
+        "description": "رنگ تأکیدی را بازنویسی می‌کند. کسب‌وکارها می‌توانند آن را سفارشی کنند؛ شعبه‌ها مقدار کسب‌وکار را به ارث می‌برند."
       },
       "accent_hover_color": {
         "title": "رنگ تأکیدی هنگام هاور",
@@ -6082,18 +6205,18 @@
     },
     "typography": {
       "name": "تایپوگرافی",
-      "description": "مجموعه فونت پیش‌فرض پلتفرم و بازنویسی فونت به ازای هر مستأجر.",
+      "description": "مجموعه فونت پیش‌فرض پلتفرم و بازنویسی فونت به ازای هر کسب‌وکار.",
       "group": "پیکربندی",
       "fonts": {
         "title": "فونت‌ها"
       },
       "body_font": {
         "title": "فونت متن",
-        "description": "خانواده فونت پیش‌فرض برای متن اصلی، قابل بازنویسی به ازای هر مستأجر."
+        "description": "خانواده فونت پیش‌فرض برای متن اصلی، قابل بازنویسی به ازای هر کسب‌وکار."
       },
       "heading_font": {
         "title": "فونت عنوان",
-        "description": "خانواده فونت پیش‌فرض برای عناوین، قابل بازنویسی به ازای هر مستأجر."
+        "description": "خانواده فونت پیش‌فرض برای عناوین، قابل بازنویسی به ازای هر کسب‌وکار."
       },
       "rtl_font": {
         "title": "فونت راست‌به‌چپ",
@@ -6105,7 +6228,7 @@
     },
     "website_builder": {
       "name": "سازنده وب‌سایت",
-      "description": "کتابخانه بلوک پیش‌فرض، قوانین انتشار و محدودیت بخش‌ها برای سازنده وب‌سایت مستأجر.",
+      "description": "کتابخانه بلوک پیش‌فرض، قوانین انتشار و محدودیت بخش‌ها برای سازنده وب‌سایت کسب‌وکار.",
       "group": "پیکربندی",
       "defaults": {
         "title": "پیش‌فرض‌ها"
@@ -6864,8 +6987,8 @@
     "statusOn": "باشگاه روشن است",
     "statusOff": "باشگاه خاموش است",
     "offHint": "باشگاه خاموش است: کسی امتیاز نمی‌گیرد و مشتریان آن را نمی‌بینند. در «قوانین» روشنش کنید.",
-    "moduleOff": "ماژول باشگاه مشتریان برای این کسب‌وکار خاموش است. «باشگاه مشتریان» را در تنظیمات › قابلیت‌ها روشن کنید و بعد باشگاه را اینجا راه بیندازید.",
-    "moduleOffAction": "رفتن به قابلیت‌ها",
+    "moduleOff": "باشگاه مشتریان برای این کسب‌وکار خاموش است. آن را در ویرایش کسب‌وکار › بخش‌ها روشن کنید و بعد باشگاه را اینجا راه بیندازید.",
+    "moduleOffAction": "رفتن به بخش‌ها",
     "loadFailed": "باشگاه بارگذاری نشد.",
     "retry": "دوباره امتحان کنید",
     "tabs": {

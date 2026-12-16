@@ -625,7 +625,9 @@ export const branchManagementService = {
     }
 
     const res = await api.get<PaginatedResponse<Branch>>(
-      ENDPOINTS.TENANTS.BRANCHES(tenantId)
+      ENDPOINTS.TENANTS.BRANCHES(tenantId),
+      // The largest page the server gives; the default is 20 branches.
+      { params: { page_size: 100 } },
     )
 
     return res.data.results

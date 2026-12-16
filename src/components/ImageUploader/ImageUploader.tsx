@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 import Image from 'next/image'
-import { Upload, X } from 'lucide-react'
+import { ImagePlus, Trash2, Upload, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/Button'
 import { cn } from '@/utils'
@@ -25,6 +25,8 @@ export function ImageUploader({
   previewLabel,
   className,
   purpose = 'menu_item',
+  variant = 'default',
+  tileClassName = 'aspect-video',
   session,
   onRetry,
   onCancelUpload,
@@ -36,6 +38,7 @@ export function ImageUploader({
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [localError, setLocalError] = useState<string | null>(null)
   const [blobPreview, setBlobPreview] = useState<string | null>(null)
+  const [dragging, setDragging] = useState(false)
 
   const displayUrl = value.file
     ? blobPreview
@@ -56,8 +59,7 @@ export function ImageUploader({
   const sessionError = session?.error ? t(session.error.messageKey) : null
   const error = externalError ?? localError ?? sessionError
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
+  const takeFile = (file: File | undefined) => {
     if (!file) return
 
     const result = validateImageFileForPurpose(file, purpose)
@@ -80,6 +82,8 @@ export function ImageUploader({
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => takeFile(e.target.files?.[0])
+
   const handleRemove = () => {
     setLocalError(null)
     onCancelUpload?.()
@@ -101,6 +105,89 @@ export function ImageUploader({
     : uploading
       ? t('uploadPhaseUploading', { percent })
       : null
+
+  if (variant === 'tile') {
+    const name = label ?? uploadLabel ?? t('uploadImage')
+    return (
+      <div className={cn('min-w-0 space-y-1.5', className)}>
+        {label && <p className="text-sm font-medium text-[var(--fg)]">{label}</p>}
+        <input
+          ref={fileInputRef}
+          id={inputId}
+          type="file"
+          accept={acceptAttributeForPurpose(purpose)}
+          className="sr-only"
+          tabIndex={-1}
+          disabled={disabled}
+          onChange={handleFileChange}
+          aria-label={name}
+        />
+        <div
+          className={cn(
+            'relative w-full overflow-hidden rounded-xl border bg-[var(--card-hover)] transition-colors',
+            displayUrl ? 'border-[var(--border)]' : 'border-dashed border-[var(--border-strong)]',
+            dragging && 'border-[var(--accent)] bg-[var(--accent-subtle)]',
+            tileClassName,
+          )}
+          onDragOver={(e) => {
+            e.preventDefault()
+            if (!disabled) setDragging(true)
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault()
+            setDragging(false)
+            if (!disabled) takeFile(e.dataTransfer.files?.[0])
+          }}
+        >
+          {displayUrl ? (
+            <>
+              <Image
+                src={displayUrl}
+                alt={name}
+                fill
+                className="object-cover"
+                sizes="(max-width: 768px) 100vw, 480px"
+                unoptimized={displayUrl.startsWith('blob:')}
+              />
+              <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-gradient-to-t from-black/60 to-transparent p-2 pt-6">
+                <Button type="button" variant="secondary" size="sm" disabled={disabled} onClick={handlePick} aria-label={`${changeLabel ?? t('changeImage')}: ${name}`}>
+                  {changeLabel ?? t('changeImage')}
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="icon-sm"
+                  disabled={disabled}
+                  onClick={handleRemove}
+                  aria-label={`${removeLabel ?? t('removeImage')}: ${name}`}
+                  className="text-[var(--danger-text)]"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            </>
+          ) : (
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={handlePick}
+              aria-label={`${uploadLabel ?? t('uploadImage')}: ${name}`}
+              className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 rounded-xl p-2 text-xs text-[var(--fg-muted)] hover:bg-[var(--accent-subtle)] hover:text-[var(--accent-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--focus-ring)] disabled:opacity-50"
+            >
+              <ImagePlus className="h-5 w-5" aria-hidden="true" />
+              {uploadLabel ?? t('uploadImage')}
+            </button>
+          )}
+        </div>
+        {error ? (
+          <p className="text-xs text-[var(--danger-text)]" role="alert">{error}</p>
+        ) : hint ? (
+          <p className="text-xs text-[var(--fg-muted)]">{hint}</p>
+        ) : null}
+      </div>
+    )
+  }
 
   return (
     <div className={cn('space-y-2', className)}>

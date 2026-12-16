@@ -145,13 +145,6 @@ describe('legacy logo paths are not canonical', () => {
     expect(src).not.toContain('settings?.theme?.logoUrl')
   })
 
-  it('settings BrandingTab does not write logoUrl into theme', () => {
-    const src = readFileSync(join(__dirname, '..', 'app', 'console', 'settings', 'page.tsx'), 'utf8')
-    expect(src).toContain('sanitizeBrandingForWrite')
-    expect(src).toContain('resolveTenantImage')
-    expect(src).not.toMatch(/logoUrl:\s*logoUrl/)
-  })
-
   it('Create Tenant wizard wires logoFile through ImageUploader to provision image', () => {
     const wizard = readFileSync(join(__dirname, '..', 'app', 'console', 'tenants', 'new', 'page.tsx'), 'utf8')
     const step = readFileSync(

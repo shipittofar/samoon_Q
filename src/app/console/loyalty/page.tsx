@@ -519,9 +519,9 @@ function LoyaltyConsole() {
   const t = useTranslations('loyaltyConsole')
   const canManage = usePermission('loyalty.manage')
   const canView = usePermission('loyalty.view')
-  const canSettings = usePermission('settings.manage')
+  const canSettings = usePermission('tenant.manage')
   // Loyalty is an optional module for some business types: off until the
-  // business turns it on in Settings > Features (loyalty.enabled).
+  // owner turns it on in the business edit page (loyalty.enabled).
   const moduleOff = useTenantStore((s) => s.featureFlags['loyalty.enabled'] === false)
   const canSee = canManage || canView
   const canUseCode = useCanUseCode()

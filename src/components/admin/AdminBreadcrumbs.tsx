@@ -39,6 +39,7 @@ const SEGMENT_KEYS: Record<string, string> = {
   users:        'users',
   website:      'websiteBuilder',
   new:          'new',
+  edit:         'edit',
   simulator:    'simulator',
   'feature-flags': 'featureFlags',
   'happy-hour': 'happyHour',

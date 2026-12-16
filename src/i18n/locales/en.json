@@ -1451,6 +1451,128 @@
     "must_accept_terms": "You must accept the terms"
   },
   "console": {
+    "businessEdit": {
+      "subtitle": "Details, look and public page of this business",
+      "backToBusiness": "Back to business",
+      "viewPublicPage": "View public page",
+      "sectionsAria": "Edit sections",
+      "tabHasError": "needs a correction",
+      "tabs": {
+        "basics": "Basics",
+        "hours": "Opening hours",
+        "appearance": "Look and images",
+        "public": "Public page",
+        "modules": "Sections",
+        "qr": "QR code"
+      },
+      "identity": {
+        "title": "Name and address",
+        "lockedHint": "The name and page address were set at registration and cannot be changed here.",
+        "pageAddress": "Page address",
+        "descriptionHint": "Shown on the business card in Discover."
+      },
+      "contact": {
+        "title": "Contact",
+        "hint": "Shown to customers when a branch has no phone or email of its own."
+      },
+      "delivery": {
+        "title": "Delivery options",
+        "hint": "Applies to every branch. Ordering, payment and language are set on each branch.",
+        "branchesLink": "Go to branches"
+      },
+      "images": {
+        "title": "Images",
+        "hint": "JPEG or PNG, up to 5 MB. You can drag a file onto a box.",
+        "logo": "Logo",
+        "logoHint": "At the top of the business page",
+        "card": "Card picture",
+        "cardHint": "Small picture on the card in Discover",
+        "cover": "Card cover",
+        "coverHint": "Wide picture on the card in Discover",
+        "hero": "Main page picture",
+        "heroHint": "Large background at the top of the business page"
+      },
+      "intro": {
+        "title": "Introduction",
+        "hint": "Customers see these texts on the business page and its Discover card.",
+        "taglineHint": "One short line under the business name",
+        "story": "About us"
+      },
+      "discover": {
+        "title": "Showing in Discover",
+        "hint": "Helps customers find this business.",
+        "tags": "Tags",
+        "tagsHint": "Type a tag, then press Enter or comma.",
+        "removeTag": "Remove tag {tag}",
+        "priceNotSet": "Not set",
+        "featuredHint": "Show in the featured row",
+        "popularHint": "Show in the popular row",
+        "newHint": "Show in the new places row"
+      },
+      "links": {
+        "title": "Website and social media",
+        "hint": "Anything left empty is not shown on the page.",
+        "instagram": "Instagram",
+        "twitter": "X (Twitter)"
+      },
+      "gallery": {
+        "title": "Gallery",
+        "hint": "Pictures in the gallery section of the business page.",
+        "imageN": "Picture {number}"
+      },
+      "notifications": {
+        "title": "Notifications",
+        "hint": "Each person chooses how they are notified on the notifications page, under Preferences.",
+        "link": "Open notifications"
+      },
+      "unsaved": "You have unsaved changes",
+      "discard": "Discard changes",
+      "saved": "Changes saved.",
+      "saveFailed": "Could not save. Try again.",
+      "errors": {
+        "email": "This email is not valid, e.g. info@example.com"
+      },
+      "hours": {
+        "hint": "See and change the opening hours of every branch here. Saving only touches the branches you changed.",
+        "loadFailed": "Branches could not be loaded.",
+        "retry": "Try again",
+        "noBranches": "This business has no branches yet.",
+        "addBranch": "Add a branch",
+        "notSet": "Not set",
+        "notSetHint": "This branch has no opening hours yet.",
+        "start": "Set opening hours",
+        "changed": "Unsaved",
+        "openOn": "Open on {day}",
+        "to": "to",
+        "wrongDay": "Opening time must be before closing time.",
+        "sameAsFirst": "Every day like {day}",
+        "copyToAll": "Use for all branches"
+      },
+      "modules": {
+        "title": "Active sections",
+        "hint": "Switch off what you do not need and it leaves the menus and pages. Nothing is deleted, and you can switch it back on at any time.",
+        "menu": "Menu and services",
+        "menuHint": "The menu on the public page and in the console",
+        "ordering": "Ordering",
+        "orderingHint": "Customer orders, the orders list and the kitchen",
+        "reviews": "Reviews",
+        "reviewsHint": "Customer reviews and ratings",
+        "loyalty": "Loyalty club",
+        "loyaltyHint": "Points and rewards for regular customers",
+        "analytics": "Analytics",
+        "analyticsHint": "Sales and visit figures in the console",
+        "operations": "Live operations",
+        "operationsHint": "A live view of orders for the staff",
+        "notifications": "Notifications",
+        "notificationsHint": "The notifications page in the console",
+        "staff": "Staff",
+        "staffHint": "Staff, roles and permissions",
+        "branches": "Branches",
+        "branchesHint": "Managing branches and their figures",
+        "audit": "Audit log",
+        "auditHint": "History of changes in the console"
+      }
+    },
     "waitlist": {
       "title": "Waitlist",
       "addGuests": "Add guests",
@@ -2068,6 +2190,7 @@
     "breadcrumbAria": "Breadcrumb",
     "adminConsoleAria": "Admin console",
     "breadcrumbs": {
+      "edit": "Edit",
       "floorPlan": "Floor plan",
       "liveFloor": "Live floor",
       "tableStats": "Table stats",
@@ -6874,8 +6997,8 @@
     "statusOn": "Club is on",
     "statusOff": "Club is off",
     "offHint": "The club is off: nobody earns points and customers don't see it. Turn it on under Rules.",
-    "moduleOff": "The loyalty module is off for this business. Turn on “Loyalty” in Settings › Features, then set up the club here.",
-    "moduleOffAction": "Open features",
+    "moduleOff": "The loyalty club is off for this business. Switch it on in Edit business › Sections, then set the club up here.",
+    "moduleOffAction": "Open sections",
     "loadFailed": "Couldn't load the club.",
     "retry": "Try again",
     "tabs": {

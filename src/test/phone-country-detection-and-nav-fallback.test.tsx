@@ -103,7 +103,8 @@ describe('console nav fallback', () => {
     const hrefs = nav.map((i) => i.href)
     expect(hrefs).toContain('/console/menu')
     expect(hrefs).toContain('/console/staff')
-    expect(hrefs).toContain('/console/settings')
+    expect(hrefs).toContain('/console/tenants')
+    expect(hrefs).not.toContain('/console/settings')
   })
 
   it('known types keep their own nav', () => {

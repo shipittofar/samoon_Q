@@ -180,11 +180,10 @@ describe('Console QR surfaces', () => {
     expect(src).not.toContain('qrUrl={`${APP_URL}')
   })
 
-  it('settings General tab hosts tenant QR management', () => {
-    const src = readFileSync(join(ROOT, 'app/console/settings/page.tsx'), 'utf8')
+  it('business edit page hosts tenant QR management', () => {
+    const src = readFileSync(join(ROOT, 'app/console/tenants/[tenantId]/edit/page.tsx'), 'utf8')
     expect(src).toContain('QrManagementPanel')
     expect(src).toContain('businessQrTitle')
-    expect(src).not.toContain('qrUrl={tenant?.qr?.url}')
     const widget = readFileSync(join(ROOT, 'components/marketplace/CopyUrlWidget.tsx'), 'utf8')
     expect(widget).not.toContain('qrCodeMobileNote')
   })

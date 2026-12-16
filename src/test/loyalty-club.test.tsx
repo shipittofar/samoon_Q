@@ -228,10 +228,10 @@ describe('console page', () => {
 
   it('when the business has the loyalty module off, it says where to turn it on', () => {
     h.flags = { 'loyalty.enabled': false }
-    h.perms = new Set(['loyalty.manage', 'settings.manage'])
+    h.perms = new Set(['loyalty.manage', 'tenant.manage'])
     wrap(<ConsoleLoyaltyPage />)
     expect(screen.getByTestId('loyalty-module-off')).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Open features' }).getAttribute('href')).toBe('/console/settings/feature-flags')
+    expect(screen.getByRole('link', { name: 'Open sections' }).getAttribute('href')).toBe('/console/settings/feature-flags')
     expect(screen.queryByRole('button', { name: 'Check' })).toBeNull()
   })
 

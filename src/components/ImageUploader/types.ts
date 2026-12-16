@@ -29,6 +29,10 @@ export interface ImageUploaderProps {
   removeLabel?: string
   previewLabel?: string
   className?: string
+  /** 'tile': a framed box that also takes a dropped file; the picture fills it. */
+  variant?: 'default' | 'tile'
+  /** Shape of the tile, e.g. 'aspect-video'. */
+  tileClassName?: string
   purpose?: UploadPurpose
   session?: UploadSession | null
   onRetry?: () => void

@@ -3,6 +3,7 @@
 import { use } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
+import { Pencil } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { useActivateTenant, useSuspendTenant, useArchiveTenant, usePermission } from '@/hooks'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
@@ -21,6 +22,7 @@ import { QrManagementPanel } from '@/components/qr/QrManagementPanel'
 import { APP_URL } from '@/constants'
 import { useDateTime } from '@/i18n/hooks'
 import { Ltr } from '@/components/ui'
+import { buttonVariants } from '@/components/ui/Button'
 
 const STATUS_COLORS: Record<string, string> = {
   ACTIVE: 'text-[var(--success-text)] bg-[var(--success-subtle)]',
@@ -276,8 +278,9 @@ function TenantDetailContent({ tenantId }: { tenantId: string }) {
         <div className="flex items-center gap-3 flex-wrap">
           <Link
             href={`/console/tenants/${tenant.id}/edit`}
-            className="text-sm text-accent hover:underline"
+            className={buttonVariants({ size: 'sm' })}
           >
+            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
             {t('editTenantSettingsLabel')}
           </Link>
           <PreviewButton href="/"label={t('previewTenantSiteLabel')} size="sm"/>

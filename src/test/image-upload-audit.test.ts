@@ -87,15 +87,6 @@ describe('branch image upload', () => {
   })
 })
 
-describe('remaining URL-based image inputs', () => {
-  it('console tenant listing does not use ImageUploader or branch cover for public profile media', () => {
-    const src = read('src/app/console/settings/page.tsx')
-    expect(src).not.toContain('coverImageUrlLabel')
-    expect(src).not.toContain('ImageUploader')
-    expect(src).not.toContain('heroImage: heroImage')
-  })
-})
-
 describe('removed incorrect flows', () => {
   it('does not contain fileToImageDataUrl or pre-upload services', () => {
     expect(read('src/services/menu.service.ts')).not.toContain('fileToImageDataUrl')

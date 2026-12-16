@@ -87,7 +87,7 @@ function StaffDetailContent({ id }: { id: string }) {
         <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
           <dt className="text-[var(--fg-muted)]">{t('tenantLabelShort')}</dt>
           <dd>
-            <Link href="/console/settings"className="text-[var(--info-text)] hover:underline">
+            <Link href={`/console/tenants/${member.tenantId}`} className="text-[var(--info-text)] hover:underline">
               {member.tenantId}
             </Link>
           </dd>

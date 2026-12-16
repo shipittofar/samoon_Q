@@ -1,553 +1,534 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { CheckCircle, Loader2, Save } from 'lucide-react'
-import { gallerySrcList, getMarketplaceMeta, pickTenantMarketplace } from '@/types/marketplace'
-import type { TenantMarketplaceSettings } from '@/types/marketplace'
-import type { AddressCapabilities } from '@/types/address'
-import type { Tenant, TenantTheme } from '@/types'
-import { sanitizeBrandingForWrite } from '@/lib/tenant-branding'
+import toast from 'react-hot-toast'
+import { Facebook, Globe, Instagram, Lock, Twitter, Youtube, type LucideIcon } from 'lucide-react'
+import type { Tenant } from '@/types'
+import { APP_URL } from '@/constants'
+import { Card } from '@/components/ui'
+import { Button } from '@/components/ui/Button'
+import { BranchHoursEditor } from '@/components/admin/BranchHoursEditor'
+import { Input, Textarea } from '@/components/ui/Input'
 import { ImageUploader, EMPTY_IMAGE_FIELD, type ImageFieldValue } from '@/components/ImageUploader'
+import { ChoiceRow, FixedValue, SettingsCard, TagInput, ToggleCard } from '@/components/admin/tenant-settings-controls'
+import { getApiErrorMessage } from '@/api/errors'
+import { offeredModules } from '@/lib/business-modules'
 import { persistableMediaUrl, uploadImageFields } from '@/lib/image-asset-write'
-import { DEFAULT_UPLOAD_CONCURRENCY, runWithConcurrency } from '@/lib/upload-concurrency'
+import { SOCIAL_PREFIX, WEBSITE_PREFIX, applyPrefixInput } from '@/lib/prefixed-input'
 import type { TenantMediaWriteRequest } from '@/lib/tenant-media'
-import { uploadService } from '@/services/upload.service'
-import { useIdempotencyKeys, useSubmissionGuard } from '@/hooks/use-submission-guard'
 import {
-  SOCIAL_PREFIX,
-  WEBSITE_PREFIX,
-  applyPrefixInput,
-  initPrefixedField,
-  valueForPrefixedSave,
-} from '@/lib/prefixed-input'
+  ADDRESS_CAPABILITY_KEYS,
+  formFromTenant,
+  formToSettingsPatch,
+  formsEqual,
+  savedGalleryValue,
+  validateTenantForm,
+  type ImageKey,
+  type SocialKey,
+  type TenantSettingsFormState,
+} from '@/lib/tenant-settings-form'
+import { DEFAULT_UPLOAD_CONCURRENCY, runWithConcurrency } from '@/lib/upload-concurrency'
+import { DirectUploadError } from '@/lib/upload-errors'
+import { uploadService } from '@/services/upload.service'
+import type { UploadPurpose } from '@/types/upload'
 import { useUpdateTenantMedia } from '@/hooks'
+import { useBranchHoursDraft } from '@/hooks/use-branch-hours-draft'
+import { useIdempotencyKeys, useSubmissionGuard } from '@/hooks/use-submission-guard'
+import { cn } from '@/utils'
 
-function galleryFieldsFromUrls(urls: TenantMarketplaceSettings['gallery'] | undefined): ImageFieldValue[] {
-  const srcs = gallerySrcList(urls)
-  if (!srcs.length) return [{ ...EMPTY_IMAGE_FIELD }]
-  return srcs.map((existingUrl) => ({ ...EMPTY_IMAGE_FIELD, existingUrl }))
-}
-
-const ADDRESS_CAPABILITY_KEYS: (keyof AddressCapabilities)[] = [
-  'cash_on_delivery',
-  'scheduled_delivery',
-  'same_day',
-  'contactless_delivery',
+const IMAGES: { key: ImageKey; asset: keyof TenantMediaWriteRequest; purpose: UploadPurpose; shape: string; wide: boolean }[] = [
+  { key: 'logo', asset: 'image_asset_id', purpose: 'tenant_logo', shape: 'h-40', wide: false },
+  { key: 'card', asset: 'discover_avatar_asset_id', purpose: 'tenant_discover_avatar', shape: 'h-40', wide: false },
+  { key: 'cover', asset: 'discover_cover_asset_id', purpose: 'tenant_discover_cover', shape: 'aspect-video', wide: true },
+  { key: 'hero', asset: 'hero_image_asset_id', purpose: 'tenant_hero', shape: 'aspect-video', wide: true },
 ]
 
-type NotifMatrix = Record<string, Record<string, boolean>>
+const SOCIALS: { key: SocialKey; icon: LucideIcon; label: string }[] = [
+  { key: 'instagram', icon: Instagram, label: 'businessEdit.links.instagram' },
+  { key: 'twitter', icon: Twitter, label: 'businessEdit.links.twitter' },
+  { key: 'facebook', icon: Facebook, label: 'facebookLabel' },
+  { key: 'youtube', icon: Youtube, label: 'youtubeLabel' },
+]
 
-const NOTIF_CHANNELS = ['Email', 'SMS', 'Push', 'In-App'] as const
-const NOTIF_EVENTS = [
-  'New Order',
-  'Order Status Change',
-  'New Reservation',
-  'SLA Breach',
-  'Staff Clock-in',
-] as const
+const TABS = ['basics', 'hours', 'appearance', 'public', 'modules', 'qr'] as const
+type Tab = (typeof TABS)[number]
 
-const NOTIF_CHANNEL_KEYS: Record<string, string> = {
-  Email: 'channelEmail',
-  SMS: 'channelSms',
-  Push: 'channelPush',
-  'In-App': 'notifChannelInApp',
-}
-const NOTIF_EVENT_KEYS: Record<string, string> = {
-  'New Order': 'notifEventNewOrder',
-  'Order Status Change': 'notifEventOrderStatusChange',
-  'New Reservation': 'notifEventNewReservation',
-  'SLA Breach': 'notifEventSlaBreach',
-  'Staff Clock-in': 'notifEventStaffClockIn',
-}
-
-function SaveBar({ isPending, saved, onSave }: { isPending: boolean; saved: boolean; onSave: () => void }) {
-  const t = useTranslations('console')
-  return (
-    <div className="flex items-center justify-end gap-3 pt-5 mt-5 border-t">
-      {saved && !isPending && (
-        <span className="flex items-center gap-1 text-sm text-[var(--success-text)]">
-          <CheckCircle className="w-4 h-4"/> {t('savedLabel')}
-        </span>
-      )}
-      <button
-        type="button"
-        onClick={onSave}
-        disabled={isPending}
-        className="flex items-center gap-2 px-4 py-2 bg-[var(--info)] text-[var(--info-fg)] rounded-lg text-sm font-medium disabled:opacity-50"
-      >
-        {isPending ? <Loader2 className="w-4 h-4 animate-spin"/> : <Save className="w-4 h-4"/>}
-        {isPending ? t('savingEllipsis') : t('saveChanges')}
-      </button>
-    </div>
-  )
+function isTab(value: string | null | undefined): value is Tab {
+  return TABS.some((tab) => tab === value)
 }
 
 /**
- * Console editor for canonical Tenant.settings only.
- * Does not write Branch-owned fields or tenant identity (name/slug/image).
+ * Console editor for canonical Tenant.settings, the description and the
+ * business's pictures, plus the opening hours of all branches. Name and slug
+ * are fixed at registration; other branch fields are edited on each branch.
+ *
+ * Edits live in `draft` on top of what the server last returned, so switching
+ * tabs or a background refetch never loses them. One bar saves every tab.
  */
 export function TenantCanonicalSettingsForm({
   tenant,
   onSave,
   isPending,
-  saved,
+  qrPanel,
+  initialTab,
 }: {
   tenant: Tenant
   onSave: (patch: Record<string, unknown>) => void | Promise<unknown>
   isPending: boolean
-  saved: boolean
+  /** The QR tab saves on its own, outside this form. */
+  qrPanel?: ReactNode
+  /** From `?tab=`; anything unknown opens the first tab. */
+  initialTab?: string | null
 }) {
   const t = useTranslations('console')
+  const te = useTranslations('console.businessEdit')
   const tCaps = useTranslations('address.capabilities')
-  const existingTheme = tenant.settings?.theme
-  const existingMeta = getMarketplaceMeta(tenant.settings)
-  const existingCaps = tenant.settings?.addressCapabilities
-  const existingMatrix = tenant.settings?.notificationMatrix as NotifMatrix | undefined
+  const tPrice = useTranslations('marketplace.priceLevels')
+  const baseId = useId()
   const { mutateAsync: saveMedia, isPending: mediaPending } = useUpdateTenantMedia(tenant.id)
   const saveGuard = useSubmissionGuard(`tenant-settings:${tenant.id}`)
   const uploadKeys = useIdempotencyKeys()
 
-  const [logoField, setLogoField] = useState<ImageFieldValue>({
-    ...EMPTY_IMAGE_FIELD,
-    existingUrl: tenant.image ?? '',
-  })
-  const [discoverAvatarField, setDiscoverAvatarField] = useState<ImageFieldValue>({
-    ...EMPTY_IMAGE_FIELD,
-    existingUrl: tenant.discoverAvatar ?? '',
-  })
-  const [discoverCoverField, setDiscoverCoverField] = useState<ImageFieldValue>({
-    ...EMPTY_IMAGE_FIELD,
-    existingUrl: tenant.discoverCover ?? '',
-  })
+  const initial = useMemo(() => formFromTenant(tenant), [tenant])
+  const [draft, setDraft] = useState<TenantSettingsFormState | null>(null)
+  const form = draft ?? initial
+  const formDirty = draft !== null && !formsEqual(draft, initial)
+  const hours = useBranchHoursDraft(tenant.id)
+  const dirty = formDirty || hours.dirty
+  const errors = formDirty ? validateTenantForm(form, initial) : []
+  const [showErrors, setShowErrors] = useState(false)
+  const emailError = showErrors && errors.includes('email')
+  const saving = saveGuard.locked || isPending || mediaPending
 
-  const [description, setDescription] = useState(tenant.description ?? '')
-  const [contactEmail, setContactEmail] = useState(tenant.settings?.contactEmail ?? '')
-  const [contactPhone, setContactPhone] = useState(tenant.settings?.contactPhone ?? '')
-  const [caps, setCaps] = useState<AddressCapabilities>({
-    cash_on_delivery: existingCaps?.cash_on_delivery === true,
-    scheduled_delivery: existingCaps?.scheduled_delivery === true,
-    same_day: existingCaps?.same_day === true,
-    contactless_delivery: existingCaps?.contactless_delivery === true,
-  })
-  const [primaryColor, setPrimaryColor] = useState(existingTheme?.primaryColor ?? '#2563eb')
-  const [fontBody, setFontBody] = useState(existingTheme?.fontBody ?? '')
-  const [tagline, setTagline] = useState(existingMeta?.tagline ?? '')
-  const [story, setStory] = useState(existingMeta?.story ?? '')
-  const [tags, setTags] = useState(existingMeta?.tags?.join(', ') ?? '')
-  const [priceLevel, setPriceLevel] = useState<string>(String(existingMeta?.priceLevel ?? ''))
-  const [website, setWebsite] = useState(initPrefixedField(existingMeta?.website, WEBSITE_PREFIX))
-  const [heroField, setHeroField] = useState<ImageFieldValue>({
-    ...EMPTY_IMAGE_FIELD,
-    existingUrl: tenant.heroImage ?? '',
-  })
-  const [galleryFields, setGalleryFields] = useState<ImageFieldValue[]>(() =>
-    galleryFieldsFromUrls(existingMeta?.gallery),
-  )
-  const [instagram, setInstagram] = useState(initPrefixedField(existingMeta?.socialLinks?.instagram, SOCIAL_PREFIX))
-  const [twitter, setTwitter] = useState(initPrefixedField(existingMeta?.socialLinks?.twitter, SOCIAL_PREFIX))
-  const [facebook, setFacebook] = useState(initPrefixedField(existingMeta?.socialLinks?.facebook, SOCIAL_PREFIX))
-  const [youtube, setYoutube] = useState(initPrefixedField(existingMeta?.socialLinks?.youtube, SOCIAL_PREFIX))
-  const [featured, setFeatured] = useState(existingMeta?.featured ?? false)
-  const [popular, setPopular] = useState(existingMeta?.popular ?? false)
-  const [isNew, setIsNew] = useState(existingMeta?.isNew ?? false)
-  const [matrix, setMatrix] = useState<NotifMatrix>(() => {
-    const base: NotifMatrix = {}
-    for (const evt of NOTIF_EVENTS) {
-      base[evt] = {}
-      for (const ch of NOTIF_CHANNELS) {
-        base[evt][ch] = existingMatrix?.[evt]?.[ch] ?? ch === 'In-App'
-      }
-    }
-    return base
-  })
+  const [tab, setTab] = useState<Tab>(isTab(initialTab) ? initialTab : 'basics')
+  const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({})
+  const gallerySeq = useRef(0)
+
+  function patch(change: Partial<TenantSettingsFormState>) {
+    setDraft((prev) => ({ ...(prev ?? initial), ...change }))
+  }
 
   useEffect(() => {
-    setDescription(tenant.description ?? '')
-    setContactEmail(tenant.settings?.contactEmail ?? '')
-    setContactPhone(tenant.settings?.contactPhone ?? '')
-    const nextCaps = tenant.settings?.addressCapabilities
-    setCaps({
-      cash_on_delivery: nextCaps?.cash_on_delivery === true,
-      scheduled_delivery: nextCaps?.scheduled_delivery === true,
-      same_day: nextCaps?.same_day === true,
-      contactless_delivery: nextCaps?.contactless_delivery === true,
+    if (!dirty) return
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+      e.returnValue = ''
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
+
+  // After a refused save, bring the first wrong field into view once its tab is on screen.
+  const [focusId, setFocusId] = useState<string | null>(null)
+  useEffect(() => {
+    if (!focusId) return
+    const field = document.getElementById(focusId)
+    field?.focus({ preventScroll: true })
+    field?.scrollIntoView({ block: 'center' })
+    setFocusId(null)
+  }, [focusId])
+
+  function discard() {
+    setDraft(null)
+    hours.discard()
+    setShowErrors(false)
+  }
+
+  function changeGalleryImage(id: string, next: ImageFieldValue) {
+    patch({
+      gallery: next.cleared
+        ? form.gallery.filter((item) => item.id !== id)
+        : form.gallery.map((item) => (item.id === id ? { ...item, field: next } : item)),
     })
-    const theme = tenant.settings?.theme
-    setPrimaryColor(theme?.primaryColor ?? '#2563eb')
-    setFontBody(theme?.fontBody ?? '')
-    const m = getMarketplaceMeta(tenant.settings)
-    setTagline(m?.tagline ?? '')
-    setStory(m?.story ?? '')
-    setTags(m?.tags?.join(', ') ?? '')
-    setPriceLevel(String(m?.priceLevel ?? ''))
-    setWebsite(initPrefixedField(m?.website, WEBSITE_PREFIX))
-    setHeroField({ ...EMPTY_IMAGE_FIELD, existingUrl: tenant.heroImage ?? '' })
-    setGalleryFields(galleryFieldsFromUrls(m?.gallery))
-    setInstagram(initPrefixedField(m?.socialLinks?.instagram, SOCIAL_PREFIX))
-    setTwitter(initPrefixedField(m?.socialLinks?.twitter, SOCIAL_PREFIX))
-    setFacebook(initPrefixedField(m?.socialLinks?.facebook, SOCIAL_PREFIX))
-    setYoutube(initPrefixedField(m?.socialLinks?.youtube, SOCIAL_PREFIX))
-    setFeatured(m?.featured ?? false)
-    setPopular(m?.popular ?? false)
-    setIsNew(m?.isNew ?? false)
-    setLogoField({ ...EMPTY_IMAGE_FIELD, existingUrl: tenant.image ?? '' })
-    setDiscoverAvatarField({ ...EMPTY_IMAGE_FIELD, existingUrl: tenant.discoverAvatar ?? '' })
-    setDiscoverCoverField({ ...EMPTY_IMAGE_FIELD, existingUrl: tenant.discoverCover ?? '' })
-  }, [tenant.id, tenant.settings, tenant.description, tenant.image, tenant.discoverAvatar, tenant.discoverCover, tenant.heroImage])
+  }
 
-  const inputClass = 'w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]'
-  const labelClass = 'block text-sm font-medium text-[var(--fg-secondary)] mb-1'
-  const hintClass = 'text-xs text-[var(--fg-subtle)] mt-1'
+  function addGalleryImage(next: ImageFieldValue) {
+    if (!next.file) return
+    gallerySeq.current += 1
+    patch({ gallery: [...form.gallery, { id: `new-${gallerySeq.current}`, field: next }] })
+  }
 
-  function handleSave() {
-    void saveGuard.run(async ({ signal, isCurrent }) => {
-    const toArr = (s: string) => s.split(',').map((v) => v.trim()).filter(Boolean)
-    const theme: TenantTheme = sanitizeBrandingForWrite({
-      ...(existingTheme ?? {}),
-      primaryColor,
-      fontBody: fontBody || undefined,
-    } as TenantTheme & Record<string, unknown>)
-
-    const mediaUploads = await uploadImageFields(
-      [
-        { key: 'image_asset_id', field: logoField, purpose: 'tenant_logo', idempotencyKey: uploadKeys.keyFor('tenant-logo', logoField.file) },
-        { key: 'discover_avatar_asset_id', field: discoverAvatarField, purpose: 'tenant_discover_avatar', idempotencyKey: uploadKeys.keyFor('tenant-discover-avatar', discoverAvatarField.file) },
-        { key: 'discover_cover_asset_id', field: discoverCoverField, purpose: 'tenant_discover_cover', idempotencyKey: uploadKeys.keyFor('tenant-discover-cover', discoverCoverField.file) },
-        { key: 'hero_image_asset_id', field: heroField, purpose: 'tenant_hero', idempotencyKey: uploadKeys.keyFor('tenant-hero', heroField.file) },
-      ],
+  async function saveForm(signal: AbortSignal, isCurrent: () => boolean) {
+    const media: TenantMediaWriteRequest = await uploadImageFields(
+      IMAGES.map(({ key, asset, purpose }) => ({
+        key: asset,
+        field: form.images[key],
+        purpose,
+        idempotencyKey: uploadKeys.keyFor(`tenant-${key}`, form.images[key].file),
+      })),
       { tenantId: tenant.id, entityType: 'tenant', entityId: tenant.id, signal },
     )
     if (!isCurrent()) return
-    const media: TenantMediaWriteRequest = { ...mediaUploads }
-    if (Object.keys(media).length > 0) await saveMedia(media)
 
     const galleryResults = await runWithConcurrency(
-      galleryFields.map((field, index) => ({
-        id: String(index),
-        run: async (signal) => {
-          if (field.file) {
-            const ready = await uploadService.uploadFile({
-              file: field.file,
-              purpose: 'website_media',
-              tenantId: tenant.id,
-              entityType: 'tenant',
-              entityId: tenant.id,
-              signal,
-              idempotencyKey: uploadKeys.keyFor(`tenant-gallery-${index}`, field.file),
-            })
-            const src = persistableMediaUrl(ready.url)
-            return src ? { asset_id: ready.assetId, src } : { asset_id: ready.assetId }
-          }
-          if (field.cleared) return null
-          const src = persistableMediaUrl(field.existingUrl)
-          return src ? src : null
+      form.gallery.map((item) => ({
+        id: item.id,
+        run: async (uploadSignal) => {
+          if (!item.field.file) return savedGalleryValue(item)
+          const ready = await uploadService.uploadFile({
+            file: item.field.file,
+            purpose: 'website_media',
+            tenantId: tenant.id,
+            entityType: 'tenant',
+            entityId: tenant.id,
+            signal: uploadSignal,
+            idempotencyKey: uploadKeys.keyFor(`tenant-gallery-${item.id}`, item.field.file),
+          })
+          const src = persistableMediaUrl(ready.url)
+          return src ? { asset_id: ready.assetId, src } : { asset_id: ready.assetId }
         },
       })),
       { limit: DEFAULT_UPLOAD_CONCURRENCY, signal },
     )
-    const failedGallery = galleryResults.find((result) => result.status === 'rejected')
-    if (failedGallery) throw failedGallery.error ?? new Error('upload_failed')
-    const gallery = galleryResults
-      .map((result) => result.value)
-      .filter((item): item is string | { asset_id: string; src?: string } => item != null)
-
+    const failed = galleryResults.find((result) => result.status === 'rejected')
+    if (failed) throw failed.error ?? new Error('upload_failed')
+    const gallery = galleryResults.flatMap((result) => (result.value ? [result.value] : []))
     if (!isCurrent()) return
-    await onSave({
-      description: description.trim() || undefined,
-      contactEmail: contactEmail || undefined,
-      contactPhone: contactPhone || undefined,
-      addressCapabilities: caps,
-      theme,
-      notificationMatrix: matrix,
-      marketplace: pickTenantMarketplace({
-        ...existingMeta,
-        tagline: tagline || undefined,
-        story: story || undefined,
-        tags: tags ? toArr(tags) : existingMeta?.tags,
-        priceLevel: priceLevel ? (Number(priceLevel) as 1 | 2 | 3 | 4) : existingMeta?.priceLevel,
-        website: valueForPrefixedSave(website, WEBSITE_PREFIX),
-        gallery,
-        featured,
-        popular,
-        isNew,
-        socialLinks: {
-          instagram: valueForPrefixedSave(instagram, SOCIAL_PREFIX),
-          twitter: valueForPrefixedSave(twitter, SOCIAL_PREFIX),
-          facebook: valueForPrefixedSave(facebook, SOCIAL_PREFIX),
-          youtube: valueForPrefixedSave(youtube, SOCIAL_PREFIX),
-        },
-      }),
-    })
+
+    if (Object.keys(media).length > 0) await saveMedia(media)
+    await onSave(formToSettingsPatch(form, initial, tenant, gallery))
     uploadKeys.reset()
+  }
+
+  function handleSave() {
+    if (errors.length > 0) {
+      setShowErrors(true)
+      setTab('basics')
+      setFocusId('tenant-contact-email')
+      return
+    }
+    if (hours.invalidBranchId) {
+      setTab('hours')
+      setFocusId(`branch-hours-${hours.invalidBranchId}`)
+      return
+    }
+    void saveGuard.run(async ({ signal, isCurrent }) => {
+      try {
+        if (formDirty) {
+          await saveForm(signal, isCurrent)
+          if (!isCurrent()) return
+          setDraft(null)
+          setShowErrors(false)
+        }
+        await hours.save()
+        if (!isCurrent()) return
+        toast.success(te('saved'))
+      } catch (err) {
+        if (!isCurrent()) return
+        toast.error(
+          err instanceof DirectUploadError ? t(err.uploadError.messageKey) : getApiErrorMessage(err, te('saveFailed')),
+        )
+      }
     })
   }
 
+  const tabs = TABS.filter((key) => key !== 'qr' || qrPanel)
+  const tabsWithErrors: Partial<Record<Tab, boolean>> = { basics: emailError, hours: hours.invalidBranchId !== null }
+
+  function onTabKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    const rtl = getComputedStyle(e.currentTarget).direction === 'rtl'
+    const step = e.key === 'ArrowRight' ? (rtl ? -1 : 1) : e.key === 'ArrowLeft' ? (rtl ? 1 : -1) : 0
+    const at = tabs.indexOf(tab)
+    const next =
+      e.key === 'Home' ? tabs[0] : e.key === 'End' ? tabs[tabs.length - 1] : step ? tabs[(at + step + tabs.length) % tabs.length] : null
+    if (!next) return
+    e.preventDefault()
+    setTab(next)
+    tabRefs.current[next]?.focus()
+  }
+
+  const publicAddress = `${APP_URL}/${tenant.slug}`.replace(/^https?:\/\//, '')
+
   return (
-    <div className="space-y-8">
-      <section className="space-y-4">
-        <h2 className="text-base font-semibold">{t('settingsTabGeneral')}</h2>
-        <p className="text-xs text-[var(--fg-muted)]">{t('tenantIdentityReadOnlyHint')}</p>
-        <div>
-          <label className={labelClass}>{t('businessNameLabel')}</label>
-          <input type="text"value={tenant.name} readOnly className={`${inputClass} bg-[var(--card-hover)] text-[var(--fg-muted)] cursor-not-allowed`} />
-        </div>
-        <div>
-          <label className={labelClass}>{t('slugLabel')}</label>
-          <input type="text" dir="ltr" value={tenant.slug} readOnly className={`${inputClass} bg-[var(--card-hover)] font-mono text-[var(--fg-muted)] cursor-not-allowed`} />
-        </div>
-        <div>
-          <label className={labelClass} htmlFor="tenant-edit-description">
-            {t('tenantDescriptionLabel')} <span className="text-xs font-normal text-[var(--fg-subtle)]">{t('optionalLabel')}</span>
-          </label>
-          <textarea
-            id="tenant-edit-description"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder={t('tenantDescriptionPlaceholder')}
-            rows={3}
-            className={inputClass}
-          />
-        </div>
-        <div>
-          <label className={labelClass}>{t('contactEmailLabel')}</label>
-          <input type="email"value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} className={inputClass} />
-        </div>
-        <div>
-          <label className={labelClass}>{t('contactPhoneLabel')}</label>
-          <input type="tel"value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} className={inputClass} />
-        </div>
-        <div>
-          <p className="text-sm font-medium text-[var(--fg-secondary)] mb-2">{t('tenantAddressCapabilitiesLabel')}</p>
-          <p className={hintClass}>{t('tenantAddressCapabilitiesHint')}</p>
-          <div className="mt-2 space-y-2">
-            {ADDRESS_CAPABILITY_KEYS.map((key) => (
-              <label key={key} className="flex items-center gap-2 text-sm cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={caps[key]}
-                  onChange={(e) => setCaps((prev) => ({ ...prev, [key]: e.target.checked }))}
-                  className="rounded"
-                />
-                {tCaps(key)}
-              </label>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="space-y-4">
-        <h2 className="text-base font-semibold">{t('settingsTabBranding')}</h2>
-        <div>
-          <label className={labelClass}>{t('primaryColorLabel')}</label>
-          <div className="flex items-center gap-3">
-            <input type="color"value={primaryColor} onChange={(e) => setPrimaryColor(e.target.value)} className="h-9 w-16 rounded border cursor-pointer"/>
-            <input type="text" dir="ltr" value={primaryColor} onChange={(e) => setPrimaryColor(e.target.value)} className="border rounded-md px-3 py-2 text-sm w-32 font-mono"/>
-          </div>
-        </div>
-        <div>
-          <label className={labelClass}>{t('bodyFontLabel')}</label>
-          <input type="text"value={fontBody} onChange={(e) => setFontBody(e.target.value)} placeholder="inter"className={inputClass} />
-        </div>
-        <ImageUploader
-          id="tenant-logo"
-          label={t('logoUploadLabel')}
-          value={logoField}
-          onChange={setLogoField}
-          hint={t('logoUploadHint')}
-          purpose="tenant_logo"
-        />
-        <ImageUploader
-          id="tenant-discover-avatar"
-          label={t('discoverAvatarLabel')}
-          value={discoverAvatarField}
-          onChange={setDiscoverAvatarField}
-          purpose="tenant_discover_avatar"
-        />
-        <ImageUploader
-          id="tenant-discover-cover"
-          label={t('discoverCoverLabel')}
-          value={discoverCoverField}
-          onChange={setDiscoverCoverField}
-          purpose="tenant_discover_cover"
-        />
-        <ImageUploader
-          id="tenant-hero"
-          label={t('heroImageUrlLabel')}
-          value={heroField}
-          onChange={setHeroField}
-          purpose="tenant_hero"
-        />
-      </section>
-
-      <section className="space-y-4">
-        <h2 className="text-base font-semibold">{t('settingsTabPublicProfile')}</h2>
-        <p className="text-sm text-[var(--fg-muted)]">{t('publicProfileDescription')}</p>
-        <div>
-          <label className={labelClass}>{t('taglineLabel')}</label>
-          <input type="text"value={tagline} onChange={(e) => setTagline(e.target.value)} className={inputClass} maxLength={120} />
-        </div>
-        <div>
-          <label className={labelClass}>{t('aboutStoryLabel')}</label>
-          <textarea value={story} onChange={(e) => setStory(e.target.value)} rows={4} className={inputClass} />
-        </div>
-        <div>
-          <label className={labelClass}>{t('discoveryTagsLabel')}</label>
-          <input type="text"value={tags} onChange={(e) => setTags(e.target.value)} className={inputClass} />
-        </div>
-        <div>
-          <label className={labelClass}>{t('priceLevelLabel')}</label>
-          <select value={priceLevel} onChange={(e) => setPriceLevel(e.target.value)} className={inputClass}>
-            <option value="">{t('selectDash')}</option>
-            <option value="1">{t('priceLevelBudget')}</option>
-            <option value="2">{t('priceLevelModerate')}</option>
-            <option value="3">{t('priceLevelUpscale')}</option>
-            <option value="4">{t('priceLevelFineDining')}</option>
-          </select>
-        </div>
-        <div className="flex flex-wrap gap-4 text-sm">
-          <label className="inline-flex items-center gap-2">
-            <input type="checkbox"checked={featured} onChange={(e) => setFeatured(e.target.checked)} className="rounded"/>
-            {t('featured')}
-          </label>
-          <label className="inline-flex items-center gap-2">
-            <input type="checkbox"checked={popular} onChange={(e) => setPopular(e.target.checked)} className="rounded"/>
-            {t('popular')}
-          </label>
-          <label className="inline-flex items-center gap-2">
-            <input type="checkbox"checked={isNew} onChange={(e) => setIsNew(e.target.checked)} className="rounded"/>
-            {t('isNewLabel')}
-          </label>
-        </div>
-        <div>
-          <label className={labelClass} htmlFor="tenant-website">
-            {t('websiteLabel')}
-          </label>
-          <input
-            id="tenant-website"
-            type="text"
-            dir="ltr"
-            value={website}
-            onChange={(e) => setWebsite(applyPrefixInput(e.target.value, WEBSITE_PREFIX))}
-            className={inputClass}
-          />
-        </div>
-        <div>
-          <label className={labelClass} htmlFor="tenant-instagram">
-            {t('instagramUrlLabel')}
-          </label>
-          <input
-            id="tenant-instagram"
-            type="text"
-            dir="ltr"
-            value={instagram}
-            onChange={(e) => setInstagram(applyPrefixInput(e.target.value, SOCIAL_PREFIX))}
-            className={inputClass}
-          />
-        </div>
-        <div>
-          <label className={labelClass} htmlFor="tenant-twitter">
-            {t('twitterUrlLabel')}
-          </label>
-          <input
-            id="tenant-twitter"
-            type="text"
-            dir="ltr"
-            value={twitter}
-            onChange={(e) => setTwitter(applyPrefixInput(e.target.value, SOCIAL_PREFIX))}
-            className={inputClass}
-          />
-        </div>
-        <div>
-          <label className={labelClass} htmlFor="tenant-facebook">
-            {t('facebookLabel')}
-          </label>
-          <input
-            id="tenant-facebook"
-            type="text"
-            dir="ltr"
-            value={facebook}
-            onChange={(e) => setFacebook(applyPrefixInput(e.target.value, SOCIAL_PREFIX))}
-            className={inputClass}
-          />
-        </div>
-        <div>
-          <label className={labelClass} htmlFor="tenant-youtube">
-            {t('youtubeLabel')}
-          </label>
-          <input
-            id="tenant-youtube"
-            type="text"
-            dir="ltr"
-            value={youtube}
-            onChange={(e) => setYoutube(applyPrefixInput(e.target.value, SOCIAL_PREFIX))}
-            className={inputClass}
-          />
-        </div>
-        <div className="space-y-3">
-          <p className={labelClass}>{t('galleryImageUrlsLabel')}</p>
-          {galleryFields.map((field, index) => (
-            <ImageUploader
-              key={`tenant-gallery-${index}`}
-              id={`tenant-gallery-${index}`}
-              label={t('galleryImageUrlsLabel')}
-              value={field}
-              onChange={(next) =>
-                setGalleryFields((prev) => prev.map((item, i) => (i === index ? next : item)))
-              }
-              hint={t('galleryImageUrlsHint')}
-              purpose="website_media"
-            />
-          ))}
+    <div>
+      <div
+        role="tablist"
+        aria-label={te('sectionsAria')}
+        onKeyDown={onTabKeyDown}
+        className="scrollbar-hide mb-6 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-[var(--border)]"
+      >
+        {tabs.map((key) => (
           <button
+            key={key}
+            ref={(el) => {
+              tabRefs.current[key] = el
+            }}
             type="button"
-            onClick={() => setGalleryFields((prev) => [...prev, { ...EMPTY_IMAGE_FIELD }])}
-            className="text-sm text-[var(--info-text)] hover:underline"
+            role="tab"
+            id={`${baseId}-tab-${key}`}
+            aria-selected={tab === key}
+            aria-controls={`${baseId}-panel`}
+            tabIndex={tab === key ? 0 : -1}
+            onClick={(e) => {
+              setTab(key)
+              e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+            }}
+            className={cn(
+              '-mb-px inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm font-medium transition-colors sm:px-4',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--focus-ring)]',
+              tab === key ? 'border-[var(--accent)] text-[var(--fg)]' : 'border-transparent text-[var(--fg-muted)] hover:text-[var(--fg)]',
+            )}
           >
-            {t('addGalleryImageLabel')}
+            {te(`tabs.${key}`)}
+            {tabsWithErrors[key] && (
+              <span className="h-2 w-2 rounded-full bg-[var(--danger)]">
+                <span className="sr-only">{te('tabHasError')}</span>
+              </span>
+            )}
           </button>
-        </div>
-      </section>
+        ))}
+      </div>
 
-      <section className="space-y-4">
-        <h2 className="text-base font-semibold">{t('breadcrumbs.notifications')}</h2>
-        <div className="overflow-x-auto">
-          <table className="min-w-full text-sm">
-            <thead>
-              <tr>
-                <th className="text-start font-medium text-[var(--fg-muted)] pb-3 w-48">{t('eventLabel')}</th>
-                {NOTIF_CHANNELS.map((c) => (
-                  <th key={c} className="text-center font-medium text-[var(--fg-muted)] pb-3 px-4">{t(NOTIF_CHANNEL_KEYS[c])}</th>
+      <div role="tabpanel" id={`${baseId}-panel`} aria-labelledby={`${baseId}-tab-${tab}`} className="space-y-4">
+        {tab === 'basics' && (
+          <>
+            <SettingsCard title={te('identity.title')}>
+              <dl className="grid gap-3 sm:grid-cols-2">
+                <FixedValue label={t('businessNameLabel')} value={tenant.name} />
+                <FixedValue label={te('identity.pageAddress')} value={publicAddress} ltr />
+              </dl>
+              <p className="mb-5 mt-2 flex items-start gap-1.5 text-xs text-[var(--fg-muted)]">
+                <Lock className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+                {te('identity.lockedHint')}
+              </p>
+              <Textarea
+                id="tenant-edit-description"
+                label={t('tenantDescriptionLabel')}
+                hint={te('identity.descriptionHint')}
+                placeholder={t('tenantDescriptionPlaceholder')}
+                rows={3}
+                value={form.description}
+                onChange={(e) => patch({ description: e.target.value })}
+              />
+            </SettingsCard>
+
+            <SettingsCard title={te('contact.title')} hint={te('contact.hint')}>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Input
+                  id="tenant-contact-phone"
+                  type="tel"
+                  dir="ltr"
+                  autoComplete="off"
+                  label={t('contactPhoneLabel')}
+                  value={form.contactPhone}
+                  onChange={(e) => patch({ contactPhone: e.target.value })}
+                />
+                <Input
+                  id="tenant-contact-email"
+                  type="email"
+                  dir="ltr"
+                  autoComplete="off"
+                  label={t('contactEmailLabel')}
+                  value={form.contactEmail}
+                  error={emailError ? te('errors.email') : undefined}
+                  onChange={(e) => patch({ contactEmail: e.target.value })}
+                />
+              </div>
+            </SettingsCard>
+
+            <SettingsCard
+              title={te('delivery.title')}
+              hint={te('delivery.hint')}
+              action={
+                <Link href="/console/branches" className="text-sm font-medium text-[var(--accent-text)] hover:underline">
+                  {te('delivery.branchesLink')}
+                </Link>
+              }
+            >
+              <div className="grid gap-3 sm:grid-cols-2">
+                {ADDRESS_CAPABILITY_KEYS.map((key) => (
+                  <ToggleCard
+                    key={key}
+                    label={tCaps(key)}
+                    checked={form.capabilities[key]}
+                    onChange={(on) => patch({ capabilities: { ...form.capabilities, [key]: on } })}
+                  />
                 ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {NOTIF_EVENTS.map((evt) => (
-                <tr key={evt}>
-                  <td className="py-2.5 text-[var(--fg-secondary)]">{t(NOTIF_EVENT_KEYS[evt])}</td>
-                  {NOTIF_CHANNELS.map((ch) => (
-                    <td key={ch} className="text-center py-2.5">
-                      <input
-                        type="checkbox"
-                        checked={matrix[evt]?.[ch] ?? false}
-                        onChange={() =>
-                          setMatrix((prev) => ({
-                            ...prev,
-                            [evt]: { ...prev[evt], [ch]: !prev[evt][ch] },
-                          }))
-                        }
-                        className="rounded"
-                      />
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+              </div>
+            </SettingsCard>
+          </>
+        )}
 
-      <SaveBar isPending={saveGuard.locked || isPending || mediaPending} saved={saved} onSave={handleSave} />
+        {tab === 'hours' && <BranchHoursEditor draft={hours} />}
+
+        {tab === 'appearance' && (
+          <>
+            <SettingsCard title={te('images.title')} hint={te('images.hint')}>
+              <div className="grid grid-cols-2 gap-x-4 gap-y-5">
+                {IMAGES.map(({ key, purpose, shape, wide }) => (
+                  <ImageUploader
+                    key={key}
+                    id={`tenant-${key}`}
+                    variant="tile"
+                    tileClassName={shape}
+                    className={wide ? 'col-span-2 sm:col-span-1' : undefined}
+                    label={te(`images.${key}`)}
+                    hint={te(`images.${key}Hint`)}
+                    value={form.images[key]}
+                    onChange={(next) => patch({ images: { ...form.images, [key]: next } })}
+                    purpose={purpose}
+                  />
+                ))}
+              </div>
+            </SettingsCard>
+          </>
+        )}
+
+        {tab === 'public' && (
+          <>
+            <SettingsCard title={te('intro.title')} hint={te('intro.hint')}>
+              <div className="space-y-4">
+                <Input
+                  id="tenant-tagline"
+                  label={t('taglineLabel')}
+                  hint={te('intro.taglineHint')}
+                  maxLength={120}
+                  value={form.tagline}
+                  onChange={(e) => patch({ tagline: e.target.value })}
+                />
+                <Textarea
+                  id="tenant-story"
+                  label={te('intro.story')}
+                  rows={5}
+                  value={form.story}
+                  onChange={(e) => patch({ story: e.target.value })}
+                />
+              </div>
+            </SettingsCard>
+
+            <SettingsCard title={te('gallery.title')} hint={te('gallery.hint')}>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {form.gallery.map((item, index) => (
+                  <ImageUploader
+                    key={item.id}
+                    id={`tenant-gallery-${item.id}`}
+                    variant="tile"
+                    tileClassName="aspect-[4/3]"
+                    uploadLabel={te('gallery.imageN', { number: index + 1 })}
+                    value={item.field}
+                    onChange={(next) => changeGalleryImage(item.id, next)}
+                    purpose="website_media"
+                  />
+                ))}
+                <ImageUploader
+                  id="tenant-gallery-add"
+                  variant="tile"
+                  tileClassName="aspect-[4/3]"
+                  uploadLabel={t('addGalleryImageLabel')}
+                  value={EMPTY_IMAGE_FIELD}
+                  onChange={addGalleryImage}
+                  purpose="website_media"
+                />
+              </div>
+            </SettingsCard>
+
+            <SettingsCard title={te('links.title')} hint={te('links.hint')}>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <Input
+                    id="tenant-website"
+                    dir="ltr"
+                    label={t('websiteLabel')}
+                    rightIcon={<Globe className="h-4 w-4" aria-hidden="true" />}
+                    value={form.website}
+                    onChange={(e) => patch({ website: applyPrefixInput(e.target.value, WEBSITE_PREFIX) })}
+                  />
+                </div>
+                {SOCIALS.map(({ key, icon: Icon, label }) => (
+                  <Input
+                    key={key}
+                    id={`tenant-${key}`}
+                    dir="ltr"
+                    label={t(label)}
+                    rightIcon={<Icon className="h-4 w-4" aria-hidden="true" />}
+                    value={form.social[key]}
+                    onChange={(e) =>
+                      patch({ social: { ...form.social, [key]: applyPrefixInput(e.target.value, SOCIAL_PREFIX) } })
+                    }
+                  />
+                ))}
+              </div>
+            </SettingsCard>
+
+            <SettingsCard title={te('discover.title')} hint={te('discover.hint')}>
+              <div className="space-y-5">
+                <TagInput
+                  id="tenant-tags"
+                  label={te('discover.tags')}
+                  hint={te('discover.tagsHint')}
+                  value={form.tags}
+                  onChange={(tags) => patch({ tags })}
+                />
+                <ChoiceRow
+                  legend={t('priceLevelLabel')}
+                  value={String(form.priceLevel ?? '')}
+                  options={[
+                    { value: '', label: te('discover.priceNotSet') },
+                    ...([1, 2, 3, 4] as const).map((level) => ({ value: String(level), label: tPrice(String(level)) })),
+                  ]}
+                  onChange={(value) =>
+                    patch({ priceLevel: value ? (Number(value) as 1 | 2 | 3 | 4) : null })
+                  }
+                />
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <ToggleCard label={t('featured')} hint={te('discover.featuredHint')} checked={form.featured} onChange={(featured) => patch({ featured })} />
+                  <ToggleCard label={t('popular')} hint={te('discover.popularHint')} checked={form.popular} onChange={(popular) => patch({ popular })} />
+                  <ToggleCard label={t('isNewLabel')} hint={te('discover.newHint')} checked={form.isNew} onChange={(isNew) => patch({ isNew })} />
+                </div>
+              </div>
+            </SettingsCard>
+          </>
+        )}
+
+        {tab === 'modules' && (
+          <>
+            <SettingsCard title={te('modules.title')} hint={te('modules.hint')}>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {offeredModules(tenant, initial.modules).map(({ key }) => (
+                  <ToggleCard
+                    key={key}
+                    label={te(`modules.${key}`)}
+                    hint={te(`modules.${key}Hint`)}
+                    checked={form.modules[key]}
+                    onChange={(on) => patch({ modules: { ...form.modules, [key]: on } })}
+                  />
+                ))}
+              </div>
+            </SettingsCard>
+            <SettingsCard
+              title={te('notifications.title')}
+              hint={te('notifications.hint')}
+              action={
+                <Link href="/console/notifications" className="text-sm font-medium text-[var(--accent-text)] hover:underline">
+                  {te('notifications.link')}
+                </Link>
+              }
+            />
+          </>
+        )}
+
+        {tab === 'qr' && qrPanel}
+      </div>
+
+      {(dirty || saving) && (
+        <div className="sticky bottom-0 z-20 pb-4 pt-6">
+          <Card padding="none" className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 shadow-lg">
+            <p role="status" className="text-sm font-medium text-[var(--fg)]">
+              {saving ? t('savingEllipsis') : te('unsaved')}
+            </p>
+            <div className="flex items-center gap-2">
+              <Button type="button" variant="ghost" disabled={saving} onClick={discard}>
+                {te('discard')}
+              </Button>
+              <Button type="button" loading={saving} onClick={handleSave}>
+                {t('saveChanges')}
+              </Button>
+            </div>
+          </Card>
+        </div>
+      )}
     </div>
   )
 }

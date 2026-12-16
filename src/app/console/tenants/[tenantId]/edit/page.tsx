@@ -2,73 +2,109 @@
 
 import { use } from 'react'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
+import { ArrowLeft, ExternalLink } from 'lucide-react'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { TenantCanonicalSettingsForm } from '@/components/admin/TenantCanonicalSettingsForm'
 import { QrManagementPanel } from '@/components/qr/QrManagementPanel'
+import { Avatar, Badge, Skeleton } from '@/components/ui'
+import { buttonVariants } from '@/components/ui/Button'
 import { useUpdateTenantSettings } from '@/hooks'
+import { tenantStatusLabelKey } from '@/lib/provision-result-display'
+import { resolveTenantImage } from '@/lib/tenant-branding'
+import { normalizeTenantStatus } from '@/lib/tenant-state'
 import { tenantService } from '@/services/tenant.service'
 import { APP_URL } from '@/constants'
 import type { Tenant } from '@/types'
 
 function TenantEditContent({ tenantId }: { tenantId: string }) {
   const t = useTranslations('console')
+  const te = useTranslations('console.businessEdit')
   const { data: tenant, isLoading, isError } = useQuery<Tenant>({
     queryKey: ['tenant', tenantId],
     queryFn: () => tenantService.getTenantById(tenantId),
   })
-  const { mutateAsync: save, isPending, isSuccess } = useUpdateTenantSettings(tenantId)
+  const initialTab = useSearchParams().get('tab')
+  const { mutateAsync: save, isPending } = useUpdateTenantSettings(tenantId)
 
   if (isLoading) {
     return (
-      <main aria-label={t('tenantEditAria')} className="p-6 max-w-3xl mx-auto">
-        <p className="text-[var(--fg-muted)]">{t('loadingTenantEllipsis')}</p>
-      </main>
+      <div aria-label={t('loadingTenantEllipsis')} role="status" className="mx-auto max-w-4xl space-y-4 py-6">
+        <Skeleton className="h-16 w-full max-w-sm" />
+        <Skeleton className="h-11 w-full" />
+        <Skeleton className="h-72 w-full rounded-2xl" />
+        <Skeleton className="h-40 w-full rounded-2xl" />
+      </div>
     )
   }
 
   if (isError || !tenant) {
     return (
-      <main aria-label={t('tenantEditAria')} className="p-6 max-w-3xl mx-auto">
+      <div className="mx-auto max-w-4xl py-6">
         <p className="text-[var(--danger-text)]">{t('tenantNotFoundPeriod')}</p>
-        <Link href="/console/tenants"className="text-sm text-accent underline mt-2 block">
+        <Link href="/console/tenants" className="mt-2 block text-sm text-[var(--accent-text)] underline">
           {t('backToTenantsLabel')}
         </Link>
-      </main>
+      </div>
     )
   }
 
+  const logo = resolveTenantImage(tenant)
+  const active = normalizeTenantStatus(tenant.status) === 'ACTIVE'
+
   return (
-    <main aria-label={t('tenantEditAria')} className="p-6 max-w-3xl mx-auto">
-      <div className="flex items-center gap-3 mb-6">
-        <Link href={`/console/tenants/${tenantId}`} className="text-sm text-[var(--fg-muted)] hover:underline">
-          {t('backArrowTenants')}
+    <section aria-label={t('tenantEditAria')} className="mx-auto max-w-4xl py-6">
+      <Link
+        href={`/console/tenants/${tenantId}`}
+        className="mb-4 inline-flex min-h-8 items-center gap-1.5 text-sm text-[var(--fg-muted)] hover:text-[var(--fg)]"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        {te('backToBusiness')}
+      </Link>
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+          <Avatar src={logo} firstName={tenant.name} size="xl" className="rounded-2xl" />
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <h1 className="text-xl font-bold text-[var(--fg)] sm:text-2xl">{t('editColonName', { name: tenant.name })}</h1>
+              <Badge variant={active ? 'success' : 'secondary'}>{t(tenantStatusLabelKey(tenant.status))}</Badge>
+            </div>
+            <p className="mt-1 text-sm text-[var(--fg-muted)]">{te('subtitle')}</p>
+          </div>
+        </div>
+        <Link
+          href={`/${tenant.slug}`}
+          target="_blank"
+          className={buttonVariants({ variant: 'secondary' })}
+        >
+          <ExternalLink className="h-4 w-4" aria-hidden="true" />
+          {te('viewPublicPage')}
         </Link>
-        <h1 className="text-2xl font-bold">{t('editColonName', { name: tenant.name })}</h1>
-      </div>
-      <p className="text-sm text-[var(--fg-muted)] mb-6">{t('hoursManagedPerBranch')}</p>
+      </header>
       <TenantCanonicalSettingsForm
+        key={tenant.id}
         tenant={tenant}
         onSave={save}
         isPending={isPending}
-        saved={isSuccess}
+        initialTab={initialTab}
+        qrPanel={
+          <QrManagementPanel
+            scope="tenant"
+            entityId={tenant.id}
+            canManage
+            publicUrl={`${APP_URL}/${tenant.slug}`}
+            publicUrlLabel={t('currentPublicPageLabel')}
+            title={t('businessQrTitle')}
+            description={t('businessQrDescription')}
+            sectionAria={t('businessQrSectionAria')}
+          />
+        }
       />
-      <div className="mt-8">
-        <QrManagementPanel
-          scope="tenant"
-          entityId={tenant.id}
-          canManage
-          publicUrl={`${APP_URL}/${tenant.slug}`}
-          publicUrlLabel={t('currentPublicPageLabel')}
-          title={t('businessQrTitle')}
-          description={t('businessQrDescription')}
-          sectionAria={t('businessQrSectionAria')}
-        />
-      </div>
-    </main>
+    </section>
   )
 }
 
