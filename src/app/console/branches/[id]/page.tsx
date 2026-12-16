@@ -26,7 +26,7 @@ import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { SettingsCard } from '@/components/admin/tenant-settings-controls'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
-import { QrManagementPanel } from '@/components/qr/QrManagementPanel'
+import { QrModalButton } from '@/components/qr/QrModalButton'
 import { Skeleton } from '@/components/ui'
 import { Button, buttonVariants } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
@@ -89,12 +89,25 @@ function BranchDetailContent({ id }: { id: string }) {
         back={{ href: '/console/branches', label: t('branchEdit.backToBranches') }}
         publicHref={publicPath}
         actions={
-          canEdit && (
-            <Link href={`/console/branches/${id}/edit`} className={buttonVariants()}>
-              <Pencil className="h-4 w-4" aria-hidden="true" />
-              {t('editBranchLabel')}
-            </Link>
-          )
+          <>
+            <QrModalButton
+              scope="branch"
+              entityId={branch.id}
+              tenantId={tenantId || undefined}
+              canManage={canEdit}
+              publicUrl={publicPath ? `${APP_URL}${publicPath}` : undefined}
+              publicUrlLabel={t('currentPublicPageLabel')}
+              title={t('branchQrTitle')}
+              description={t('branchQrDescription')}
+              sectionAria={t('branchQrSectionAria')}
+            />
+            {canEdit && (
+              <Link href={`/console/branches/${id}/edit`} className={buttonVariants()}>
+                <Pencil className="h-4 w-4" aria-hidden="true" />
+                {t('editBranchLabel')}
+              </Link>
+            )}
+          </>
         }
       />
       {/* Dense: the card after an opened (full-width) one fills the gap it leaves. */}
@@ -103,19 +116,6 @@ function BranchDetailContent({ id }: { id: string }) {
         {SECTIONS.map(({ section, wide }) => (
           <BranchSectionCard key={section} section={section} wide={wide} branch={branch} canEdit={canEdit} showCuisines={showCuisines} />
         ))}
-        <div className="min-w-0 lg:col-span-2">
-          <QrManagementPanel
-            scope="branch"
-            entityId={branch.id}
-            tenantId={tenantId || undefined}
-            canManage={canEdit}
-            publicUrl={publicPath ? `${APP_URL}${publicPath}` : undefined}
-            publicUrlLabel={t('currentPublicPageLabel')}
-            title={t('branchQrTitle')}
-            description={t('branchQrDescription')}
-            sectionAria={t('branchQrSectionAria')}
-          />
-        </div>
         <BranchStateCard branch={branch} tenantId={tenantId} />
       </div>
     </div>

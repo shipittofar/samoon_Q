@@ -94,7 +94,8 @@ describe('QR Management page', () => {
     await waitFor(() => expect(getByTestId('qr-management-page')).toBeTruthy())
     await waitFor(() => expect(getByTestId('qr-record-tenant-tenant-samoon-01')).toBeTruthy())
     await waitFor(() => expect(getByTestId('qr-record-menu-branch-rest-01')).toBeTruthy())
-    await waitFor(() => expect(getByTestId('qr-record-reservation-tenant-samoon-01')).toBeTruthy())
+    await waitFor(() => expect(getByTestId('qr-record-reservation-branch-rest-01')).toBeTruthy())
+    expect(qrManagementService.getReservationQr).toHaveBeenCalledWith('branch-rest-01')
 
     await waitFor(() => expect(getAllByTestId('qr-code-display').length).toBeGreaterThanOrEqual(2), {
       timeout: 5000,

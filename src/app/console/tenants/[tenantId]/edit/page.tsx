@@ -10,7 +10,7 @@ import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { TenantCanonicalSettingsForm } from '@/components/admin/TenantCanonicalSettingsForm'
-import { QrManagementPanel } from '@/components/qr/QrManagementPanel'
+import { QrModalButton } from '@/components/qr/QrModalButton'
 import { Avatar, Badge, Skeleton } from '@/components/ui'
 import { buttonVariants } from '@/components/ui/Button'
 import { useUpdateTenantSettings } from '@/hooks'
@@ -76,23 +76,17 @@ function TenantEditContent({ tenantId }: { tenantId: string }) {
             <p className="mt-1 text-sm text-[var(--fg-muted)]">{te('subtitle')}</p>
           </div>
         </div>
-        <Link
-          href={`/${tenant.slug}`}
-          target="_blank"
-          className={buttonVariants({ variant: 'secondary' })}
-        >
-          <ExternalLink className="h-4 w-4" aria-hidden="true" />
-          {te('viewPublicPage')}
-        </Link>
-      </header>
-      <TenantCanonicalSettingsForm
-        key={tenant.id}
-        tenant={tenant}
-        onSave={save}
-        isPending={isPending}
-        initialTab={initialTab}
-        qrPanel={
-          <QrManagementPanel
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href={`/${tenant.slug}`}
+            target="_blank"
+            className={buttonVariants({ variant: 'secondary' })}
+          >
+            <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            {te('viewPublicPage')}
+          </Link>
+          {/* Saves on its own, outside the form. */}
+          <QrModalButton
             scope="tenant"
             entityId={tenant.id}
             canManage
@@ -102,7 +96,14 @@ function TenantEditContent({ tenantId }: { tenantId: string }) {
             description={t('businessQrDescription')}
             sectionAria={t('businessQrSectionAria')}
           />
-        }
+        </div>
+      </header>
+      <TenantCanonicalSettingsForm
+        key={tenant.id}
+        tenant={tenant}
+        onSave={save}
+        isPending={isPending}
+        initialTab={initialTab}
       />
     </section>
   )

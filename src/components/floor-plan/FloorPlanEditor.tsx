@@ -177,7 +177,8 @@ export function FloorPlanEditor({ branchId, branchName, plan, save, onDirtyChang
         void doSave()
         return
       }
-      if (readOnly) return
+      // With a dialog open (a table's QR code), keys must not change the plan behind it.
+      if (readOnly || document.querySelector('[role="dialog"][aria-modal="true"]')) return
       const step = e.altKey || !snapOn ? 1 : grid
       const moves: Record<string, [number, number]> = {
         arrowleft: [-step, 0], arrowright: [step, 0], arrowup: [0, -step], arrowdown: [0, step],

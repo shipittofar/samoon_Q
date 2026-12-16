@@ -8,7 +8,6 @@ export const BRANCH_TABS = {
   ordering: ['ordering', 'payments', 'delivery', 'reservations'],
   images: ['images'],
   features: ['features'],
-  qr: [],
 } as const satisfies Record<string, readonly BranchSection[]>
 
 export type BranchTab = keyof typeof BRANCH_TABS

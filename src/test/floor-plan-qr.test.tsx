@@ -106,10 +106,12 @@ describe('inspector QR section', () => {
     const { rerender } = render(withIntl(
       <TableQrSection row={row('A-1')} saved loading={false} canManage printHref="/print?tables=id-A-1" regenerating={false} onRegenerate={onRegenerate} />,
     ))
-    expect(screen.getByRole('link')).toHaveAttribute('href', '/print?tables=id-A-1')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: en.console.floorPlan.qr.title }))
+    expect(await screen.findByRole('link')).toHaveAttribute('href', '/print?tables=id-A-1')
     await userEvent.click(screen.getByRole('button', { name: en.console.floorPlan.qr.regenerate }))
     expect(onRegenerate).not.toHaveBeenCalled()
-    const dialog = await screen.findByRole('dialog')
+    const dialog = await screen.findByRole('dialog', { name: en.console.floorPlan.qr.regenerate })
     await userEvent.click(within(dialog).getByRole('button', { name: en.console.floorPlan.qr.regenerate }))
     expect(onRegenerate).toHaveBeenCalledTimes(1)
     rerender(withIntl(

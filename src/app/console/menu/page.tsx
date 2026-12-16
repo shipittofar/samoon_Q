@@ -37,7 +37,7 @@ import { AccessDenied } from '@/components/admin/AccessDenied'
 import { MenuTagBadge } from '@/components/menu/MenuTagBadge'
 import { MenuTagMultiSelect } from '@/components/console/MenuTagMultiSelect'
 import { CategoryCreateModal } from '@/components/console/CategoryCreateModal'
-import { QrManagementPanel } from '@/components/qr/QrManagementPanel'
+import { QrModalButton } from '@/components/qr/QrModalButton'
 import { APP_URL } from '@/constants'
 import { useCatalogTerms } from '@/hooks/verticals'
 import { CatalogAttributeFields } from '@/components/console/CatalogAttributeFields'
@@ -260,6 +260,19 @@ export default function AdminMenuPage() {
             </div>
             <div className="flex items-center gap-2 flex-wrap">
               <PreviewButton href="/menu"label={isFood ? t('previewMenu') : term('preview')} size="sm"/>
+              {adminBranchId && (
+                <QrModalButton
+                  size="sm"
+                  scope="menu"
+                  entityId={adminBranchId}
+                  canManage={canManageMenuQr}
+                  publicUrl={`${APP_URL}/menu`}
+                  publicUrlLabel={t('currentPublicPageLabel')}
+                  title={t('menuQrTitle')}
+                  description={t('menuQrDescription')}
+                  sectionAria={t('menuQrSectionAria')}
+                />
+              )}
               <MenuTemplatesButton
                 branchId={adminBranchId}
                 onApplied={() => {
@@ -290,21 +303,6 @@ export default function AdminMenuPage() {
           </div>
 
           {adminBranchId && canManageMenuQr && <HiddenScanItems branchId={adminBranchId} className="mb-6" />}
-
-          {adminBranchId ? (
-            <div className="mb-6">
-              <QrManagementPanel
-                scope="menu"
-                entityId={adminBranchId}
-                canManage={canManageMenuQr}
-                publicUrl={`${APP_URL}/menu`}
-                publicUrlLabel={t('currentPublicPageLabel')}
-                title={t('menuQrTitle')}
-                description={t('menuQrDescription')}
-                sectionAria={t('menuQrSectionAria')}
-              />
-            </div>
-          ) : null}
 
           {/* Filters */}
           <div className="flex flex-wrap gap-3 mb-6">

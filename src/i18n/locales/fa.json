@@ -1469,8 +1469,7 @@
         "hours": "ساعت کاری",
         "ordering": "سفارش و رزرو",
         "images": "تصاویر",
-        "features": "امکانات",
-        "qr": "کد QR"
+        "features": "امکانات"
       },
       "basics": {
         "title": "درباره شعبه",
@@ -1631,8 +1630,7 @@
         "hours": "ساعت کاری",
         "appearance": "ظاهر و تصاویر",
         "public": "صفحه عمومی",
-        "modules": "بخش‌ها",
-        "qr": "کد QR"
+        "modules": "بخش‌ها"
       },
       "identity": {
         "title": "نام و نشانی",

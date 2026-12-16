@@ -9,7 +9,7 @@ import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { SettingsTabs, UnsavedBar } from '@/components/admin/settings-tabs'
-import { QrManagementPanel } from '@/components/qr/QrManagementPanel'
+import { QrModalButton } from '@/components/qr/QrModalButton'
 import { Skeleton } from '@/components/ui'
 import { APP_URL } from '@/constants'
 import { useAdminBranch, useBranchAccess } from '@/hooks'
@@ -58,19 +58,9 @@ function EditBranchForm({ branch }: { branch: Branch }) {
         title={t('editColonName', { name: branch.name })}
         back={{ href: `/console/branches/${branch.id}`, label: te('backToBranch') }}
         publicHref={tenant?.slug ? `/${tenant.slug}/${branch.slug}` : undefined}
-      />
-      <SettingsTabs
-        tabs={(Object.keys(BRANCH_TABS) as BranchTab[]).map((key) => ({
-          key,
-          label: te(`tabs.${key}`),
-          hasError: wrongTabs.includes(key),
-        }))}
-        value={tab}
-        onChange={setTab}
-      >
-        {tab === 'qr' ? (
+        actions={
           // Saves on its own, outside the form.
-          <QrManagementPanel
+          <QrModalButton
             scope="branch"
             entityId={branch.id}
             tenantId={branch.tenantId || undefined}
@@ -81,16 +71,25 @@ function EditBranchForm({ branch }: { branch: Branch }) {
             description={t('branchQrDescription')}
             sectionAria={t('branchQrSectionAria')}
           />
-        ) : (
-          <BranchFormFields
-            sections={BRANCH_TABS[tab]}
-            form={edit.form}
-            onChange={edit.change}
-            errors={edit.errors}
-            showCuisines={tenantShowsCuisines(tenant?.businessTypes) || edit.form.cuisines.length > 0}
-            currency={branch.currency}
-          />
-        )}
+        }
+      />
+      <SettingsTabs
+        tabs={(Object.keys(BRANCH_TABS) as BranchTab[]).map((key) => ({
+          key,
+          label: te(`tabs.${key}`),
+          hasError: wrongTabs.includes(key),
+        }))}
+        value={tab}
+        onChange={setTab}
+      >
+        <BranchFormFields
+          sections={BRANCH_TABS[tab]}
+          form={edit.form}
+          onChange={edit.change}
+          errors={edit.errors}
+          showCuisines={tenantShowsCuisines(tenant?.businessTypes) || edit.form.cuisines.length > 0}
+          currency={branch.currency}
+        />
       </SettingsTabs>
       {(edit.dirty || edit.saving) && (
         <UnsavedBar saving={edit.saving} onDiscard={edit.discard} onSave={() => void edit.save()} />

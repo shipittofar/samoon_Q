@@ -174,11 +174,11 @@ export const ENDPOINTS = {
       `/reservations/console-reservations/tenants/${tenantId}/branches/${branchId}/waitlist/`,
     CONSOLE_WAITLIST_ACTION: (tenantId: string, id: string, action: 'call' | 'seat' | 'book' | 'remove') =>
       `/reservations/console-reservations/tenants/${tenantId}/waitlist/${id}/${action}/`,
-    QR: (id: string) => `/qr/reservation/${id}/`,
-    QR_ENABLE: (id: string) => `/qr/reservation/${id}/enable/`,
-    QR_DISABLE: (id: string) => `/qr/reservation/${id}/disable/`,
-    QR_REGENERATE: (id: string) => `/qr/reservation/${id}/regenerate/`,
-    QR_DESTINATION: (id: string) => `/qr/reservation/${id}/destination/`,
+    QR: (branchId: string) => `/reservations/branches/${branchId}/qr/`,
+    QR_ENABLE: (branchId: string) => `/reservations/branches/${branchId}/qr/enable/`,
+    QR_DISABLE: (branchId: string) => `/reservations/branches/${branchId}/qr/disable/`,
+    QR_REGENERATE: (branchId: string) => `/reservations/branches/${branchId}/qr/regenerate/`,
+    QR_DESTINATION: (branchId: string) => `/reservations/branches/${branchId}/qr/destination/`,
   },
 
   // Branches

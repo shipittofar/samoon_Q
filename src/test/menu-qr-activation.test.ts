@@ -87,3 +87,29 @@ describe('menu QR activation request', () => {
     })
   })
 })
+
+describe('reservation QR requests', () => {
+  beforeEach(() => {
+    vi.resetModules()
+    vi.stubEnv('NEXT_PUBLIC_USE_MOCK', 'false')
+  })
+
+  it('use the backend routes /reservations/branches/<branch>/qr/…', async () => {
+    const api = (await import('@/services/axios.instance')).default
+    const { qrManagementService } = await import('@/services/qr-management.service')
+    const data = { ...ENABLED, destination: 'reservation' }
+    const base = `/reservations/branches/${BRANCH_ID}/qr/`
+
+    vi.mocked(api.get).mockResolvedValueOnce({ data })
+    await qrManagementService.getReservationQr(BRANCH_ID)
+    expect(api.get).toHaveBeenLastCalledWith(base)
+
+    vi.mocked(api.post).mockResolvedValue({ data })
+    await qrManagementService.enableReservationQr(BRANCH_ID)
+    expect(api.post).toHaveBeenLastCalledWith(`${base}enable/`, {})
+    await qrManagementService.disableReservationQr(BRANCH_ID)
+    expect(api.post).toHaveBeenLastCalledWith(`${base}disable/`, {})
+    await qrManagementService.regenerateReservationQr(BRANCH_ID)
+    expect(api.post).toHaveBeenLastCalledWith(`${base}regenerate/`, {})
+  })
+})

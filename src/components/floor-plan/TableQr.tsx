@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { Download, Printer, RefreshCw } from 'lucide-react'
+import { Download, Printer, QrCode, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { encodeQrSvg } from '@/lib/qr-svg'
@@ -69,27 +69,28 @@ export function TableQrSection({ row, saved, loading, canManage, printHref, rege
 }) {
   const t = useTranslations('console.floorPlan.qr')
   const { svg } = useQrSvg(row?.qr.url)
+  const [open, setOpen] = useState(false)
   const [confirm, setConfirm] = useState(false)
 
   return (
     <section className="space-y-2 border-t border-[var(--border)] pt-3" aria-label={t('title')}>
-      <h4 className="text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]">{t('title')}</h4>
       {!saved ? (
         <p className="text-xs text-[var(--fg-muted)]">{t('saveFirst')}</p>
       ) : !row ? (
-        loading ? <div className="h-32 w-32 animate-pulse rounded-lg bg-[var(--card-hover)]" /> : <p className="text-xs text-[var(--fg-muted)]">{t('unavailable')}</p>
+        loading ? <div className="h-9 w-32 animate-pulse rounded-lg bg-[var(--card-hover)]" /> : <p className="text-xs text-[var(--fg-muted)]">{t('unavailable')}</p>
       ) : (
-        <>
-          <div className="flex items-start gap-3">
-            <div className="w-32 shrink-0 rounded-lg bg-white p-1.5">
-              <QrImage url={row.qr.url} label={t('imageAria', { code: row.code })} />
-            </div>
-            <div className="min-w-0 space-y-1 text-xs text-[var(--fg-muted)]">
-              <p>{t('explain')}</p>
-              <p>{t('printedCode', { code: ltr(row.code) })}</p>
-            </div>
+        <Button size="sm" variant="secondary" aria-haspopup="dialog" leftIcon={<QrCode className="h-4 w-4" aria-hidden="true" />}
+          onClick={() => setOpen(true)}>
+          {t('title')}
+        </Button>
+      )}
+      {row && (
+        <Modal open={open} onClose={() => setOpen(false)} title={t('imageAria', { code: ltr(row.code) })} description={t('explain')} size="sm">
+          <div className="mx-auto w-full max-w-56 rounded-lg bg-white p-2">
+            <QrImage url={row.qr.url} label={t('imageAria', { code: row.code })} />
           </div>
-          <div className="flex flex-wrap gap-2">
+          <p className="mt-2 text-center text-xs text-[var(--fg-muted)]">{t('printedCode', { code: ltr(row.code) })}</p>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
             <Button size="sm" variant="secondary" leftIcon={<Download className="h-4 w-4" />} disabled={!svg}
               onClick={() => svg && downloadSvg(svg, qrFileName(row.code))}>
               {t('download')}
@@ -104,7 +105,7 @@ export function TableQrSection({ row, saved, loading, canManage, printHref, rege
               </Button>
             )}
           </div>
-        </>
+        </Modal>
       )}
       <Modal open={confirm} onClose={() => setConfirm(false)} title={t('regenerate')} size="sm">
         <p className="text-sm text-[var(--fg)]">{t('regenerateConfirm', { code: ltr(row?.code) })}</p>

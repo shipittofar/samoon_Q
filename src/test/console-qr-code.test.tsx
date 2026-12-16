@@ -7,6 +7,7 @@ import { QrCodeDisplay } from '@/components/qr/QrCodeDisplay'
 import { CopyUrlWidget } from '@/components/marketplace/CopyUrlWidget'
 import toast from 'react-hot-toast'
 import { QrManagementPanel } from '@/components/qr/QrManagementPanel'
+import { QrModalButton } from '@/components/qr/QrModalButton'
 import { isEncodableQrUrl, isHttpQrUrl } from '@/lib/qr-url'
 import { encodeQrSvg } from '@/lib/qr-svg'
 import { DEFAULT_BRANCH_CHECKOUT } from '@/lib/branch-checkout'
@@ -165,8 +166,8 @@ describe('CopyUrlWidget QR', () => {
 describe('Console QR surfaces', () => {
   it('tenant detail shows a QR section bound to tenant.qr.url', () => {
     const src = readFileSync(join(ROOT, 'app/console/tenants/[tenantId]/page.tsx'), 'utf8')
-    expect(src).toContain('TenantQrSection')
-    expect(src).toContain('QrManagementPanel')
+    expect(src).toContain('TenantQrButton')
+    expect(src).toContain('QrModalButton')
     expect(src).toContain('entityId={tenant.id}')
     expect(src).toContain('businessQrTitle')
     expect(src).not.toMatch(/encodeQrSvg\(.*slug/)
@@ -175,14 +176,14 @@ describe('Console QR surfaces', () => {
   it('branch detail shows a QR section bound to branch.qr.url', () => {
     const src = readFileSync(join(ROOT, 'app/console/branches/[id]/page.tsx'), 'utf8')
     expect(src).toContain('branchQrTitle')
-    expect(src).toContain('QrManagementPanel')
+    expect(src).toContain('QrModalButton')
     expect(src).toContain('entityId={branch.id}')
     expect(src).not.toContain('qrUrl={`${APP_URL}')
   })
 
   it('business edit page hosts tenant QR management', () => {
     const src = readFileSync(join(ROOT, 'app/console/tenants/[tenantId]/edit/page.tsx'), 'utf8')
-    expect(src).toContain('QrManagementPanel')
+    expect(src).toContain('QrModalButton')
     expect(src).toContain('businessQrTitle')
     const widget = readFileSync(join(ROOT, 'components/marketplace/CopyUrlWidget.tsx'), 'utf8')
     expect(widget).not.toContain('qrCodeMobileNote')
@@ -258,7 +259,7 @@ describe('QR management service', () => {
 
   it('manages independent menu and reservation QR entities', async () => {
     const menu = await qrManagementService.getMenuQr('branch-rest-01')
-    const reservation = await qrManagementService.getReservationQr('tenant-samoon-01')
+    const reservation = await qrManagementService.getReservationQr('branch-rest-01')
     expect(menu?.destination).toBe('menu')
     expect(reservation?.destination).toBe('reservation')
     expect(menu?.url).not.toBe(reservation?.url)
@@ -266,7 +267,7 @@ describe('QR management service', () => {
     expect(disabled.is_active).toBe(false)
     const enabled = await qrManagementService.enableMenuQr('branch-rest-01')
     expect(enabled.is_active).toBe(true)
-    const regenerated = await qrManagementService.regenerateReservationQr('tenant-samoon-01')
+    const regenerated = await qrManagementService.regenerateReservationQr('branch-rest-01')
     expect(regenerated.code).not.toBe(reservation!.code)
     await expect(
       qrManagementService.setMenuQrDestination('branch-rest-01', { destination_type: 'branch' }),
@@ -495,11 +496,11 @@ describe('QrManagementPanel', () => {
   })
 
   it('reservation QR renders independently of booking records', async () => {
-    const qr = await qrManagementService.getReservationQr('tenant-samoon-01')
+    const qr = await qrManagementService.getReservationQr('branch-rest-01')
     const { getByTestId, queryByTestId } = renderQrPanel(
       <QrManagementPanel
         scope="reservation"
-        entityId="tenant-samoon-01"
+        entityId="branch-rest-01"
         canManage
         title="Reservation QR Code"
         description="Scan to open the public reservation page."
@@ -617,6 +618,40 @@ describe('QrManagementPanel', () => {
   })
 })
 
+describe('QrModalButton', () => {
+  beforeEach(() => qrManagementService._resetMock())
+
+  it('loads and shows the QR only once opened; Escape closes the confirmation first', async () => {
+    const user = userEvent.setup()
+    const get = vi.spyOn(qrManagementService, 'getMenuQr')
+    const { getByRole, getAllByRole, findByTestId, queryByTestId, queryAllByRole } = renderQrPanel(
+      <QrModalButton
+        scope="menu"
+        entityId="branch-rest-01"
+        canManage
+        title="Menu QR Code"
+        description="Scan to open the public menu."
+        sectionAria="Menu QR code"
+      />,
+    )
+    expect(queryByTestId('qr-status')).toBeNull()
+    expect(get).not.toHaveBeenCalled()
+
+    await user.click(getByRole('button', { name: 'Menu QR Code' }))
+    expect(await findByTestId('qr-code-display')).toBeTruthy()
+    expect(getByRole('dialog', { name: 'Menu QR Code' })).toBeTruthy()
+
+    await user.click(getByRole('button', { name: 'Regenerate QR' }))
+    await waitFor(() => expect(getAllByRole('dialog')).toHaveLength(2))
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(getAllByRole('dialog')).toHaveLength(1))
+    expect(getByRole('dialog', { name: 'Menu QR Code' })).toBeTruthy()
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(queryAllByRole('dialog')).toHaveLength(0))
+    get.mockRestore()
+  })
+})
+
 describe('QR destination error messages', () => {
   it('reads nested qr_invalid_destination without using the generic 400 fallback', () => {
     const err = {
@@ -695,39 +730,39 @@ describe('QR management console page and edit surfaces', () => {
     expect(src).not.toContain('qrUrl={`${APP_URL}')
   })
 
-  it('Edit Tenant hosts tenant QrManagementPanel with tenant id', () => {
+  it('Edit Tenant opens the tenant QR in a modal, with tenant id', () => {
     const src = readFileSync(join(ROOT, 'app/console/tenants/[tenantId]/edit/page.tsx'), 'utf8')
-    expect(src).toContain('QrManagementPanel')
+    expect(src).toContain('QrModalButton')
     expect(src).toContain('scope="tenant"')
     expect(src).toContain('entityId={tenant.id}')
     expect(src).toContain('businessQrTitle')
     expect(src).not.toMatch(/encodeQrSvg\(.*slug/)
   })
 
-  it('Edit Branch hosts branch QrManagementPanel like Edit Tenant', () => {
+  it('Edit Branch opens the branch QR in a modal like Edit Tenant', () => {
     const src = readFileSync(join(ROOT, 'app/console/branches/[id]/edit/page.tsx'), 'utf8')
-    expect(src).toContain('QrManagementPanel')
+    expect(src).toContain('QrModalButton')
     expect(src).toContain('scope="branch"')
     expect(src).toContain('entityId={branch.id}')
     expect(src).toContain('branchQrTitle')
     expect(src).not.toContain('qrUrl={`${APP_URL}')
   })
 
-  it('Console Menu hosts menu QrManagementPanel for the selected branch', () => {
+  it('Console Menu opens the menu QR in a modal for the selected branch', () => {
     const src = readFileSync(join(ROOT, 'app/console/menu/page.tsx'), 'utf8')
-    expect(src).toContain('QrManagementPanel')
+    expect(src).toContain('QrModalButton')
     expect(src).toContain('scope="menu"')
     expect(src).toContain('entityId={adminBranchId}')
     expect(src).toContain('menuQrTitle')
   })
 
-  it('Console Reservations list hosts reservation page QR, not booking detail', () => {
+  it('Console Reservations list opens the reservation page QR in a modal, not booking detail', () => {
     const list = readFileSync(join(ROOT, 'app/console/reservations/page.tsx'), 'utf8')
     const detail = readFileSync(join(ROOT, 'app/console/reservations/[id]/page.tsx'), 'utf8')
-    expect(list).toContain('QrManagementPanel')
+    expect(list).toContain('QrModalButton')
     expect(list).toContain('scope="reservation"')
     expect(list).toContain('reservationQrTitle')
-    expect(detail).not.toContain('QrManagementPanel')
+    expect(detail).not.toContain('QrModalButton')
   })
 
   it('filters tenant vs branch records client-side', () => {

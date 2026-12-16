@@ -13,14 +13,17 @@ import { Button } from '@/components/ui/Button'
 
 import { useAdminReservations, useConfirmReservation, useCancelReservation, useAdminBranches, useBulkConfirmReservations, useBulkCancelReservations, useConsoleTenantId, usePermission } from '@/hooks'
 import type { AdminReservationFilters, ReservationStatus } from '@/types'
+import type { Branch } from '@/types/branch'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { BulkActionBar } from '@/components/admin/BulkActionBar'
 import { ReservationActions } from '@/components/admin/ReservationActions'
 import { PreviewButton } from '@/components/admin/PreviewButton'
-import { QrManagementPanel } from '@/components/qr/QrManagementPanel'
+import { QrModalButton } from '@/components/qr/QrModalButton'
 import { APP_URL } from '@/constants'
+import { hrefToPublicUrl } from '@/utils/public-url'
+import { useBranchStore, useRbacStore } from '@/stores'
 import { anyBranchTakesReservations, branchTakesReservations } from '@/lib/reservation-rule'
 import { reservationListDates, type ReservationListView } from '@/lib/reservation-list'
 import { useDateTime } from '@/i18n/hooks'
@@ -39,6 +42,55 @@ const STATUS_KEY: Record<string, string> = {
 
 const PAGE_SIZE = 50
 
+/** Every branch has its own reservation page, so its own code. */
+function ReservationQrButton({ tenantId, branches, filteredBranchId }: {
+  tenantId: string
+  branches: Branch[]
+  filteredBranchId?: string
+}) {
+  const t = useTranslations('console')
+  const canManage = usePermission('reservations.manage')
+  const tenantSlug = useRbacStore((s) => s.sessionMemberships?.find((m) => m.tenantId === tenantId)?.tenantSlug)
+  const [pickedId, setPickedId] = useState<string | null>(null)
+  useEffect(() => setPickedId(null), [filteredBranchId, tenantId])
+  const consoleBranchId = useBranchStore((s) => s.adminActiveBranch?.id)
+  // Picked here, else the list's filter, else the console's branch, else the only one; never a guess.
+  const onlyBranchId = branches.length === 1 ? branches.at(0)?.id : undefined
+  const branch = [pickedId, filteredBranchId, consoleBranchId, onlyBranchId]
+    .map((id) => branches.find((b) => b.id === id))
+    .find(Boolean)
+  if (branches.length === 0) return null
+
+  return (
+    <QrModalButton
+      size="sm"
+      scope="reservation"
+      entityId={branch?.id}
+      canManage={canManage}
+      publicUrl={tenantSlug && branch ? `${APP_URL}${hrefToPublicUrl('/reservation', tenantSlug, branch.slug)}` : undefined}
+      publicUrlLabel={t('currentPublicPageLabel')}
+      title={t('reservationQrTitle')}
+      description={t('reservationQrDescription')}
+      sectionAria={t('reservationQrSectionAria')}
+      picker={branches.length > 1 && (
+        <label className="mb-5 block text-sm">
+          <span className="mb-1 block text-[var(--fg-muted)]">{t('qrTypeBranch')}</span>
+          <select
+            value={branch?.id ?? ''}
+            onChange={(e) => setPickedId(e.target.value)}
+            className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]/40"
+          >
+            {!branch && <option value="" disabled>{t('selectBranch')}</option>}
+            {branches.map((b) => (
+              <option key={b.id} value={b.id}>{b.name}</option>
+            ))}
+          </select>
+        </label>
+      )}
+    />
+  )
+}
+
 export default function AdminReservationsPage() {
   const dt = useDateTime()
   const t = useTranslations('console')
@@ -50,7 +102,6 @@ export default function AdminReservationsPage() {
   const [view, setView] = useState<ReservationListView>('upcoming')
   const [pickedDay, setPickedDay] = useState('')
   const tenantId = useConsoleTenantId() ?? ''
-  const canManageReservationQr = usePermission('reservations.manage')
   const { data: adminBranches = [] } = useAdminBranches(tenantId)
 
   // "Today" is the branch's today — the chosen branch's zone, or the first branch's for all of them.
@@ -150,6 +201,7 @@ export default function AdminReservationsPage() {
             <Link href="/console/reservations/table-stats"><Button variant="secondary" size="sm">{t('tableStats.open')}</Button></Link>
             <Link href="/console/reservations/floor-plan"><Button variant="secondary" size="sm">{t('floorPlan.open')}</Button></Link>
             <Link href="/console/reservations/settings"><Button variant="secondary" size="sm">{t('reservationRules.open')}</Button></Link>
+            <ReservationQrButton tenantId={tenantId} branches={adminBranches} filteredBranchId={filteredBranch?.id} />
             <PreviewButton href="/reservation"label={t('previewReservationPage')} size="sm"/>
             {/* Upcoming, or one day at a time */}
             <div role="group" aria-label={t('reservationListViewAria')} className="flex items-center gap-1 bg-[var(--card)] border border-[var(--border)] rounded-xl p-1">
@@ -190,21 +242,6 @@ export default function AdminReservationsPage() {
             </div>
             )}
           </div>
-
-          {tenantId ? (
-            <div className="mb-6">
-              <QrManagementPanel
-                scope="reservation"
-                entityId={tenantId}
-                canManage={canManageReservationQr}
-                publicUrl={`${APP_URL}/reservation`}
-                publicUrlLabel={t('currentPublicPageLabel')}
-                title={t('reservationQrTitle')}
-                description={t('reservationQrDescription')}
-                sectionAria={t('reservationQrSectionAria')}
-              />
-            </div>
-          ) : null}
 
           {/* Summary Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">

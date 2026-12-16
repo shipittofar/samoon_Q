@@ -4,7 +4,7 @@
  *  - console reservations page says when customers can't book.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { NextIntlClientProvider } from 'next-intl'
 import React from 'react'
@@ -48,7 +48,9 @@ vi.mock('@/components/auth/PermissionGuard', () => ({
   PermissionGuard: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }))
 vi.mock('@/components/admin/PreviewButton', () => ({ PreviewButton: () => null }))
-vi.mock('@/components/qr/QrManagementPanel', () => ({ QrManagementPanel: () => null }))
+vi.mock('@/components/qr/QrManagementPanel', () => ({
+  QrManagementPanel: ({ scope, entityId }: { scope: string; entityId: string }) => <p data-testid="qr-panel">{`${scope}:${entityId}`}</p>,
+}))
 vi.mock('@/hooks', () => {
   const mutation = () => ({ mutate: vi.fn(), isPending: false })
   return {
@@ -101,5 +103,21 @@ describe('console reservations page notice', () => {
     const notice = screen.getByTestId('reservations-off-notice')
     expect(notice.textContent).toMatch(/Garden doesn’t take reservations/)
     expect(notice.querySelector('a')?.getAttribute('href')).toBe('/console/branches/b2')
+  })
+
+  it('the reservation QR opens in a modal for a branch, never for the business', async () => {
+    const user = userEvent.setup()
+    branches = [
+      { id: 'b1', name: 'Main', reservationsEnabled: true },
+      { id: 'b2', name: 'Garden', reservationsEnabled: true },
+    ]
+    await renderPage()
+    expect(screen.queryByTestId('qr-panel')).toBeNull()
+    await user.click(screen.getByRole('button', { name: en.console.reservationQrTitle }))
+    const dialog = await screen.findByRole('dialog')
+    // Two branches and none chosen: asks, instead of guessing one.
+    expect(within(dialog).queryByTestId('qr-panel')).toBeNull()
+    await user.selectOptions(within(dialog).getByRole('combobox'), 'b2')
+    expect(within(dialog).getByTestId('qr-panel').textContent).toBe('reservation:b2')
   })
 })

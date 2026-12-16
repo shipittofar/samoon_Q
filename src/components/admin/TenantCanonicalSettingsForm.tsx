@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
@@ -52,7 +52,7 @@ const SOCIALS: { key: SocialKey; icon: LucideIcon; label: string }[] = [
   { key: 'youtube', icon: Youtube, label: 'youtubeLabel' },
 ]
 
-const TABS = ['basics', 'hours', 'appearance', 'public', 'modules', 'qr'] as const
+const TABS = ['basics', 'hours', 'appearance', 'public', 'modules'] as const
 type Tab = (typeof TABS)[number]
 
 function isTab(value: string | null | undefined): value is Tab {
@@ -71,14 +71,11 @@ export function TenantCanonicalSettingsForm({
   tenant,
   onSave,
   isPending,
-  qrPanel,
   initialTab,
 }: {
   tenant: Tenant
   onSave: (patch: Record<string, unknown>) => void | Promise<unknown>
   isPending: boolean
-  /** The QR tab saves on its own, outside this form. */
-  qrPanel?: ReactNode
   /** From `?tab=`; anything unknown opens the first tab. */
   initialTab?: string | null
 }) {
@@ -224,15 +221,14 @@ export function TenantCanonicalSettingsForm({
     })
   }
 
-  const tabs = TABS.filter((key) => key !== 'qr' || qrPanel)
   const tabsWithErrors: Partial<Record<Tab, boolean>> = { basics: emailError, hours: hours.invalidBranchId !== null }
 
   function onTabKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     const rtl = getComputedStyle(e.currentTarget).direction === 'rtl'
     const step = e.key === 'ArrowRight' ? (rtl ? -1 : 1) : e.key === 'ArrowLeft' ? (rtl ? 1 : -1) : 0
-    const at = tabs.indexOf(tab)
+    const at = TABS.indexOf(tab)
     const next =
-      e.key === 'Home' ? tabs[0] : e.key === 'End' ? tabs[tabs.length - 1] : step ? tabs[(at + step + tabs.length) % tabs.length] : null
+      e.key === 'Home' ? TABS[0] : e.key === 'End' ? TABS[TABS.length - 1] : step ? TABS[(at + step + TABS.length) % TABS.length] : null
     if (!next) return
     e.preventDefault()
     setTab(next)
@@ -249,7 +245,7 @@ export function TenantCanonicalSettingsForm({
         onKeyDown={onTabKeyDown}
         className="scrollbar-hide mb-6 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-[var(--border)]"
       >
-        {tabs.map((key) => (
+        {TABS.map((key) => (
           <button
             key={key}
             ref={(el) => {
@@ -508,8 +504,6 @@ export function TenantCanonicalSettingsForm({
             />
           </>
         )}
-
-        {tab === 'qr' && qrPanel}
       </div>
 
       {(dirty || saving) && (

@@ -105,7 +105,7 @@ function WorkspaceQrCard({
           scope="reservation"
           entityId={entry.id}
           canManage={canManage}
-          publicUrl={`${APP_URL}/reservation`}
+          publicUrl={entry.slug ? `${APP_URL}/${tenant.slug}/${entry.slug}/reservation` : undefined}
           publicUrlLabel={t('currentPublicPageLabel')}
           title={t('reservationQrTitle')}
           description={t('reservationQrDescription')}
@@ -153,17 +153,19 @@ function QrManagementContent() {
       enabled: Boolean(branch.id),
     })),
   })
-  const reservationQr = useQuery({
-    queryKey: reservationQrQueryKey(tenantId ?? ''),
-    queryFn: () => qrManagementService.getReservationQr(tenantId!),
-    staleTime: STALE_TIME,
-    enabled: Boolean(tenantId),
+  const reservationQrQueries = useQueries({
+    queries: branches.map((branch) => ({
+      queryKey: reservationQrQueryKey(branch.id),
+      queryFn: () => qrManagementService.getReservationQr(branch.id),
+      staleTime: STALE_TIME,
+      enabled: Boolean(branch.id),
+    })),
   })
 
   const tenantActive = tenantQr.data?.is_active ?? null
-  const reservationActive = reservationQr.data?.is_active ?? null
   const branchActiveKey = branchQrQueries.map((query) => String(query.data?.is_active ?? '')).join('|')
   const menuActiveKey = menuQrQueries.map((query) => String(query.data?.is_active ?? '')).join('|')
+  const reservationActiveKey = reservationQrQueries.map((query) => String(query.data?.is_active ?? '')).join('|')
 
   const records = useMemo(() => {
     const list: QrListEntry[] = []
@@ -178,6 +180,7 @@ function QrManagementContent() {
     }
     const actives = branchActiveKey.split('|')
     const menuActives = menuActiveKey.split('|')
+    const reservationActives = reservationActiveKey.split('|')
     branches.forEach((branch: Branch, index) => {
       const raw = actives[index]
       list.push({
@@ -195,18 +198,17 @@ function QrManagementContent() {
         slug: branch.slug,
         isActive: menuRaw === 'true' ? true : menuRaw === 'false' ? false : null,
       })
-    })
-    if (tenant && tenantId) {
+      const reservationRaw = reservationActives[index]
       list.push({
         kind: 'reservation',
-        id: tenant.id,
-        name: tenant.name,
-        slug: tenant.slug,
-        isActive: reservationActive,
+        id: branch.id,
+        name: branch.name,
+        slug: branch.slug,
+        isActive: reservationRaw === 'true' ? true : reservationRaw === 'false' ? false : null,
       })
-    }
+    })
     return list
-  }, [tenant, tenantId, tenantActive, branches, branchActiveKey, menuActiveKey, reservationActive])
+  }, [tenant, tenantId, tenantActive, branches, branchActiveKey, menuActiveKey, reservationActiveKey])
 
   const visible = useMemo(
     () => records.filter((entry) => matchesQrListFilters(entry, search, typeFilter, statusFilter)),

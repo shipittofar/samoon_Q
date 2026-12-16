@@ -18,7 +18,7 @@ import {
   isTenantVisible,
 } from '@/lib/tenant-state'
 import { tenantStatusLabelKey } from '@/lib/provision-result-display'
-import { QrManagementPanel } from '@/components/qr/QrManagementPanel'
+import { QrModalButton } from '@/components/qr/QrModalButton'
 import { APP_URL } from '@/constants'
 import { useDateTime } from '@/i18n/hooks'
 import { Ltr } from '@/components/ui'
@@ -55,22 +55,21 @@ function ProfileSection({ tenant }: { tenant: Tenant }) {
   )
 }
 
-function TenantQrSection({ tenant }: { tenant: Tenant }) {
+function TenantQrButton({ tenant }: { tenant: Tenant }) {
   const t = useTranslations('console')
   const canManage = usePermission('tenant.manage')
   return (
-    <div className="mb-4">
-      <QrManagementPanel
-        scope="tenant"
-        entityId={tenant.id}
-        canManage={canManage}
-        publicUrl={`${APP_URL}/${tenant.slug}`}
-        publicUrlLabel={t('currentPublicPageLabel')}
-        title={t('businessQrTitle')}
-        description={t('businessQrDescription')}
-        sectionAria={t('businessQrSectionAria')}
-      />
-    </div>
+    <QrModalButton
+      size="sm"
+      scope="tenant"
+      entityId={tenant.id}
+      canManage={canManage}
+      publicUrl={`${APP_URL}/${tenant.slug}`}
+      publicUrlLabel={t('currentPublicPageLabel')}
+      title={t('businessQrTitle')}
+      description={t('businessQrDescription')}
+      sectionAria={t('businessQrSectionAria')}
+    />
   )
 }
 
@@ -283,12 +282,12 @@ function TenantDetailContent({ tenantId }: { tenantId: string }) {
             <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
             {t('editTenantSettingsLabel')}
           </Link>
+          <TenantQrButton tenant={tenant} />
           <PreviewButton href="/"label={t('previewTenantSiteLabel')} size="sm"/>
         </div>
       </div>
 
       <ProfileSection tenant={tenant} />
-      <TenantQrSection tenant={tenant} />
       <BusinessTypeSection tenant={tenant} />
       <BrandingSection tenant={tenant} />
       <CapabilitiesSection tenant={tenant} />

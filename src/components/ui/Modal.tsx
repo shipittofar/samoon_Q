@@ -21,6 +21,9 @@ function OverlayPortal({ children }: { children: ReactNode }) {
 }
 
 // ── Modal ──────────────────────────────────────────────────────────────────────
+/** Open modals, the top one last: only it answers Escape and traps Tab. */
+const openModals: symbol[] = []
+
 export interface ModalProps {
   open: boolean
   onClose: () => void
@@ -58,7 +61,8 @@ export function Modal({
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
 
-  const dialogLabelId = title ? 'modal-title' : ariaTitle ? 'modal-aria-title' : undefined
+  const titleId = useId()
+  const dialogLabelId = title || ariaTitle ? titleId : undefined
 
   useEffect(() => {
     if (!open) return
@@ -75,7 +79,11 @@ export function Modal({
 
     const frameId = requestAnimationFrame(() => getFocusable()[0]?.focus())
 
+    const self = Symbol('modal')
+    openModals.push(self)
+
     const onKey = (e: KeyboardEvent) => {
+      if (openModals[openModals.length - 1] !== self) return
       if (e.key === 'Escape') { onCloseRef.current(); return }
       if (e.key !== 'Tab') return
       const focusable = getFocusable()
@@ -94,6 +102,7 @@ export function Modal({
 
     return () => {
       cancelAnimationFrame(frameId)
+      openModals.splice(openModals.indexOf(self), 1)
       document.removeEventListener('keydown', onKey)
       unlockScroll()
       previousFocus?.focus({ preventScroll: true })
@@ -131,13 +140,13 @@ export function Modal({
             )}
           >
             {ariaTitle && !title && (
-              <h2 id="modal-aria-title"className="sr-only">{ariaTitle}</h2>
+              <h2 id={titleId} className="sr-only">{ariaTitle}</h2>
             )}
             {(title || showClose) && (
               <div className="flex items-start justify-between p-6 pb-0 shrink-0">
                 <div>
                   {title && (
-                    <h2 id="modal-title"className="text-xl font-semibold text-[var(--fg)] font-[var(--font-display)]">
+                    <h2 id={titleId} className="text-xl font-semibold text-[var(--fg)] font-[var(--font-display)]">
                       {title}
                     </h2>
                   )}

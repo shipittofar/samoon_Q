@@ -329,7 +329,13 @@ describe('FloorPlanEditor', () => {
     fireEvent.pointerDown(screen.getByTestId('plan-table'), { button: 0 })
     expect(screen.getByRole('link', { name: 'Print 1 QR code' }))
       .toHaveAttribute('href', '/console/reservations/floor-plan/print?branch=b1&tables=id-A1')
-    expect(screen.getByRole('img', { name: 'QR code of table A1' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: en.console.floorPlan.qr.title }))
+    expect(await screen.findByRole('img', { name: 'QR code of table A1' })).toBeInTheDocument()
+    // Keys don't reach the plan behind the open code.
+    fireEvent.keyDown(window, { key: 'Delete' })
+    expect(screen.getAllByTestId('plan-table')).toHaveLength(1)
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     // A table added since the save has no code yet.
     fireEvent.keyDown(window, { key: 'd', ctrlKey: true })
     expect(screen.getByText(en.console.floorPlan.qr.saveFirst)).toBeInTheDocument()

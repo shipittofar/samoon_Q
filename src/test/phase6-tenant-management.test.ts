@@ -886,9 +886,9 @@ describe('X — tenant detail page sections', () => {
     expect(src()).toContain('businessTypes')
   })
 
-  it('TenantQrSection encodes tenant.qr.url', () => {
-    expect(src()).toContain('TenantQrSection')
-    expect(src()).toContain('QrManagementPanel')
+  it('TenantQrButton opens the tenant QR in a modal', () => {
+    expect(src()).toContain('TenantQrButton')
+    expect(src()).toContain('QrModalButton')
     expect(src()).toContain('entityId={tenant.id}')
   })
 

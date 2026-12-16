@@ -68,6 +68,21 @@ function toastQrError(err: unknown, t: (key: string) => string, fallbackKey: str
   toast.error(t(fallbackKey))
 }
 
+export interface QrManagementPanelProps {
+  scope: Scope
+  /** The business for `tenant`; the branch for every other scope. */
+  entityId: string
+  tenantId?: string
+  canManage: boolean
+  publicUrl?: string
+  publicUrlLabel?: string
+  title: string
+  description: string
+  sectionAria: string
+  /** Inside a modal that already shows the title: no frame and no heading. */
+  embedded?: boolean
+}
+
 export function QrManagementPanel({
   scope,
   entityId,
@@ -78,17 +93,8 @@ export function QrManagementPanel({
   title,
   description,
   sectionAria,
-}: {
-  scope: Scope
-  entityId: string
-  tenantId?: string
-  canManage: boolean
-  publicUrl?: string
-  publicUrlLabel?: string
-  title: string
-  description: string
-  sectionAria: string
-}) {
+  embedded = false,
+}: QrManagementPanelProps) {
   const t = useTranslations('console')
   const tMarket = useTranslations('marketplace')
   const [disableOpen, setDisableOpen] = useState(false)
@@ -210,9 +216,13 @@ export function QrManagementPanel({
   }
 
   return (
-    <section aria-label={sectionAria} className="rounded-lg border border-[var(--border)] p-4 sm:p-6">
-      <h2 className="text-lg font-semibold mb-1">{title}</h2>
-      <p className="text-sm text-[var(--fg-muted)] mb-4">{description}</p>
+    <section aria-label={sectionAria} className={embedded ? undefined : 'rounded-lg border border-[var(--border)] p-4 sm:p-6'}>
+      {!embedded && (
+        <>
+          <h2 className="text-lg font-semibold mb-1">{title}</h2>
+          <p className="text-sm text-[var(--fg-muted)] mb-4">{description}</p>
+        </>
+      )}
 
       {query.isLoading ? (
         <p className="flex items-center gap-2 text-sm text-[var(--fg-muted)]">

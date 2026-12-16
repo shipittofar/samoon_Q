@@ -1469,8 +1469,7 @@
         "hours": "Opening hours",
         "ordering": "Orders and bookings",
         "images": "Pictures",
-        "features": "Features",
-        "qr": "QR code"
+        "features": "Features"
       },
       "basics": {
         "title": "About this branch",
@@ -1631,8 +1630,7 @@
         "hours": "Opening hours",
         "appearance": "Look and images",
         "public": "Public page",
-        "modules": "Sections",
-        "qr": "QR code"
+        "modules": "Sections"
       },
       "identity": {
         "title": "Name and address",
