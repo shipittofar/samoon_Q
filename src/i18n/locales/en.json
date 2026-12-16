@@ -660,7 +660,7 @@
       "approximate": "This position is approximate — tap the map to correct it.",
       "noCoordinates": "Set coordinates or use current location",
       "noCoordinatesTitle": "No location set",
-      "noCoordinatesHint": "Use your current location or enter coordinates in Additional Information",
+      "noCoordinatesHint": "Tap the map or use your current location.",
       "geolocationUnsupported": "Geolocation is not supported in this browser",
       "geolocationDenied": "Location permission denied"
     },
@@ -1451,6 +1451,175 @@
     "must_accept_terms": "You must accept the terms"
   },
   "console": {
+    "branchEdit": {
+      "backToBranches": "Back to branches",
+      "backToBranch": "Back to branch",
+      "viewPublicPage": "View public page",
+      "editSection": "Edit {section}",
+      "on": "On",
+      "off": "Off",
+      "minutes": "{count} min",
+      "saved": "Branch changes saved.",
+      "errors": {
+        "required": "Fill this in."
+      },
+      "tabs": {
+        "basics": "Basics",
+        "location": "Location",
+        "hours": "Opening hours",
+        "ordering": "Orders and bookings",
+        "images": "Pictures",
+        "features": "Features",
+        "qr": "QR code"
+      },
+      "basics": {
+        "title": "About this branch",
+        "hint": "A short introduction that customers see.",
+        "type": "Branch type",
+        "physical": "Fixed place",
+        "mobile": "Mobile",
+        "language": "Menu language",
+        "currencyHint": "Changing the currency means converting every menu price. Ask support for it.",
+        "visible": "Show on Discover",
+        "visibleHint": "Customers find this branch in search and on the map."
+      },
+      "contact": {
+        "title": "Contact",
+        "hint": "Anything left empty shows the contact details of the business."
+      },
+      "location": {
+        "title": "Location",
+        "hint": "Tap the map to put the pin exactly on the branch.",
+        "foundLabel": "Found at this point:",
+        "useFound": "Use this one",
+        "removePin": "Remove pin",
+        "timeZoneHint": "Set for you when you pick the place.",
+        "noPin": "This branch is not on the map yet.",
+        "mapAria": "Map of the branch"
+      },
+      "serviceArea": {
+        "title": "Service area",
+        "hint": "Decides who sees the branch under \"near me\" and how far it serves.",
+        "source": "Area"
+      },
+      "hours": {
+        "title": "Opening hours",
+        "hint": "The days and hours this branch is open."
+      },
+      "ordering": {
+        "title": "Ordering",
+        "hint": "How customers can order from this branch.",
+        "enabled": "Online ordering",
+        "enabledHint": "When off, customers only see the menu.",
+        "types": "Order types",
+        "defaultType": "Preselected type",
+        "noDefault": "None",
+        "unaccepted": "Orders nobody accepts",
+        "unacceptedHint": "Staff are warned first, then the order is cancelled and wallet payments are refunded. 0 turns either off."
+      },
+      "payments": {
+        "title": "Payment methods",
+        "hint": "Customers pick one of these when they order.",
+        "defaultMethod": "Preselected payment"
+      },
+      "delivery": {
+        "title": "Delivery",
+        "hint": "Radius, minimum order and delivery options.",
+        "off": "Delivery is off for this branch. These settings apply once you turn it on under Ordering.",
+        "radius": "Delivery radius (km)",
+        "minimum": "Minimum order",
+        "minimumIn": "Minimum order ({currency})"
+      },
+      "reservations": {
+        "title": "Reservations",
+        "hint": "Table bookings or appointments at this branch.",
+        "enabled": "Accept reservations",
+        "enabledHint": "Customers can book from the branch page.",
+        "capacityHint": "Most guests at the same time"
+      },
+      "images": {
+        "title": "Pictures",
+        "hint": "JPEG or PNG, up to 5 MB. You can drop a file on a frame.",
+        "logo": "Logo",
+        "logoHint": "The logo of this branch",
+        "cover": "Cover",
+        "coverHint": "On the card and at the top of the branch page",
+        "hero": "Main picture",
+        "heroHint": "Large background of the branch page"
+      },
+      "features": {
+        "title": "Features",
+        "hint": "Helps customers find the branch that suits them.",
+        "cuisines": "Cuisine",
+        "amenities": "Amenities"
+      },
+      "metrics": {
+        "title": "Branch numbers ({period})",
+        "link": "Full analytics",
+        "day": "today",
+        "week": "this week",
+        "month": "this month",
+        "all": "all time"
+      },
+      "state": {
+        "title": "Branch status",
+        "activate": "Activate",
+        "maintenance": "Close for now",
+        "deactivate": "Deactivate",
+        "now": {
+          "active": "The branch is active and customers see it.",
+          "maintenance": "The branch is closed for now.",
+          "inactive": "The branch is inactive and customers do not see it."
+        }
+      },
+      "names": {
+        "toman": "Toman",
+        "orderTypes": {
+          "delivery": "Delivery",
+          "pickup": "Pickup",
+          "dinein": "Dine in"
+        },
+        "payments": {
+          "cash": "Cash at the branch",
+          "cashondelivery": "Cash on delivery",
+          "card": "Card",
+          "online": "Online",
+          "wallet": "Wallet"
+        },
+        "delivery": {
+          "sameday": "Same-day delivery",
+          "scheduled": "Scheduled delivery",
+          "contactless": "Contactless delivery"
+        },
+        "features": {
+          "mediterranean": "Mediterranean",
+          "italian": "Italian",
+          "contemporary": "Contemporary",
+          "coffee": "Coffee",
+          "pastries": "Pastries",
+          "light-bites": "Light Bites",
+          "cocktails": "Cocktails",
+          "craft-beer": "Craft Beer",
+          "bar-bites": "Bar Bites",
+          "international": "International",
+          "asian": "Asian",
+          "middle-eastern": "Middle Eastern",
+          "western": "Western",
+          "brunch": "Brunch",
+          "smoothies": "Smoothies",
+          "street-food": "Street Food",
+          "burgers": "Burgers",
+          "wraps": "Wraps",
+          "persian": "Persian",
+          "wifi": "WiFi",
+          "parking": "Parking",
+          "outdoor-seating": "Outdoor Seating",
+          "accessible": "Accessible",
+          "pet-friendly": "Pet Friendly",
+          "family-area": "Family Area"
+        }
+      }
+    },
     "businessEdit": {
       "subtitle": "Details, look and public page of this business",
       "backToBusiness": "Back to business",

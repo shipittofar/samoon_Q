@@ -68,7 +68,7 @@ describe('upload purpose contract vs Django PurposeEnum', () => {
       read('types/upload.ts'),
       read('lib/upload-validation.ts'),
       read('app/console/branches/new/page.tsx'),
-      read('app/console/branches/[id]/edit/page.tsx'),
+      read('hooks/use-branch-edit.ts'),
       read('components/admin/platform-admin/PlatformHomepageHeroEditor.tsx'),
       read('app/console/website/page.tsx'),
       read('services/combined.service.ts'),
@@ -83,9 +83,9 @@ describe('upload purpose contract vs Django PurposeEnum', () => {
 
   it('branch create/edit use branch_logo for image_asset_id', () => {
     expect(read('app/console/branches/new/page.tsx')).toContain("purpose: 'branch_logo'")
-    expect(read('app/console/branches/[id]/edit/page.tsx')).toContain("purpose: 'branch_logo'")
+    expect(read('hooks/use-branch-edit.ts')).toContain("purpose: 'branch_logo'")
     expect(read('app/console/branches/new/page.tsx')).toContain('tenantId')
-    expect(read('app/console/branches/[id]/edit/page.tsx')).toContain('tenantId')
+    expect(read('hooks/use-branch-edit.ts')).toContain('tenantId: branch.tenantId')
   })
 
   it('platform homepage and tenant website heroes use website_media', () => {

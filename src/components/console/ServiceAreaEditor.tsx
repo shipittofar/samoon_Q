@@ -2,25 +2,24 @@
 
 /**
  * ServiceAreaEditor — Phase L1. Lets an owner keep the vertical default or set
- * a custom service area (mode + radius) for a branch, previewed on a live map.
- * Clicking the map moves the branch pin, so owners can correct an inaccurate
- * location (nearby search is only as accurate as this pin).
+ * a custom service area (mode + radius) for a branch, previewed on a map. The
+ * pin itself is placed on the map of the branch's location section.
  *
  * Circle only in L1; polygons and fee/ETA zones are modelled already
  * (BranchServiceArea) and get an editor in a later step.
  */
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { ChoiceRow } from '@/components/admin/tenant-settings-controls'
 import { MapViewLazy } from '@/components/maps'
+import { Input } from '@/components/ui/Input'
 import { useTenantVertical } from '@/hooks/verticals'
 import { readMapsSettings } from '@/lib/maps/config'
 import { isValidGeoPoint, resolveBranchServiceArea } from '@/lib/geo'
-import type { BranchCheckout, BranchServiceArea, GeoPoint, ServiceAreaMode } from '@/types/branch'
+import type { BranchCheckout, BranchServiceArea, ServiceAreaMode } from '@/types/branch'
 
 const MODES: ServiceAreaMode[] = ['delivery', 'on_site', 'visit_only']
-
-const SELECT_CLASS =
-  'w-full border rounded-lg px-3 py-2 text-sm bg-[var(--card)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]'
+const MIN_KM = 0.1
 
 export function ServiceAreaEditor({
   value,
@@ -28,9 +27,6 @@ export function ServiceAreaEditor({
   latitude,
   longitude,
   onChange,
-  onPinMove,
-  locationVerifiedAt,
-  onVerifyPin,
 }: {
   /** null/undefined → use the default (delivery radius or vertical default). */
   value: BranchServiceArea | null | undefined
@@ -38,10 +34,6 @@ export function ServiceAreaEditor({
   latitude: number | null
   longitude: number | null
   onChange: (next: BranchServiceArea | null) => void
-  onPinMove?: (point: GeoPoint) => void
-  /** Phase L2 — when the pin was confirmed exact (null/undefined = unverified). */
-  locationVerifiedAt?: string | null
-  onVerifyPin?: () => void
 }) {
   const t = useTranslations('console')
   const tVerticals = useTranslations('verticals')
@@ -61,66 +53,60 @@ export function ServiceAreaEditor({
       ? 'delivery'
       : 'default'
   const radiusKm = effective.shape.type === 'circle' ? effective.shape.radiusKm : 0
+  // What is being typed ("", "0", "0.") is not always a radius yet.
+  const [typedRadius, setTypedRadius] = useState<string | null>(null)
 
   const setCustom = (patch: Partial<{ mode: ServiceAreaMode; radiusKm: number }>) => {
     const base = value ?? effective
     const currentRadius = base.shape.type === 'circle' ? base.shape.radiusKm : radiusKm
-    const nextRadius = Math.min(Math.max(patch.radiusKm ?? currentRadius, 0.1), maxKm)
+    const nextRadius = Math.min(Math.max(patch.radiusKm ?? currentRadius, MIN_KM), maxKm)
     onChange({ ...base, mode: patch.mode ?? base.mode, shape: { type: 'circle', radiusKm: nextRadius } })
   }
 
   return (
-    <fieldset className="space-y-4 rounded-lg border border-[var(--border)] p-4" data-testid="service-area-editor">
-      <legend className="text-sm font-semibold text-[var(--fg-secondary)] px-1">{t('serviceArea.title')}</legend>
-      <p className="text-xs text-[var(--fg-muted)]">{t('serviceArea.hint')}</p>
-
-      <div className="flex flex-wrap gap-4 text-sm">
-        <label className="flex items-center gap-2 cursor-pointer">
-          <input type="radio" name="service-area-source" checked={!value} onChange={() => onChange(null)} />
-          {t('serviceArea.useDefault', { vertical: tVerticals(`labels.${vertical.key}`) })}
-        </label>
-        <label className="flex items-center gap-2 cursor-pointer">
-          <input type="radio" name="service-area-source" checked={!!value} onChange={() => setCustom({})} />
-          {t('serviceArea.custom')}
-        </label>
-      </div>
+    <div className="space-y-5" data-testid="service-area-editor">
+      <ChoiceRow
+        legend={t('branchEdit.serviceArea.source')}
+        value={value ? 'custom' : 'default'}
+        options={[
+          { value: 'default', label: t('serviceArea.useDefault', { vertical: tVerticals(`labels.${vertical.key}`) }) },
+          { value: 'custom', label: t('serviceArea.custom') },
+        ]}
+        onChange={(next) => (next === 'custom' ? setCustom({}) : onChange(null))}
+      />
 
       {value && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label htmlFor="service-area-mode" className="block text-sm font-medium mb-1">{t('serviceArea.mode')}</label>
-            <select
-              id="service-area-mode"
-              className={SELECT_CLASS}
-              value={value.mode}
-              onChange={(e) => setCustom({ mode: e.target.value as ServiceAreaMode })}
-            >
-              {MODES.map((m) => (
-                <option key={m} value={m}>{t(`serviceArea.modes.${m}`)}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="service-area-radius" className="block text-sm font-medium mb-1">{t('serviceArea.radiusKm')}</label>
-            <input
+        <>
+          <ChoiceRow
+            legend={t('serviceArea.mode')}
+            value={value.mode}
+            options={MODES.map((mode) => ({ value: mode, label: t(`serviceArea.modes.${mode}`) }))}
+            onChange={(mode) => setCustom({ mode: mode as ServiceAreaMode })}
+          />
+          <div className="max-w-xs">
+            <Input
               id="service-area-radius"
               type="number"
-              min={0.1}
+              inputMode="decimal"
+              dir="ltr"
+              min={MIN_KM}
               max={maxKm}
-              step={0.5}
-              className={SELECT_CLASS}
-              value={value.shape.type === 'circle' ? value.shape.radiusKm : ''}
+              step="any"
+              label={t('serviceArea.radiusKm')}
+              hint={t('serviceArea.maxRadiusHint', { max: maxKm })}
+              value={typedRadius ?? (value.shape.type === 'circle' ? value.shape.radiusKm : '')}
               onChange={(e) => {
+                setTypedRadius(e.target.value)
                 const n = parseFloat(e.target.value)
-                if (Number.isFinite(n)) setCustom({ radiusKm: n })
+                if (n >= MIN_KM) setCustom({ radiusKm: n })
               }}
+              onBlur={() => setTypedRadius(null)}
             />
-            <p className="mt-1 text-xs text-[var(--fg-muted)]">{t('serviceArea.maxRadiusHint', { max: maxKm })}</p>
           </div>
-        </div>
+        </>
       )}
 
-      <p className="text-sm" data-testid="service-area-summary">
+      <p className="text-sm text-[var(--fg-secondary)]" data-testid="service-area-summary">
         {t('serviceArea.effective', {
           mode: t(`serviceArea.modes.${effective.mode}`),
           radius: radiusKm,
@@ -129,39 +115,18 @@ export function ServiceAreaEditor({
       </p>
 
       {center ? (
-        <>
-          <MapViewLazy
-            center={center}
-            markers={[{ id: 'branch', position: center, emoji: vertical.emoji }]}
-            circles={[{ id: 'area', center, radiusKm, mode: effective.mode }]}
-            fitToCircle
-            onMapClick={onPinMove}
-            ariaLabel={t('serviceArea.mapAria')}
-            className="h-72 w-full overflow-hidden rounded-xl border border-[var(--border)]"
-          />
-          <p className="text-xs text-[var(--fg-muted)]">{t(onPinMove ? 'serviceArea.clickToMovePin' : 'serviceArea.pinFromAddress')}</p>
-          {onVerifyPin && (
-            <div className="flex flex-wrap items-center gap-3" data-testid="pin-verification">
-              {locationVerifiedAt ? (
-                <span className="text-sm text-[var(--success-text)]">✓ {t('serviceArea.pinVerified')}</span>
-              ) : (
-                <>
-                  <span className="text-sm text-[var(--warning-text)]">{t('serviceArea.pinUnverified')}</span>
-                  <button
-                    type="button"
-                    onClick={onVerifyPin}
-                    className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-sm font-medium hover:bg-[var(--card-hover)]"
-                  >
-                    {t('serviceArea.confirmPin')}
-                  </button>
-                </>
-              )}
-            </div>
-          )}
-        </>
+        <MapViewLazy
+          center={center}
+          markers={[{ id: 'branch', position: center, emoji: vertical.emoji }]}
+          circles={[{ id: 'area', center, radiusKm, mode: effective.mode }]}
+          fitToCircle
+          scrollWheelZoom={false}
+          ariaLabel={t('serviceArea.mapAria')}
+          className="h-64 w-full overflow-hidden rounded-xl border border-[var(--border)]"
+        />
       ) : (
         <p className="text-sm text-[var(--fg-muted)]">{t('serviceArea.noLocation')}</p>
       )}
-    </fieldset>
+    </div>
   )
 }

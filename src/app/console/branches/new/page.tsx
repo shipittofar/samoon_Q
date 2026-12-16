@@ -17,7 +17,9 @@ import {
   EMPTY_BRANCH_FORM,
   type BranchCreateStep,
 } from '../BranchFormFields'
-import { mapBranchCreateError } from '@/types/branch-form'
+import { applyBranchChange } from '@/hooks/use-branch-edit'
+import { branchFormErrors, mapBranchCreateError } from '@/types/branch-form'
+import { BRANCH_STEP_SECTIONS } from '../branch-sections'
 import { uploadImageFields, type AssetWriteValue } from '@/lib/image-asset-write'
 import { useIdempotencyKeys, useSubmissionGuard } from '@/hooks/use-submission-guard'
 import { toUploadError } from '@/lib/upload-errors'
@@ -174,7 +176,7 @@ export default function NewBranchPage() {
   return (
     <ErrorBoundary feature="New Branch">
       <PermissionGuard permission="branches.create" fallback={<AccessDenied />}>
-        <main className="p-6 max-w-2xl mx-auto" ref={wizardRef}>
+        <main className="mx-auto max-w-3xl py-6" ref={wizardRef}>
           <div className="mb-6">
             <h1 className="text-2xl font-bold">{t('addBranchLabel')}</h1>
             <p className="text-sm text-[var(--fg-muted)] mt-1">{t('createNewBranchHint')}</p>
@@ -188,11 +190,11 @@ export default function NewBranchPage() {
           <form onSubmit={handleFormSubmit}>
             <BranchFormFields
               form={form}
-              onChange={setForm}
-              sections={[currentStep]}
-              showLocale={false}
-              showMap={currentStep === 'location'}
+              onChange={(change) => setForm((current) => applyBranchChange(current, change))}
+              sections={BRANCH_STEP_SECTIONS[currentStep]}
+              errors={error ? branchFormErrors(form, BRANCH_STEP_SECTIONS[currentStep]) : undefined}
               showCuisines={showCuisines}
+              creating
             />
             {error && <p className="text-sm text-[var(--danger-text)] mt-3">{t(error)}</p>}
 

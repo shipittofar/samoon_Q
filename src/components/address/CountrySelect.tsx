@@ -8,6 +8,7 @@
  */
 import { useMemo } from 'react'
 import { useLocale } from 'next-intl'
+import { countryCodeOf } from '@/components/address/CitySelect'
 import { COUNTRIES, PINNED_COUNTRY_CODES, getFlagEmoji } from '@/data/countries'
 
 export function CountrySelect({
@@ -37,12 +38,14 @@ export function CountrySelect({
     const rest = all.filter((o) => !PINNED_COUNTRY_CODES.includes(o.code)).sort((a, b) => a.label.localeCompare(b.label, locale))
     return { pinned, rest }
   }, [locale])
-  const known = useMemo(() => new Set(COUNTRIES.map((c) => c.name)), [])
+  // Stored by name or by ISO code: both select the same country.
+  const code = countryCodeOf(value)
+  const current = COUNTRIES.find((c) => c.code === code)?.name ?? value
 
   return (
-    <select id={id} value={value} onChange={(e) => onChange(e.target.value)} required={required} className={className}>
+    <select id={id} value={current} onChange={(e) => onChange(e.target.value)} required={required} className={className}>
       <option value="" disabled>—</option>
-      {value && !known.has(value) && <option value={value}>{value}</option>}
+      {value && !code && <option value={value}>{value}</option>}
       {options.pinned.map((o) => <option key={`p-${o.code}`} value={o.value}>{o.label}</option>)}
       <option disabled>──────────</option>
       {options.rest.map((o) => <option key={o.code} value={o.value}>{o.label}</option>)}

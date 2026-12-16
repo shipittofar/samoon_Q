@@ -200,15 +200,16 @@ describe('component wiring still uses canonical purposes', () => {
   it('BranchFormFields + create/edit pages wire branch_logo with tenant context', () => {
     const fields = readFileSync(join(ROOT, 'app/console/branches/BranchFormFields.tsx'), 'utf8')
     const createPage = readFileSync(join(ROOT, 'app/console/branches/new/page.tsx'), 'utf8')
-    const editPage = readFileSync(join(ROOT, 'app/console/branches/[id]/edit/page.tsx'), 'utf8')
+    // Shared by the edit page and the in-place editors of the branch page.
+    const edit = readFileSync(join(ROOT, 'hooks/use-branch-edit.ts'), 'utf8')
 
     expect(fields).toContain('purpose="branch_logo"')
     expect(fields).not.toContain('branch_image')
     expect(createPage).toContain("purpose: 'branch_logo'")
     expect(createPage).toContain('tenantId, signal')
     expect(createPage).not.toContain("entityType: 'branch'")
-    expect(editPage).toContain("purpose: 'branch_logo'")
-    expect(editPage).toContain('tenantId, branchId: id')
-    expect(editPage).toContain("entityType: 'branch'")
+    expect(edit).toContain("purpose: 'branch_logo'")
+    expect(edit).toContain('tenantId: branch.tenantId, branchId: branch.id')
+    expect(edit).toContain("entityType: 'branch'")
   })
 })

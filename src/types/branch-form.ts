@@ -136,6 +136,100 @@ function contactFormatError(form: BranchFormState): string | null {
   return null
 }
 
+// ── Sections: shown, edited, checked and saved one by one ────────────────────
+
+export const BRANCH_SECTIONS = [
+  'basics',
+  'contact',
+  'location',
+  'serviceArea',
+  'hours',
+  'ordering',
+  'payments',
+  'delivery',
+  'reservations',
+  'images',
+  'features',
+] as const
+export type BranchSection = (typeof BRANCH_SECTIONS)[number]
+
+/** What each section edits. A section is changed when its part of the form is. */
+const SECTION_PARTS: Record<BranchSection, (f: BranchFormState) => unknown> = {
+  basics: (f) => [f.name, f.description, f.type, f.isDefault, f.marketplaceVisible, f.language],
+  contact: (f) => [f.phone_number, f.email, f.website],
+  location: (f) => [f.address, f.city, f.country, f.postalCode, f.latitude, f.longitude, f.locationVerifiedAt, f.timeZone],
+  serviceArea: (f) => f.serviceArea ?? null,
+  hours: (f) => f.businessHours.map((h) => [h.day, h.isClosed || [h.open, h.close]]),
+  ordering: (f) => [f.checkout.orderingEnabled, f.checkout.orderTypes, f.orderWarnMinutes, f.orderAutoCancelMinutes],
+  payments: (f) => f.checkout.payments,
+  delivery: (f) => f.checkout.delivery,
+  reservations: (f) => [f.reservationsEnabled, f.maxCapacity],
+  // A picked file has no readable content here; picking one is always a change.
+  images: (f) => [f.image, f.coverImage, f.heroImage].map((i) => [Boolean(i.file), i.cleared, i.existingUrl]),
+  features: (f) => [f.cuisines, f.amenities],
+}
+
+export function changedBranchSections(form: BranchFormState, initial: BranchFormState): BranchSection[] {
+  return BRANCH_SECTIONS.filter(
+    (key) => JSON.stringify(SECTION_PARTS[key](form)) !== JSON.stringify(SECTION_PARTS[key](initial)),
+  )
+}
+
+export type BranchField = 'name' | 'address' | 'city' | 'country' | 'phone_number' | 'email' | 'website' | 'hours'
+/** Field → message key under `console`. */
+export type BranchFormErrors = Partial<Record<BranchField, string>>
+
+const FIELD_SECTION: Record<BranchField, BranchSection> = {
+  name: 'basics',
+  address: 'location',
+  city: 'location',
+  country: 'location',
+  phone_number: 'contact',
+  email: 'contact',
+  website: 'contact',
+  hours: 'hours',
+}
+
+/** Wrong fields, only in the given sections: old bad data elsewhere never blocks a save. */
+export function branchFormErrors(
+  form: BranchFormState,
+  sections: readonly BranchSection[] = BRANCH_SECTIONS,
+): BranchFormErrors {
+  const required = 'branchEdit.errors.required'
+  const all: BranchFormErrors = {
+    name: form.name.trim() ? undefined : required,
+    address: form.address.trim() ? undefined : required,
+    city: form.city.trim() ? undefined : required,
+    country: form.country.trim() ? undefined : required,
+    phone_number: !form.phone_number.trim() || SIMPLE_PHONE_RE.test(form.phone_number.trim()) ? undefined : 'invalidPhoneError',
+    email: !form.email.trim() || SIMPLE_EMAIL_RE.test(form.email.trim()) ? undefined : 'invalidEmailError',
+    website: !form.website.trim() || SIMPLE_WEBSITE_RE.test(form.website.trim()) ? undefined : 'invalidWebsiteError',
+    hours: hoursError(form) ?? undefined,
+  }
+  return Object.fromEntries(
+    Object.entries(all).filter(([field, key]) => key && sections.includes(FIELD_SECTION[field as BranchField])),
+  )
+}
+
+export function sectionOfBranchField(field: BranchField): BranchSection {
+  return FIELD_SECTION[field]
+}
+
+/** Only what changed, so saving one section cannot fail on, or overwrite, another. */
+export function branchFormPatch(form: BranchFormState, initial: BranchFormState): BranchWriteRequest {
+  const next = branchFormToWriteRequest(form)
+  const prev = branchFormToWriteRequest(initial)
+  const patch = Object.fromEntries(
+    Object.entries(next).filter(
+      ([key, value]) => JSON.stringify(value) !== JSON.stringify(prev[key as keyof BranchWriteRequest]),
+    ),
+  ) as BranchWriteRequest
+  // A branch with no hours yet reads as a default week above, so compare the form itself.
+  if (changedBranchSections(form, initial).includes('hours')) patch.businessHours = form.businessHours
+  else delete patch.businessHours
+  return patch
+}
+
 /** Edit-form validation. Slug is backend-owned and is not collected or sent. */
 export function validateBranchForm(form: BranchFormState): string | null {
   if (!form.name.trim() || !form.address.trim() || !form.city.trim() || !form.country.trim()) {
@@ -195,7 +289,8 @@ export interface BranchWriteRequest {
   checkout?: BranchCheckout
   marketplaceVisible?: boolean
   reservationsEnabled?: boolean
-  maxCapacity?: number
+  /** null clears it. */
+  maxCapacity?: number | null
   /** Minutes until the staff are warned about an order nobody accepted (0 = off). */
   orderWarnMinutes?: number
   /** Minutes until such an order is cancelled and refunded (0 = off). */
@@ -253,37 +348,46 @@ export interface BranchCreateRequest {
   serviceArea?: import('./branch').BranchServiceArea
   /** Phase L2 — ISO time the owner confirmed the pin. */
   locationVerifiedAt?: string
+  timeZone?: string
+  language?: string
   image_asset_id?: import('@/types/upload').AssetId | null
   cover_image_asset_id?: import('@/types/upload').AssetId | null
   hero_image_asset_id?: import('@/types/upload').AssetId | null
 }
 
+/** The server stores six decimals (~11 cm) and refuses more; a map click has ~14. */
+export function roundCoordinate(value: number): number {
+  return Number(value.toFixed(6))
+}
+
+/** `forUpdate`: emptied fields are sent as empty, so the server clears them. */
 function buildLocation(
   form: BranchFormState,
-  options?: { emitNullCoordinates?: boolean },
+  options?: { forUpdate?: boolean },
 ): BranchWriteLocation {
   const location: BranchWriteLocation = {
     address: form.address.trim(),
     city: form.city.trim(),
     country: form.country.trim(),
-    postalCode: form.postalCode.trim() || undefined,
+    postalCode: form.postalCode.trim() || (options?.forUpdate ? '' : undefined),
   }
   const coords = parseMapCoordinates(form.latitude, form.longitude)
   if (coords) {
-    location.latitude = coords.lat
-    location.longitude = coords.lng
-  } else if (options?.emitNullCoordinates) {
+    location.latitude = roundCoordinate(coords.lat)
+    location.longitude = roundCoordinate(coords.lng)
+  } else if (options?.forUpdate) {
     location.latitude = null
     location.longitude = null
   }
   return location
 }
 
-function buildContact(form: BranchFormState): BranchWriteContact {
+function buildContact(form: BranchFormState, options?: { forUpdate?: boolean }): BranchWriteContact {
+  const empty = options?.forUpdate ? '' : undefined
   return {
-    phone_number: form.phone_number.trim() || undefined,
-    email: form.email.trim() || undefined,
-    website: form.website.trim() || undefined,
+    phone_number: form.phone_number.trim() || empty,
+    email: form.email.trim() || empty,
+    website: form.website.trim() || empty,
   }
 }
 
@@ -344,15 +448,15 @@ export function flattenCheckoutForCreate(checkout: BranchCheckout): Pick<
 export function branchFormToWriteRequest(form: BranchFormState): BranchWriteRequest {
   const request: BranchWriteRequest = {
     name: form.name.trim(),
-    description: form.description.trim() || undefined,
+    description: form.description.trim(),
     type: form.type,
-    location: buildLocation(form, { emitNullCoordinates: true }),
-    contact: buildContact(form),
+    location: buildLocation(form, { forUpdate: true }),
+    contact: buildContact(form, { forUpdate: true }),
     businessHours: uniqueBusinessDays(form.businessHours),
     checkout: form.checkout,
     marketplaceVisible: form.marketplaceVisible,
     reservationsEnabled: form.reservationsEnabled,
-    maxCapacity: form.maxCapacity,
+    maxCapacity: form.maxCapacity ?? null,
     orderWarnMinutes: form.orderWarnMinutes,
     orderAutoCancelMinutes: form.orderAutoCancelMinutes,
     isDefault: form.isDefault,
@@ -388,6 +492,8 @@ export function branchFormToCreateRequest(form: BranchFormState): BranchCreateRe
     cuisines: form.cuisines,
     amenities: form.amenities,
   }
+  if (form.timeZone.trim()) request.timeZone = form.timeZone.trim()
+  if (form.language.trim()) request.language = form.language.trim()
   if (form.serviceArea) request.serviceArea = form.serviceArea
   if (form.locationVerifiedAt) request.locationVerifiedAt = form.locationVerifiedAt
   appendImagesFromForm(request, form)

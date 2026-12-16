@@ -737,7 +737,7 @@ export const branchManagementService = {
         checkout: mergeBranchCheckout(DEFAULT_BRANCH_CHECKOUT, payload.checkout),
         marketplaceVisible: payload.marketplaceVisible ?? true,
         reservationsEnabled: payload.reservationsEnabled ?? false,
-        maxCapacity: payload.maxCapacity,
+        maxCapacity: payload.maxCapacity ?? undefined,
         image: images.image,
         coverImage: images.coverImage,
         heroImage: images.heroImage,
@@ -821,8 +821,8 @@ export const branchManagementService = {
         branch.location = {
           ...branch.location,
           ...payload.location,
-          latitude: payload.location.latitude ?? branch.location.latitude,
-          longitude: payload.location.longitude ?? branch.location.longitude,
+          latitude: 'latitude' in payload.location ? payload.location.latitude ?? undefined : branch.location.latitude,
+          longitude: 'longitude' in payload.location ? payload.location.longitude ?? undefined : branch.location.longitude,
         }
       }
       if (payload.contact) branch.contact = { ...branch.contact, ...payload.contact }
@@ -831,7 +831,7 @@ export const branchManagementService = {
       if (payload.checkout) branch.checkout = mergeBranchCheckout(branch.checkout, payload.checkout)
       if (payload.marketplaceVisible !== undefined) branch.marketplaceVisible = payload.marketplaceVisible
       if (payload.reservationsEnabled !== undefined) branch.reservationsEnabled = payload.reservationsEnabled
-      if (payload.maxCapacity !== undefined) branch.maxCapacity = payload.maxCapacity
+      if (payload.maxCapacity !== undefined) branch.maxCapacity = payload.maxCapacity ?? undefined
       const images = mockBranchImagesFromRequest(payload, {
         image: branch.image,
         coverImage: branch.coverImage,

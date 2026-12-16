@@ -1,37 +1,34 @@
 'use client'
 
 /**
- * Shared Branch form fields — used by both console/branches/new/page.tsx and
- * console/branches/[id]/edit/page.tsx. Extends the fieldset/native-input house
- * style already established by new/page.tsx (Branch Management's own existing
- * form pattern) rather than switching to the Modal/Input kit used by Menu/
- * Category/Extras Management — see docs/BRANCH_MANAGEMENT_ANALYSIS.md.
+ * The fields of a branch, section by section. The create wizard, the edit page
+ * and the in-place editors of the branch page all show these same sections.
  */
 
-import { useTranslations } from 'next-intl'
-import { ImageUploader } from '@/components/ImageUploader'
-import { MapSelector } from '@/components/address/MapSelector'
+import { useState, type ReactNode } from 'react'
+import { useLocale, useTranslations } from 'next-intl'
+import { Check, MapPin } from 'lucide-react'
+import { ChoiceRow, FixedValue, SettingsCard, ToggleCard } from '@/components/admin/tenant-settings-controls'
+import { WeekHoursFields } from '@/components/admin/branch/WeekHoursFields'
 import { CountrySelect } from '@/components/address/CountrySelect'
 import { CitySelect, TimeZoneSelect, countryCodeOf } from '@/components/address/CitySelect'
-import { findCity } from '@/data/cities'
+import { MapSelector } from '@/components/address/MapSelector'
 import { ServiceAreaEditor } from '@/components/console/ServiceAreaEditor'
-import { parseMapCoordinates } from '@/lib/coordinates'
-import { SelectableOptionRow } from '@/components/ui/SelectableOptionRow'
-import { useReverseGeocode } from '@/hooks/address'
-import {
-  BRANCH_AMENITY_OPTIONS,
-  BRANCH_CUISINE_OPTIONS,
-  mergeCatalogOptions,
-} from '@/lib/branch-catalog'
-import type { BranchBusinessHours } from '@/types/branch'
-import type { BranchCreateStep, BranchFormState } from '@/types/branch-form'
+import { ImageUploader } from '@/components/ImageUploader'
 import { PresetPicker } from '@/components/presets/PresetPicker'
-import {
-  checkoutConfigKeyToWire,
-  getCheckoutDeliveryOptionLabel,
-  getCheckoutOrderTypeConfigKeyEnabledLabel,
-  getCheckoutPaymentConfigKeyLabel,
-} from '@/lib/checkout-options'
+import { Button } from '@/components/ui/Button'
+import { Input, Textarea } from '@/components/ui/Input'
+import { COUNTRIES } from '@/data/countries'
+import { cityName, findCity } from '@/data/cities'
+import { useReverseGeocode } from '@/hooks'
+import type { BranchFormChange } from '@/hooks/use-branch-edit'
+import { BRANCH_AMENITY_OPTIONS, BRANCH_CUISINE_OPTIONS, mergeCatalogOptions } from '@/lib/branch-catalog'
+import { checkoutConfigKeyToWire } from '@/lib/checkout-options'
+import { parseMapCoordinates } from '@/lib/coordinates'
+import { MENU_LANGUAGES } from '@/lib/menu-language'
+import { cn } from '@/utils'
+import { roundCoordinate, type BranchFormErrors, type BranchFormState, type BranchSection } from '@/types/branch-form'
+import { useBranchLabels } from './branch-labels'
 
 export type { BranchFormState, BranchCreateStep } from '@/types/branch-form'
 export {
@@ -45,627 +42,667 @@ export {
   branchToFormInput,
 } from '@/types/branch-form'
 
-export function BranchFormFields({
-  form,
-  onChange,
-  sections,
-  showLocale = true,
-  showMap = false,
-  showCuisines = true,
-}: {
+const selectClass =
+  'h-[2.625rem] w-full rounded-xl border border-[var(--border-input)] bg-[var(--input-bg)] px-3 text-sm text-[var(--fg)] focus:border-[var(--focus-ring)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]/40 disabled:cursor-not-allowed disabled:opacity-50'
+
+export interface BranchFieldsProps {
   form: BranchFormState
-  onChange: (next: BranchFormState) => void
-  sections?: BranchCreateStep[]
-  showLocale?: boolean
-  showMap?: boolean
+  onChange: (change: BranchFormChange) => void
+  errors?: BranchFormErrors
   showCuisines?: boolean
-}) {
+  /** A new branch may be made the default here; later that has its own button. */
+  creating?: boolean
+  /** The branch's price currency, once it exists. */
+  currency?: string
+}
+
+/** Sections as cards, one under the other. */
+export function BranchFormFields({ sections, ...props }: BranchFieldsProps & { sections: readonly BranchSection[] }) {
+  const t = useTranslations('console.branchEdit')
+  return (
+    <div className="space-y-4">
+      {sections.map((section) => (
+        <SettingsCard key={section} title={t(`${section}.title`)} hint={t(`${section}.hint`)}>
+          <BranchSectionFields section={section} {...props} />
+        </SettingsCard>
+      ))}
+    </div>
+  )
+}
+
+/** The fields of one section, without a card around them. */
+export function BranchSectionFields({ section, ...props }: BranchFieldsProps & { section: BranchSection }) {
+  const Fields = SECTION_FIELDS[section]
+  return <Fields {...props} />
+}
+
+const SECTION_FIELDS: Record<BranchSection, (props: BranchFieldsProps) => ReactNode> = {
+  basics: BasicsFields,
+  contact: ContactFields,
+  location: LocationFields,
+  serviceArea: ServiceAreaFields,
+  hours: HoursFields,
+  ordering: OrderingFields,
+  payments: PaymentFields,
+  delivery: DeliveryFields,
+  reservations: ReservationFields,
+  images: ImageFields,
+  features: FeatureFields,
+}
+
+function useFieldError(errors: BranchFormErrors | undefined) {
   const t = useTranslations('console')
-  const tCheckout = useTranslations('checkout')
-  const tAddressCapabilities = useTranslations('address.capabilities')
+  return (field: keyof BranchFormErrors) => {
+    const key = errors?.[field]
+    return key ? t(key) : undefined
+  }
+}
 
-  const set = <K extends keyof BranchFormState>(field: K, value: BranchFormState[K]) =>
-    onChange({ ...form, [field]: value })
+/** Label and error around one of the pickers that only take an id. */
+function Picker({ id, label, error, hint, required, children }: {
+  id: string
+  label: string
+  error?: string
+  hint?: string
+  required?: boolean
+  children: ReactNode
+}) {
+  const note = error ?? hint
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-medium text-[var(--fg)]">
+        {label}
+        {required && <span className="ms-1 text-[var(--danger)]" aria-hidden="true">*</span>}
+      </label>
+      {children}
+      {note && <p className={cn('text-xs', error ? 'text-[var(--danger-text)]' : 'text-[var(--fg-muted)]')}>{note}</p>}
+    </div>
+  )
+}
 
-  const setHour = (day: BranchBusinessHours['day'], patch: Partial<BranchBusinessHours>) =>
-    onChange({
-      ...form,
-      businessHours: form.businessHours.map((h) => (h.day === day ? { ...h, ...patch } : h)),
-    })
-
-  const setCheckout = (patch: Partial<BranchFormState['checkout']>) =>
-    onChange({ ...form, checkout: { ...form.checkout, ...patch } })
-
-  const setOrderTypes = (patch: Partial<BranchFormState['checkout']['orderTypes']>) =>
-    onChange({
-      ...form,
-      checkout: { ...form.checkout, orderTypes: { ...form.checkout.orderTypes, ...patch } },
-    })
-
-  const setPayments = (patch: Partial<BranchFormState['checkout']['payments']>) =>
-    onChange({
-      ...form,
-      checkout: { ...form.checkout, payments: { ...form.checkout.payments, ...patch } },
-    })
-
-  const setDelivery = (patch: Partial<BranchFormState['checkout']['delivery']>) =>
-    onChange({
-      ...form,
-      checkout: { ...form.checkout, delivery: { ...form.checkout.delivery, ...patch } },
-    })
-
-  const inputClass = 'w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]'
-  const show = (step: BranchCreateStep) => !sections || sections.includes(step)
+function BasicsFields({ form, onChange, errors, creating, currency }: BranchFieldsProps) {
+  const t = useTranslations('console')
+  const te = useTranslations('console.branchEdit')
+  const error = useFieldError(errors)
+  const labels = useBranchLabels()
+  const languages: string[] = [...MENU_LANGUAGES]
+  if (form.language && !languages.includes(form.language)) languages.push(form.language)
 
   return (
     <div className="space-y-5">
-      {show('basic') && (
-      <fieldset className="space-y-4 rounded-lg border border-[var(--border)] p-4">
-        <legend className="text-sm font-semibold text-[var(--fg-secondary)] px-1">{t('basicInformationLabel')}</legend>
-
+      <Input
+        id="branch-name"
+        required
+        label={t('nameLabel')}
+        placeholder={t('downtownBranchPlaceholder')}
+        value={form.name}
+        error={error('name')}
+        onChange={(e) => onChange({ name: e.target.value })}
+      />
+      <Textarea
+        id="branch-description"
+        dir="auto"
+        rows={3}
+        label={t('descriptionLabel')}
+        value={form.description}
+        onChange={(e) => onChange({ description: e.target.value })}
+      />
+      <ChoiceRow
+        legend={te('basics.type')}
+        value={form.type}
+        options={[
+          { value: 'physical', label: te('basics.physical') },
+          { value: 'mobile', label: te('basics.mobile') },
+        ]}
+        onChange={(type) => onChange({ type: type as BranchFormState['type'] })}
+      />
+      <ChoiceRow
+        legend={te('basics.language')}
+        value={form.language}
+        options={languages.map((code) => ({ value: code, label: labels.language(code) }))}
+        onChange={(language) => onChange({ language })}
+      />
+      {currency && (
         <div>
-          <label className="block text-sm font-medium mb-1"htmlFor="branch-name">
-            {t('nameLabel')} <span className="text-[var(--danger-text)]">*</span>
-          </label>
-          <input
-            id="branch-name"
-            type="text"
-            value={form.name}
-            onChange={(e) => set('name', e.target.value)}
-            placeholder={t('downtownBranchPlaceholder')}
-            required
-            className={inputClass}
-          />
+          <dl>
+            <FixedValue label={t('currencyLabel')} value={labels.currency(currency)} />
+          </dl>
+          <p className="mt-2 text-xs text-[var(--fg-muted)]">{te('basics.currencyHint')}</p>
         </div>
-
-        <div>
-          <label className="block text-sm font-medium mb-1"htmlFor="branch-description">{t('descriptionLabel')}</label>
-          <textarea
-            id="branch-description"
-            value={form.description}
-            onChange={(e) => set('description', e.target.value)}
-            rows={2}
-            className={inputClass}
-          />
-        </div>
-
-        <div>
-          <p className="block text-sm font-medium mb-2">{t('tableHeaders.type')} <span className="text-[var(--danger-text)]">*</span></p>
-          <div className="flex gap-3">
-            {(['physical', 'mobile'] as const).map((bt) => (
-              <button
-                key={bt}
-                type="button"
-                onClick={() => set('type', bt)}
-                className={`flex-1 border rounded-lg py-2 text-sm capitalize transition-colors ${
-                  form.type === bt ? 'border-[var(--accent-border)] bg-[var(--accent-subtle)] text-[var(--accent-text)] font-semibold' : 'border-[var(--border)] hover:border-[var(--border-input)]'
-                }`}
-                aria-pressed={form.type === bt}
-              >
-                {bt === 'physical' ? t('branchTypePhysical') : t('branchTypeMobile')}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <label className="flex items-center gap-2 text-sm cursor-pointer">
-          <input type="checkbox"checked={form.isDefault} onChange={(e) => set('isDefault', e.target.checked)} className="rounded"/>
-          {t('defaultBranchLabel')}
-        </label>
-      </fieldset>
       )}
-
-      {show('location') && (
-      <fieldset className="space-y-4 rounded-lg border border-[var(--border)] p-4">
-        <legend className="text-sm font-semibold text-[var(--fg-secondary)] px-1">{t('locationLabel')}</legend>
-
-        <div>
-          <label className="block text-sm font-medium mb-1"htmlFor="branch-address">
-            {t('addressLabel')} <span className="text-[var(--danger-text)]">*</span>
-          </label>
-          <input id="branch-address"type="text"value={form.address} onChange={(e) => set('address', e.target.value)} required className={inputClass} />
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-sm font-medium mb-1"htmlFor="branch-city">
-              {t('cityLabel')} <span className="text-[var(--danger-text)]">*</span>
-            </label>
-            <CitySelect
-              id="branch-city"
-              country={form.country}
-              value={form.city}
-              // The city decides the branch's clock: its zone comes with it.
-              onChange={(name, city) => onChange({ ...form, city: name, timeZone: city?.zone ?? form.timeZone })}
-              required
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1"htmlFor="branch-country">
-              {t('countryLabel')} <span className="text-[var(--danger-text)]">*</span>
-            </label>
-            <CountrySelect
-              id="branch-country"
-              value={form.country}
-              // A new country empties a city that is not in it.
-              onChange={(v) => onChange({ ...form, country: v, city: findCity(countryCodeOf(v), form.city) ? form.city : '' })}
-              required
-              className={inputClass}
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium mb-1"htmlFor="branch-postal">{t('postalCodeLabel')}</label>
-          <input id="branch-postal" type="text" dir="ltr" value={form.postalCode} onChange={(e) => set('postalCode', e.target.value)} className={inputClass} />
-        </div>
-
-        {showMap && (
-          <BranchMapPicker
-            latitude={form.latitude}
-            longitude={form.longitude}
-            allowClear
-            onClear={() => onChange({ ...form, latitude: null, longitude: null, locationVerifiedAt: null })}
-            onCoords={({ latitude, longitude, address, city, country, postalCode }) => {
-              onChange({
-                ...form,
-                latitude,
-                longitude,
-                // Moving the pin invalidates a previous "exact location" confirmation.
-                locationVerifiedAt: null,
-                address: form.address.trim() ? form.address : address,
-                city: form.city.trim() ? form.city : city,
-                country: form.country.trim() ? form.country : country,
-                postalCode: form.postalCode.trim() ? form.postalCode : postalCode,
-              })
-            }}
-          />
-        )}
-      </fieldset>
-      )}
-
-      {show('location') && showMap && (
-        <ServiceAreaEditor
-          value={form.serviceArea}
-          checkout={form.checkout}
-          latitude={form.latitude}
-          longitude={form.longitude}
-          onChange={(serviceArea) => set('serviceArea', serviceArea)}
-          // One place to move the pin: the map in the address section above.
-          locationVerifiedAt={form.locationVerifiedAt}
-          onVerifyPin={() => set('locationVerifiedAt', new Date().toISOString())}
-        />
-      )}
-
-      {show('contact') && (
-      <fieldset className="space-y-4 rounded-lg border border-[var(--border)] p-4">
-        <legend className="text-sm font-semibold text-[var(--fg-secondary)] px-1">{t('contactOptionalLabel')}</legend>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-sm font-medium mb-1"htmlFor="branch-phone_number">{t('phoneLabel')}</label>
-            <input id="branch-phone_number"type="tel"value={form.phone_number} onChange={(e) => set('phone_number', e.target.value)} placeholder="+1 212 555 0100"className={inputClass} />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1"htmlFor="branch-email">{t('emailLabel')}</label>
-            <input id="branch-email"type="email"value={form.email} onChange={(e) => set('email', e.target.value)} placeholder="branch@example.com"className={inputClass} />
-          </div>
-        </div>
-        <div>
-          <label className="block text-sm font-medium mb-1"htmlFor="branch-website">{t('websiteLabel')}</label>
-          <input
-            id="branch-website"
-            type="url"
-            value={form.website}
-            onChange={(e) => set('website', e.target.value)}
-            placeholder="https://example.com"
-            className={inputClass}
-          />
-        </div>
-      </fieldset>
-      )}
-
-      {show('media') && (
-      <fieldset className="space-y-4 rounded-lg border border-[var(--border)] p-4">
-        <legend className="text-sm font-semibold text-[var(--fg-secondary)] px-1">{t('brandingLabel')}</legend>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <ImageUploader
-            id="branch-image"
-            label={t('branchImageLabel')}
-            value={form.image}
-            onChange={(image) => onChange({ ...form, image })}
-            hint={t('branchImageHint')}
-            purpose="branch_logo"
-          />
-          <ImageUploader
-            id="branch-cover-image"
-            label={t('branchCoverImageLabel')}
-            value={form.coverImage}
-            onChange={(coverImage) => onChange({ ...form, coverImage })}
-            hint={t('branchCoverImageHint')}
-            purpose="branch_cover"
-          />
-          <ImageUploader
-            id="branch-hero-image"
-            label={t('branchHeroLabel')}
-            value={form.heroImage}
-            onChange={(heroImage) => onChange({ ...form, heroImage })}
-            hint={t('branchHeroImageHint')}
-            purpose="branch_hero"
-          />
-        </div>
-      </fieldset>
-      )}
-
-      {showLocale && show('basic') && (
-      <fieldset className="space-y-4 rounded-lg border border-[var(--border)] p-4">
-        <legend className="text-sm font-semibold text-[var(--fg-secondary)] px-1">{t('localeLabel')}</legend>
-        <div className="grid grid-cols-3 gap-3">
-          <div>
-            <label className="block text-sm font-medium mb-1"htmlFor="branch-timezone">{t('timeZoneLabel')}</label>
-            <TimeZoneSelect id="branch-timezone" value={form.timeZone} onChange={(z) => set('timeZone', z)} className={inputClass} />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1"htmlFor="branch-currency">{t('currencyLabel')}</label>
-            <input id="branch-currency"type="text"value={form.currency} onChange={(e) => set('currency', e.target.value.toUpperCase())} placeholder="USD"className={`${inputClass} font-mono`} maxLength={3} />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1"htmlFor="branch-language">{t('languageLabel')}</label>
-            <input id="branch-language"type="text"value={form.language} onChange={(e) => set('language', e.target.value.toLowerCase())} placeholder="en"className={`${inputClass} font-mono`} maxLength={5} />
-          </div>
-        </div>
-      </fieldset>
-      )}
-
-      {show('operations') && (
-      <fieldset className="space-y-3 rounded-lg border border-[var(--border)] p-4">
-        <legend className="text-sm font-semibold text-[var(--fg-secondary)] px-1">{t('settingsTitle')}</legend>
-
-        <label className="flex items-center gap-2 text-sm cursor-pointer">
-          <input
-            type="checkbox"
-            checked={form.checkout.orderingEnabled}
-            onChange={(e) => setCheckout({ orderingEnabled: e.target.checked })}
-            className="rounded"
-          />
-          {t('orderingEnabledLabel')}
-        </label>
-
-        {/* Orders nobody accepts: warn the staff, then cancel and refund. */}
-        <div className="grid gap-3 sm:grid-cols-2">
-          {([
-            ['orderWarnMinutes', 10, 'orderWarnMinutesLabel'],
-            ['orderAutoCancelMinutes', 30, 'orderAutoCancelMinutesLabel'],
-          ] as const).map(([field, fallback, label]) => (
-            <div key={field}>
-              <label className="block text-sm font-medium mb-1" htmlFor={`branch-${field}`}>{t(label)}</label>
-              <input
-                id={`branch-${field}`}
-                type="number"
-                inputMode="numeric"
-                dir="ltr"
-                min={0}
-                max={1440}
-                placeholder={String(fallback)}
-                value={form[field] ?? ''}
-                onChange={(e) => set(field, e.target.value === '' ? undefined : Math.max(0, parseInt(e.target.value, 10) || 0))}
-                className={`${inputClass} max-w-[10rem]`}
-              />
-            </div>
-          ))}
-        </div>
-        <p className="text-xs text-[var(--fg-muted)]">{t('unacceptedOrdersHint')}</p>
-
-        <div className="pt-2 space-y-2">
-          <p className="text-sm font-medium text-[var(--fg-secondary)]">{tCheckout('orderType')}</p>
-          {Object.entries(form.checkout.orderTypes)
-            .filter(([key]) => key !== 'default')
-            .map(([key]) => (
-            <label key={key} className="flex items-center gap-2 text-sm cursor-pointer">
-              <input
-                type="checkbox"
-                checked={!!form.checkout.orderTypes[key]}
-                onChange={(e) => setOrderTypes({ [key]: e.target.checked })}
-                className="rounded"
-              />
-              {getCheckoutOrderTypeConfigKeyEnabledLabel(key, t)}
-            </label>
-          ))}
-        </div>
-
-        <div className="pt-2 space-y-2">
-          <p className="text-sm font-medium text-[var(--fg-secondary)]">{tCheckout('paymentMethod')}</p>
-          {Object.entries(form.checkout.payments)
-            .filter(([key]) => key !== 'default')
-            .map(([key]) => (
-            <label key={key} className="flex items-center gap-2 text-sm cursor-pointer">
-              <input
-                type="checkbox"
-                checked={!!form.checkout.payments[key]}
-                onChange={(e) => setPayments({ [key]: e.target.checked })}
-                className="rounded"
-              />
-              {getCheckoutPaymentConfigKeyLabel(key, tCheckout)}
-            </label>
-          ))}
-        </div>
-
-        <div className="pt-2 space-y-2">
-          <p className="text-sm font-medium text-[var(--fg-secondary)]">{tCheckout('delivery')}</p>
-          <div>
-            <label className="block text-sm font-medium mb-1"htmlFor="branch-delivery-radius">{tCheckout('deliveryRadiusKm')}</label>
-            <input
-              id="branch-delivery-radius"
-              type="number"
-              min={0}
-              value={form.checkout.delivery.radius ?? ''}
-              onChange={(e) => setDelivery({ radius: e.target.value ? parseFloat(e.target.value) : null })}
-              className={`${inputClass} max-w-[10rem]`}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1"htmlFor="branch-minimum-order">{tCheckout('minimumOrderAmount')}</label>
-            <input
-              id="branch-minimum-order"
-              type="text"
-              value={form.checkout.delivery.minimumOrder ?? ''}
-              onChange={(e) => setDelivery({ minimumOrder: e.target.value || null })}
-              className={`${inputClass} max-w-[10rem]`}
-            />
-          </div>
-          {Object.entries(form.checkout.delivery)
-            .filter(([key, value]) => key !== 'radius' && key !== 'minimumOrder' && typeof value === 'boolean')
-            .map(([key]) => (
-            <label key={key} className="flex items-center gap-2 text-sm cursor-pointer">
-              <input
-                type="checkbox"
-                checked={!!form.checkout.delivery[key]}
-                onChange={(e) => setDelivery({ [key]: e.target.checked })}
-                className="rounded"
-              />
-              {getCheckoutDeliveryOptionLabel(key, tAddressCapabilities)}
-            </label>
-          ))}
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-            <div>
-              <label className="block text-sm font-medium mb-1"htmlFor="branch-default-order-type">
-                {tCheckout('orderType')} ({t('defaultLabel')})
-              </label>
-              <select
-                id="branch-default-order-type"
-                value={form.checkout.orderTypes.default ?? ''}
-                onChange={(e) => setOrderTypes({ default: e.target.value || null })}
-                className={inputClass}
-              >
-                <option value="">{t('notSetLabel')}</option>
-                {Object.entries(form.checkout.orderTypes)
-                  .filter(([key, value]) => key !== 'default' && value === true)
-                  .map(([key]) => (
-                    <option key={key} value={checkoutConfigKeyToWire(key)}>
-                      {getCheckoutOrderTypeConfigKeyEnabledLabel(key, t)}
-                    </option>
-                  ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1"htmlFor="branch-default-payment">
-                {tCheckout('paymentMethod')} ({t('defaultLabel')})
-              </label>
-              <select
-                id="branch-default-payment"
-                value={form.checkout.payments.default ?? ''}
-                onChange={(e) => setPayments({ default: e.target.value || null })}
-                className={inputClass}
-              >
-                <option value="">{t('notSetLabel')}</option>
-                {Object.entries(form.checkout.payments)
-                  .filter(([key, value]) => key !== 'default' && value === true)
-                  .map(([key]) => (
-                    <option key={key} value={key}>
-                      {getCheckoutPaymentConfigKeyLabel(key, tCheckout)}
-                    </option>
-                  ))}
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <label className="flex items-center gap-2 text-sm cursor-pointer">
-          <input
-            type="checkbox"
-            checked={form.reservationsEnabled}
-            onChange={(e) => set('reservationsEnabled', e.target.checked)}
-            className="rounded"
-          />
-          {t('reservationsEnabledLabel')}
-        </label>
-
-        <label className="flex items-center gap-2 text-sm cursor-pointer">
-          <input
-            type="checkbox"
-            checked={form.marketplaceVisible}
-            onChange={(e) => set('marketplaceVisible', e.target.checked)}
-            className="rounded"
-          />
-          {t('marketplaceVisibleLabel')}
-        </label>
-
-        <div className="pt-2">
-          <label className="block text-sm font-medium mb-1"htmlFor="branch-max-capacity">{t('maxCapacityLabel')}</label>
-          <input
-            id="branch-max-capacity"
-            type="number"
-            min={0}
-            value={form.maxCapacity ?? ''}
-            onChange={(e) => set('maxCapacity', e.target.value ? parseInt(e.target.value, 10) : undefined)}
-            className={`${inputClass} max-w-[10rem]`}
-          />
-        </div>
-      </fieldset>
-      )}
-
-      {show('catalog') && (
-      <fieldset className="space-y-4 rounded-lg border border-[var(--border)] p-4">
-        <legend className="text-sm font-semibold text-[var(--fg-secondary)] px-1">{t('stepCategoriesFeatures')}</legend>
-        {showCuisines && (
-          <div>
-            <p className="block text-sm font-medium mb-2">{t('cuisinesSpecialtiesLabel')}</p>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {mergeCatalogOptions(BRANCH_CUISINE_OPTIONS, form.cuisines).map((option) => (
-                <SelectableOptionRow
-                  key={option}
-                  name={option}
-                  selected={form.cuisines.includes(option)}
-                  selectionType="multiple"
-                  onClick={() =>
-                    set(
-                      'cuisines',
-                      form.cuisines.includes(option)
-                        ? form.cuisines.filter((c) => c !== option)
-                        : [...form.cuisines, option],
-                    )
-                  }
-                />
-              ))}
-            </div>
-          </div>
-        )}
-        <div>
-          <p className="block text-sm font-medium mb-2">{t('amenitiesLabel')}</p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {mergeCatalogOptions(BRANCH_AMENITY_OPTIONS, form.amenities).map((option) => (
-              <SelectableOptionRow
-                key={option}
-                name={option}
-                selected={form.amenities.includes(option)}
-                selectionType="multiple"
-                onClick={() =>
-                  set(
-                    'amenities',
-                    form.amenities.includes(option)
-                      ? form.amenities.filter((a) => a !== option)
-                      : [...form.amenities, option],
-                  )
-                }
-              />
-            ))}
-          </div>
-        </div>
-      </fieldset>
-      )}
-
-      {show('operations') && (
-      <fieldset className="space-y-3 rounded-lg border border-[var(--border)] p-4">
-        <legend className="text-sm font-semibold text-[var(--fg-secondary)] px-1">{t('workingHoursLabel')}</legend>
-        <PresetPicker kind="working_hours" onApply={(preset) => set('businessHours', preset.data.days)} />
-        <div className="space-y-2">
-          {form.businessHours.map((h) => (
-            <div key={h.day} className="flex items-center gap-3 flex-wrap">
-              <span className="w-24 text-sm font-medium shrink-0">{h.day}</span>
-              <label className="flex items-center gap-1.5 text-xs text-[var(--fg-muted)] cursor-pointer shrink-0">
-                <input
-                  type="checkbox"
-                  checked={h.isClosed}
-                  onChange={(e) => setHour(h.day, { isClosed: e.target.checked })}
-                  className="rounded"
-                />
-                {t('closedLabel')}
-              </label>
-              {!h.isClosed && (
-                <>
-                  <input
-                    type="time"
-                    value={h.open}
-                    onChange={(e) => setHour(h.day, { open: e.target.value })}
-                    aria-label={t('openTimeAria', { day: h.day })}
-                    className="border rounded-lg px-2 py-1 text-sm"
-                  />
-                  <span className="text-[var(--fg-subtle)] text-sm">–</span>
-                  <input
-                    type="time"
-                    value={h.close}
-                    onChange={(e) => setHour(h.day, { close: e.target.value })}
-                    aria-label={t('closeTimeAria', { day: h.day })}
-                    className="border rounded-lg px-2 py-1 text-sm"
-                  />
-                </>
-              )}
-            </div>
-          ))}
-        </div>
-      </fieldset>
+      <ToggleCard
+        label={te('basics.visible')}
+        hint={te('basics.visibleHint')}
+        checked={form.marketplaceVisible}
+        onChange={(marketplaceVisible) => onChange({ marketplaceVisible })}
+      />
+      {creating && (
+        <ToggleCard label={t('defaultBranchLabel')} checked={form.isDefault} onChange={(isDefault) => onChange({ isDefault })} />
       )}
     </div>
   )
 }
 
-function BranchMapPicker({
-  latitude,
-  longitude,
-  onCoords,
-  allowClear = false,
-  onClear,
-}: {
-  latitude: number | null
-  longitude: number | null
-  onCoords: (next: {
-    latitude: number
-    longitude: number
-    address: string
-    city: string
-    country: string
-    postalCode: string
-  }) => void
-  allowClear?: boolean
-  onClear?: () => void
-}) {
+function ContactFields({ form, onChange, errors }: BranchFieldsProps) {
   const t = useTranslations('console')
+  const error = useFieldError(errors)
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <Input
+        id="branch-phone_number"
+        type="tel"
+        dir="ltr"
+        autoComplete="off"
+        label={t('phoneLabel')}
+        value={form.phone_number}
+        error={error('phone_number')}
+        onChange={(e) => onChange({ phone_number: e.target.value })}
+      />
+      <Input
+        id="branch-email"
+        type="email"
+        dir="ltr"
+        autoComplete="off"
+        label={t('emailLabel')}
+        value={form.email}
+        error={error('email')}
+        onChange={(e) => onChange({ email: e.target.value })}
+      />
+      <div className="sm:col-span-2">
+        <Input
+          id="branch-website"
+          type="url"
+          dir="ltr"
+          label={t('websiteLabel')}
+          placeholder="https://example.com"
+          value={form.website}
+          error={error('website')}
+          onChange={(e) => onChange({ website: e.target.value })}
+        />
+      </div>
+    </div>
+  )
+}
+
+interface FoundAddress {
+  address: string
+  city: string
+  country: string
+  postalCode: string
+}
+
+/** The found place as form values; a listed city also brings its time zone. */
+function foundToForm(found: FoundAddress, locale: string): Partial<BranchFormState> {
+  const code = countryCodeOf(found.country)
+  const city = findCity(code, found.city)
+  return {
+    address: found.address,
+    ...(found.city && { city: city ? cityName(city, locale) : found.city }),
+    ...(code && { country: COUNTRIES.find((c) => c.code === code)?.name ?? found.country }),
+    ...(found.postalCode && { postalCode: found.postalCode }),
+    ...(city && { timeZone: city.zone }),
+  }
+}
+
+function LocationFields({ form, onChange, errors }: BranchFieldsProps) {
+  const t = useTranslations('console')
+  const te = useTranslations('console.branchEdit.location')
+  const locale = useLocale()
+  const error = useFieldError(errors)
   const reverseGeocode = useReverseGeocode()
+  const [found, setFound] = useState<FoundAddress | null>(null)
+  const hasPin = parseMapCoordinates(form.latitude, form.longitude) !== null
+
+  function movePin({ latitude, longitude }: { latitude: number; longitude: number }) {
+    const point = { latitude: roundCoordinate(latitude), longitude: roundCoordinate(longitude) }
+    // The pin moves at once; the address lookup may be slow or fail. Moving it
+    // also ends an earlier "this is the exact place".
+    onChange({ ...point, locationVerifiedAt: null })
+    setFound(null)
+    reverseGeocode.mutate(point, {
+      onSuccess: (result) => {
+        const next: FoundAddress = {
+          address: result.formatted_address || [result.building_number, result.street].filter(Boolean).join(' '),
+          city: result.city ?? '',
+          country: result.country ?? '',
+          postalCode: result.postal_code ?? '',
+        }
+        if (!next.address) return
+        setFound(next)
+        // Filled in by itself only while nothing was written yet.
+        onChange((current) => (current.address.trim() || current.city.trim() ? {} : foundToForm(next, locale)))
+      },
+    })
+  }
 
   return (
-    <div className="space-y-2">
-    <MapSelector
-      latitude={latitude}
-      longitude={longitude}
-      onChange={({ latitude: lat, longitude: lng }) => {
-        reverseGeocode.mutate(
-          { latitude: lat, longitude: lng },
-          {
-            onSuccess: (result) => {
-              const street = [result.building_number, result.street].filter(Boolean).join(' ')
-              onCoords({
-                latitude: lat,
-                longitude: lng,
-                address: result.formatted_address || street,
-                city: result.city ?? '',
-                country: result.country ?? '',
-                postalCode: result.postal_code ?? '',
-              })
-            },
-            onError: () => {
-              onCoords({
-                latitude: lat,
-                longitude: lng,
-                address: '',
-                city: '',
-                country: '',
-                postalCode: '',
-              })
-            },
-          },
-        )
-      }}
-    />
-    {allowClear && parseMapCoordinates(latitude, longitude) && (
-      <button
-        type="button"
-        onClick={onClear}
-        className="text-sm text-[var(--fg-muted)] underline"
-      >
-        {t('clearMapCoordinatesLabel')}
-      </button>
-    )}
+    <div className="space-y-5">
+      <MapSelector latitude={form.latitude} longitude={form.longitude} onChange={movePin} />
+
+      {found && found.address !== form.address && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-subtle)] px-4 py-3"
+        >
+          <p className="min-w-0 flex-1 basis-60 text-sm text-[var(--fg)]">
+            <span className="block text-xs text-[var(--fg-muted)]">{te('foundLabel')}</span>
+            <bdi>{found.address}</bdi>
+          </p>
+          <Button type="button" variant="secondary" size="sm" onClick={() => onChange(foundToForm(found, locale))}>
+            {te('useFound')}
+          </Button>
+        </div>
+      )}
+
+      {hasPin && (
+        <div className="flex flex-wrap items-center justify-between gap-3" data-testid="pin-verification">
+          {form.locationVerifiedAt ? (
+            <p className="inline-flex items-center gap-1.5 text-sm text-[var(--success-text)]">
+              <Check className="h-4 w-4" aria-hidden="true" />
+              {t('serviceArea.pinVerified')}
+            </p>
+          ) : (
+            <p className="min-w-0 flex-1 basis-60 text-sm text-[var(--warning-text)]">{t('serviceArea.pinUnverified')}</p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            {!form.locationVerifiedAt && (
+              <Button type="button" variant="secondary" size="sm" onClick={() => onChange({ locationVerifiedAt: new Date().toISOString() })}>
+                <MapPin className="h-4 w-4" aria-hidden="true" />
+                {t('serviceArea.confirmPin')}
+              </Button>
+            )}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setFound(null)
+                onChange({ latitude: null, longitude: null, locationVerifiedAt: null })
+              }}
+            >
+              {te('removePin')}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Picker id="branch-country" label={t('countryLabel')} required error={error('country')}>
+          <CountrySelect
+            id="branch-country"
+            value={form.country}
+            // A new country empties a city that is not in it.
+            onChange={(country) =>
+              onChange((current) => ({ country, city: findCity(countryCodeOf(country), current.city) ? current.city : '' }))
+            }
+            className={selectClass}
+          />
+        </Picker>
+        <Picker id="branch-city" label={t('cityLabel')} required error={error('city')}>
+          <CitySelect
+            id="branch-city"
+            country={form.country}
+            value={form.city}
+            // The city decides the branch's clock: its zone comes with it.
+            onChange={(city, listed) => onChange({ city, ...(listed && { timeZone: listed.zone }) })}
+            className={selectClass}
+          />
+        </Picker>
+        <div className="sm:col-span-2">
+          <Textarea
+            id="branch-address"
+            dir="auto"
+            rows={2}
+            required
+            label={t('addressLabel')}
+            value={form.address}
+            error={error('address')}
+            onChange={(e) => onChange({ address: e.target.value })}
+          />
+        </div>
+        <Input
+          id="branch-postal"
+          dir="ltr"
+          maxLength={20}
+          label={t('postalCodeLabel')}
+          value={form.postalCode}
+          onChange={(e) => onChange({ postalCode: e.target.value })}
+        />
+        <Picker id="branch-timezone" label={t('timeZoneLabel')} hint={te('timeZoneHint')}>
+          <TimeZoneSelect id="branch-timezone" value={form.timeZone} onChange={(timeZone) => onChange({ timeZone })} className={selectClass} />
+        </Picker>
+      </div>
     </div>
+  )
+}
+
+function ServiceAreaFields({ form, onChange }: BranchFieldsProps) {
+  return (
+    <ServiceAreaEditor
+      value={form.serviceArea}
+      checkout={form.checkout}
+      latitude={form.latitude}
+      longitude={form.longitude}
+      onChange={(serviceArea) => onChange({ serviceArea })}
+    />
+  )
+}
+
+function HoursFields({ form, onChange }: BranchFieldsProps) {
+  return (
+    <div id="branch-hours" tabIndex={-1} className="space-y-4 outline-none">
+      <PresetPicker kind="working_hours" onApply={(preset) => onChange({ businessHours: preset.data.days })} />
+      <WeekHoursFields hours={form.businessHours} onChange={(businessHours) => onChange({ businessHours })} />
+    </div>
+  )
+}
+
+function wholeNumber(text: string): number | undefined {
+  return text === '' ? undefined : Math.max(0, parseInt(text, 10) || 0)
+}
+
+function enabledKeys(flags: Record<string, unknown>): string[] {
+  return Object.keys(flags).filter((key) => key !== 'default' && flags[key] === true)
+}
+
+function OrderingFields({ form, onChange }: BranchFieldsProps) {
+  const t = useTranslations('console')
+  const te = useTranslations('console.branchEdit.ordering')
+  const labels = useBranchLabels()
+  const { orderTypes } = form.checkout
+  const on = enabledKeys(orderTypes)
+
+  const setOrderTypes = (change: Partial<BranchFormState['checkout']['orderTypes']>) =>
+    onChange((f) => ({ checkout: { ...f.checkout, orderTypes: { ...f.checkout.orderTypes, ...change } } }))
+
+  return (
+    <div className="space-y-5">
+      <ToggleCard
+        label={te('enabled')}
+        hint={te('enabledHint')}
+        checked={form.checkout.orderingEnabled}
+        onChange={(orderingEnabled) => onChange((f) => ({ checkout: { ...f.checkout, orderingEnabled } }))}
+      />
+      <fieldset className="min-w-0">
+        <legend className="mb-2 text-sm font-medium text-[var(--fg)]">{te('types')}</legend>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {Object.keys(orderTypes)
+            .filter((key) => key !== 'default')
+            .map((key) => (
+              <ToggleCard
+                key={key}
+                label={labels.orderType(key)}
+                checked={orderTypes[key] === true}
+                onChange={(checked) =>
+                  setOrderTypes({
+                    [key]: checked,
+                    // A type that is off cannot stay preselected.
+                    ...(!checked && orderTypes.default === checkoutConfigKeyToWire(key) && { default: null }),
+                  })
+                }
+              />
+            ))}
+        </div>
+      </fieldset>
+      {on.length > 1 && (
+        <ChoiceRow
+          legend={te('defaultType')}
+          value={orderTypes.default ?? ''}
+          options={[
+            { value: '', label: te('noDefault') },
+            ...on.map((key) => ({ value: checkoutConfigKeyToWire(key), label: labels.orderType(key) })),
+          ]}
+          onChange={(value) => setOrderTypes({ default: value || null })}
+        />
+      )}
+      <fieldset className="min-w-0">
+        <legend className="text-sm font-medium text-[var(--fg)]">{te('unaccepted')}</legend>
+        <p className="mb-3 mt-1 text-xs text-[var(--fg-muted)]">{te('unacceptedHint')}</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Input
+            id="branch-orderWarnMinutes"
+            type="number"
+            inputMode="numeric"
+            dir="ltr"
+            min={0}
+            max={1440}
+            placeholder="10"
+            label={t('orderWarnMinutesLabel')}
+            value={form.orderWarnMinutes ?? ''}
+            onChange={(e) => onChange({ orderWarnMinutes: wholeNumber(e.target.value) })}
+          />
+          <Input
+            id="branch-orderAutoCancelMinutes"
+            type="number"
+            inputMode="numeric"
+            dir="ltr"
+            min={0}
+            max={1440}
+            placeholder="30"
+            label={t('orderAutoCancelMinutesLabel')}
+            value={form.orderAutoCancelMinutes ?? ''}
+            onChange={(e) => onChange({ orderAutoCancelMinutes: wholeNumber(e.target.value) })}
+          />
+        </div>
+      </fieldset>
+    </div>
+  )
+}
+
+function PaymentFields({ form, onChange }: BranchFieldsProps) {
+  const te = useTranslations('console.branchEdit')
+  const labels = useBranchLabels()
+  const { payments } = form.checkout
+  // The server has no "cash on delivery" as a preselected method.
+  const on = enabledKeys(payments).filter((key) => key !== 'cashOnDelivery')
+
+  const setPayments = (change: Partial<BranchFormState['checkout']['payments']>) =>
+    onChange((f) => ({ checkout: { ...f.checkout, payments: { ...f.checkout.payments, ...change } } }))
+
+  return (
+    <div className="space-y-5">
+      <div className="grid gap-3 sm:grid-cols-2">
+        {Object.keys(payments)
+          .filter((key) => key !== 'default')
+          .map((key) => (
+            <ToggleCard
+              key={key}
+              label={labels.payment(key)}
+              checked={payments[key] === true}
+              onChange={(checked) => setPayments({ [key]: checked, ...(!checked && payments.default === key && { default: null }) })}
+            />
+          ))}
+      </div>
+      {on.length > 1 && (
+        <ChoiceRow
+          legend={te('payments.defaultMethod')}
+          value={payments.default ?? ''}
+          options={[
+            { value: '', label: te('ordering.noDefault') },
+            ...on.map((key) => ({ value: checkoutConfigKeyToWire(key), label: labels.payment(key) })),
+          ]}
+          onChange={(value) => setPayments({ default: value || null })}
+        />
+      )}
+    </div>
+  )
+}
+
+function DeliveryFields({ form, onChange, currency }: BranchFieldsProps) {
+  const te = useTranslations('console.branchEdit.delivery')
+  const labels = useBranchLabels()
+  const { delivery } = form.checkout
+
+  const setDelivery = (change: Partial<BranchFormState['checkout']['delivery']>) =>
+    onChange((f) => ({ checkout: { ...f.checkout, delivery: { ...f.checkout.delivery, ...change } } }))
+
+  return (
+    <div className="space-y-5">
+      {!form.checkout.orderTypes.delivery && (
+        <p className="rounded-xl bg-[var(--card-hover)] px-4 py-3 text-sm text-[var(--fg-muted)]">{te('off')}</p>
+      )}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Input
+          id="branch-delivery-radius"
+          type="number"
+          inputMode="numeric"
+          dir="ltr"
+          min={0}
+          label={te('radius')}
+          value={delivery.radius ?? ''}
+          // The server keeps whole kilometres.
+          onChange={(e) => setDelivery({ radius: wholeNumber(e.target.value) ?? null })}
+        />
+        <Input
+          id="branch-minimum-order"
+          type="number"
+          inputMode="decimal"
+          dir="ltr"
+          min={0}
+          step="any"
+          label={currency ? te('minimumIn', { currency: labels.currency(currency) }) : te('minimum')}
+          value={delivery.minimumOrder ?? ''}
+          onChange={(e) => setDelivery({ minimumOrder: e.target.value || null })}
+        />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {Object.keys(delivery)
+          .filter((key) => typeof delivery[key] === 'boolean')
+          .map((key) => (
+            <ToggleCard
+              key={key}
+              label={labels.deliveryOption(key)}
+              checked={delivery[key] === true}
+              onChange={(checked) => setDelivery({ [key]: checked })}
+            />
+          ))}
+      </div>
+    </div>
+  )
+}
+
+function ReservationFields({ form, onChange }: BranchFieldsProps) {
+  const t = useTranslations('console')
+  const te = useTranslations('console.branchEdit.reservations')
+  return (
+    <div className="space-y-5">
+      <ToggleCard
+        label={te('enabled')}
+        hint={te('enabledHint')}
+        checked={form.reservationsEnabled}
+        onChange={(reservationsEnabled) => onChange({ reservationsEnabled })}
+      />
+      <div className="max-w-xs">
+        <Input
+          id="branch-max-capacity"
+          type="number"
+          inputMode="numeric"
+          dir="ltr"
+          min={0}
+          label={t('maxCapacityLabel')}
+          hint={te('capacityHint')}
+          value={form.maxCapacity ?? ''}
+          onChange={(e) => onChange({ maxCapacity: wholeNumber(e.target.value) })}
+        />
+      </div>
+    </div>
+  )
+}
+
+function ImageFields({ form, onChange }: BranchFieldsProps) {
+  const te = useTranslations('console.branchEdit.images')
+  return (
+    <div className="grid grid-cols-2 gap-x-4 gap-y-5">
+      <ImageUploader
+        id="branch-image"
+        variant="tile"
+        tileClassName="h-40"
+        label={te('logo')}
+        hint={te('logoHint')}
+        value={form.image}
+        onChange={(image) => onChange({ image })}
+        purpose="branch_logo"
+      />
+      <ImageUploader
+        id="branch-cover-image"
+        variant="tile"
+        tileClassName="h-40"
+        label={te('cover')}
+        hint={te('coverHint')}
+        value={form.coverImage}
+        onChange={(coverImage) => onChange({ coverImage })}
+        purpose="branch_cover"
+      />
+      <ImageUploader
+        id="branch-hero-image"
+        variant="tile"
+        tileClassName="aspect-[5/2]"
+        className="col-span-2"
+        label={te('hero')}
+        hint={te('heroHint')}
+        value={form.heroImage}
+        onChange={(heroImage) => onChange({ heroImage })}
+        purpose="branch_hero"
+      />
+    </div>
+  )
+}
+
+function FeatureFields({ form, onChange, showCuisines = true }: BranchFieldsProps) {
+  const te = useTranslations('console.branchEdit.features')
+  return (
+    <div className="space-y-5">
+      {showCuisines && (
+        <FeatureChips
+          legend={te('cuisines')}
+          options={mergeCatalogOptions(BRANCH_CUISINE_OPTIONS, form.cuisines)}
+          value={form.cuisines}
+          onChange={(cuisines) => onChange({ cuisines })}
+        />
+      )}
+      <FeatureChips
+        legend={te('amenities')}
+        options={mergeCatalogOptions(BRANCH_AMENITY_OPTIONS, form.amenities)}
+        value={form.amenities}
+        onChange={(amenities) => onChange({ amenities })}
+      />
+    </div>
+  )
+}
+
+function FeatureChips({ legend, options, value, onChange }: {
+  legend: string
+  options: string[]
+  value: string[]
+  onChange: (value: string[]) => void
+}) {
+  const labels = useBranchLabels()
+  return (
+    <fieldset className="min-w-0">
+      <legend className="mb-2 text-sm font-medium text-[var(--fg)]">{legend}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((option) => {
+          const on = value.includes(option)
+          return (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onChange(on ? value.filter((v) => v !== option) : [...value, option])}
+              className={cn(
+                'inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm transition-colors',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]',
+                on
+                  ? 'border-[var(--accent-border)] bg-[var(--accent-subtle)] font-medium text-[var(--accent-text)]'
+                  : 'border-[var(--border)] text-[var(--fg-secondary)] hover:bg-[var(--card-hover)]',
+              )}
+            >
+              {on && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
+              {labels.feature(option)}
+            </button>
+          )
+        })}
+      </div>
+    </fieldset>
   )
 }
