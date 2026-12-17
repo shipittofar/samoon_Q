@@ -433,6 +433,10 @@
     }
   },
   "menu": {
+    "ingredientsTitle": "Ingredients",
+    "ingredientsFilter": "Ingredients",
+    "ingredientsShowAll": "Show all ({count})",
+    "ingredientsNote": "As written on the menu. If you have a food allergy, ask the branch.",
     "title": "Our Menu",
     "allCategories": "All",
     "searchPlaceholder": "Search the menu",
@@ -1451,6 +1455,8 @@
     "must_accept_terms": "You must accept the terms"
   },
   "console": {
+    "ingredientsLabel": "Ingredients",
+    "ingredientsHint": "Separate them with commas. Customers can search and filter by them.",
     "branchEdit": {
       "backToBranches": "Back to branches",
       "backToBranch": "Back to branch",
@@ -9005,7 +9011,23 @@
       "jump": "Jump to an hour or occasion"
     }
   },
+  "imageViewer": {
+    "title": "Picture",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit to window",
+    "zoomLevel": "{percent}%",
+    "previous": "Previous",
+    "next": "Next",
+    "position": "{n} of {total}",
+    "close": "Close",
+    "hint": "Double tap, pinch or turn the mouse wheel to zoom. Drag to move around."
+  },
   "menuScan": {
+    "ingredients": "Ingredients",
+    "ingredientsPlaceholder": "For example beef, mushroom, cheese",
+    "zoomPhoto": "Enlarge photo {n}",
+    "zoomHint": "Zoom",
     "button": "Menu with AI",
     "title": "Add a menu with AI",
     "subtitle": "Give your menu as photos, a PDF or Excel file, text, a link to your menu page, or your voice. AI reads the categories, items and prices, and you review and edit everything before it is added.",
@@ -9130,7 +9152,7 @@
     "price": "Price",
     "actionLabel": "What to do",
     "actions": {
-      "update_price": "Update price",
+      "update_price": "Update",
       "skip": "Leave as is",
       "create": "Add as a new item"
     },

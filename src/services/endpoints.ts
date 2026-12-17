@@ -48,6 +48,7 @@ export const ENDPOINTS = {
     QR_REGENERATE: (branchId: string) => `/menu/branches/${branchId}/qr/regenerate/`,
     QR_DESTINATION: (branchId: string) => `/menu/branches/${branchId}/qr/destination/`,
     AVAILABLE_TAGS: (branchId: string) => `/menu/branches/${branchId}/available-tags/`,
+    AVAILABLE_INGREDIENTS: (branchId: string) => `/menu/branches/${branchId}/available-ingredients/`,
     CONSOLE_TAGS: (branchId: string) => `/menu/branches/${branchId}/tags/`,
     CONSOLE_TAG: (branchId: string, id: number | string) => `/menu/branches/${branchId}/tags/${id}/`,
     FEATURED: '/menu/items/featured/',

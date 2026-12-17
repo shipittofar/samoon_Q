@@ -1,4 +1,5 @@
 import type { MenuItem } from '@/types'
+import { matchesNameOrIngredient } from '@/lib/ingredients'
 
 /**
  * Client-side filters for the Console Menu page.
@@ -29,14 +30,12 @@ export function applyConsoleMenuClientFilters(
   items: MenuItem[],
   filters: ConsoleMenuClientFilters,
 ): MenuItem[] {
-  const normalizedSearch = filters.search.trim().toLowerCase()
   const categoryFilter = String(filters.categoryId)
 
   return items.filter((item) => {
     const matchCategory =
       categoryFilter === 'all' || resolveItemCategoryId(item) === categoryFilter
-    const matchSearch =
-      !normalizedSearch || item.name.toLowerCase().includes(normalizedSearch)
+    const matchSearch = matchesNameOrIngredient(item, filters.search)
 
     return matchCategory && matchSearch
   })

@@ -738,6 +738,15 @@ function MenuItemFormFields({
         </fieldset>
       )}
       <Textarea label={t('descriptionLabel')} value={form.description} onChange={set('description')} rows={3} />
+      {vertical.usesFoodFields && (
+        <Input
+          label={t('ingredientsLabel')}
+          hint={t('ingredientsHint')}
+          dir="auto"
+          value={form.ingredients ?? ''}
+          onChange={set('ingredients')}
+        />
+      )}
       <MenuTagMultiSelect
         tags={branchTags}
         value={form.tag_ids}

@@ -434,6 +434,7 @@ export const MOCK_MENU_ITEMS: MenuItem[] = [
   {
     id: '1', branch_id: 'branch-rest-01', category_id: '1', name: 'Margherita Classic',
     slug: 'margherita-classic',
+    ingredients: ['Tomato', 'Mozzarella', 'Basil', 'Olive oil'],
     description: 'San Marzano tomatoes, fresh mozzarella di bufala, hand-torn basil, extra virgin olive oil on our signature 72-hour cold-fermented dough.',
     price: 18.99, discount: 0,
     image: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=600',
@@ -457,6 +458,7 @@ export const MOCK_MENU_ITEMS: MenuItem[] = [
   {
     id: '2', branch_id: 'branch-rest-01', category_id: '1', name: 'Diavola',
     slug: 'diavola',
+    ingredients: ['Salami', 'Chili', 'Mozzarella', 'Olive oil'],
     description: 'Spicy Calabrian salami, fresh chili, smoked mozzarella, and a drizzle of chili-infused olive oil.',
     price: 22.99, discount: 10,
     image: 'https://images.unsplash.com/photo-1628840042765-356cda07504e?w=600',
@@ -468,6 +470,7 @@ export const MOCK_MENU_ITEMS: MenuItem[] = [
   {
     id: '3', branch_id: 'branch-rest-01', category_id: '1', name: 'Quattro Stagioni',
     slug: 'quattro-stagioni',
+    ingredients: ['Artichoke', 'Ham', 'Mushroom', 'Olive'],
     description: 'Four seasons pizza: artichokes, ham, mushrooms, and olives — each quadrant celebrating a unique flavor.',
     price: 24.99, discount: 0,
     image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600',
@@ -479,6 +482,7 @@ export const MOCK_MENU_ITEMS: MenuItem[] = [
   {
     id: '4', branch_id: 'branch-rest-01', category_id: '1', name: 'Truffle Mushroom',
     slug: 'truffle-mushroom',
+    ingredients: ['Mushroom', 'Truffle', 'Taleggio', 'Thyme'],
     description: 'Wild mushroom medley, black truffle shavings, taleggio cheese, and fresh thyme on white sauce.',
     price: 28.99, discount: 0,
     image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600',

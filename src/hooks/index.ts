@@ -868,6 +868,20 @@ export function useAvailableMenuTags(branchId?: string) {
   })
 }
 
+/** What the branch's items are made of, for the menu's ingredient filter. */
+export function useAvailableIngredients(branchId?: string) {
+  const tenantId = useTenantStore((s) => s.tenant?.id)
+  const fallbackBranchId = useActiveBranchId()
+  const scopedBranchId = branchId ?? fallbackBranchId
+  return useQuery({
+    queryKey: ['available-ingredients', tenantId, scopedBranchId],
+    queryFn: () => menuService.getAvailableIngredients(scopedBranchId!),
+    enabled: !!scopedBranchId,
+    staleTime: STALE_TIME,
+    gcTime: CACHE_TIME,
+  })
+}
+
 export function useConsoleCategories(branchId?: string) {
   const tenantId = useConsoleTenantId()
   const fallbackBranchId = useActiveBranchId()

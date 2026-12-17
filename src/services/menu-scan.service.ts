@@ -69,6 +69,8 @@ export interface DraftItem {
   unclear: boolean
   translations?: TextTranslations
   tags?: string[]
+  /** What it is made of, as printed on the menu. */
+  ingredients?: string[]
   picture?: DraftPicture | null
   match: { id: string; name: string; price: string | null; category: string; image?: boolean } | null
   action: ScanAction
@@ -79,7 +81,8 @@ export interface DraftItem {
 export interface ScanDraft {
   currency: string
   notices: string[]
-  notes: string[]
+  /** The AI's remarks in each language; plain text in older scans. */
+  notes: (string | Record<string, string>)[]
   categories: DraftCategory[]
   items: DraftItem[]
   tag_options?: DraftTagOption[]

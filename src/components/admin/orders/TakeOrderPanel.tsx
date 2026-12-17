@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Minus, Plus, Search, Trash2, Loader2, CheckCircle2, AlertCircle, UserSearch, X } from 'lucide-react'
 import { cn, formatCurrency } from '@/utils'
 import { useCategories } from '@/hooks'
+import { matchesNameOrIngredient } from '@/lib/ingredients'
 import { staffOrderService, type FoundCustomer, type StaffOrderLine } from '@/services/staff-order.service'
 import type { Extra, MenuItem, Order } from '@/types'
 import { ltr } from '@/utils/bidi'
@@ -79,8 +80,7 @@ export function TakeOrderPanel({ tenantId, branchId, addTo, canTakePayment }: Ta
   const usedCategoryIds = useMemo(() => new Set(menu.map((i) => i.category_id)), [menu])
   const shownCategories = categories.filter((c) => usedCategoryIds.has(c.id))
   const shown = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    return menu.filter((i) => (category === 'all' || i.category_id === category) && (!q || i.name.toLowerCase().includes(q)))
+    return menu.filter((i) => (category === 'all' || i.category_id === category) && matchesNameOrIngredient(i, search))
   }, [menu, category, search])
 
   const lineTotal = (l: CartLine) => (l.item.price + l.extras.reduce((s, e) => s + Number(e.price || 0), 0)) * l.quantity

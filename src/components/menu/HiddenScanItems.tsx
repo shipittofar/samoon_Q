@@ -14,7 +14,7 @@ import { ErrorLine, Notice } from '@/components/menu/MenuScanButton'
 import { menuScanService, scanError } from '@/services/menu-scan.service'
 
 const MENU_LISTS = [
-  'menu-items', 'categories', 'available-menu-tags',
+  'menu-items', 'categories', 'available-menu-tags', 'available-ingredients',
   'console-menu-items', 'console-categories', 'console-menu-tags', 'menu-scan-hidden',
 ]
 

@@ -32,6 +32,8 @@ export interface MenuFilters {
   sort?: 'price_asc' | 'price_desc' | 'rating' | 'newest' | 'popular'
   /** Numeric tag IDs — sent as comma-separated `tags` query param. */
   tags?: number[]
+  /** Only items that list every one of these ingredients. */
+  ingredients?: string[]
   page?: number
   page_size?: number
 }
@@ -67,6 +69,7 @@ function buildMenuItemQueryParams(filters?: MenuFilters): Record<string, string 
   if (filters.available !== undefined) params.available = filters.available
   if (filters.sort) params.sort = filters.sort
   if (filters.tags?.length) params.tags = [...filters.tags].sort((a, b) => a - b).join(',')
+  if (filters.ingredients?.length) params.ingredients = [...filters.ingredients].sort().join(',')
   if (filters.page != null) params.page = filters.page
   if (filters.page_size != null) params.page_size = filters.page_size
   return params
@@ -218,6 +221,17 @@ export const menuService = {
     return data
   },
 
+  /** Ingredients of the published items, the most used first. */
+  async getAvailableIngredients(branchId: string): Promise<{ name: string; count: number }[]> {
+    if (USE_MOCK) {
+      const counts = new Map<string, number>()
+      mockItems(branchId).forEach((i) => i.ingredients?.forEach((n) => counts.set(n, (counts.get(n) ?? 0) + 1)))
+      return [...counts].map(([name, count]) => ({ name, count })).sort((x, y) => y.count - x.count)
+    }
+    const { data } = await api.get<{ name: string; count: number }[]>(ENDPOINTS.MENU.AVAILABLE_INGREDIENTS(branchId))
+    return data
+  },
+
   async getConsoleCategories(branchId: string): Promise<Category[]> {
     if (USE_MOCK) {
       await delay(400)
@@ -243,7 +257,8 @@ export const menuService = {
         items = items.filter(
           (i) =>
             i.name.toLowerCase().includes(q) ||
-            i.description.toLowerCase().includes(q),
+            i.description.toLowerCase().includes(q) ||
+            (i.ingredients ?? []).some((name) => name.toLowerCase().includes(q)),
         )
       }
 
@@ -251,6 +266,10 @@ export const menuService = {
       if (filters?.max_price) items = items.filter((i) => i.price <= filters.max_price!)
       if (filters?.min_rating) items = items.filter((i) => i.rating >= filters.min_rating!)
       if (filters?.available !== undefined) items = items.filter((i) => i.available === filters.available)
+
+      if (filters?.ingredients?.length) {
+        items = items.filter((i) => filters.ingredients!.every((name) => i.ingredients?.includes(name)))
+      }
 
       if (filters?.tags?.length) {
         const tagSlugs = mockAvailableTags(branchId)

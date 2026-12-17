@@ -433,6 +433,10 @@
     }
   },
   "menu": {
+    "ingredientsTitle": "المكونات",
+    "ingredientsFilter": "المكونات",
+    "ingredientsShowAll": "الكل ({count})",
+    "ingredientsNote": "حسب ما كُتب في القائمة. إن كانت لديك حساسية غذائية فاسأل الفرع.",
     "title": "قائمتنا",
     "allCategories": "الكل",
     "searchPlaceholder": "ابحث في القائمة",
@@ -1451,6 +1455,8 @@
     "must_accept_terms": "يجب أن تقبل الشروط"
   },
   "console": {
+    "ingredientsLabel": "المكونات",
+    "ingredientsHint": "افصل بينها بفواصل. يمكن للزبائن البحث والتصفية بها.",
     "branchEdit": {
       "backToBranches": "العودة إلى الفروع",
       "backToBranch": "العودة إلى الفرع",
@@ -8995,7 +9001,23 @@
       "jump": "الانتقال إلى ساعة أو مناسبة"
     }
   },
+  "imageViewer": {
+    "title": "صورة",
+    "zoomIn": "تكبير",
+    "zoomOut": "تصغير",
+    "fit": "ملاءمة النافذة",
+    "zoomLevel": "{percent}٪",
+    "previous": "السابق",
+    "next": "التالي",
+    "position": "{n} من {total}",
+    "close": "إغلاق",
+    "hint": "انقر مرتين أو باعد بين إصبعيك أو أدر عجلة الفأرة للتكبير، واسحب للتحريك."
+  },
   "menuScan": {
+    "ingredients": "المكونات",
+    "ingredientsPlaceholder": "مثلاً لحم، فطر، جبن",
+    "zoomPhoto": "تكبير الصورة {n}",
+    "zoomHint": "تكبير",
     "button": "القائمة بالذكاء الاصطناعي",
     "title": "إضافة قائمة بالذكاء الاصطناعي",
     "subtitle": "قدّم قائمتك كصور أو ملف PDF أو Excel أو نص أو رابط صفحة القائمة أو بصوتك؛ يقرأ الذكاء الاصطناعي الفئات والعناصر والأسعار، وتراجع كل شيء وتعدّله قبل إضافته.",
@@ -9120,7 +9142,7 @@
     "price": "السعر",
     "actionLabel": "الإجراء",
     "actions": {
-      "update_price": "تحديث السعر",
+      "update_price": "تحديث",
       "skip": "اتركه كما هو",
       "create": "أضفه كعنصر جديد"
     },

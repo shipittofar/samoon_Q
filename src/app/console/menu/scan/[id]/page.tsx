@@ -9,13 +9,15 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams } from 'next/navigation'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Loader2, Plus, RotateCcw, Trash2 } from 'lucide-react'
+import { ArrowLeft, Loader2, Plus, RotateCcw, Trash2, ZoomIn } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { ErrorLine, Notice } from '@/components/menu/MenuScanButton'
 import { HiddenScanItems, refreshMenuLists } from '@/components/menu/HiddenScanItems'
 import { useIsBranchReady, useSelectedBranch } from '@/hooks'
+import { ImageViewer } from '@/components/ui/ImageViewer'
+import { formatIngredients, parseIngredients } from '@/lib/ingredients'
 import { MENU_LANGUAGES } from '@/lib/menu-language'
 import {
   menuScanService,
@@ -72,7 +74,7 @@ export default function MenuScanReviewPage() {
     <div className="pb-28">
       <div className="mb-4 flex items-center gap-3">
         <Link href="/console/menu" className="rounded-lg p-2 hover:bg-[var(--bg-secondary)]" aria-label={t('backToMenu')}>
-          <ArrowLeft className="h-5 w-5 rtl:rotate-180" />
+          <ArrowLeft className="h-5 w-5" />
         </Link>
         <div className="min-w-0">
           <h1 className="text-xl font-semibold">{t('reviewTitle')}</h1>
@@ -164,7 +166,9 @@ function Applied({ scan, branchId }: { scan: MenuScan; branchId: string }) {
 
 function Editor({ scan, branchId, onChange }: { scan: MenuScan; branchId: string; onChange: () => void }) {
   const t = useTranslations('menuScan')
+  const locale = useLocale()
   const queryClient = useQueryClient()
+  const [viewerOpen, setViewerOpen] = useState(false)
   const [draft, setDraft] = useState<ScanDraft>(scan.draft as ScanDraft)
   const [version, setVersion] = useState(scan.draftVersion)
   const [dirty, setDirty] = useState(false)
@@ -258,6 +262,7 @@ function Editor({ scan, branchId, onChange }: { scan: MenuScan; branchId: string
   if (applied) return <Applied scan={applied} branchId={branchId} />
   const pages = scan.pages ?? []
   const current = pages.find((p) => p.page === page) ?? pages[0]
+  const photos = pages.filter((p) => p.url)
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
@@ -283,13 +288,28 @@ function Editor({ scan, branchId, onChange }: { scan: MenuScan; branchId: string
           </div>
         )}
         {current?.url ? (
-          <a href={current.url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-[var(--border)]">
+          <button
+            type="button"
+            onClick={() => setViewerOpen(true)}
+            aria-label={t('zoomPhoto', { n: current.page })}
+            className="relative block w-full cursor-zoom-in overflow-hidden rounded-xl border border-[var(--border)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={current.url} alt={t('pageN', { n: current.page })} className="max-h-[75vh] w-full object-contain bg-[var(--bg-secondary)]" />
-          </a>
+            <span className="absolute bottom-2 end-2 inline-flex items-center gap-1.5 rounded-full bg-[var(--card)]/90 px-3 py-1.5 text-xs font-medium text-[var(--fg)] shadow">
+              <ZoomIn className="h-4 w-4" aria-hidden="true" /> {t('zoomHint')}
+            </span>
+          </button>
         ) : (
           <div className="rounded-xl border border-dashed border-[var(--border)] p-8 text-center text-sm text-[var(--fg-muted)]">{t('noPhoto')}</div>
         )}
+        <ImageViewer
+          open={viewerOpen}
+          images={photos.map((p) => ({ url: p.url as string, alt: t('pageN', { n: p.page }) }))}
+          index={Math.max(0, photos.findIndex((p) => p.page === current?.page))}
+          onIndexChange={(i) => setPage(photos[i].page)}
+          onClose={() => setViewerOpen(false)}
+        />
         </>
         )}
       </aside>
@@ -301,7 +321,7 @@ function Editor({ scan, branchId, onChange }: { scan: MenuScan; branchId: string
         {draft.notes.length > 0 && (
           <Notice tone="info">
             <p className="font-medium">{t('aiNotes')}</p>
-            <ul className="list-disc ps-5">{draft.notes.map((n, i) => <li key={i} dir="auto">{n}</li>)}</ul>
+            <ul className="list-disc ps-5">{draft.notes.map((n, i) => <li key={i} dir="auto">{noteText(n, locale)}</li>)}</ul>
           </Notice>
         )}
 
@@ -380,6 +400,11 @@ function Editor({ scan, branchId, onChange }: { scan: MenuScan; branchId: string
       </div>
     </div>
   )
+}
+
+/** A remark in the reader's language, or in whichever one it has. */
+function noteText(note: string | Record<string, string>, locale: string): string {
+  return typeof note === 'string' ? note : note[locale] ?? note.en ?? Object.values(note)[0] ?? ''
 }
 
 function CategoryBlock({
@@ -523,6 +548,11 @@ function ItemRow({
           onChange={(accept) => onChange({ picture: { ...item.picture!, accept } })}
         />
       )}
+      {(item.ingredients ?? []).length > 0 && (
+        <p className="mt-1 text-xs text-[var(--fg-muted)]">
+          {t('ingredients')}: <span dir="auto">{formatIngredients(item.ingredients)}</span>
+        </p>
+      )}
       {(item.tags ?? []).length > 0 && (
         <div className="mt-1 flex flex-wrap gap-1">
           {(item.tags ?? []).map((key) => {
@@ -555,6 +585,7 @@ function ItemRow({
             aria-label={t('description')}
             onChange={(e) => onChange({ description: e.target.value })}
           />
+          <IngredientsField value={item.ingredients ?? []} onChange={(ingredients) => onChange({ ingredients })} />
           {tagOptions.length > 0 && (
             <TagPicker
               options={tagOptions}
@@ -617,6 +648,27 @@ function ItemRow({
         </div>
       )}
     </li>
+  )
+}
+
+/** Typed as one line; kept as text while typing so a comma does not vanish under the cursor. */
+function IngredientsField({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+  const t = useTranslations('menuScan')
+  const [text, setText] = useState(() => formatIngredients(value))
+  return (
+    <label className="block text-sm text-[var(--fg-muted)]">
+      {t('ingredients')}
+      <input
+        className={`${inputClass} mt-1 text-[var(--fg)]`}
+        dir="auto"
+        value={text}
+        placeholder={t('ingredientsPlaceholder')}
+        onChange={(e) => {
+          setText(e.target.value)
+          onChange(parseIngredients(e.target.value))
+        }}
+      />
+    </label>
   )
 }
 

@@ -12,7 +12,7 @@ import { LazyFoodDetailModal } from '@/components/menu/LazyFoodDetailModal'
 import { MenuTagLabel } from '@/components/menu/MenuTagBadge'
 import { FoodCardSkeleton } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
-import { useCategories, useMenuItems, useAvailableMenuTags, useActiveBranchId } from '@/hooks'
+import { useCategories, useMenuItems, useAvailableMenuTags, useAvailableIngredients, useActiveBranchId } from '@/hooks'
 import { useRecentlyViewedStore, useCartItemCount, useTenantStore } from '@/stores'
 import { cn, debounce } from '@/utils'
 import { useTranslations } from 'next-intl'
@@ -100,6 +100,13 @@ function MenuSectionHeading({ id, name, count }: { id: string; name: string; cou
   )
 }
 
+/** How many ingredients the filter offers before "show all". */
+const INGREDIENTS_SHOWN = 12
+
+function parseIngredientsFromUrl(raw: string | null): string[] {
+  return (raw ?? '').split(',').map((s) => s.trim()).filter(Boolean)
+}
+
 const BAR_BUTTON = cn(
   'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border)]',
   'bg-[var(--card)] text-[var(--fg)] transition-colors hover:bg-[var(--card-hover)]',
@@ -156,6 +163,10 @@ export function MenuContent({ branchId }: MenuContentProps = {}) {
     () => parseTagIdsFromUrl(searchParams.get('tags')),
     [searchParams],
   )
+  const selectedIngredients = useMemo(
+    () => parseIngredientsFromUrl(searchParams.get('ingredients')),
+    [searchParams],
+  )
   const priceBandsFromUrl = useMemo(
     () => parsePriceBands(searchParams.get('price')),
     [searchParams],
@@ -166,6 +177,7 @@ export function MenuContent({ branchId }: MenuContentProps = {}) {
   const [debouncedSearch, setDebouncedSearch] = useState(qFromUrl)
   const [sort, setSort] = useState<MenuFilters['sort']>('popular')
   const [showFilters, setShowFilters] = useState(false)
+  const [allIngredients, setAllIngredients] = useState(false)
   const [priceBands, setPriceBands] = useState<number[]>(priceBandsFromUrl)
   const [onlyAvailable, setOnlyAvailable] = useState(false)
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null)
@@ -201,6 +213,7 @@ export function MenuContent({ branchId }: MenuContentProps = {}) {
     isLoading: tagsLoading,
     isError: tagsError,
   } = useAvailableMenuTags(branchId)
+  const { data: availableIngredients } = useAvailableIngredients(branchId)
 
   const categoryFilterId = useMemo(() => {
     if (!activeCategory) return undefined
@@ -222,6 +235,7 @@ export function MenuContent({ branchId }: MenuContentProps = {}) {
     max_price: priceRange.max,
     available: onlyAvailable ? true : undefined,
     tags: selectedTagIds.length > 0 ? selectedTagIds : undefined,
+    ingredients: selectedIngredients.length > 0 ? selectedIngredients : undefined,
     // All view only. Category tabs and search keep the previous unpaged request.
     // page_size is the documented list param; sections are built from this page.
     ...(browsingAll ? { page: 1, page_size: DEFAULT_PAGE_SIZE } : {}),
@@ -283,6 +297,20 @@ export function MenuContent({ branchId }: MenuContentProps = {}) {
       else params.delete('tags')
     })
   }
+
+  const syncIngredientsToUrl = (names: string[]) => {
+    replaceParams((params) => {
+      if (names.length > 0) params.set('ingredients', names.join(','))
+      else params.delete('ingredients')
+    })
+  }
+
+  const toggleIngredient = (name: string) =>
+    syncIngredientsToUrl(
+      selectedIngredients.includes(name)
+        ? selectedIngredients.filter((n) => n !== name)
+        : [...selectedIngredients, name],
+    )
 
   const handleCategoryChange = (slug: string) => {
     setActiveCategory(slug)
@@ -361,6 +389,7 @@ export function MenuContent({ branchId }: MenuContentProps = {}) {
     replaceParams((params) => {
       params.delete('category')
       params.delete('tags')
+      params.delete('ingredients')
       params.delete('q')
       params.delete('price')
     })
@@ -368,9 +397,17 @@ export function MenuContent({ branchId }: MenuContentProps = {}) {
 
   const sortChanged = !!sort && sort !== 'popular'
   const filterCount =
-    priceBands.length + selectedTagIds.length + (onlyAvailable ? 1 : 0) + (sortChanged ? 1 : 0)
+    priceBands.length + selectedTagIds.length + selectedIngredients.length + (onlyAvailable ? 1 : 0) + (sortChanged ? 1 : 0)
 
   const showTagFilters = !!scopedBranchId && !tagsError && (tagsLoading || (availableTags?.length ?? 0) > 0)
+
+  // The chosen ones stay in sight even when they are far down the list.
+  const ingredientChoices = useMemo(() => {
+    const names = (availableIngredients ?? []).map((i) => i.name)
+    if (allIngredients) return names
+    const first = names.slice(0, INGREDIENTS_SHOWN)
+    return [...first, ...selectedIngredients.filter((n) => !first.includes(n))]
+  }, [availableIngredients, allIngredients, selectedIngredients])
 
   const activeFilterChips: ActiveFilter[] = useMemo(() => {
     const chips: ActiveFilter[] = []
@@ -379,8 +416,9 @@ export function MenuContent({ branchId }: MenuContentProps = {}) {
     availableTags
       ?.filter((tag) => selectedTagIds.includes(tag.id))
       .forEach((tag) => chips.push({ id: `tag-${tag.id}`, label: tag.name }))
+    selectedIngredients.forEach((name) => chips.push({ id: `ingredient-${name}`, label: name }))
     return chips
-  }, [onlyAvailable, priceBands, availableTags, selectedTagIds, t])
+  }, [onlyAvailable, priceBands, availableTags, selectedTagIds, selectedIngredients, t])
 
   function removeActiveFilter(id: string) {
     if (id === 'available') {
@@ -390,6 +428,10 @@ export function MenuContent({ branchId }: MenuContentProps = {}) {
     if (id.startsWith('price-')) {
       const n = Number(id.slice(6))
       setPriceBands((prev) => prev.filter((b) => b !== n))
+      return
+    }
+    if (id.startsWith('ingredient-')) {
+      toggleIngredient(id.slice('ingredient-'.length))
       return
     }
     if (id.startsWith('tag-')) {
@@ -628,7 +670,11 @@ export function MenuContent({ branchId }: MenuContentProps = {}) {
           setSort('popular')
           setOnlyAvailable(false)
           setPriceBands([])
-          syncTagsToUrl([])
+          // One change: two would each start from the old address and undo the other.
+          replaceParams((params) => {
+            params.delete('tags')
+            params.delete('ingredients')
+          })
         }}
       >
         <FilterSection title={t('sortBy')}>
@@ -677,6 +723,21 @@ export function MenuContent({ branchId }: MenuContentProps = {}) {
                     <MenuTagLabel tag={tag} />
                   </FilterChip>
                 ))}
+          </FilterSection>
+        )}
+        {ingredientChoices.length > 0 && (
+          <FilterSection title={t('ingredientsFilter')}>
+            {ingredientChoices.map((name) => (
+              <FilterChip key={name} selected={selectedIngredients.includes(name)} onClick={() => toggleIngredient(name)}>
+                {name}
+              </FilterChip>
+            ))}
+            {!allIngredients && (availableIngredients?.length ?? 0) > INGREDIENTS_SHOWN && (
+              <Button variant="link" className="min-h-11" onClick={() => setAllIngredients(true)}>
+                {t('ingredientsShowAll', { count: availableIngredients?.length ?? 0 })}
+              </Button>
+            )}
+            <p className="w-full text-xs text-[var(--fg-muted)]">{t('ingredientsNote')}</p>
           </FilterSection>
         )}
       </FilterSheet>

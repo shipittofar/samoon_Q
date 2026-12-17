@@ -16,6 +16,7 @@ import { Textarea } from '@/components/ui/Input'
 import { CollapsibleSection } from '@/components/ui/CollapsibleSection'
 import { Badge, RatingStars } from '@/components/ui'
 import { MenuTagBadge } from '@/components/menu/MenuTagBadge'
+import { formatIngredients } from '@/lib/ingredients'
 import { RatingBreakdown } from '@/components/reviews/RatingBreakdown'
 import { ProductDetailMedia } from '@/components/product/ProductDetailMedia'
 import { ProductDetailModifiers, validateExtraSelections } from '@/components/product/ProductDetailModifiers'
@@ -295,6 +296,13 @@ export function ProductDetailView({
                     <MenuTagBadge key={tag.id} tag={tag} className="capitalize"/>
                   ))}
                 </div>
+              )}
+
+              {item.ingredients && item.ingredients.length > 0 && (
+                <p className="text-sm text-[var(--fg-muted)]">
+                  <span className="font-medium text-[var(--fg)]">{t('ingredientsTitle')}: </span>
+                  <span dir="auto">{formatIngredients(item.ingredients)}</span>
+                </p>
               )}
 
               {item.allergens && item.allergens.length > 0 && (

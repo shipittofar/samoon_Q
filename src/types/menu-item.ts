@@ -1,6 +1,7 @@
 import type { ImageFieldValue } from '@/components/ImageUploader'
 import type { MenuItem } from './index'
 import type { AssetId } from '@/types/upload'
+import { formatIngredients, parseIngredients } from '@/lib/ingredients'
 import {
   DEFAULT_VERTICAL,
   attributesToFormValues,
@@ -33,6 +34,8 @@ export interface MenuItemFormInput {
   tag_ids: number[]
   /** Phase 1 — '' means "the vertical's default kind". Optional for legacy callers. */
   item_kind?: CatalogItemKind | ''
+  /** Typed as one line, separated by commas. */
+  ingredients?: string
   /** Phase 1 — raw vertical attribute inputs, serialized on submit. */
   attributes?: CatalogAttributeFormValues
   /** Owner's own prices in other currencies (code -> amount text; '' = convert by rate). */
@@ -60,6 +63,8 @@ export interface MenuItemWriteRequest {
   /** Phase 1 — sent only for non-food verticals (see menuItemFormToWriteRequest). */
   item_kind?: CatalogItemKind
   attributes?: CatalogItemAttributes
+  /** Replaces the ingredient list; omitted = unchanged. */
+  ingredients?: string[]
   /** Replaces the item's per-currency prices; omitted = unchanged. */
   prices?: Record<string, string>
 }
@@ -80,6 +85,7 @@ export function menuItemFormToWriteRequest(
     ? {
         calories: form.calories ? parseInt(form.calories, 10) : undefined,
         preparation_time: parseInt(form.preparation_time, 10) || 15,
+        ...(form.ingredients !== undefined ? { ingredients: parseIngredients(form.ingredients) } : {}),
       }
     : {}
   const request: MenuItemWriteRequest = {
@@ -138,6 +144,7 @@ export function menuItemToFormInput(item: MenuItem): MenuItemFormInput {
     tag_ids: item.tags?.map((tag) => tag.id) ?? [],
     item_kind: item.item_kind ?? '',
     attributes: attributesToFormValues(item.attributes),
+    ingredients: formatIngredients(item.ingredients),
     prices: Object.fromEntries(Object.entries(item.prices ?? {}).map(([k, v]) => [k, String(v)])),
   }
 }

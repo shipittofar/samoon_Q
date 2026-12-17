@@ -263,6 +263,8 @@ export interface MenuItem {
   /** Extra Groups attached to this item via the Console. Zero, one, or many. */
   extra_group_ids?: string[]
   allergens?: string[]
+  /** What it is made of, as the menu says it ("Beef", "Cheese"). Not an allergy statement. */
+  ingredients?: string[]
   nutritional_info?: NutritionalInfo
   /**
    * Phase 1 — what this catalog entry is (product / service / package).
