@@ -7,16 +7,18 @@ import toast from 'react-hot-toast'
 import { Facebook, Globe, Instagram, Lock, Twitter, Youtube, type LucideIcon } from 'lucide-react'
 import type { Tenant } from '@/types'
 import { APP_URL } from '@/constants'
-import { Card } from '@/components/ui'
+import { Card, ContactPhoneInput, PrefixInput } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
+import { countryCodeOf } from '@/components/address/CitySelect'
+import { DiscoverFacts } from '@/components/admin/DiscoverFacts'
 import { BranchHoursEditor } from '@/components/admin/BranchHoursEditor'
 import { Input, Textarea } from '@/components/ui/Input'
 import { ImageUploader, EMPTY_IMAGE_FIELD, type ImageFieldValue } from '@/components/ImageUploader'
-import { ChoiceRow, FixedValue, SettingsCard, TagInput, ToggleCard } from '@/components/admin/tenant-settings-controls'
+import { FixedValue, SettingsCard, ToggleCard } from '@/components/admin/tenant-settings-controls'
 import { getApiErrorMessage } from '@/api/errors'
 import { offeredModules } from '@/lib/business-modules'
 import { persistableMediaUrl, uploadImageFields } from '@/lib/image-asset-write'
-import { SOCIAL_PREFIX, WEBSITE_PREFIX, applyPrefixInput } from '@/lib/prefixed-input'
+import { SOCIAL_PREFIX, WEBSITE_PREFIX, socialRest, websiteRest } from '@/lib/prefixed-input'
 import type { TenantMediaWriteRequest } from '@/lib/tenant-media'
 import {
   ADDRESS_CAPABILITY_KEYS,
@@ -29,6 +31,7 @@ import {
   type SocialKey,
   type TenantSettingsFormState,
 } from '@/lib/tenant-settings-form'
+import { getMarketplaceMeta } from '@/types/marketplace'
 import { DEFAULT_UPLOAD_CONCURRENCY, runWithConcurrency } from '@/lib/upload-concurrency'
 import { DirectUploadError } from '@/lib/upload-errors'
 import { uploadService } from '@/services/upload.service'
@@ -82,7 +85,6 @@ export function TenantCanonicalSettingsForm({
   const t = useTranslations('console')
   const te = useTranslations('console.businessEdit')
   const tCaps = useTranslations('address.capabilities')
-  const tPrice = useTranslations('marketplace.priceLevels')
   const baseId = useId()
   const { mutateAsync: saveMedia, isPending: mediaPending } = useUpdateTenantMedia(tenant.id)
   const saveGuard = useSubmissionGuard(`tenant-settings:${tenant.id}`)
@@ -93,6 +95,9 @@ export function TenantCanonicalSettingsForm({
   const form = draft ?? initial
   const formDirty = draft !== null && !formsEqual(draft, initial)
   const hours = useBranchHoursDraft(tenant.id)
+  // A business is where its main branch is.
+  const mainBranch = hours.rows.find((row) => row.branch.isDefault) ?? hours.rows[0]
+  const country = countryCodeOf(mainBranch?.branch.location?.country)
   const dirty = formDirty || hours.dirty
   const errors = formDirty ? validateTenantForm(form, initial) : []
   const [showErrors, setShowErrors] = useState(false)
@@ -302,19 +307,16 @@ export function TenantCanonicalSettingsForm({
 
             <SettingsCard title={te('contact.title')} hint={te('contact.hint')}>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Input
+                <ContactPhoneInput
                   id="tenant-contact-phone"
-                  type="tel"
-                  dir="ltr"
-                  autoComplete="off"
                   label={t('contactPhoneLabel')}
+                  country={country}
                   value={form.contactPhone}
-                  onChange={(e) => patch({ contactPhone: e.target.value })}
+                  onChange={(contactPhone) => patch({ contactPhone })}
                 />
                 <Input
                   id="tenant-contact-email"
                   type="email"
-                  dir="ltr"
                   autoComplete="off"
                   label={t('contactEmailLabel')}
                   value={form.contactEmail}
@@ -423,58 +425,33 @@ export function TenantCanonicalSettingsForm({
             <SettingsCard title={te('links.title')} hint={te('links.hint')}>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
-                  <Input
+                  <PrefixInput
                     id="tenant-website"
-                    dir="ltr"
                     label={t('websiteLabel')}
-                    rightIcon={<Globe className="h-4 w-4" aria-hidden="true" />}
+                    prefix={WEBSITE_PREFIX}
+                    icon={<Globe className="h-4 w-4" aria-hidden="true" />}
+                    placeholder="example.com"
+                    inputMode="url"
                     value={form.website}
-                    onChange={(e) => patch({ website: applyPrefixInput(e.target.value, WEBSITE_PREFIX) })}
+                    onChange={(text) => patch({ website: websiteRest(text) })}
                   />
                 </div>
                 {SOCIALS.map(({ key, icon: Icon, label }) => (
-                  <Input
+                  <PrefixInput
                     key={key}
                     id={`tenant-${key}`}
-                    dir="ltr"
                     label={t(label)}
-                    rightIcon={<Icon className="h-4 w-4" aria-hidden="true" />}
+                    prefix={SOCIAL_PREFIX}
+                    icon={<Icon className="h-4 w-4" aria-hidden="true" />}
+                    placeholder="username"
                     value={form.social[key]}
-                    onChange={(e) =>
-                      patch({ social: { ...form.social, [key]: applyPrefixInput(e.target.value, SOCIAL_PREFIX) } })
-                    }
+                    onChange={(text) => patch({ social: { ...form.social, [key]: socialRest(text) } })}
                   />
                 ))}
               </div>
             </SettingsCard>
 
-            <SettingsCard title={te('discover.title')} hint={te('discover.hint')}>
-              <div className="space-y-5">
-                <TagInput
-                  id="tenant-tags"
-                  label={te('discover.tags')}
-                  hint={te('discover.tagsHint')}
-                  value={form.tags}
-                  onChange={(tags) => patch({ tags })}
-                />
-                <ChoiceRow
-                  legend={t('priceLevelLabel')}
-                  value={String(form.priceLevel ?? '')}
-                  options={[
-                    { value: '', label: te('discover.priceNotSet') },
-                    ...([1, 2, 3, 4] as const).map((level) => ({ value: String(level), label: tPrice(String(level)) })),
-                  ]}
-                  onChange={(value) =>
-                    patch({ priceLevel: value ? (Number(value) as 1 | 2 | 3 | 4) : null })
-                  }
-                />
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <ToggleCard label={t('featured')} hint={te('discover.featuredHint')} checked={form.featured} onChange={(featured) => patch({ featured })} />
-                  <ToggleCard label={t('popular')} hint={te('discover.popularHint')} checked={form.popular} onChange={(popular) => patch({ popular })} />
-                  <ToggleCard label={t('isNewLabel')} hint={te('discover.newHint')} checked={form.isNew} onChange={(isNew) => patch({ isNew })} />
-                </div>
-              </div>
-            </SettingsCard>
+            <DiscoverFacts listing={getMarketplaceMeta(tenant.settings)} />
           </>
         )}
 

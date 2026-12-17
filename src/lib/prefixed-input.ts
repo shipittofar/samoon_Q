@@ -1,38 +1,54 @@
-/** Default visible prefixes for Tenant public-profile inputs. */
+/**
+ * Website and social links of a business. The first part ("www.", "@") is
+ * fixed on screen; the form holds only what comes after it, and the two are
+ * joined again for saving.
+ */
+import { latinText } from '@/lib/latin-input'
 
 export const WEBSITE_PREFIX = 'www.'
 export const SOCIAL_PREFIX = '@'
 
-function isHttpUrl(value: string): boolean {
-  return /^https?:\/\//i.test(value.trim())
+/** What comes after "www.": a pasted or saved full address loses its start. */
+export function websiteRest(text: string | null | undefined): string {
+  return latinText(text ?? '')
+    .replace(/^[a-z][a-z\d+.-]*:\/\//i, '')
+    .replace(/^(www\.)+/i, '')
 }
 
-/** Empty → prefix. Existing saved values are returned unchanged. */
-export function initPrefixedField(saved: string | undefined | null, prefix: string): string {
-  if (saved == null || !saved.trim()) return prefix
-  return saved
+const SOCIAL_HOST = /^(?:[a-z][a-z\d+.-]*:\/\/)?(?:[a-z\d-]+\.)*(?:instagram|twitter|x|facebook|fb|youtube)\.com\//i
+
+/** What comes after "@": also taken out of a pasted or saved profile link. */
+export function socialRest(text: string | null | undefined): string {
+  const latin = latinText(text ?? '')
+  const path = latin.replace(SOCIAL_HOST, '')
+  const name = path === latin ? latin : path.replace(/[?#](?!id=).*$/, '').replace(/\/+$/, '')
+  return name.replace(/^@+/, '')
 }
 
-/**
- * Keep a single leading prefix. Does not stack `www.www.` or `@@`.
- * HTTP(S) URLs are left as-is (no extra `www.` / `@`).
- */
-export function applyPrefixInput(next: string, prefix: string): string {
-  if (next.length === 0) return prefix
-  let v = next
-  const doubled = prefix + prefix
-  while (v.startsWith(doubled)) {
-    v = v.slice(prefix.length)
-  }
-  if (isHttpUrl(v)) return v
-  return v
+/** Value to save: the prefix and what was typed, or nothing when empty. */
+export function joinPrefix(prefix: string, rest: string): string | undefined {
+  const value = rest.trim()
+  return value ? `${prefix}${value}` : undefined
 }
 
-/** Persist empty / prefix-only fields as unset. */
-export function valueForPrefixedSave(value: string, prefix: string): string | undefined {
-  const v = value.trim()
-  if (!v || v === prefix) return undefined
-  return v
+export type SocialNetwork = 'instagram' | 'twitter' | 'facebook' | 'youtube'
+
+const SOCIAL_BASE: Record<SocialNetwork, string> = {
+  instagram: 'https://instagram.com/',
+  twitter: 'https://x.com/',
+  facebook: 'https://facebook.com/',
+  youtube: 'https://youtube.com/',
+}
+
+/** Address of a profile saved as "@name" (or as a full link). */
+export function socialHref(network: SocialNetwork, value: string | null | undefined): string | null {
+  const text = value?.trim()
+  if (!text) return null
+  if (/^https?:\/\//i.test(text)) return text
+  const name = socialRest(text)
+  if (!name) return null
+  // YouTube keeps the "@" in the address of a name, not of "channel/…".
+  return `${SOCIAL_BASE[network]}${network === 'youtube' && !name.includes('/') ? '@' : ''}${name}`
 }
 
 export function galleryUrlsFromImageFields(

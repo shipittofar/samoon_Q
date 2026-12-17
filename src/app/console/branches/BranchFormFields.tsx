@@ -17,6 +17,7 @@ import { ServiceAreaEditor } from '@/components/console/ServiceAreaEditor'
 import { ImageUploader } from '@/components/ImageUploader'
 import { PresetPicker } from '@/components/presets/PresetPicker'
 import { Button } from '@/components/ui/Button'
+import { ContactPhoneInput } from '@/components/ui/ContactPhoneInput'
 import { Input, Textarea } from '@/components/ui/Input'
 import { COUNTRIES } from '@/data/countries'
 import { cityName, findCity } from '@/data/cities'
@@ -188,20 +189,17 @@ function ContactFields({ form, onChange, errors }: BranchFieldsProps) {
   const error = useFieldError(errors)
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <Input
+      <ContactPhoneInput
         id="branch-phone_number"
-        type="tel"
-        dir="ltr"
-        autoComplete="off"
         label={t('phoneLabel')}
+        country={countryCodeOf(form.country)}
         value={form.phone_number}
         error={error('phone_number')}
-        onChange={(e) => onChange({ phone_number: e.target.value })}
+        onChange={(phone_number) => onChange({ phone_number })}
       />
       <Input
         id="branch-email"
         type="email"
-        dir="ltr"
         autoComplete="off"
         label={t('emailLabel')}
         value={form.email}
@@ -212,7 +210,6 @@ function ContactFields({ form, onChange, errors }: BranchFieldsProps) {
         <Input
           id="branch-website"
           type="url"
-          dir="ltr"
           label={t('websiteLabel')}
           placeholder="https://example.com"
           value={form.website}

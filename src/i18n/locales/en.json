@@ -1640,7 +1640,7 @@
       },
       "contact": {
         "title": "Contact",
-        "hint": "Shown to customers when a branch has no phone or email of its own."
+        "hint": "This phone and email are shown on the business page. A branch with none of its own uses them too."
       },
       "delivery": {
         "title": "Delivery options",
@@ -1667,14 +1667,17 @@
       },
       "discover": {
         "title": "Showing in Discover",
-        "hint": "Helps customers find this business.",
+        "hint": "The system fills this in from the business's data and the results of all its branches, and updates it every hour. You can only view it here.",
         "tags": "Tags",
-        "tagsHint": "Type a tag, then press Enter or comma.",
-        "removeTag": "Remove tag {tag}",
+        "noTags": "No tags yet",
+        "tagsHint": "From branch specialties and menu categories",
         "priceNotSet": "Not set",
-        "featuredHint": "Show in the featured row",
-        "popularHint": "Show in the popular row",
-        "newHint": "Show in the new places row"
+        "priceHint": "Average menu price compared with businesses of the same type",
+        "featuredHint": "Rated 4.5 or higher in at least 10 reviews",
+        "popularHint": "Among the busiest in the last 30 days, with at least 20 orders, reservations or appointments",
+        "newHint": "For 60 days after the business is registered",
+        "yes": "Yes",
+        "no": "No"
       },
       "links": {
         "title": "Website and social media",
@@ -6955,6 +6958,7 @@
     "share": "Share",
     "quickActionsAria": "Quick actions",
     "amenitiesAria": "Amenities",
+    "contactUs": "Contact",
     "about": "About",
     "ourStory": "Our Story",
     "open": "Open",
@@ -7339,6 +7343,8 @@
   "tenantFooter": {
     "instagram": "Instagram",
     "twitterX": "Twitter / X",
+    "facebook": "Facebook",
+    "youtube": "YouTube",
     "quickLinks": "Quick Links",
     "contact": "Contact",
     "copyright": "© {year} {name}. All rights reserved.",

@@ -46,6 +46,8 @@ import {
   loadLastSelected,
   searchCountries,
 } from '@/data/countries'
+import { withoutTrunkZero } from '@/lib/latin-input'
+import { latinDigits } from '@/utils/phone'
 import { FlagIcon } from '@/components/ui/FlagIcon'
 import { useMediaQuery } from '@/hooks/client'
 import { API_BASE_URL } from '@/constants'
@@ -866,7 +868,8 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
     if (value && value.startsWith('+')) {
       const parsed = parseE164(value)
       const nextCountry = parsed.country
-      if (nextCountry && nextCountry.code !== country.code) {
+      // Countries that share a code (+1) keep the one that was chosen.
+      if (nextCountry && nextCountry.dialCode !== country.dialCode) {
         setCountry(nextCountry)
       }
       const clamped = nextCountry
@@ -926,11 +929,21 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
   }, [])
 
   const applyNationalDigits = useCallback(
-    (rawDigits: string) => {
-      const digits = clampNationalDigits(rawDigits, country)
+    (raw: string) => {
+      const text = latinDigits(raw).trim().replace(/^00/, '+')
+      // A whole number pasted with its country code.
+      const pasted = text.startsWith('+') ? parseE164(`+${digitsOnly(text)}`) : null
+      const next = pasted?.country && pasted.country.dialCode !== country.dialCode ? pasted.country : country
+      const national = digitsOnly(pasted?.country ? pasted.national : text)
+      // "0912…" written in full: the 0 is not part of the number after +98.
+      const digits = clampNationalDigits(
+        national.length > getMaxNationalDigits(next) ? withoutTrunkZero(national, next.code) : national,
+        next,
+      )
       if (digits) userChoseRef.current = true
+      if (next.code !== country.code) setCountry(next)
       setNational(digits)
-      emitChange(country, digits)
+      emitChange(next, digits)
       return digits
     },
     [country, emitChange],

@@ -1,16 +1,15 @@
 import { describe, it, expect } from 'vitest'
 import {
-  SOCIAL_PREFIX,
-  WEBSITE_PREFIX,
-  applyPrefixInput,
   galleryUrlsFromImageFields,
-  initPrefixedField,
-  valueForPrefixedSave,
+  socialHref,
+  socialRest,
+  websiteRest,
 } from '@/lib/prefixed-input'
 import { EMPTY_IMAGE_FIELD, type ImageFieldValue } from '@/components/ImageUploader'
 import { formFromTenant, formToSettingsPatch, formsEqual, savedGalleryValue, validateTenantForm } from '@/lib/tenant-settings-form'
 import { sanitizeTenantSettingsPatch } from '@/lib/tenant-settings'
-import { splitTags } from '@/components/admin/tenant-settings-controls'
+import { latinText, toInternational } from '@/lib/latin-input'
+import { fullAddress } from '@/lib/full-address'
 import fa from '@/i18n/locales/fa.json'
 import type { Tenant } from '@/types'
 
@@ -61,10 +60,9 @@ describe('Edit business — what is sent', () => {
     expect(sent.contactEmail).toBe('')
   })
 
-  it('cleared tags and price level are not brought back', () => {
-    const marketplace = patchOf({ tags: [], priceLevel: null }).marketplace as Marketplace
-    expect(marketplace.tags).toEqual([])
-    expect(marketplace.priceLevel).toBeUndefined()
+  it('what Discover works out itself is never sent', () => {
+    const marketplace = patchOf({ tagline: 'x' }).marketplace
+    for (const key of ['tags', 'priceLevel', 'featured', 'popular', 'isNew']) expect(marketplace).not.toHaveProperty(key)
   })
 
   it('brand color, fonts and the old notification table are never written', () => {
@@ -92,8 +90,18 @@ describe('Edit business — checks', () => {
     expect(validateTenantForm({ ...odd, tagline: 'y' }, odd)).toEqual([])
   })
 
-  it('splits tags on Persian commas too', () => {
-    expect(splitTags('قهوه، کیک, چای')).toEqual(['قهوه', 'کیک', 'چای'])
+  it('an email takes Latin only', () => {
+    expect(latinText('infoسلام@ glow.example۱۲')).toBe('info@glow.example12')
+  })
+
+  it('a phone saved without a country code gets the one of the business', () => {
+    expect(toInternational('021 555', 'IR', '+98')).toBe('+9821555')
+    expect(toInternational('۰۹۱۲۳۴۵۶۷۸۹', 'IR', '+98')).toBe('+989123456789')
+    expect(toInternational('989123456789', 'IR', '+98')).toBe('+989123456789')
+    expect(toInternational('0090 532 1234567', 'IR', '+98')).toBe('+905321234567')
+    expect(toInternational('+971 50 123', 'IR', '+98')).toBe('+97150123')
+    expect(toInternational('06 123456', 'IT', '+39')).toBe('+3906123456')
+    expect(toInternational('', 'IR', '+98')).toBe('')
   })
 })
 
@@ -112,31 +120,54 @@ describe('Edit Tenant — description', () => {
   })
 })
 
-describe('Edit Tenant — website prefix', () => {
-  it('empty website starts with www. without stacking', () => {
-    expect(initPrefixedField('', WEBSITE_PREFIX)).toBe('www.')
-    expect(initPrefixedField('www.example.com', WEBSITE_PREFIX)).toBe('www.example.com')
-    expect(initPrefixedField('https://samoon.com', WEBSITE_PREFIX)).toBe('https://samoon.com')
-    expect(applyPrefixInput('', WEBSITE_PREFIX)).toBe('www.')
-    expect(applyPrefixInput('www.www.example.com', WEBSITE_PREFIX)).toBe('www.example.com')
-    expect(applyPrefixInput('www.example.com', WEBSITE_PREFIX)).toBe('www.example.com')
-    expect(valueForPrefixedSave('www.', WEBSITE_PREFIX)).toBeUndefined()
-    expect((patchOf({ website: 'www.' }).marketplace as Marketplace).website).toBeUndefined()
+describe('Edit business — fixed "www." and "@"', () => {
+  it('the form holds only what comes after them', () => {
+    expect(websiteRest(undefined)).toBe('')
+    expect(websiteRest('www.example.com')).toBe('example.com')
+    expect(websiteRest('https://www.example.com/menu')).toBe('example.com/menu')
+    expect(websiteRest('سلامexample.com')).toBe('example.com')
+    expect(socialRest('@@glow')).toBe('glow')
+    expect(socialRest('https://www.instagram.com/glow/?hl=fa')).toBe('glow')
+    expect(socialRest('x.com/glow')).toBe('glow')
+    expect(socialRest('https://youtube.com/@glow')).toBe('glow')
+  })
+
+  it('joins them again for saving; an empty one is left out', () => {
+    expect((patchOf({ website: 'example.com' }).marketplace as Marketplace).website).toBe('www.example.com')
+    const social = { ...formFromTenant(TENANT).social, instagram: '', youtube: 'new' }
+    const links = (patchOf({ social }).marketplace as Marketplace).socialLinks
+    expect(links?.instagram).toBeUndefined()
+    expect(links?.youtube).toBe('@new')
+  })
+
+  it('a link saved in another form is kept until it is edited', () => {
+    const tenant = {
+      ...TENANT,
+      settings: { marketplace: { website: 'https://glow.example', socialLinks: { facebook: 'https://facebook.com/glow' } } },
+    } as unknown as Tenant
+    const initial = formFromTenant(tenant)
+    expect(initial.website).toBe('glow.example')
+    const sent = formToSettingsPatch({ ...initial, tagline: 'x' }, initial, tenant, []).marketplace as Marketplace
+    expect(sent.website).toBe('https://glow.example')
+    expect(sent.socialLinks?.facebook).toBe('https://facebook.com/glow')
+  })
+
+  it('a saved name opens the real profile', () => {
+    expect(socialHref('instagram', '@glow')).toBe('https://instagram.com/glow')
+    expect(socialHref('twitter', '@glow')).toBe('https://x.com/glow')
+    expect(socialHref('youtube', '@glow')).toBe('https://youtube.com/@glow')
+    expect(socialHref('youtube', '@channel/UC1')).toBe('https://youtube.com/channel/UC1')
+    expect(socialHref('facebook', 'https://facebook.com/glow')).toBe('https://facebook.com/glow')
+    expect(socialHref('facebook', '@')).toBeNull()
   })
 })
 
-describe('Edit Tenant — social @ prefix', () => {
-  const fields = ['instagram', 'twitter', 'facebook', 'youtube'] as const
-
-  it.each(fields)('empty %s starts with @ and does not duplicate', (field) => {
-    expect(initPrefixedField('', SOCIAL_PREFIX)).toBe('@')
-    expect(initPrefixedField('@username', SOCIAL_PREFIX)).toBe('@username')
-    expect(applyPrefixInput('', SOCIAL_PREFIX)).toBe('@')
-    expect(applyPrefixInput('@@username', SOCIAL_PREFIX)).toBe('@username')
-    expect(applyPrefixInput('@username', SOCIAL_PREFIX)).toBe('@username')
-    expect(valueForPrefixedSave('@', SOCIAL_PREFIX)).toBeUndefined()
-    const social = { ...formFromTenant(TENANT).social, [field]: '@new' }
-    expect((patchOf({ social }).marketplace as Marketplace).socialLinks?.[field]).toBe('@new')
+describe('Public page — address', () => {
+  it('street and city, the city once', () => {
+    expect(fullAddress('خیابان ولیعصر', 'تهران')).toBe('خیابان ولیعصر، تهران')
+    expect(fullAddress('1 Main St, Dubai', 'Dubai')).toBe('1 Main St, Dubai')
+    expect(fullAddress('1 Main St', 'Dubai')).toBe('1 Main St, Dubai')
+    expect(fullAddress(undefined, 'Dubai')).toBe('Dubai')
   })
 })
 

@@ -52,11 +52,12 @@ export function EmailLink({ value, icon = true, ...props }: ContactLinkProps) {
   return <ContactRow {...props} href={`mailto:${value.trim()}`} icon={Mail} showIcon={icon}>{value}</ContactRow>
 }
 
-/** A website that opens in a new tab, shown without its https://. */
+/** A website that opens in a new tab, shown without its https://. "www.x.com"
+ *  saved without one gets it in the link, or it would open under this site. */
 export function WebsiteLink({ value, icon = true, ...props }: ContactLinkProps) {
   if (!value?.trim()) return null
   return (
-    <ContactRow target="_blank" rel="noopener noreferrer" {...props} href={value} icon={Globe} showIcon={icon}>
+    <ContactRow target="_blank" rel="noopener noreferrer" {...props} href={/^https?:\/\//i.test(value.trim()) ? value.trim() : `https://${value.trim()}`} icon={Globe} showIcon={icon}>
       {value.replace(/^https?:\/\//, '')}
     </ContactRow>
   )

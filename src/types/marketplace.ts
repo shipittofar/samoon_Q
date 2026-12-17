@@ -97,6 +97,8 @@ export interface TenantMarketplaceSettings {
  */
 export interface MarketplaceMeta extends TenantMarketplaceSettings {
   description?: string
+  /** Street address of the main branch: a business has no address of its own. */
+  address?: string
   city?: string
   branchCount?: number
   openNow?: boolean
@@ -105,6 +107,9 @@ export interface MarketplaceMeta extends TenantMarketplaceSettings {
   phone_number?: string
   email?: string
 }
+
+/** Listing values the server works out itself: shown in the console, never sent. */
+export const SYSTEM_LISTING_KEYS = ['tags', 'priceLevel', 'featured', 'popular', 'isNew'] as const
 
 export const TENANT_MARKETPLACE_KEYS = [
   'tagline',
@@ -330,6 +335,7 @@ export function composeMarketplacePresentation(input: {
   return {
     ...listing,
     branches,
+    ...(primary?.address ? { address: primary.address } : {}),
     city: primary?.city,
     description: primary?.description,
     phone_number: primary?.phone_number || input.tenantContact?.contactPhone,

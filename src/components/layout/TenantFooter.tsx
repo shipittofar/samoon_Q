@@ -3,13 +3,22 @@
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { usePublicLinkLabel } from '@/hooks/verticals'
-import { Instagram, Twitter, MapPin } from 'lucide-react'
+import { Facebook, Instagram, MapPin, Twitter, Youtube, type LucideIcon } from 'lucide-react'
+import { fullAddress } from '@/lib/full-address'
+import { socialHref, type SocialNetwork } from '@/lib/prefixed-input'
 import type { MarketplaceMeta } from '@/types/marketplace'
 import { useTenantStore } from '@/stores'
 import { usePublicBranches } from '@/hooks'
 import { buildFooterLinks } from '@/utils'
 import { pickReservationBranch } from '@/lib/reservation-rule'
 import { PhoneLink, EmailLink, WebsiteLink } from '@/components/ui'
+
+const SOCIALS: { key: SocialNetwork; icon: LucideIcon; label: string }[] = [
+  { key: 'instagram', icon: Instagram, label: 'instagram' },
+  { key: 'twitter', icon: Twitter, label: 'twitterX' },
+  { key: 'facebook', icon: Facebook, label: 'facebook' },
+  { key: 'youtube', icon: Youtube, label: 'youtube' },
+]
 
 interface TenantFooterProps {
   tenantName: string
@@ -46,8 +55,12 @@ export function TenantFooter({ tenantName, tenantSlug, meta }: TenantFooterProps
 
   const year = new Date().getFullYear()
 
-  const hasSocial = meta.socialLinks?.instagram || meta.socialLinks?.twitter
-  const hasContact = meta.phone_number || meta.email || meta.website
+  const socials = SOCIALS.flatMap((item) => {
+    const href = socialHref(item.key, meta.socialLinks?.[item.key])
+    return href ? [{ ...item, href }] : []
+  })
+  const address = fullAddress(meta.address, meta.city)
+  const hasContact = address || meta.phone_number || meta.email || meta.website
 
   return (
     <footer className="bg-[var(--bg-secondary)] border-t border-[var(--border)]">
@@ -76,30 +89,20 @@ export function TenantFooter({ tenantName, tenantSlug, meta }: TenantFooterProps
             )}
 
             {/* Social links */}
-            {hasSocial && (
+            {socials.length > 0 && (
               <div className="flex items-center gap-2">
-                {meta.socialLinks?.instagram && (
+                {socials.map(({ key, icon: Icon, label, href }) => (
                   <a
-                    href={meta.socialLinks.instagram}
+                    key={key}
+                    href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={t('instagram')}
+                    aria-label={t(label)}
                     className="h-8 w-8 rounded-lg flex items-center justify-center text-[var(--fg-muted)] hover:text-[var(--accent-text)] hover:bg-[var(--card-hover)] transition-all"
                   >
-                    <Instagram className="h-4 w-4"/>
+                    <Icon className="h-4 w-4" aria-hidden="true" />
                   </a>
-                )}
-                {meta.socialLinks?.twitter && (
-                  <a
-                    href={meta.socialLinks.twitter}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={t('twitterX')}
-                    className="h-8 w-8 rounded-lg flex items-center justify-center text-[var(--fg-muted)] hover:text-[var(--accent-text)] hover:bg-[var(--card-hover)] transition-all"
-                  >
-                    <Twitter className="h-4 w-4"/>
-                  </a>
-                )}
+                ))}
               </div>
             )}
           </div>
@@ -123,10 +126,10 @@ export function TenantFooter({ tenantName, tenantSlug, meta }: TenantFooterProps
             <div>
               <h4 className="text-sm font-semibold text-[var(--fg)] mb-4">{t('contact')}</h4>
               <ul className="space-y-3">
-                {meta.city && (
+                {address && (
                   <li className="flex items-start gap-2 text-sm text-[var(--fg-muted)]">
-                    <MapPin className="h-4 w-4 text-[var(--accent-text)] shrink-0 mt-0.5"/>
-                    {meta.city}
+                    <MapPin className="h-4 w-4 text-[var(--accent-text)] shrink-0 mt-0.5" aria-hidden="true" />
+                    <bdi>{address}</bdi>
                   </li>
                 )}
                 {meta.phone_number && (

@@ -9,7 +9,7 @@ import { CheckCircle2, Clock, MapPin, XCircle } from 'lucide-react'
 import { AuthGuard } from '@/components/auth/AuthGuard'
 import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
-import { Card } from '@/components/ui'
+import { Card, ContactPhoneInput } from '@/components/ui'
 import { MapViewLazy } from '@/components/maps'
 import { CitySelect } from '@/components/address/CitySelect'
 import { ErrorBox, StatusBadge, selectClass } from '@/components/superadmin/shared'
@@ -242,15 +242,14 @@ function RegisterBusinessContent() {
               rows={3}
             />
             <div className="grid sm:grid-cols-2 gap-4">
-              <Input
+              <ContactPhoneInput
+                id="register-phone"
                 label={t('register.phone')}
-                type="tel"
-                dir="ltr"
+                country="IR"
                 value={form.phone}
-                onChange={(e) => set('phone', e.target.value)}
+                onChange={(phone) => set('phone', phone)}
                 error={errors.phone}
                 required
-                maxLength={30}
               />
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="register-city" className="text-sm font-medium text-[var(--fg)]">

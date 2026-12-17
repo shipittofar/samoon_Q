@@ -1,4 +1,5 @@
 import { forwardRef, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import { latinText } from '@/lib/latin-input'
 import { cn } from '@/utils'
 
 const inputBase =
@@ -14,11 +15,12 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className, label, error, hint, leftIcon, rightIcon, id, ...props }, ref) => {
+  ({ className, label, error, hint, leftIcon, rightIcon, id, onChange, ...props }, ref) => {
     const inputId = id || label?.toLowerCase().replace(/\s+/g, '-')
-    // A phone field is left to right in every language: icon on the left,
-    // number after it. Physical sides, as ps/start follow the page.
-    const phone = props.type === 'tel' || props.inputMode === 'tel'
+    const email = props.type === 'email'
+    // Phone, email and site fields are left to right in every language: icon
+    // on the left, value after it. Physical sides, as ps/start follow the page.
+    const latin = email || props.type === 'tel' || props.inputMode === 'tel' || props.type === 'url'
     return (
       <div className="flex flex-col gap-1.5">
         {label && (
@@ -30,7 +32,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         <div className="relative">
           {leftIcon && (
             // eslint-disable-next-line samoon/logical-classes
-            <span className={cn('absolute top-1/2 -translate-y-1/2 text-[var(--fg-muted)]', phone ? 'left-3' : 'start-3')}>
+            <span className={cn('absolute top-1/2 -translate-y-1/2 text-[var(--fg-muted)]', latin ? 'left-3' : 'start-3')}>
               {leftIcon}
             </span>
           )}
@@ -38,14 +40,24 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             id={inputId}
             // eslint-disable-next-line samoon/logical-classes
-            className={cn(inputBase, leftIcon && (phone ? 'pl-10' : 'ps-10'), rightIcon && (phone ? 'pr-10' : 'pe-10'), error && 'border-[var(--danger)] focus:border-[var(--danger)] focus:ring-[var(--danger)]/40', className)}
+            className={cn(inputBase, leftIcon && (latin ? 'pl-10' : 'ps-10'), rightIcon && (latin ? 'pr-10' : 'pe-10'), error && 'border-[var(--danger)] focus:border-[var(--danger)] focus:ring-[var(--danger)]/40', className)}
             aria-invalid={!!error}
             aria-describedby={error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined}
+            onChange={
+              email && onChange
+                ? (e) => {
+                    // Emails are Latin: other letters are not taken.
+                    const clean = latinText(e.target.value)
+                    if (clean !== e.target.value) e.target.value = clean
+                    onChange(e)
+                  }
+                : onChange
+            }
             {...props}
           />
           {rightIcon && (
             // eslint-disable-next-line samoon/logical-classes
-            <span className={cn('absolute top-1/2 -translate-y-1/2 text-[var(--fg-muted)]', phone ? 'right-3' : 'end-3')}>
+            <span className={cn('absolute top-1/2 -translate-y-1/2 text-[var(--fg-muted)]', latin ? 'right-3' : 'end-3')}>
               {rightIcon}
             </span>
           )}

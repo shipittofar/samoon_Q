@@ -12,6 +12,7 @@ import type { DiscoverResponse } from '@/types/discover'
 import { sanitizeTenantSettings, sanitizeTenantSettingsPatch } from '@/lib/tenant-settings'
 import type { TenantMediaWriteRequest } from '@/lib/tenant-media'
 import { isUsableTenantSlug } from '@/lib/identifier-brands'
+import { SYSTEM_LISTING_KEYS } from '@/types/marketplace'
 
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true'
@@ -674,6 +675,15 @@ export const tenantService = {
       await delay(250)
       const existing = findMockById(tenantId)
       if (!existing) throw new Error(`Tenant not found: ${tenantId}`)
+      // Like the server: its own listing values stay, whatever is sent.
+      const marketplace = cleaned.marketplace as Record<string, unknown> | undefined
+      if (marketplace) {
+        const kept = (existing.settings?.marketplace ?? {}) as Record<string, unknown>
+        cleaned.marketplace = {
+          ...marketplace,
+          ...Object.fromEntries(SYSTEM_LISTING_KEYS.filter((key) => key in kept).map((key) => [key, kept[key]])),
+        }
+      }
       const updated: Tenant = {
         ...existing,
         ...(hasDescription ? { description } : {}),

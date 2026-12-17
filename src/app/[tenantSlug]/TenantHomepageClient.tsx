@@ -11,6 +11,7 @@ import {
   ChevronRight, Store, ArrowLeft,
 } from 'lucide-react'
 import { TenantHeader } from '@/components/layout/TenantHeader'
+import { fullAddress } from '@/lib/full-address'
 import { pickReservationBranch } from '@/lib/reservation-rule'
 import { Footer } from '@/components/layout/Footer'
 import { TenantFooter } from '@/components/layout/TenantFooter'
@@ -345,6 +346,13 @@ function BusinessInfo({ meta }: { meta: MarketplaceMeta }) {
 
         {/* Contact info */}
         <div className="space-y-3">
+          <h3 className="text-sm font-semibold text-[var(--fg)]">{t('contactUs')}</h3>
+          {(meta.address || meta.city) && (
+            <p className="flex items-start gap-3 py-1 text-sm text-[var(--fg-muted)]">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <bdi>{fullAddress(meta.address, meta.city)}</bdi>
+            </p>
+          )}
           {meta.phone_number && (
             <PhoneLink value={meta.phone_number} iconClassName="w-4 h-4" className="flex w-fit gap-3 min-h-[24px] py-1 text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors" />
           )}
@@ -391,7 +399,7 @@ function BranchCard({ branch, tenantSlug }: { branch: PublicBranchInfo; tenantSl
         <h3 className="font-semibold text-[var(--fg)] mb-1">{branch.name}</h3>
         <p className="text-sm text-[var(--fg-muted)] flex items-start gap-1.5 mb-1">
           <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0"aria-hidden="true"/>
-          {branch.address}, {branch.city}
+          <bdi>{fullAddress(branch.address, branch.city)}</bdi>
         </p>
         {branch.todayHours && (
           <p className="text-sm text-[var(--fg-muted)] flex items-center gap-1.5 mb-1">
@@ -784,13 +792,17 @@ export function TenantHomepageClient({
   const tenantId = tenant?.id ?? ''
   const listing = tenant ? getMarketplaceMeta(tenant.settings) : undefined
   const { data: publicBranches = [] } = usePublicBranches(tenantId)
-  const meta = tenant
-    ? composeMarketplacePresentation({
-        listing,
-        branches: publicBranches,
-        tenantContact: pickTenantContact(tenant.settings),
-      })
+  const ownContact = pickTenantContact(tenant?.settings)
+  const composed = tenant
+    ? composeMarketplacePresentation({ listing, branches: publicBranches, tenantContact: ownContact })
     : undefined
+  // The page of the business shows the business's own number and email first;
+  // each branch's are on its card and page.
+  const meta = composed && {
+    ...composed,
+    phone_number: ownContact.contactPhone || composed.phone_number,
+    email: ownContact.contactEmail || composed.email,
+  }
   const primaryBranch =
     publicBranches.find((b) => b.slug === meta?.primaryBranchSlug) ?? publicBranches[0]
   const visibleBranches = publicBranches.filter((b) => b.marketplaceVisible !== false)
