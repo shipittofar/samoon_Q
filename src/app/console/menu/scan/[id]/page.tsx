@@ -18,6 +18,7 @@ import { HiddenScanItems, refreshMenuLists } from '@/components/menu/HiddenScanI
 import { useIsBranchReady, useSelectedBranch } from '@/hooks'
 import { ImageViewer } from '@/components/ui/ImageViewer'
 import { formatIngredients, parseIngredients } from '@/lib/ingredients'
+import { PictureGrid } from '@/components/menu/PictureSuggestions'
 import { TranslationFields } from '@/components/menu/TranslationFields'
 import {
   menuScanService,
@@ -253,8 +254,13 @@ function Editor({ scan, branchId, onChange }: { scan: MenuScan; branchId: string
     }
   }, [draft])
   const offered = draft.items.filter((i) => i.picture && i.include && i.action !== 'skip')
-  const acceptAll = (accept: boolean) =>
-    change({ ...draft, items: draft.items.map((i) => (i.picture ? { ...i, picture: { ...i.picture, accept } } : i)) })
+  // "Accept" for all at once only takes pictures of that very item; one that
+  // merely suits the category is for a person to pick.
+  const exact = offered.filter((i) => isExactPicture(i.picture))
+  const acceptExact = () =>
+    change({ ...draft, items: draft.items.map((i) => (i.picture && isExactPicture(i.picture) ? { ...i, picture: { ...i.picture, accept: true } } : i)) })
+  const acceptNone = () =>
+    change({ ...draft, items: draft.items.map((i) => (i.picture ? { ...i, picture: { ...i.picture, accept: false } } : i)) })
   const setMissing = (id: string, hide: boolean) =>
     change({ ...draft, missing: (draft.missing ?? []).map((m) => (m.id === id ? { ...m, hide } : m)) })
 
@@ -328,8 +334,12 @@ function Editor({ scan, branchId, onChange }: { scan: MenuScan; branchId: string
           <Notice tone="info">
             <span className="flex flex-wrap items-center gap-2">
               {t('picturesOffered', { count: offered.length })}
-              <button type="button" className="ms-auto underline" onClick={() => acceptAll(true)}>{t('picturesAcceptAll')}</button>
-              <button type="button" className="underline" onClick={() => acceptAll(false)}>{t('picturesNone')}</button>
+              <span className="ms-auto flex gap-3">
+                {exact.length > 0 && (
+                  <button type="button" className="underline" onClick={acceptExact}>{t('picturesAcceptExact', { count: exact.length })}</button>
+                )}
+                <button type="button" className="underline" onClick={acceptNone}>{t('picturesNone')}</button>
+              </span>
             </span>
           </Notice>
         )}
@@ -464,7 +474,7 @@ function CategoryBlock({
             problem={problemKeys.has(item.key)}
             currency={currency}
             tagOptions={tagOptions}
-            pictureUrl={item.picture ? pictureUrls[item.picture.asset] ?? null : null}
+            pictureUrls={pictureUrls}
             onChange={(patch) => onItem(item.key, patch)}
             onFocus={() => onFocusItem(item)}
             onRemove={() => onRemoveItem(item.key)}
@@ -479,14 +489,14 @@ function CategoryBlock({
 }
 
 function ItemRow({
-  item, categories, problem, currency, tagOptions, pictureUrl, onChange, onFocus, onRemove,
+  item, categories, problem, currency, tagOptions, pictureUrls, onChange, onFocus, onRemove,
 }: {
   item: DraftItem
   categories: DraftCategory[]
   problem: boolean
   currency: string
   tagOptions: DraftTagOption[]
-  pictureUrl: string | null
+  pictureUrls: Record<string, string | null>
   onChange: (patch: Partial<DraftItem>) => void
   onFocus: () => void
   onRemove: () => void
@@ -550,9 +560,10 @@ function ItemRow({
       {item.picture && !off && (
         <PictureChoice
           picture={item.picture}
-          url={pictureUrl}
+          options={item.picture_options ?? []}
+          urls={pictureUrls}
           replaces={Boolean(item.match?.image)}
-          onChange={(accept) => onChange({ picture: { ...item.picture!, accept } })}
+          onChange={(picture) => onChange({ picture })}
         />
       )}
       {(item.ingredients ?? []).length > 0 && (
@@ -742,30 +753,55 @@ function MissingBlock({ missing, onHide }: { missing: DraftMissing[]; onHide: (i
   )
 }
 
+/** Cut from the menu photo itself, or a ready-made picture with the item's own name. */
+function isExactPicture(picture?: DraftPicture | null): boolean {
+  return Boolean(picture && (picture.source === 'photo' || !picture.reason || picture.reason === 'name'))
+}
+
 function PictureChoice({
-  picture, url, replaces, onChange,
+  picture, options, urls, replaces, onChange,
 }: {
   picture: DraftPicture
-  url: string | null
+  options: Omit<DraftPicture, 'accept'>[]
+  urls: Record<string, string | null>
   replaces: boolean
-  onChange: (accept: boolean) => void
+  onChange: (picture: DraftPicture) => void
 }) {
   const t = useTranslations('menuScan')
+  const tPictures = useTranslations('menuPictures')
+  const url = urls[picture.asset]
+  const why = picture.reason && picture.reason !== 'name' ? tPictures(`reasons.${picture.reason}`) : ''
   return (
-    <label className="mt-2 flex items-center gap-3 rounded-lg bg-[var(--bg-secondary)] p-2 text-sm">
-      {url ? (
-        /* eslint-disable-next-line @next/next/no-img-element */
-        <img src={url} alt="" className="h-14 w-14 shrink-0 rounded-md object-cover" />
-      ) : (
-        <span className="h-14 w-14 shrink-0 rounded-md bg-[var(--bg)]" aria-hidden />
+    <div className="mt-2 space-y-2 rounded-lg bg-[var(--bg-secondary)] p-2 text-sm">
+      <label className="flex items-center gap-3">
+        {url ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img src={url} alt="" className="h-14 w-14 shrink-0 rounded-md object-cover" />
+        ) : (
+          <span className="h-14 w-14 shrink-0 rounded-md bg-[var(--bg)]" aria-hidden />
+        )}
+        <span className="min-w-0 flex-1">
+          <span className="block">{picture.source === 'photo' ? t('pictureFromPhoto') : t('pictureFromLibrary')}</span>
+          {picture.name && (
+            <span className="block truncate text-xs text-[var(--fg-muted)]" dir="auto">{[picture.name, why].filter(Boolean).join(' · ')}</span>
+          )}
+          {replaces && <span className="block text-xs text-[var(--fg-muted)]">{t('pictureReplaces')}</span>}
+        </span>
+        <input type="checkbox" checked={picture.accept} onChange={(e) => onChange({ ...picture, accept: e.target.checked })} />
+        <span>{t('pictureAccept')}</span>
+      </label>
+      {options.length > 1 && (
+        <details>
+          <summary className="cursor-pointer text-xs text-[var(--accent-text)]">{t('pictureOthers', { count: options.length - 1 })}</summary>
+          <PictureGrid
+            className="mt-2 overflow-x-auto"
+            pictures={options.map((o) => ({ asset: o.asset, url: urls[o.asset] ?? null, name: o.name ?? t('pictureFromPhoto'), reason: o.reason }))}
+            selected={picture.asset}
+            onPick={(asset) => onChange({ ...options.find((o) => o.asset === asset)!, accept: true })}
+          />
+        </details>
       )}
-      <span className="min-w-0 flex-1">
-        <span className="block">{picture.source === 'photo' ? t('pictureFromPhoto') : t('pictureFromLibrary')}</span>
-        {replaces && <span className="block text-xs text-[var(--fg-muted)]">{t('pictureReplaces')}</span>}
-      </span>
-      <input type="checkbox" checked={picture.accept} onChange={(e) => onChange(e.target.checked)} />
-      <span>{t('pictureAccept')}</span>
-    </label>
+    </div>
   )
 }
 

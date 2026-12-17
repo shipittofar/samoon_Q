@@ -7,6 +7,7 @@
 import { isDirectUploadError } from '@/lib/upload-errors'
 import api from './axios.instance'
 import type { TextTranslations } from '@/types/category'
+import type { PictureReason } from './menu-pictures.service'
 import type { TopUp, TopUpInstructions, TopUpOptions, TopUpRedirect } from './wallet.service'
 
 export type ScanStatus = 'queued' | 'reading' | 'ready' | 'applied' | 'failed' | 'discarded'
@@ -18,7 +19,9 @@ export const SCAN_SOURCES: ScanSource[] = ['photos', 'pdf', 'excel', 'text', 'li
 export interface DraftPicture {
   source: 'photo' | 'library'
   asset: string
-  catalog?: string
+  /** What a ready-made picture shows, and why it is offered. */
+  name?: string
+  reason?: PictureReason
   accept: boolean
 }
 export type ScanAction = 'create' | 'update_price' | 'skip'
@@ -72,6 +75,8 @@ export interface DraftItem {
   /** What it is made of, as printed on the menu. */
   ingredients?: string[]
   picture?: DraftPicture | null
+  /** The pictures to choose from, best first. */
+  picture_options?: Omit<DraftPicture, 'accept'>[]
   match: { id: string; name: string; price: string | null; category: string; image?: boolean } | null
   action: ScanAction
   action_by_user: boolean

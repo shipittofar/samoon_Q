@@ -7671,6 +7671,22 @@
     "usePickedLocation": "Use this location",
     "confirmLocation": "Confirm this location"
   },
+  "menuPictures": {
+    "title": "Suggested pictures",
+    "all": "All ready-made pictures",
+    "seeAll": "See all",
+    "backToSuggestions": "Back to suggestions",
+    "search": "Search pictures",
+    "nothingFound": "No pictures found.",
+    "noMatch": "No ready-made picture fits this item. Choose \"See all\" or upload your own.",
+    "start": "Type the item name or choose a category to get fitting pictures.",
+    "hint": "The picture you choose is added when you save the item. You can change it later.",
+    "reasons": {
+      "name": "Same name",
+      "similar": "Similar name",
+      "category": "This category"
+    }
+  },
   "superadmin": {
     "csv": {
       "importButton": "Import CSV",
@@ -7705,6 +7721,34 @@
       "downloadCurrent": "Download my menu",
       "name": "Name",
       "branchButton": "Import / export file"
+    },
+    "menuPictures": {
+      "title": "Default menu pictures",
+      "subtitle": "Suggested when someone adds an item, by hand or with AI, based on the item name, its category and the business type. Each business gets its own copy.",
+      "add": "Add pictures",
+      "edit": "Edit picture",
+      "choose": "Choose pictures",
+      "chooseHint": "You can choose several at once or drop them here. Then write what each one shows.",
+      "forAll": "For all of these pictures",
+      "name": "What does it show?",
+      "namePlaceholder": "e.g. Pepperoni pizza",
+      "nameMissing": "Write a name for every picture.",
+      "remove": "Remove {name}",
+      "image": "Picture",
+      "imageMissing": "Choose a picture.",
+      "keywords": "Other names",
+      "keywordsHint": "Separate with commas, e.g. pepperoni, salami pizza",
+      "categoryWords": "Which menu categories does it suit?",
+      "categoryWordsHint": "Separate category names with commas, e.g. Pizza, Fast food. When no picture has the item's name, items in these categories are offered this one.",
+      "activeHint": "Active (suggested)",
+      "saveMany": "{count, plural, one {Save # picture} other {Save # pictures}}",
+      "saving": "{done} of {total} saved…",
+      "someFailed": "{count, plural, one {# picture was not saved. Try again.} other {# pictures were not saved. Try again.}}",
+      "unsupported": "\"{name}\" is not a supported picture or is too large.",
+      "category": "Categories",
+      "empty": "No pictures yet.",
+      "count": "{count, plural, one {# picture} other {# pictures}}",
+      "deleteConfirm": "Delete the picture \"{name}\"? Items that already use it keep their picture."
     },
     "catalog": {
       "title": "Menu library",
@@ -7824,6 +7868,7 @@
       "businesses": "All businesses",
       "requests": "Business requests",
       "menuTemplates": "Ready-made menus",
+      "menuPictures": "Default menu pictures",
       "catalog": "Menu library",
       "presets": "Ready-made settings",
       "currencies": "Currencies & rates",
@@ -9384,7 +9429,8 @@
     },
     "appliedPictures": "{count, plural, one {# picture was added to an item.} other {# pictures were added to items.}}",
     "picturesOffered": "{count, plural, one {# item has a suggested picture.} other {# items have a suggested picture.}} Only pictures you accept are added.",
-    "picturesAcceptAll": "Accept all",
+    "picturesAcceptExact": "{count, plural, one {Accept # exact match} other {Accept # exact matches}}",
+    "pictureOthers": "{count, plural, one {# other picture to choose} other {# other pictures to choose from}}",
     "picturesNone": "None",
     "picturesLine": "{count, plural, one {# picture} other {# pictures}}",
     "pictureFromPhoto": "From your menu photo",

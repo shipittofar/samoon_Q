@@ -36,6 +36,7 @@ import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { MenuTagBadge } from '@/components/menu/MenuTagBadge'
 import { MenuTagMultiSelect } from '@/components/console/MenuTagMultiSelect'
+import { PictureSuggestions } from '@/components/menu/PictureSuggestions'
 import { CategoryCreateModal } from '@/components/console/CategoryCreateModal'
 import { QrModalButton } from '@/components/qr/QrModalButton'
 import { APP_URL } from '@/constants'
@@ -524,6 +525,7 @@ export default function AdminMenuPage() {
           canCreateCategory={canCreateCategory}
           onCreateCategory={() => openCategoryCreate('create')}
           vertical={vertical}
+          branchId={adminBranchId}
         />
         <div className="flex gap-3 pt-2">
           <Button variant="secondary"onClick={() => setCreateOpen(false)} className="flex-1">{t('cancel')}</Button>
@@ -558,6 +560,7 @@ export default function AdminMenuPage() {
           canCreateCategory={canCreateCategory}
           onCreateCategory={() => openCategoryCreate('edit')}
           vertical={vertical}
+          branchId={adminBranchId}
         />
         <div className="flex gap-3 pt-2">
           <Button variant="secondary"onClick={() => setEditOpen(false)} className="flex-1">{t('cancel')}</Button>
@@ -631,7 +634,10 @@ function MenuItemFormFields({
   canCreateCategory,
   onCreateCategory,
   vertical,
+  branchId,
 }: {
+  /** The branch the item is for (its ready-made picture suggestions). */
+  branchId: string
   form: MenuItemFormInput
   onChange: (f: MenuItemFormInput) => void
   /** Phase 1 — shapes which fields are shown (food vs service). */
@@ -755,6 +761,13 @@ function MenuItemFormFields({
       />
       <ImageUploader
         label={t('imageLabel')}
+        value={form.image}
+        onChange={(image) => onChange({ ...form, image })}
+      />
+      <PictureSuggestions
+        branchId={branchId}
+        name={form.name}
+        categoryId={form.category_id}
         value={form.image}
         onChange={(image) => onChange({ ...form, image })}
       />

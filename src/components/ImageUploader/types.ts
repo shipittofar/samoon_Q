@@ -8,6 +8,8 @@ export interface ImageFieldValue {
   existingUrl: string
   /** User explicitly removed the existing image. */
   cleared: boolean
+  /** A ready-made picture picked instead of a file; copied for the business on save. */
+  library?: { asset: string; url: string; name: string }
 }
 
 export const EMPTY_IMAGE_FIELD: ImageFieldValue = {

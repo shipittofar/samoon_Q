@@ -42,9 +42,11 @@ export function ImageUploader({
 
   const displayUrl = value.file
     ? blobPreview
-    : value.cleared
-      ? null
-      : value.existingUrl || null
+    : value.library
+      ? value.library.url
+      : value.cleared
+        ? null
+        : value.existingUrl || null
 
   useEffect(() => {
     if (!value.file) {
@@ -78,7 +80,7 @@ export function ImageUploader({
     setLocalError(null)
     // Valid replacement invalidates any in-flight upload before the parent stores the new File.
     onCancelUpload?.()
-    onChange({ ...value, file, cleared: false })
+    onChange({ existingUrl: value.existingUrl, file, cleared: false })
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
@@ -95,7 +97,7 @@ export function ImageUploader({
     if (!disabled) fileInputRef.current?.click()
   }
 
-  const filename = value.file?.name ?? (displayUrl && !value.cleared ? displayUrl.split('/').pop() : null)
+  const filename = value.file?.name ?? value.library?.name ?? (displayUrl && !value.cleared ? displayUrl.split('/').pop() : null)
   const uploading = session?.status === 'LOCAL' || session?.status === 'UPLOADING' || session?.status === 'INITIATING'
   const processing = session?.status === 'PROCESSING' || session?.status === 'UPLOADED'
   const failed = session?.status === 'FAILED' || session?.status === 'EXPIRED'

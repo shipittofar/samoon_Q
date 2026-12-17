@@ -1,6 +1,7 @@
 import type { ImageFieldValue } from '@/components/ImageUploader'
 import { isTransientMediaUrl, type AssetId, type UploadPurpose } from '@/types/upload'
 import { uploadService } from '@/services/upload.service'
+import { menuPicturesService } from '@/services/menu-pictures.service'
 import { DEFAULT_UPLOAD_CONCURRENCY, runWithConcurrency } from '@/lib/upload-concurrency'
 import { DirectUploadError, toUploadError } from '@/lib/upload-errors'
 
@@ -22,7 +23,7 @@ export function imageFieldToAssetWrite(
   uploadedAssetId?: AssetId,
 ): AssetWriteValue {
   if (uploadedAssetId) return uploadedAssetId
-  if (field.file) return undefined
+  if (field.file || field.library) return undefined
   if (field.cleared) return null
   return undefined
 }
@@ -65,6 +66,10 @@ export async function uploadImageField(
       idempotencyKey: options?.idempotencyKey,
     })
     return result.assetId
+  }
+  if (field.library) {
+    if (!options?.branchId) throw new Error('A ready-made picture needs the branch it is for.')
+    return menuPicturesService.copy(options.branchId, field.library.asset, options.signal)
   }
   if (field.cleared) return null
   return undefined
