@@ -86,15 +86,13 @@ export const ADMIN_NOTIFICATION_ROUTES: readonly string[] = ['/console/notificat
 
 // ── Shared admin nav items ────────────────────────────────────────────────────
 
-// ── Grouped, icon-annotated nav item constants (P8.9.4) ──────────────────────
-// group: matches the section header label rendered in AdminSidebar.
+// Which drop-down of the side menu a page sits in: src/lib/admin-nav-groups.ts.
 // icon:  lucide-react icon name, resolved via ADMIN_NAV_ICON_MAP in AdminSidebar.
 
 const TENANTS_NAV_ITEM = {
   href: '/console/tenants',
   label: 'Tenants',
   icon: 'Layers',
-  group: 'Platform',
   // No feature flag: the switches for every other section live on this page.
   permissionKey: 'tenant.view',
 } as const
@@ -103,7 +101,6 @@ const STAFF_NAV_ITEM = {
   href: '/console/staff',
   label: 'Staff',
   icon: 'Users',
-  group: 'People',
   featureFlagKey: 'admin.staff.enabled',
   permissionKey: 'staff.view',
 } as const
@@ -112,7 +109,6 @@ const BRANCHES_NAV_ITEM = {
   href: '/console/branches',
   label: 'Branches',
   icon: 'GitBranch',
-  group: 'Platform',
   featureFlagKey: 'admin.branches.enabled',
   permissionKey: 'branches.view',
 } as const
@@ -121,7 +117,6 @@ const BRANCH_ANALYTICS_NAV_ITEM = {
   href: '/console/branches/analytics',
   label: 'Branch Analytics',
   icon: 'BarChart3',
-  group: 'Analytics',
   featureFlagKey: 'admin.branches.enabled',
   permissionKey: 'branches.view',
 } as const
@@ -130,7 +125,6 @@ const AUDIT_LOGS_NAV_ITEM = {
   href: '/console/audit-logs',
   label: 'Audit Logs',
   icon: 'ScrollText',
-  group: 'Platform',
   featureFlagKey: 'admin.audit.enabled',
   permissionKey: 'audit.view',
 } as const
@@ -139,7 +133,6 @@ const NOTIFICATIONS_NAV_ITEM = {
   href: '/console/notifications',
   label: 'Notifications',
   icon: 'Bell',
-  group: 'System',
   featureFlagKey: 'notifications.enabled',
   permissionKey: 'notifications.view',
 } as const
@@ -148,7 +141,6 @@ const OPERATIONS_NAV_ITEM = {
   href: '/console/operations',
   label: 'Live Operations',
   icon: 'Activity',
-  group: 'Operations',
   featureFlagKey: 'operations.enabled',
   permissionKey: 'operations.view',
 } as const
@@ -158,7 +150,6 @@ const QR_NAV_ITEM = {
   label: 'QR Management',
   labelKey: 'qrManagementNav',
   icon: 'QrCode',
-  group: 'System',
   permissionKey: 'tenant.view',
 } as const
 
@@ -170,7 +161,6 @@ const SETTLEMENT_NAV_ITEM = {
   label: 'Settlement',
   labelKey: 'settlementNav',
   icon: 'Landmark',
-  group: 'Platform',
   permissionKey: 'tenant.view',
 } as const
 
@@ -181,7 +171,6 @@ const BILLING_NAV_ITEM = {
   label: 'Service credit',
   labelKey: 'billingNav',
   icon: 'Wallet',
-  group: 'Platform',
   permissionKey: 'billing.manage',
 } as const
 
@@ -193,7 +182,6 @@ const PLATFORM_CONFIGURATION_NAV_ITEM = {
   href: '/console/settings/configuration',
   label: 'Platform Configuration',
   icon: 'SlidersHorizontal',
-  group: 'System',
   permissionKey: 'settings.view',
   superuserOnly: true,
 } as const
@@ -203,7 +191,6 @@ const PERMISSIONS_NAV_ITEM = {
   href: '/console/permissions',
   label: 'Permissions',
   icon: 'Shield',
-  group: 'People',
   featureFlagKey: 'admin.staff.enabled',
   permissionKey: 'rbac.manage_roles',
 } as const
@@ -212,7 +199,6 @@ const ROLES_NAV_ITEM = {
   href: '/console/roles',
   label: 'Roles',
   icon: 'KeyRound',
-  group: 'People',
   featureFlagKey: 'admin.staff.enabled',
   permissionKey: 'rbac.manage_roles',
 } as const
@@ -221,7 +207,6 @@ const RBAC_AUDIT_NAV_ITEM = {
   href: '/console/rbac/audit',
   label: 'RBAC Audit',
   icon: 'ScrollText',
-  group: 'Platform',
   featureFlagKey: 'admin.audit.enabled',
   permissionKey: 'audit.view',
 } as const
@@ -230,7 +215,6 @@ const REVIEWS_NAV_ITEM = {
   href: '/console/reviews',
   label: 'Reviews',
   icon: 'Star',
-  group: 'Content',
   featureFlagKey: 'reviews.enabled',
   permissionKey: 'reviews.view',
 } as const
@@ -239,7 +223,6 @@ const WEBSITE_BUILDER_NAV_ITEM = {
   href: '/console/website',
   label: 'Website Builder',
   icon: 'Globe',
-  group: 'Content',
   featureFlagKey: 'website_builder.enabled',
   permissionKey: 'settings.view',
 } as const
@@ -248,7 +231,6 @@ const ORDERS_NAV_ITEM = {
   href: '/console/orders',
   label: 'Orders',
   icon: 'ShoppingBag',
-  group: 'Operations',
   featureFlagKey: 'ordering.enabled',
   permissionKey: 'orders.view',
 } as const
@@ -257,7 +239,6 @@ const MENU_NAV_ITEM = {
   href: '/console/menu',
   label: 'Menu',
   icon: 'UtensilsCrossed',
-  group: 'Content',
   featureFlagKey: 'menu.enabled',
   permissionKey: 'menu.view',
 } as const
@@ -266,7 +247,6 @@ const CATEGORIES_NAV_ITEM = {
   href: '/console/categories',
   label: 'Categories',
   icon: 'Layers',
-  group: 'Content',
   featureFlagKey: 'menu.enabled',
   permissionKey: 'category.view',
 } as const
@@ -275,7 +255,6 @@ const TAGS_NAV_ITEM = {
   href: '/console/tags',
   label: 'Tags',
   icon: 'Tags',
-  group: 'Content',
   featureFlagKey: 'menu.enabled',
   permissionKey: 'tag.view',
 } as const
@@ -284,7 +263,6 @@ const EXTRAS_NAV_ITEM = {
   href: '/console/extras',
   label: 'Extras',
   icon: 'Tag',
-  group: 'Content',
   featureFlagKey: 'menu.enabled',
   permissionKey: 'extras.view',
 } as const
@@ -293,7 +271,6 @@ const LOYALTY_NAV_ITEM = {
   href: '/console/loyalty',
   label: 'Loyalty',
   icon: 'Heart',
-  group: 'Content',
   featureFlagKey: 'loyalty.enabled',
   // Console loyalty management requires manage, not view-only.
   permissionKey: 'loyalty.manage',
@@ -303,7 +280,6 @@ const KITCHEN_NAV_ITEM = {
   href: '/console/kitchen',
   label: 'Kitchen Display',
   icon: 'ChefHat',
-  group: 'Operations',
   featureFlagKey: 'ordering.enabled',
   permissionKey: 'kitchen.view',
 } as const
@@ -312,7 +288,6 @@ const CUSTOMERS_NAV_ITEM = {
   href: '/console/customers',
   label: 'Customers',
   icon: 'Contact',
-  group: 'Customers',
   // No featureFlagKey — customer management is always available; it was incorrectly
   // gated on 'menu.enabled' which would hide it when the menu module is disabled (P8.9.4 C7 fix)
   permissionKey: 'customers.view',
@@ -322,7 +297,6 @@ export const RESERVATIONS_NAV_ITEM = {
   href: '/console/reservations',
   label: 'Reservations',
   icon: 'CalendarDays',
-  group: 'Operations',
   featureFlagKey: 'reservations.enabled',
   permissionKey: 'reservations.view',
 } as const
@@ -332,7 +306,6 @@ export const APPOINTMENTS_NAV_ITEM = {
   href: '/console/appointments',
   label: 'Appointments',
   icon: 'CalendarClock',
-  group: 'Operations',
   featureFlagKey: 'reservations.enabled',
   permissionKey: 'reservations.view',
 } as const
@@ -341,7 +314,6 @@ const ANALYTICS_NAV_ITEM = {
   href: '/console/analytics',
   label: 'Analytics',
   icon: 'TrendingUp',
-  group: 'Analytics',
   featureFlagKey: 'analytics.enabled',
   permissionKey: 'analytics.view',
 } as const
@@ -350,7 +322,6 @@ const PROMOTIONS_NAV_ITEM = {
   href: '/console/promotions',
   label: 'Promotions',
   icon: 'Tag',
-  group: 'Content',
   featureFlagKey: 'promotions.enabled',
   permissionKey: 'promotions.view',
 } as const

@@ -4,7 +4,7 @@
  * AdminSidebar — P8.9.4
  *
  * Redesigned with:
- * - Grouped nav sections (Operations / Content / Customers / Analytics / People / Platform / System)
+ * - Related pages in drop-down groups, one open at a time (lib/admin-nav-groups)
  * - Lucide icons on every item
  * - Role chip in header
  * - Focus trap on mobile
@@ -14,7 +14,7 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import {
   X,
@@ -51,6 +51,7 @@ import {
   ClipboardList,
   Landmark,
   Wallet,
+  Store,
 } from 'lucide-react'
 import { cn } from '@/utils'
 import { useAdminModuleNav, useLogout, usePermissions } from '@/hooks'
@@ -58,9 +59,11 @@ import { useAuthStore, useRbacStore, useTenantStore } from '@/stores'
 import { useConsoleTenantId } from '@/hooks/console-workspace'
 import { isConsoleMembershipTenantInactive } from '@/lib/console-tenant-access'
 import { Button } from '@/components/ui/Button'
-import { ConsoleNavPendingBadge } from '@/components/admin/ConsoleNavPendingBadge'
+import { ConsoleGroupPendingBadge, ConsoleNavPendingBadge } from '@/components/admin/ConsoleNavPendingBadge'
+import { SidebarGroup } from '@/components/admin/SidebarGroup'
 import type { NavItem } from '@/types'
-import { SuperuserNavSection } from '@/components/superadmin/SuperuserNav'
+import { SuperuserNavSection, isSuperuserNavPath } from '@/components/superadmin/SuperuserNav'
+import { activeNavHref, groupAdminNav } from '@/lib/admin-nav-groups'
 import { isLockedRoute } from '@/config/locked-features'
 
 // ── Icon registry ─────────────────────────────────────────────────────────────
@@ -97,6 +100,7 @@ const ICON_MAP: Record<string, React.ElementType> = {
   ClipboardList,
   Landmark,
   Wallet,
+  Store,
 }
 
 // ── Quick Actions ─────────────────────────────────────────────────────────────
@@ -154,27 +158,6 @@ export function adminNavLabelKey(href: string): string {
   return `adminNav.${path.replace(/[/-]/g, '_')}`
 }
 
-// ── Group ordering ────────────────────────────────────────────────────────────
-
-const GROUP_ORDER = ['Operations', 'Content', 'Customers', 'Analytics', 'People', 'Platform', 'System']
-
-function groupNavItems(items: NavItem[]): { group: string; items: NavItem[] }[] {
-  const map = new Map<string, NavItem[]>()
-  for (const item of items) {
-    const g = item.group ?? 'Other'
-    if (!map.has(g)) map.set(g, [])
-    map.get(g)!.push(item)
-  }
-  const ordered: { group: string; items: NavItem[] }[] = []
-  for (const g of GROUP_ORDER) {
-    if (map.has(g)) ordered.push({ group: g, items: map.get(g)! })
-  }
-  for (const [g, its] of map) {
-    if (!GROUP_ORDER.includes(g)) ordered.push({ group: g, items: its })
-  }
-  return ordered
-}
-
 // ── Role chip ─────────────────────────────────────────────────────────────────
 
 function RoleChip() {
@@ -196,6 +179,9 @@ function RoleChip() {
     </span>
   )
 }
+
+/** Key of the platform superuser's own group in the same menu. */
+const SUPERUSER_GROUP = 'superuser'
 
 // ── Sidebar ───────────────────────────────────────────────────────────────────
 
@@ -255,7 +241,51 @@ export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
     return () => document.removeEventListener('keydown', handleKey)
   }, [open, onClose])
 
-  const groups = groupNavItems(navItems)
+  const groups = groupAdminNav(navItems)
+  const activeHref = activeNavHref(pathname, navItems.map((item) => item.href))
+  const activeGroup = isSuperuserNavPath(pathname)
+    ? SUPERUSER_GROUP
+    : groups.find(({ items }) => items.some((item) => item.href === activeHref))?.key
+
+  // One group open at a time. Opening a page opens its group; the pages load
+  // after the first render, so the group is part of what is compared.
+  const [openGroup, setOpenGroup] = useState<string | null>(activeGroup ?? null)
+  const place = `${pathname}|${activeGroup ?? ''}`
+  const [seenPlace, setSeenPlace] = useState(place)
+  if (place !== seenPlace) {
+    setSeenPlace(place)
+    if (activeGroup) setOpenGroup(activeGroup)
+  }
+  const toggleGroup = (key: string) => setOpenGroup((current) => (current === key ? null : key))
+
+  const renderItem = (item: NavItem) => {
+    const isActive = item.href === activeHref
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        onClick={onClose}
+        aria-current={isActive ? 'page' : undefined}
+        className={cn(
+          'flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 min-h-[44px]',
+          isActive
+            ? 'bg-[var(--accent-subtle)] text-[var(--accent-text)]'
+            : 'text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--card-hover)]',
+        )}
+      >
+        <NavIcon
+          name={item.icon}
+          className={cn('h-4 w-4 shrink-0', isActive ? 'text-[var(--accent-text)]' : 'text-[var(--fg-muted)]')}
+        />
+        <span className="truncate flex-1">
+          {item.labelKey
+            ? t(item.labelKey)
+            : t.has(adminNavLabelKey(item.href)) ? t(adminNavLabelKey(item.href)) : item.label}
+        </span>
+        <ConsoleNavPendingBadge href={item.href} />
+      </Link>
+    )
+  }
 
   return (
     <>
@@ -318,49 +348,30 @@ export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
           </div>
 
           {/* Platform superusers: search businesses, requests, ready-made menus */}
-          <SuperuserNavSection onNavigate={onClose} />
+          <SuperuserNavSection
+            onNavigate={onClose}
+            open={openGroup === SUPERUSER_GROUP}
+            onToggle={() => toggleGroup(SUPERUSER_GROUP)}
+          />
 
-          {/* Grouped nav items */}
-          {hideConsoleNav ? null : groups.map(({ group, items }) => (
-            <div key={group} className="px-2 mb-3">
-              <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-[var(--fg-muted)] select-none">
-                {t.has(`adminNavGroups.${group}`) ? t(`adminNavGroups.${group}`) : group}
-              </p>
-              <div className="space-y-0.5">
-                {items.map((item) => {
-                  const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={onClose}
-                      aria-current={isActive ? 'page' : undefined}
-                      className={cn(
-                        'flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 min-h-[44px]',
-                        isActive
-                          ? 'bg-[var(--accent-subtle)] text-[var(--accent-text)]'
-                          : 'text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--card-hover)]',
-                      )}
-                    >
-                      <NavIcon
-                        name={item.icon}
-                        className={cn(
-                          'h-4 w-4 shrink-0',
-                          isActive ? 'text-[var(--accent-text)]' : 'text-[var(--fg-muted)]',
-                        )}
-                      />
-                      <span className="truncate flex-1">
-                        {item.labelKey
-                          ? t(item.labelKey)
-                          : t.has(adminNavLabelKey(item.href)) ? t(adminNavLabelKey(item.href)) : item.label}
-                      </span>
-                      <ConsoleNavPendingBadge href={item.href} />
-                    </Link>
-                  )
-                })}
-              </div>
-            </div>
-          ))}
+          {/* Groups of related pages; a group of one page is a plain link */}
+          {hideConsoleNav ? null : groups.map(({ key, icon, items }) =>
+            items.length === 1 ? (
+              <div key={key} className="px-2 mb-1">{renderItem(items[0])}</div>
+            ) : (
+              <SidebarGroup
+                key={key}
+                label={t(`adminNavGroups.${key}`)}
+                icon={ICON_MAP[icon] ?? LayoutDashboard}
+                open={openGroup === key}
+                hasActive={activeGroup === key}
+                onToggle={() => toggleGroup(key)}
+                badge={<ConsoleGroupPendingBadge hrefs={items.map((item) => item.href)} />}
+              >
+                {items.map(renderItem)}
+              </SidebarGroup>
+            ),
+          )}
         </nav>
 
         {/* Quick actions */}

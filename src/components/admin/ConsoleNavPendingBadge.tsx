@@ -10,6 +10,29 @@ export function ConsoleNavPendingBadge({ href }: { href: string }) {
   return null
 }
 
+/** What waits inside a closed menu group, orders and reservations together. */
+export function ConsoleGroupPendingBadge({ hrefs }: { hrefs: readonly string[] }) {
+  const orders = hrefs.includes('/console/orders')
+  const reservations = hrefs.includes('/console/reservations')
+  if (orders && reservations) return <AllPendingBadge />
+  if (orders) return <OrdersPendingBadge />
+  if (reservations) return <ReservationsPendingBadge />
+  return null
+}
+
+function AllPendingBadge() {
+  const orders = usePendingOrdersCount()
+  const reservations = usePendingReservationsCount()
+  const t = useTranslations('console')
+  return (
+    <CountBadge
+      count={(orders.data?.count ?? 0) + (reservations.data?.count ?? 0)}
+      isSuccess={orders.isSuccess || reservations.isSuccess}
+      label={t('pendingInGroupAria')}
+    />
+  )
+}
+
 function OrdersPendingBadge() {
   const query = usePendingOrdersCount()
   const t = useTranslations('console')

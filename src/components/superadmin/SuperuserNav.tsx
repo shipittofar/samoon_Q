@@ -8,6 +8,7 @@ import { ArrowDownToLine, BookOpen, Bot, ScanText, Library, SlidersHorizontal, C
 import { cn } from '@/utils'
 import { useAuthStore, useRbacStore } from '@/stores'
 import { isPlatformSuperuser } from '@/lib/platform-admin-access'
+import { SidebarGroup } from '@/components/admin/SidebarGroup'
 import { superadminService } from '@/services/superadmin.service'
 
 const LINKS = [
@@ -32,8 +33,16 @@ const LINKS = [
   { href: '/platform-admin', key: 'platformSettings', icon: Settings2 },
 ] as const
 
-/** Sidebar section shown to platform superusers only. */
-export function SuperuserNavSection({ onNavigate }: { onNavigate?: () => void }) {
+export function isSuperuserNavPath(pathname: string): boolean {
+  return pathname === '/console/platform' || pathname.startsWith('/console/platform/')
+}
+
+/** Sidebar group shown to platform superusers only. */
+export function SuperuserNavSection({ onNavigate, open, onToggle }: {
+  onNavigate?: () => void
+  open: boolean
+  onToggle: () => void
+}) {
   const t = useTranslations('superadmin')
   const pathname = usePathname()
   const isSuperuser = isPlatformSuperuser(useAuthStore((s) => s.user))
@@ -50,39 +59,45 @@ export function SuperuserNavSection({ onNavigate }: { onNavigate?: () => void })
   if (!isSuperuser) return null
 
   return (
-    <div className="px-2 mb-3">
-      <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-[var(--fg-muted)] select-none">
-        {t('nav.group')}
-      </p>
-      <div className="space-y-0.5">
-        {LINKS.map(({ href, key, icon: Icon, ...rest }) => {
-          const exact = 'exact' in rest && rest.exact
-          const active = exact ? pathname === href : pathname === href || pathname.startsWith(href + '/')
-          return (
-            <Link
-              key={href}
-              href={href}
-              onClick={onNavigate}
-              aria-current={active ? 'page' : undefined}
-              className={cn(
-                'flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 min-h-[44px]',
-                active
-                  ? 'bg-[var(--accent-subtle)] text-[var(--accent-text)]'
-                  : 'text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--card-hover)]',
-              )}
-            >
-              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="truncate flex-1">{t(`nav.${key}`)}</span>
-              {key === 'requests' && pending ? (
-                <span className="min-w-5 h-5 px-1.5 rounded-full bg-[var(--warning)] text-[10px] font-bold text-white flex items-center justify-center tabular-nums">
-                  {pending}
-                </span>
-              ) : null}
-            </Link>
-          )
-        })}
-      </div>
-    </div>
+    <SidebarGroup
+      label={t('nav.group')}
+      icon={ShieldCheck}
+      open={open}
+      hasActive={isSuperuserNavPath(pathname)}
+      onToggle={onToggle}
+      badge={pending ? <PendingCount count={pending} /> : null}
+    >
+      {LINKS.map(({ href, key, icon: Icon, ...rest }) => {
+        const exact = 'exact' in rest && rest.exact
+        const active = exact ? pathname === href : pathname === href || pathname.startsWith(href + '/')
+        return (
+          <Link
+            key={href}
+            href={href}
+            onClick={onNavigate}
+            aria-current={active ? 'page' : undefined}
+            className={cn(
+              'flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 min-h-[44px]',
+              active
+                ? 'bg-[var(--accent-subtle)] text-[var(--accent-text)]'
+                : 'text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--card-hover)]',
+            )}
+          >
+            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="truncate flex-1">{t(`nav.${key}`)}</span>
+            {key === 'requests' && pending ? <PendingCount count={pending} /> : null}
+          </Link>
+        )
+      })}
+    </SidebarGroup>
+  )
+}
+
+function PendingCount({ count }: { count: number }) {
+  return (
+    <span className="min-w-5 h-5 px-1.5 rounded-full bg-[var(--warning)] text-[10px] font-bold text-white flex items-center justify-center tabular-nums">
+      {count}
+    </span>
   )
 }
 

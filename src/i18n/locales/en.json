@@ -2017,15 +2017,16 @@
       "pinFromAddress": "Move the pin on the map in the Location section above.",
       "noLocation": "Set the branch location first to see its service area on the map."
     },
+    "pendingInGroupAria": "Waiting",
     "adminNavGroups": {
-      "Operations": "Operations",
-      "Content": "Content",
-      "Customers": "Customers",
-      "Analytics": "Analytics",
-      "People": "People",
-      "Platform": "Platform",
-      "System": "System",
-      "Other": "Other"
+      "daily": "Daily work",
+      "menu": "Menu and services",
+      "customers": "Customers and offers",
+      "business": "Business",
+      "team": "Staff and access",
+      "money": "Money",
+      "reports": "Analytics and reports",
+      "other": "Other"
     },
     "adminNav": {
       "analytics": "Analytics",

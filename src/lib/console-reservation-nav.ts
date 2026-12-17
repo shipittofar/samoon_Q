@@ -15,10 +15,7 @@ export function applyReservationNav(nav: readonly NavItem[], takesReservations: 
   // The branch switch replaces the tenant flag; the permission check stays.
   const { featureFlagKey: _flag, ...item } = RESERVATIONS_NAV_ITEM
   void _flag
-  let at = index
-  if (at < 0) {
-    const lastOperations = rest.map((i) => i.group).lastIndexOf(RESERVATIONS_NAV_ITEM.group)
-    at = lastOperations >= 0 ? lastOperations + 1 : rest.length
-  }
+  // Its place among the other pages comes from lib/admin-nav-groups.
+  const at = index < 0 ? rest.length : index
   return [...rest.slice(0, at), item as NavItem, ...rest.slice(at)]
 }
