@@ -7,6 +7,7 @@ export const EMPTY_CATEGORY_FORM: CategoryFormInput = {
   image: { ...EMPTY_IMAGE_FIELD },
   sort_order: '',
   is_active: true,
+  translations: {},
 }
 
 /** Empty/whitespace-only name, or a non-numeric/negative sort order. */

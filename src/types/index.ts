@@ -141,6 +141,8 @@ export interface Category {
   icon?: string
   sort_order: number
   items_count?: number
+  /** Name/description in other languages. Console list only. */
+  translations?: import('./category').TextTranslations
   /** Whether the category is shown on the customer-facing menu. Console-managed. */
   is_active: boolean
   created_at: string

@@ -18,7 +18,7 @@ import { HiddenScanItems, refreshMenuLists } from '@/components/menu/HiddenScanI
 import { useIsBranchReady, useSelectedBranch } from '@/hooks'
 import { ImageViewer } from '@/components/ui/ImageViewer'
 import { formatIngredients, parseIngredients } from '@/lib/ingredients'
-import { MENU_LANGUAGES } from '@/lib/menu-language'
+import { TranslationFields } from '@/components/menu/TranslationFields'
 import {
   menuScanService,
   scanError,
@@ -28,7 +28,6 @@ import {
   type DraftPicture,
   type DraftSize,
   type DraftTagOption,
-  type TextTranslations,
   type MenuScan,
   type ScanAction,
   type ScanDraft,
@@ -425,6 +424,7 @@ function CategoryBlock({
   onRemoveItem: (key: string) => void
 }) {
   const t = useTranslations('menuScan')
+  const translated = Object.entries(category.translations ?? {}).filter(([, v]) => v.name?.trim())
   return (
     <div className="rounded-2xl border border-[var(--border)]">
       <div className="flex items-center gap-2 border-b border-[var(--border)] p-3">
@@ -440,14 +440,21 @@ function CategoryBlock({
           {category.match ? t('categoryExists') : t('categoryNew')}
         </span>
       </div>
-      {Object.keys(category.translations ?? {}).length > 0 && (
-        <p className="border-b border-[var(--border)] px-3 py-1.5 text-xs text-[var(--fg-muted)]">
-          {t('printedTranslations')}:{' '}
-          {Object.entries(category.translations ?? {}).map(([code, v]) => (
-            <span key={code} className="me-2" dir="auto">{code.toUpperCase()} {v.name}</span>
+      <details className="border-b border-[var(--border)]">
+        <summary className="cursor-pointer px-3 py-2 text-xs text-[var(--fg-muted)]">
+          <span className="font-medium text-[var(--accent-text)]">{t('categoryTranslations')}</span>{' '}
+          {translated.map(([code, v]) => (
+            <span key={code} className="ms-2" dir="auto">{code.toUpperCase()} {v.name}</span>
           ))}
-        </p>
-      )}
+        </summary>
+        <div className="px-3 pb-3">
+          <TranslationFields
+            value={category.translations ?? {}}
+            onChange={(translations) => onCategory({ translations })}
+            hint={category.match ? t('categoryTranslationsHint') : undefined}
+          />
+        </div>
+      </details>
       <ul className="divide-y divide-[var(--border)]">
         {items.map((item) => (
           <ItemRow
@@ -704,36 +711,6 @@ function TagPicker({
             </button>
           )
         })}
-      </div>
-    </fieldset>
-  )
-}
-
-/** The item's name in the other menu languages (printed on the menu, or typed here). */
-function TranslationFields({ value, onChange }: { value: TextTranslations; onChange: (v: TextTranslations) => void }) {
-  const t = useTranslations('menuScan')
-  const tr = useTranslations('menuScan.translations.languages')
-  const set = (code: string, name: string) => {
-    const next = { ...value }
-    if (name.trim()) next[code] = { ...next[code], name }
-    else delete next[code]
-    onChange(next)
-  }
-  return (
-    <fieldset>
-      <legend className="text-sm text-[var(--fg-muted)]">{t('itemTranslations')}</legend>
-      <div className="mt-1 grid gap-2 sm:grid-cols-3">
-        {MENU_LANGUAGES.map((code) => (
-          <label key={code} className="text-xs text-[var(--fg-muted)]">
-            {tr(code)}
-            <input
-              className={`${inputClass} mt-0.5`}
-              dir={code === 'en' ? 'ltr' : 'rtl'}
-              value={value[code]?.name ?? ''}
-              onChange={(e) => set(code, e.target.value)}
-            />
-          </label>
-        ))}
       </div>
     </fieldset>
   )

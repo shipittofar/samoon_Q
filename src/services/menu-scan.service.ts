@@ -6,6 +6,7 @@
  */
 import { isDirectUploadError } from '@/lib/upload-errors'
 import api from './axios.instance'
+import type { TextTranslations } from '@/types/category'
 import type { TopUp, TopUpInstructions, TopUpOptions, TopUpRedirect } from './wallet.service'
 
 export type ScanStatus = 'queued' | 'reading' | 'ready' | 'applied' | 'failed' | 'discarded'
@@ -22,8 +23,7 @@ export interface DraftPicture {
 }
 export type ScanAction = 'create' | 'update_price' | 'skip'
 
-/** Other languages of a name/description: { en: { name, description } }. */
-export type TextTranslations = Record<string, { name?: string; description?: string }>
+export type { TextTranslations }
 
 export interface DraftCategory {
   key: string

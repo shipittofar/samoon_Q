@@ -154,6 +154,7 @@ function normalizeCategory(raw: unknown): Category {
     image: row.image,
     icon: row.icon,
     sort_order: row.sort_order ?? 0,
+    translations: row.translations,
     items_count: row.items_count,
     is_active: row.is_active ?? true,
     created_at: row.created_at ?? '',
@@ -479,6 +480,7 @@ export const menuService = {
         icon: undefined,
         sort_order: fields.sort_order ?? existing.length + 1,
         is_active: fields.is_active ?? true,
+        translations: fields.translations,
         created_at: new Date().toISOString(),
       }
       return newCategory
@@ -500,10 +502,8 @@ export const menuService = {
         branch_id: branchId,
       }
     }
-    const { data } = await api.patch<Category>(ENDPOINTS.MENU.CONSOLE_CATEGORY(branchId), payload, {
-      params: { branch_id: branchId },
-    })
-    return data
+    const { data } = await api.patch<Category>(ENDPOINTS.MENU.UPDATE_CATEGORY(branchId, id), payload)
+    return normalizeCategory(data)
   },
 
   async deleteCategory(branchId: string, id: string): Promise<void> {
@@ -511,7 +511,7 @@ export const menuService = {
       await delay(400)
       return
     }
-    await api.delete(ENDPOINTS.MENU.CATEGORY(id), { params: { branch_id: branchId } })
+    await api.delete(ENDPOINTS.MENU.DELETE_CATEGORY(branchId, id))
   },
 
   /** Persists a new sort order for a branch's categories (drag/up-down reorder in the Console). */
@@ -526,10 +526,19 @@ export const menuService = {
         })
         .filter((c): c is Category => !!c)
     }
-    const { data } = await api.patch<Category[]>(ENDPOINTS.MENU.CATEGORIES, { category_ids: orderedIds }, {
-      params: { branch_id: branchId },
-    })
-    return data
+    // The API has no bulk reorder: save the ones whose place changed.
+    const current = new Map((await this.getConsoleCategories(branchId)).map((c) => [c.id, c]))
+    const moved: Category[] = []
+    for (const [index, id] of orderedIds.entries()) {
+      const category = current.get(id)
+      if (!category) continue
+      moved.push(
+        category.sort_order === index + 1
+          ? category
+          : await this.updateCategory(branchId, id, { sort_order: index + 1 }),
+      )
+    }
+    return moved
   },
 
   // ── Extra Group Admin CRUD ─────────────────────────────────────────────────

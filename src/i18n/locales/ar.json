@@ -1455,6 +1455,8 @@
     "must_accept_terms": "يجب أن تقبل الشروط"
   },
   "console": {
+    "categoryActiveHint": "عند إيقافه لا يرى الزبائن هذا القسم ولا أصنافه ولا يمكنهم طلبها.",
+    "categoryTranslationsHint": "يرى الزبون اسم القسم بلغته. اترك لغة القائمة الأصلية فارغة.",
     "ingredientsLabel": "المكونات",
     "ingredientsHint": "افصل بينها بفواصل. يمكن للزبائن البحث والتصفية بها.",
     "branchEdit": {
@@ -9014,6 +9016,8 @@
     "hint": "انقر مرتين أو باعد بين إصبعيك أو أدر عجلة الفأرة للتكبير، واسحب للتحريك."
   },
   "menuScan": {
+    "categoryTranslations": "ترجمة الأقسام",
+    "categoryTranslationsHint": "هذا القسم موجود في القائمة؛ تُضاف فقط اللغات التي لا ترجمة لها بعد.",
     "ingredients": "المكونات",
     "ingredientsPlaceholder": "مثلاً لحم، فطر، جبن",
     "zoomPhoto": "تكبير الصورة {n}",

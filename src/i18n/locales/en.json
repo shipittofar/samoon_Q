@@ -1455,6 +1455,8 @@
     "must_accept_terms": "You must accept the terms"
   },
   "console": {
+    "categoryActiveHint": "When inactive, customers cannot see or order this category or its items.",
+    "categoryTranslationsHint": "Customers see the category in their own language. Leave the menu’s own language empty.",
     "ingredientsLabel": "Ingredients",
     "ingredientsHint": "Separate them with commas. Customers can search and filter by them.",
     "branchEdit": {
@@ -9024,6 +9026,8 @@
     "hint": "Double tap, pinch or turn the mouse wheel to zoom. Drag to move around."
   },
   "menuScan": {
+    "categoryTranslations": "Category translations",
+    "categoryTranslationsHint": "This category is already on the menu: only languages it has no translation for are added.",
     "ingredients": "Ingredients",
     "ingredientsPlaceholder": "For example beef, mushroom, cheese",
     "zoomPhoto": "Enlarge photo {n}",

@@ -65,7 +65,9 @@ function TranslationsEditor() {
   const [edits, setEdits] = useState<Record<string, Edit>>({})
   const [mergedRun, setMergedRun] = useState('')
   const [onlyEmpty, setOnlyEmpty] = useState(false)
-  const [kind, setKind] = useState<'all' | TranslationKind>('all')
+  const [kind, setKind] = useState<'all' | TranslationKind>(
+    () => KINDS.find((k) => k === params.get('kind')) ?? 'all',
+  )
   const [search, setSearch] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<{ code: string; detail: string } | null>(null)

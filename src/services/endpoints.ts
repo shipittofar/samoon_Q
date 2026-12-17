@@ -34,6 +34,8 @@ export const ENDPOINTS = {
   MENU: {
     CATEGORIES: '/menu/categories/',
     CATEGORY: (id: string) => `/menu/categories/${id}/`,
+    UPDATE_CATEGORY: (branchId: string, id: string) => `/menu/update-categories/${branchId}/categories/${id}/`,
+    DELETE_CATEGORY: (branchId: string, id: string) => `/menu/delete-categories/${branchId}/categories/${id}/`,
     CONSOLE_CATEGORY: (branchId: string) => `/menu/console-menu/categories/${branchId}/`,
     ITEMS: '/menu/items/',
     PUBLIC_ITEMS: (branchId: string) => `/menu/items/branches/${branchId}/`,

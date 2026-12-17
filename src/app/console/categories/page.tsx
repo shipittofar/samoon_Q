@@ -1,11 +1,13 @@
 'use client'
 
+import Link from 'next/link'
 import { useState, useMemo } from 'react'
 import { useTranslations } from 'next-intl'
+import toast from 'react-hot-toast'
 import { useCatalogTerms } from '@/hooks/verticals'
 import {
   Plus, Search, Edit2, Trash2, Eye, EyeOff, ArrowUp, ArrowDown,
-  Loader2, AlertCircle, Layers,
+  Loader2, AlertCircle, Layers, Languages,
 } from 'lucide-react'
 import { Badge } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
@@ -43,6 +45,7 @@ export default function AdminCategoriesPage() {
   const t = useTranslations('console')
   const { vertical: catalogVertical, term: catalogTerm } = useCatalogTerms()
   const tCommon = useTranslations('common')
+  const tScan = useTranslations('menuScan')
   const [search, setSearch] = useState('')
 
   const [createOpen, setCreateOpen] = useState(false)
@@ -127,7 +130,10 @@ export default function AdminCategoriesPage() {
   }
 
   const toggleActive = (category: Category) => {
-    updateMutation.mutate({ id: category.id, payload: { is_active: !category.is_active } })
+    updateMutation.mutate(
+      { id: category.id, payload: { is_active: !category.is_active } },
+      { onError: () => toast.error(t('failedToSaveChangesRetry')) },
+    )
   }
 
   const openDelete = (category: Category) => {
@@ -174,6 +180,14 @@ export default function AdminCategoriesPage() {
             </div>
             {canCreate && (
               <div className="flex flex-wrap items-center gap-2">
+                {adminBranchId && (
+                  <Link
+                    href="/console/menu/translations?kind=category"
+                    className="inline-flex h-11 items-center gap-2 rounded-xl border border-[var(--border)] px-4 text-sm font-medium text-[var(--fg)] hover:bg-[var(--card-hover)]"
+                  >
+                    <Languages className="h-4 w-4" aria-hidden /> {tScan('categoryTranslations')}
+                  </Link>
+                )}
                 <CatalogPickerButton kind="categories" branchId={adminBranchId} onAdded={() => void refetch()} />
                 <Button leftIcon={<Plus className="h-4 w-4"/>} onClick={openCreate} disabled={!adminBranchId}>
                   {t('addCategory')}
