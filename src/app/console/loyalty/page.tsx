@@ -341,33 +341,33 @@ function Members({ canManage }: { canManage: boolean }) {
           <p className="text-[var(--fg-muted)]">{query ? t('noMatch') : t('empty')}</p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--card)]">
-          <table className="w-full text-sm">
+        <div className="card-table-frame overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--card)]">
+          <table className="card-table w-full text-sm">
             <thead className="text-xs text-[var(--fg-muted)]">
               <tr className="border-b border-[var(--border)]">
                 <th className="px-4 py-2 text-start font-medium">{t('name')}</th>
                 <th className="px-4 py-2 text-start font-medium">{t('tier')}</th>
                 <th className="px-4 py-2 text-end font-medium">{t('points')}</th>
-                <th className="hidden px-4 py-2 text-end font-medium sm:table-cell">{t('lifetime')}</th>
-                <th className="hidden px-4 py-2 text-start font-medium md:table-cell">{t('lastActivity')}</th>
+                <th className="px-4 py-2 text-end font-medium">{t('lifetime')}</th>
+                <th className="px-4 py-2 text-start font-medium">{t('lastActivity')}</th>
                 {canManage && <th className="px-4 py-2" aria-label={t('adjust')} />}
               </tr>
             </thead>
             <tbody>
               {rows.map((m) => (
                 <tr key={m.id} className="border-b border-[var(--border)] last:border-0" data-testid="club-member">
-                  <td className="px-4 py-2.5">
+                  <td data-card="title" className="px-4 py-2.5">
                     <p className="font-medium text-[var(--fg)]">{m.name || t('unnamed')}</p>
                     <PhoneLink value={m.phone} iconClassName="h-3 w-3" className="text-xs text-[var(--fg-muted)]" />
                   </td>
-                  <td className="px-4 py-2.5"><TierBadge tier={m.tier} /></td>
-                  <td className="px-4 py-2.5 text-end font-semibold tabular-nums text-[var(--fg)]">{format.number(m.points)}</td>
-                  <td className="hidden px-4 py-2.5 text-end tabular-nums text-[var(--fg-muted)] sm:table-cell">{format.number(m.lifetime_points)}</td>
-                  <td className="hidden px-4 py-2.5 text-[var(--fg-muted)] md:table-cell">
+                  <td data-card="badge" className="px-4 py-2.5"><TierBadge tier={m.tier} /></td>
+                  <td data-label={t('points')} className="px-4 py-2.5 text-end font-semibold tabular-nums text-[var(--fg)]">{format.number(m.points)}</td>
+                  <td data-label={t('lifetime')} className="px-4 py-2.5 text-end tabular-nums text-[var(--fg-muted)]">{format.number(m.lifetime_points)}</td>
+                  <td data-label={t('lastActivity')} className="px-4 py-2.5 text-[var(--fg-muted)]">
                     {m.last_activity_at ? dt.format(m.last_activity_at, 'date') : '—'}
                   </td>
                   {canManage && (
-                    <td className="px-4 py-2.5 text-end">
+                    <td data-card="actions" className="px-4 py-2.5 text-end">
                       <Button size="sm" variant="ghost" onClick={() => setAdjusting(m)}>{t('adjust')}</Button>
                     </td>
                   )}

@@ -283,11 +283,11 @@ export function ConfigurationCollectionTable({ field, value, onChange, disabled 
       )}
 
       {/* ── Table ── */}
-      <div className="overflow-x-auto rounded-lg border border-[var(--border)]">
-        <table className="w-full min-w-[560px] text-start text-sm">
+      <div className="card-table-frame overflow-x-auto rounded-lg border border-[var(--border)]">
+        <table className="card-table w-full min-w-[560px] text-start text-sm">
           <thead className="bg-[var(--bg)] text-xs text-[var(--fg-muted)]">
             <tr>
-              <th className="w-8 px-3 py-2">
+              <th className="w-8 px-3 py-2" data-card="select" data-label={t('selectAllAria')}>
                 <input
                   type="checkbox"
                   checked={selectedIds.size > 0 && selectedIds.size === sortedEntries.length}
@@ -309,7 +309,7 @@ export function ConfigurationCollectionTable({ field, value, onChange, disabled 
                     className="cursor-pointer border-t border-[var(--border)] hover:bg-[var(--card-hover)]"
                     onClick={() => setOpenEntityId(entry.entityId)}
                   >
-                    <td className="px-3 py-2"onClick={(e) => e.stopPropagation()}>
+                    <td data-card="select" className="px-3 py-2"onClick={(e) => e.stopPropagation()}>
                       <input
                         type="checkbox"
                         checked={selectedIds.has(entry.entityId)}
@@ -317,17 +317,17 @@ export function ConfigurationCollectionTable({ field, value, onChange, disabled 
                         aria-label={t('selectEntityAria', { entity: configCollection.getEntityLabel(field, entry.entityId) })}
                       />
                     </td>
-                    <td className="px-3 py-2 text-[var(--fg)]">
+                    <td data-card="title" className="px-3 py-2 text-[var(--fg)]">
                       {configCollection.getEntityLabel(field, entry.entityId)}
                       <span className="ms-1.5 font-mono text-xs text-[var(--fg-muted)]">{entry.entityId}</span>
                     </td>
                     {enabledProperty && (
-                      <td className="px-3 py-2">
+                      <td data-card="badge" className="px-3 py-2">
                         <Badge variant={entry.values.enabled ? 'success' : 'outline'}>{entry.values.enabled ? t('enabledBadge') : t('disabledBadge')}</Badge>
                       </td>
                     )}
                     {statusProperty && (
-                      <td className="px-3 py-2 capitalize text-[var(--fg-muted)]">{String(entry.values.status ?? '')}</td>
+                      <td data-label={t('statusColumn')} className="px-3 py-2 capitalize text-[var(--fg-muted)]">{String(entry.values.status ?? '')}</td>
                     )}
                   </tr>
                 ))}
@@ -335,7 +335,7 @@ export function ConfigurationCollectionTable({ field, value, onChange, disabled 
             ))}
             {sortedEntries.length === 0 && (
               <tr>
-                <td colSpan={4}>
+                <td data-card="full" colSpan={4}>
                   <EmptyState
                     icon={<Search className="h-6 w-6"/>}
                     title={t('noMatchesTitle')}
@@ -366,7 +366,7 @@ function FragmentGroup({ groupKey, children }: { groupKey?: string; children: Re
   return (
     <>
       <tr>
-        <td colSpan={4} className="border-t border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]">
+        <td data-card="full" colSpan={4} className="border-t border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]">
           {groupKey}
         </td>
       </tr>

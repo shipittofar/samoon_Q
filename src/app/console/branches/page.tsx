@@ -21,8 +21,8 @@ function StatCard({ label, value }: { label: string; value: number | string }) {
 
 function BranchTable({ branches, t }: { branches: Branch[]; t: ReturnType<typeof useTranslations> }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+    <div className="card-table-frame overflow-x-auto">
+      <table className="card-table w-full text-sm">
         <thead>
           <tr className="border-b text-start text-[var(--fg-muted)]">
             <th className="pb-2 pe-4">{t('nameLabel')}</th>
@@ -34,15 +34,15 @@ function BranchTable({ branches, t }: { branches: Branch[]; t: ReturnType<typeof
         <tbody>
           {branches.map((b) => (
             <tr key={b.id} className="border-b last:border-0">
-              <td className="py-2 pe-4 font-medium">
+              <td data-card="title" className="py-2 pe-4 font-medium">
                 {b.name}
                 {b.isDefault && (
                   <span className="ms-2 rounded-full bg-[var(--info-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--info-text)]">{t('defaultBadge')}</span>
                 )}
               </td>
-              <td className="py-2 pe-4 capitalize">{b.type}</td>
-              <td className="py-2 pe-4">{b.location.city}</td>
-              <td className="py-2 flex gap-3">
+              <td data-label={t('tableHeaders.type')} className="py-2 pe-4 capitalize">{b.type}</td>
+              <td data-label={t('cityLabel')} className="py-2 pe-4">{b.location.city}</td>
+              <td data-card="actions" className="py-2 flex gap-3">
                 <Link href={`/console/branches/${b.id}`} className="text-[var(--info-text)] hover:underline">
                   {t('viewLabel')}
                 </Link>

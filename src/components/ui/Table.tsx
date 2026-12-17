@@ -4,6 +4,8 @@ import { cn } from '@/utils'
 /**
  * Semantic table primitive — Phase 2 (P2.3).
  * All styling via CSS tokens; no hardcoded colors.
+ * On phones every row is a card (.card-table in globals.css), so each TableCell
+ * needs data-label="…" or data-card="title|badge|actions|select|full".
  *
  * Usage:
  *   <Table>
@@ -11,16 +13,16 @@ import { cn } from '@/utils'
  *       <TableRow><TableHeader>Name</TableHeader></TableRow>
  *     </TableHead>
  *     <TableBody>
- *       <TableRow><TableCell>Value</TableCell></TableRow>
+ *       <TableRow><TableCell data-card="title">Value</TableCell></TableRow>
  *     </TableBody>
  *   </Table>
  */
 
 export function Table({ className, ...props }: HTMLAttributes<HTMLTableElement>) {
   return (
-    <div className="w-full overflow-x-auto rounded-xl border border-[var(--border)]">
+    <div className="card-table-frame w-full overflow-x-auto rounded-xl border border-[var(--border)]">
       <table
-        className={cn('w-full text-sm text-[var(--fg)] border-collapse', className)}
+        className={cn('card-table w-full text-sm text-[var(--fg)] border-collapse', className)}
         {...props}
       />
     </div>

@@ -175,7 +175,7 @@ function InboxTab({ tenantId }: InboxProps) {
       </div>
 
       {/* Table */}
-      <div className="bg-[var(--card)] rounded-2xl border border-[var(--border)] overflow-hidden">
+      <div className="card-table-frame bg-[var(--card)] rounded-2xl border border-[var(--border)] overflow-hidden">
         {isLoading ? (
           <div className="flex items-center justify-center py-16">
             <Loader2 className="w-6 h-6 animate-spin text-[var(--fg-muted)]"/>
@@ -193,8 +193,8 @@ function InboxTab({ tenantId }: InboxProps) {
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+            <div className="card-table-frame overflow-x-auto">
+              <table className="card-table w-full text-sm">
                 <thead>
                   <tr className="border-b border-[var(--border)] bg-[var(--card-hover)]">
                     {[t('priorityColumnLabel'), t('titleColumnLabel'), t('category'), t('actorColumnLabel'), t('tableHeaders.time'), t('tableHeaders.actions')].map((h) => (
@@ -213,8 +213,8 @@ function InboxTab({ tenantId }: InboxProps) {
                         n.status === 'unread' && 'bg-[var(--info-subtle)]/20',
                       )}
                     >
-                      <td className="px-4 py-3">{PRIORITY_ICON[n.priority]}</td>
-                      <td className="px-4 py-3">
+                      <td data-card="select" className="px-4 py-3">{PRIORITY_ICON[n.priority]}</td>
+                      <td data-card="title" className="px-4 py-3">
                         <p className={cn('font-medium text-[var(--fg)]', n.status === 'unread' && 'font-semibold')}>
                           {n.title}
                         </p>
@@ -225,16 +225,16 @@ function InboxTab({ tenantId }: InboxProps) {
                           </Link>
                         )}
                       </td>
-                      <td className="px-4 py-3">
+                      <td data-label={t('category')} className="px-4 py-3">
                         <Badge variant="default"className="capitalize text-xs">{n.category}</Badge>
                       </td>
-                      <td className="px-4 py-3 text-xs text-[var(--fg-muted)]">
+                      <td data-label={t('actorColumnLabel')} className="px-4 py-3 text-xs text-[var(--fg-muted)]">
                         {n.actor?.name ?? '—'}
                       </td>
-                      <td className="px-4 py-3 text-xs text-[var(--fg-muted)] whitespace-nowrap">
+                      <td data-label={t('tableHeaders.time')} className="px-4 py-3 text-xs text-[var(--fg-muted)] whitespace-nowrap">
                         {timeAgo(n.created_at, t)}
                       </td>
-                      <td className="px-4 py-3">
+                      <td data-card="actions" className="px-4 py-3">
                         <div className="flex items-center gap-1">
                           {n.status === 'unread' && (
                             <Button variant="ghost"size="sm"onClick={() => markRead.mutate(n.id)} title={t('markReadTitle')}>
@@ -402,8 +402,8 @@ function PreferencesTab({ userId, tenantId }: PreferencesTabProps) {
         </Button>
       </div>
 
-      <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-x-auto">
-        <table className="w-full text-sm">
+      <div className="card-table-frame bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-x-auto">
+        <table className="card-table w-full text-sm">
           <thead>
             <tr className="border-b border-[var(--border)] bg-[var(--card-hover)]">
               {[t('category'), t('enabledLabel'), t('notifChannelInApp'), t('channelPush'), t('channelEmail'), t('minPriorityLabel')].map((h) => (
@@ -416,10 +416,10 @@ function PreferencesTab({ userId, tenantId }: PreferencesTabProps) {
           <tbody className="divide-y divide-[var(--border)]">
             {(prefs ?? []).map((pref) => (
               <tr key={pref.id} className="hover:bg-[var(--card-hover)] transition-colors">
-                <td className="px-4 py-3 font-medium capitalize">
+                <td data-card="title" className="px-4 py-3 font-medium capitalize">
                   {t(NOTIF_CATEGORY_KEY[pref.category] ?? '') || pref.category}
                 </td>
-                <td className="px-4 py-3">
+                <td data-label={t('enabledLabel')} className="px-4 py-3">
                   <input
                     type="checkbox"
                     checked={pref.enabled}
@@ -429,7 +429,7 @@ function PreferencesTab({ userId, tenantId }: PreferencesTabProps) {
                     className="rounded"
                   />
                 </td>
-                <td className="px-4 py-3">
+                <td data-label={t('notifChannelInApp')} className="px-4 py-3">
                   <input
                     type="checkbox"
                     checked={pref.channels.in_app}
@@ -442,7 +442,7 @@ function PreferencesTab({ userId, tenantId }: PreferencesTabProps) {
                     className="rounded"
                   />
                 </td>
-                <td className="px-4 py-3">
+                <td data-label={t('channelPush')} className="px-4 py-3">
                   <input
                     type="checkbox"
                     checked={pref.channels.push}
@@ -455,7 +455,7 @@ function PreferencesTab({ userId, tenantId }: PreferencesTabProps) {
                     className="rounded"
                   />
                 </td>
-                <td className="px-4 py-3">
+                <td data-label={t('channelEmail')} className="px-4 py-3">
                   <input
                     type="checkbox"
                     checked={pref.channels.email}
@@ -468,7 +468,7 @@ function PreferencesTab({ userId, tenantId }: PreferencesTabProps) {
                     className="rounded"
                   />
                 </td>
-                <td className="px-4 py-3">
+                <td data-label={t('minPriorityLabel')} className="px-4 py-3">
                   <select
                     value={pref.minPriority}
                     onChange={(e) =>

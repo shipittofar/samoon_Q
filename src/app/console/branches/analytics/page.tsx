@@ -16,9 +16,9 @@ const BRANCH_STATUS_KEY: Record<string, string> = {
 function BranchAnalyticsRow({ id, name, city, status, t }: { id: string; name: string; city: string; status: string; t: ReturnType<typeof useTranslations> }) {
   return (
     <tr className="border-b last:border-0">
-      <td className="py-2 pe-4 font-medium">{name}</td>
-      <td className="py-2 pe-4 text-[var(--fg-muted)]">{city}</td>
-      <td className="py-2 pe-4">
+      <td data-card="title" className="py-2 pe-4 font-medium">{name}</td>
+      <td data-label={t('cityLabel')} className="py-2 pe-4 text-[var(--fg-muted)]">{city}</td>
+      <td data-card="badge" className="py-2 pe-4">
         <span className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${
           status === 'active' ? 'bg-[var(--success-subtle)] text-[var(--success-text)]' :
           status === 'maintenance' ? 'bg-[var(--warning-subtle)] text-[var(--warning-text)]' :
@@ -27,7 +27,7 @@ function BranchAnalyticsRow({ id, name, city, status, t }: { id: string; name: s
           {t(BRANCH_STATUS_KEY[status] ?? 'statusInactive')}
         </span>
       </td>
-      <td className="py-2">
+      <td data-card="actions" className="py-2">
         <Link
           href={`/console/branches/${id}/analytics`}
           className="text-sm text-[var(--info-text)] hover:underline"
@@ -82,8 +82,8 @@ function BranchAnalyticsOverviewContent() {
       {branches.length > 0 && (
         <section className="rounded-lg border p-4">
           <h2 className="mb-3 font-semibold">{t('allBranchesLabel')}</h2>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <div className="card-table-frame overflow-x-auto">
+            <table className="card-table w-full text-sm">
               <thead>
                 <tr className="border-b text-start text-[var(--fg-muted)]">
                   <th className="pb-2 pe-4">{t('nameLabel')}</th>

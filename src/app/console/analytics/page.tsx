@@ -340,8 +340,8 @@ function VendorsSection() {
         <KpiCard label={t('totalCommission')} value={`$${data.totalCommission.toLocaleString()}`} />
       </div>
 
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-x-auto">
-        <table className="w-full text-sm">
+      <div className="card-table-frame rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-x-auto">
+        <table className="card-table w-full text-sm">
           <thead>
             <tr className="border-b border-[var(--border)] bg-[var(--bg)]">
               <th className="text-start px-4 py-2 text-[var(--fg-muted)] font-medium">{t('vendorLabel')}</th>
@@ -354,11 +354,11 @@ function VendorsSection() {
           <tbody>
             {data.vendors.map((v) => (
               <tr key={v.vendorId} className="border-b border-[var(--border)] last:border-0">
-                <td className="px-4 py-2 text-[var(--fg)]">{v.name}</td>
-                <td className="px-4 py-2 text-end text-[var(--fg)]">{v.ordersCount.toLocaleString()}</td>
-                <td className="px-4 py-2 text-end text-[var(--fg)]">${v.revenue.toLocaleString()}</td>
-                <td className="px-4 py-2 text-end text-[var(--fg)]">${v.commissionPaid.toLocaleString()}</td>
-                <td className="px-4 py-2 text-end text-[var(--fg)]">{v.avgRating.toFixed(1)}</td>
+                <td data-card="title" className="px-4 py-2 text-[var(--fg)]">{v.name}</td>
+                <td data-label={t('customerTableHeaders.orders')} className="px-4 py-2 text-end text-[var(--fg)]">{v.ordersCount.toLocaleString()}</td>
+                <td data-label={t('revenueLabel')} className="px-4 py-2 text-end text-[var(--fg)]">${v.revenue.toLocaleString()}</td>
+                <td data-label={t('commissionLabel')} className="px-4 py-2 text-end text-[var(--fg)]">${v.commissionPaid.toLocaleString()}</td>
+                <td data-label={t('avgRatingStarLabel')} className="px-4 py-2 text-end text-[var(--fg)]">{v.avgRating.toFixed(1)}</td>
               </tr>
             ))}
           </tbody>
@@ -445,8 +445,8 @@ function MenuSection({ months }: { months: AnalyticsMonths }) {
           )}
 
           {tab === 'category' && (
-            <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <div className="card-table-frame overflow-x-auto">
+            <table className="card-table w-full text-sm">
               <thead>
                 <tr className="border-b border-[var(--border)]">
                   <th className="text-start py-2 text-[var(--fg-muted)] font-medium">{t('category')}</th>
@@ -458,10 +458,10 @@ function MenuSection({ months }: { months: AnalyticsMonths }) {
               <tbody>
                 {data.categoryPerformance.map((cat) => (
                   <tr key={cat.category} className="border-b border-[var(--border)] last:border-0">
-                    <td className="py-2 text-[var(--fg)]">{cat.category}</td>
-                    <td className="py-2 text-end text-[var(--fg)]">{cat.itemCount}</td>
-                    <td className="py-2 text-end text-[var(--fg)]">{cat.orderCount.toLocaleString()}</td>
-                    <td className="py-2 text-end font-medium text-[var(--fg)]">{amount(cat.revenue, data.currency)}</td>
+                    <td data-card="title" className="py-2 text-[var(--fg)]">{cat.category}</td>
+                    <td data-label={t('itemsLabel')} className="py-2 text-end text-[var(--fg)]">{cat.itemCount}</td>
+                    <td data-label={t('customerTableHeaders.orders')} className="py-2 text-end text-[var(--fg)]">{cat.orderCount.toLocaleString()}</td>
+                    <td data-label={t('revenueLabel')} className="py-2 text-end font-medium text-[var(--fg)]">{amount(cat.revenue, data.currency)}</td>
                   </tr>
                 ))}
               </tbody>

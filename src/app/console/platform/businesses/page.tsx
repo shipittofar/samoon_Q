@@ -151,9 +151,9 @@ function BusinessesList() {
 
       {data && <p className="mb-2 text-xs text-[var(--fg-muted)]">{t('businesses.count', { count: data.count })}</p>}
 
-      <Card padding="none" className="overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+      <Card padding="none" className="card-table-frame overflow-hidden">
+        <div className="card-table-frame overflow-x-auto">
+          <table className="card-table w-full text-sm">
             <thead className="bg-[var(--card-hover)] text-[var(--fg-muted)] text-xs">
               <tr>
                 <th className="px-4 py-2 text-start font-medium">{t('businesses.name')}</th>
@@ -168,21 +168,21 @@ function BusinessesList() {
             <tbody>
               {loading && !data && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-[var(--fg-muted)]">
+                  <td data-card="full" colSpan={7} className="px-4 py-8 text-center text-[var(--fg-muted)]">
                     {t('common.loading')}
                   </td>
                 </tr>
               )}
               {data && data.results.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-[var(--fg-muted)]">
+                  <td data-card="full" colSpan={7} className="px-4 py-8 text-center text-[var(--fg-muted)]">
                     {t('common.noResults')}
                   </td>
                 </tr>
               )}
               {data?.results.map((row) => (
                 <tr key={row.id} className="border-t border-[var(--border)] align-top">
-                  <td className="px-4 py-3">
+                  <td data-card="title" className="px-4 py-3">
                     <Link
                       href={`/console/platform/businesses/${row.id}`}
                       className="font-medium text-[var(--fg)] hover:text-[var(--accent-text)]"
@@ -195,7 +195,7 @@ function BusinessesList() {
                         : '—'}
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label={t('businesses.owner')} className="px-4 py-3">
                     <div className="text-[var(--fg)]">{row.owner?.full_name || '—'}</div>
                     <div className="text-xs text-[var(--fg-muted)]">
                       {row.owner?.phone_number
@@ -208,15 +208,15 @@ function BusinessesList() {
                       </div>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-[var(--fg-muted)]">{row.city || '—'}</td>
-                  <td className="px-4 py-3 tabular-nums">{row.branch_count}</td>
-                  <td className="px-4 py-3">
+                  <td data-label={t('businesses.city')} className="px-4 py-3 text-[var(--fg-muted)]">{row.city || '—'}</td>
+                  <td data-label={t('businesses.branches')} className="px-4 py-3 tabular-nums">{row.branch_count}</td>
+                  <td data-card="badge" className="px-4 py-3">
                     <StatusBadge status={row.status} />
                   </td>
-                  <td className="px-4 py-3 text-[var(--fg-muted)] whitespace-nowrap">
+                  <td data-label={t('businesses.created')} className="px-4 py-3 text-[var(--fg-muted)] whitespace-nowrap">
                     {dt.format(row.created_at, 'date')}
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-card="actions" className="px-4 py-3">
                     <div className="flex justify-end gap-2">
                       <Link href={`/console/platform/businesses/${row.id}`}>
                         <Button variant="secondary" size="sm">

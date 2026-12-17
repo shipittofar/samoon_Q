@@ -50,8 +50,8 @@ export function PermissionOverrideTable({
       {overrides.length === 0 ? (
         <p className="text-sm text-[var(--fg-muted)]">{t('noPermissionOverrides')}</p>
       ) : (
-        <div className="rounded-lg border border-[var(--border)] overflow-x-auto">
-          <table className="w-full text-sm">
+        <div className="card-table-frame rounded-lg border border-[var(--border)] overflow-x-auto">
+          <table className="card-table w-full text-sm">
             <thead className="bg-[var(--card-hover)] border-b border-[var(--border)]">
               <tr>
                 <th className="text-start px-4 py-2 font-medium text-[var(--fg-muted)]">{t('permissionColumnLabel')}</th>
@@ -64,8 +64,8 @@ export function PermissionOverrideTable({
             <tbody className="divide-y divide-[var(--border)]">
               {overrides.map((o) => (
                 <tr key={o.id} className="hover:bg-[var(--card-hover)]">
-                  <td className="px-4 py-2 font-mono text-xs">{o.permission}</td>
-                  <td className="px-4 py-2">
+                  <td data-card="title" className="px-4 py-2 font-mono text-xs">{o.permission}</td>
+                  <td data-card="badge" className="px-4 py-2">
                     <span
                       className={`text-xs font-medium px-2 py-0.5 rounded-full ${
                         o.effect === 'allow'
@@ -76,10 +76,10 @@ export function PermissionOverrideTable({
                       {o.effect === 'allow' ? t('allowEffectLabel') : t('denyEffectLabel')}
                     </span>
                   </td>
-                  <td className="px-4 py-2 text-[var(--fg-muted)] text-xs">{(dt.format(o.createdAt) || '—')}</td>
-                  <td className="px-4 py-2 text-[var(--fg-muted)] text-xs">{o.createdBy || '—'}</td>
+                  <td data-label={t('createdAtLabel')} className="px-4 py-2 text-[var(--fg-muted)] text-xs">{(dt.format(o.createdAt) || '—')}</td>
+                  <td data-label={t('createdByLabel')} className="px-4 py-2 text-[var(--fg-muted)] text-xs">{o.createdBy || '—'}</td>
                   {canManage && (
-                    <td className="px-4 py-2 text-end">
+                    <td data-card="actions" className="px-4 py-2 text-end">
                       <div className="flex justify-end gap-2">
                         {onEdit && (
                           <button

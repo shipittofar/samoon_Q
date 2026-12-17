@@ -233,7 +233,7 @@ export default function AdminTagsPage() {
                     {adminBranch ? t('tagPageSubtitle', { branch: adminBranch.name }) : t('selectBranchToManageTags')}
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Button
                     variant="secondary"
                     size="sm"
@@ -351,19 +351,19 @@ export default function AdminTagsPage() {
                     <TableBody>
                       {tags.map((tag) => (
                         <TableRow key={tag.id}>
-                          <TableCell>
+                          <TableCell data-card="select">
                             <TagVisual tag={tag} />
                           </TableCell>
-                          <TableCell>
+                          <TableCell data-card="title">
                             <span className="font-medium">{tag.name}</span>
                           </TableCell>
-                          <TableCell>
+                          <TableCell data-label={t('slugColumn')}>
                             <code className="text-xs text-[var(--fg-muted)]">{tag.slug}</code>
                           </TableCell>
-                          <TableCell>
+                          <TableCell data-label={t('descriptionLabel')}>
                             <p className="text-xs text-[var(--fg-muted)] line-clamp-2 max-w-xs">{tag.description || '—'}</p>
                           </TableCell>
-                          <TableCell>
+                          <TableCell data-label={t('colorLabel')}>
                             <span className="inline-flex items-center gap-2">
                               <span
                                 className="h-4 w-4 rounded-full border border-[var(--border)] shrink-0"
@@ -373,7 +373,7 @@ export default function AdminTagsPage() {
                               <span className="text-xs font-mono text-[var(--fg-muted)]">{tag.color || '—'}</span>
                             </span>
                           </TableCell>
-                          <TableCell>
+                          <TableCell data-card="badge">
                             <button
                               type="button"
                               onClick={() => canUpdate && toggleActive(tag)}
@@ -388,10 +388,10 @@ export default function AdminTagsPage() {
                               </Badge>
                             </button>
                           </TableCell>
-                          <TableCell>{tag.display_order}</TableCell>
-                          <TableCell>{tag.item_count ?? 0}</TableCell>
-                          <TableCell>{dt.format(tag.created_at, 'date')}</TableCell>
-                          <TableCell>
+                          <TableCell data-label={t('displayOrderColumn')}>{tag.display_order}</TableCell>
+                          <TableCell data-label={t('itemsCountColumn')}>{tag.item_count ?? 0}</TableCell>
+                          <TableCell data-label={t('createdDate')}>{dt.format(tag.created_at, 'date')}</TableCell>
+                          <TableCell data-card="actions">
                             <div className="flex gap-1">
                               {canUpdate && (
                                 <Button variant="ghost"size="icon-sm"onClick={() => openEdit(tag)} aria-label={t('editTagAria')}>

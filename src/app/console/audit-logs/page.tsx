@@ -166,7 +166,7 @@ function AuditLogsContent() {
                   <option key={d} value={d}>{d.charAt(0).toUpperCase() + d.slice(1)}</option>
                 ))}
               </select>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <DateField
                   value={dateFrom}
                   onChange={(v) => { setDateFrom(v); setPage(1) }}
@@ -228,9 +228,9 @@ function AuditLogsContent() {
 
           {/* Table View */}
           {!logsLoading && !logsError && view === 'table' && (
-            <div className="bg-[var(--card)] rounded-2xl border border-[var(--border)] overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+            <div className="card-table-frame bg-[var(--card)] rounded-2xl border border-[var(--border)] overflow-hidden">
+              <div className="card-table-frame overflow-x-auto">
+                <table className="card-table w-full text-sm">
                   <thead>
                     <tr className="border-b border-[var(--border)] bg-[var(--card-hover)]">
                       {[t('timestampLabel'), t('actionColumnLabel'), t('severityLabel'), t('actorColumnLabel'), t('targetLabel'), t('breadcrumbs.branches'), t('descriptionLabel')].map((h) => (
@@ -241,19 +241,19 @@ function AuditLogsContent() {
                   <tbody className="divide-y divide-[var(--border)]">
                     {logs.map((log) => (
                       <tr key={log.id} className="hover:bg-[var(--card-hover)] transition-colors">
-                        <td className="px-4 py-3 text-xs text-[var(--fg-muted)] whitespace-nowrap">
+                        <td data-label={t('timestampLabel')} className="px-4 py-3 text-xs text-[var(--fg-muted)] whitespace-nowrap">
                           {dt.format(log.timestamp)}
                         </td>
-                        <td className="px-4 py-3 font-mono text-xs text-[var(--fg)]">{log.action}</td>
-                        <td className="px-4 py-3">
+                        <td data-card="title" className="px-4 py-3 font-mono text-xs text-[var(--fg)]">{log.action}</td>
+                        <td data-card="badge" className="px-4 py-3">
                           <Badge variant={SEVERITY_BADGE[log.severity]} className="capitalize text-xs">
                             {log.severity}
                           </Badge>
                         </td>
-                        <td className="px-4 py-3 text-sm font-medium text-[var(--fg)]">{log.actor.name}</td>
-                        <td className="px-4 py-3 text-sm text-[var(--fg-muted)]">{log.target.displayName}</td>
-                        <td className="px-4 py-3 text-xs text-[var(--fg-muted)]">{log.scope.branchId ?? '—'}</td>
-                        <td className="px-4 py-3 text-xs text-[var(--fg-muted)] max-w-48">
+                        <td data-label={t('actorColumnLabel')} className="px-4 py-3 text-sm font-medium text-[var(--fg)]">{log.actor.name}</td>
+                        <td data-label={t('targetLabel')} className="px-4 py-3 text-sm text-[var(--fg-muted)]">{log.target.displayName}</td>
+                        <td data-label={t('breadcrumbs.branches')} className="px-4 py-3 text-xs text-[var(--fg-muted)]">{log.scope.branchId ?? '—'}</td>
+                        <td data-label={t('descriptionLabel')} className="px-4 py-3 text-xs text-[var(--fg-muted)] max-w-48">
                           <span className="truncate block">{log.description}</span>
                         </td>
                       </tr>

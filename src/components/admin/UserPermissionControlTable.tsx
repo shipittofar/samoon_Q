@@ -51,8 +51,8 @@ export function UserPermissionControlTable({
   }
 
   return (
-    <div className="rounded-lg border border-[var(--border)] overflow-x-auto">
-      <table className="w-full text-sm">
+    <div className="card-table-frame rounded-lg border border-[var(--border)] overflow-x-auto">
+      <table className="card-table w-full text-sm">
         <thead className="bg-[var(--card-hover)] border-b border-[var(--border)]">
           <tr>
             <th className="text-start px-4 py-2 font-medium text-[var(--fg-muted)]">{t('permissionColumnLabel')}</th>
@@ -67,8 +67,8 @@ export function UserPermissionControlTable({
             const existingOverride = overrideByPermission.get(row.permission)
             return (
               <tr key={`${row.permission}-${row.source}`} className="hover:bg-[var(--card-hover)]">
-                <td className="px-4 py-2 font-mono text-xs text-[var(--fg)]">{row.permission}</td>
-                <td className="px-4 py-2 text-xs text-[var(--fg-secondary)]">
+                <td data-card="title" className="px-4 py-2 font-mono text-xs text-[var(--fg)]">{row.permission}</td>
+                <td data-label={t('sourceColumnLabel')} className="px-4 py-2 text-xs text-[var(--fg-secondary)]">
                   {row.source === 'role' ? (
                     <span>{t('roleColonName', { name: row.sourceLabel })}</span>
                   ) : (
@@ -77,7 +77,7 @@ export function UserPermissionControlTable({
                     </span>
                   )}
                 </td>
-                <td className="px-4 py-2 text-xs">
+                <td data-label={t('statusColumnLabel')} className="px-4 py-2 text-xs">
                   {row.status === 'inherited' ? (
                     <span className="text-[var(--fg-muted)]">{t('inheritedStatusLabel')}</span>
                   ) : row.status === 'deny' ? (
@@ -90,7 +90,7 @@ export function UserPermissionControlTable({
                     </span>
                   )}
                 </td>
-                <td className="px-4 py-2 text-xs">
+                <td data-label={t('actionColumnLabel')} className="px-4 py-2 text-xs">
                   {row.action === 'deny' ? (
                     <span className="px-2 py-0.5 rounded-full font-medium bg-[var(--danger-subtle)] text-[var(--danger-text)]">
                       {t('denyEffectLabel')}
@@ -104,7 +104,7 @@ export function UserPermissionControlTable({
                   )}
                 </td>
                 {canManage && (
-                  <td className="px-4 py-2 text-end">
+                  <td data-card="actions" className="px-4 py-2 text-end">
                     <div className="flex justify-end gap-2">
                       {existingOverride ? (
                         <>

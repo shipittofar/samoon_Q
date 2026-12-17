@@ -123,12 +123,12 @@ export default function PermissionsPage() {
               {t('userRbacManagementSectionTitle')}
             </h2>
             <p className="text-sm text-[var(--fg-muted)]">{t('staffAccessManagementHint')}</p>
-            <div className="bg-[var(--card)] rounded-xl border border-[var(--border)] overflow-hidden">
+            <div className="card-table-frame bg-[var(--card)] rounded-xl border border-[var(--border)] overflow-hidden">
               {filteredStaff.length === 0 ? (
                 <p className="p-6 text-sm text-[var(--fg-muted)] text-center">{t('noUsersMatchFilters')}</p>
               ) : (
-                <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <div className="card-table-frame overflow-x-auto">
+                <table className="card-table w-full text-sm">
                   <thead>
                     <tr className="bg-[var(--card-hover)] border-b border-[var(--border)]">
                       <th className="text-start px-4 py-3 font-medium text-[var(--fg-muted)]">{t('userColumnLabel')}</th>
@@ -141,16 +141,16 @@ export default function PermissionsPage() {
                   <tbody className="divide-y divide-[var(--border)]">
                     {filteredStaff.map((member) => (
                       <tr key={member.id} className="hover:bg-[var(--card-hover)]">
-                        <td className="px-4 py-3">
+                        <td data-card="title" className="px-4 py-3">
                           <div className="font-medium text-[var(--fg)]">
                             {member.firstName} {member.lastName}
                           </div>
                           <div className="text-xs text-[var(--fg-subtle)]"><Ltr>{member.email}</Ltr></div>
                         </td>
-                        <td className="px-4 py-3">
+                        <td data-label={t('rolesTabLabel')} className="px-4 py-3">
                           <StaffRoleBadges assignments={assignmentsByUser.get(member.userId) ?? []} />
                         </td>
-                        <td className="px-4 py-3 text-end">
+                        <td data-card="actions" className="px-4 py-3 text-end">
                           <Link
                             href={`/console/permissions/${member.userId}`}
                             className="inline-flex items-center gap-1.5 rounded-md bg-[var(--info)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--info-hover)]"

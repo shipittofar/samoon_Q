@@ -241,12 +241,12 @@ export default function AdminCustomersPage() {
 
           {/* Table */}
           {!showLoading && !isError && (
-            <div className="bg-[var(--card)] rounded-2xl border border-[var(--border)] overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+            <div className="card-table-frame bg-[var(--card)] rounded-2xl border border-[var(--border)] overflow-hidden">
+              <div className="card-table-frame overflow-x-auto">
+                <table className="card-table w-full text-sm">
                   <thead>
                     <tr className="border-b border-[var(--border)] bg-[var(--card-hover)]">
-                      <th className="px-4 py-3 w-10">
+                      <th className="px-4 py-3 w-10" data-card="select" data-label={t('selectAllCustomersAria')}>
                         <input
                           type="checkbox"
                           aria-label={t('selectAllCustomersAria')}
@@ -271,7 +271,7 @@ export default function AdminCustomersPage() {
                         transition={{ delay: i * 0.05 }}
                         className={`hover:bg-[var(--card-hover)] transition-colors ${selectedIds.has(rowId) ? 'bg-[var(--accent-subtle)]/40' : ''}`}
                       >
-                        <td className="px-4 py-3">
+                        <td data-card="select" className="px-4 py-3">
                           <input
                             type="checkbox"
                             aria-label={t('selectCustomerAria', { name: `${c.first_name} ${c.last_name}` })}
@@ -280,20 +280,20 @@ export default function AdminCustomersPage() {
                             className="rounded border-[var(--border)]"
                           />
                         </td>
-                        <td className="px-4 py-3">
+                        <td data-card="title" className="px-4 py-3">
                           <Link href={`/console/customers/${rowId}`} className="flex items-center gap-3 group">
                             <Avatar firstName={c.first_name} lastName={c.last_name} size="sm"/>
                             <span className="font-medium text-[var(--fg)] group-hover:text-[var(--info-text)] transition-colors">{c.first_name} {c.last_name}</span>
                           </Link>
                         </td>
-                        <td className="px-4 py-3">
+                        <td data-label={t(`customerTableHeaders.contact`)} className="px-4 py-3">
                           {!c.email && !c.phone_number && <span className="text-xs text-[var(--fg-muted)]">—</span>}
                           <div><EmailLink value={c.email} iconClassName="h-3 w-3" className="text-xs text-[var(--fg-muted)]" /></div>
                           <div><PhoneLink value={c.phone_number} iconClassName="h-3 w-3" className="text-xs text-[var(--fg-muted)]" /></div>
                         </td>
-                        <td className="px-4 py-3 font-medium text-[var(--fg)]">{c.orders_count}</td>
-                        <td className="px-4 py-3 font-medium text-[var(--fg)]">{c.reservations_count}</td>
-                        <td className="px-4 py-3 text-[var(--fg-muted)]">{c.last_activity_at ? dt.format(c.last_activity_at, 'date') : '—'}</td>
+                        <td data-label={t(`customerTableHeaders.orders`)} className="px-4 py-3 font-medium text-[var(--fg)]">{c.orders_count}</td>
+                        <td data-label={t(`customerTableHeaders.reservations`)} className="px-4 py-3 font-medium text-[var(--fg)]">{c.reservations_count}</td>
+                        <td data-label={t(`customerTableHeaders.lastActivity`)} className="px-4 py-3 text-[var(--fg-muted)]">{c.last_activity_at ? dt.format(c.last_activity_at, 'date') : '—'}</td>
                       </motion.tr>
                       )
                     })}

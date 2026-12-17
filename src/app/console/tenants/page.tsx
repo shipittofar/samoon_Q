@@ -85,7 +85,7 @@ function TenantRow({ tenant }: { tenant: Tenant }) {
 
   return (
     <tr>
-      <td className="px-4 py-3">
+      <td data-card="title" className="px-4 py-3">
         <Link
           href={`/console/tenants/${tenant.id}`}
           className="font-medium text-accent hover:underline"
@@ -94,18 +94,18 @@ function TenantRow({ tenant }: { tenant: Tenant }) {
         </Link>
         <p className="text-xs text-[var(--fg-muted)] font-mono"><Ltr>{tenant.slug}</Ltr></p>
       </td>
-      <td className="px-4 py-3 text-sm">
+      <td data-label={t('businessTypeLabel')} className="px-4 py-3 text-sm">
         {tenant.businessTypes?.[0]?.replace(/_/g, ' ') ?? '—'}
       </td>
-      <td className="px-4 py-3">
+      <td data-card="badge" className="px-4 py-3">
         <span className={`px-2 py-0.5 rounded text-xs font-medium ${statusClass}`}>
           {t(tenantStatusLabelKey(tenant.status))}
         </span>
       </td>
-      <td className="px-4 py-3 text-sm text-[var(--fg-muted)]">
+      <td data-label={t('createdLabel')} className="px-4 py-3 text-sm text-[var(--fg-muted)]">
         {tenant.created_at ? dt.format(tenant.created_at, 'date') : '—'}
       </td>
-      <td className="px-4 py-3 text-sm whitespace-nowrap space-x-2">
+      <td data-card="actions" className="px-4 py-3 text-sm whitespace-nowrap space-x-2">
         <Link
           href={`/console/tenants/${tenant.id}/edit`}
           aria-label={`${t('editTenantSettingsLabel')}: ${tenant.name}`}
@@ -214,8 +214,8 @@ export default function AdminTenantsPage() {
                 </select>
               </label>
             </div>
-            <div className="overflow-x-auto">
-            <table className="w-full border rounded-lg overflow-hidden text-sm">
+            <div className="card-table-frame overflow-x-auto">
+            <table className="card-table w-full border rounded-lg overflow-hidden text-sm">
               <thead className="bg-[var(--card-hover)] text-start">
                 <tr>
                   <th className="px-4 py-3 font-medium">{t('nameSlashSlugLabel')}</th>

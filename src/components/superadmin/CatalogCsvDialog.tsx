@@ -153,8 +153,8 @@ export function CatalogCsvDialog({
               <input type="checkbox" checked={errorsOnly} onChange={(e) => setErrorsOnly(e.target.checked)} />
               {t('csv.errorsOnly')}
             </label>
-            <div className="max-h-[40vh] overflow-auto rounded-xl border border-[var(--border)]">
-              <table className="w-full text-sm">
+            <div className="max-h-[40vh] overflow-auto rounded-xl border border-[var(--border)] max-md:p-2">
+              <table className="card-table w-full text-sm">
                 <thead className="sticky top-0 bg-[var(--card)] text-xs text-[var(--fg-muted)]">
                   <tr>
                     <th className="px-3 py-2 text-start">{t('csv.row')}</th>
@@ -166,12 +166,12 @@ export function CatalogCsvDialog({
                 <tbody>
                   {rows.slice(0, SHOWN_ROWS).map((r) => (
                     <tr key={r.line} className="border-t border-[var(--border)] align-top">
-                      <td className="px-3 py-2 tabular-nums text-[var(--fg-muted)]">{r.line}</td>
-                      <td className="px-3 py-2">{r.name || '—'}</td>
-                      <td className="px-3 py-2">
+                      <td data-label={t('csv.row')} className="px-3 py-2 tabular-nums text-[var(--fg-muted)]">{r.line}</td>
+                      <td data-card="title" className="px-3 py-2">{r.name || '—'}</td>
+                      <td data-card="badge" className="px-3 py-2">
                         <span className={`rounded-full px-2 py-0.5 text-xs ${ACTION_STYLE[r.action]}`}>{t(`csv.action_${r.action}`)}</span>
                       </td>
-                      <td className="px-3 py-2 text-xs text-[var(--fg-muted)]">{[...r.errors, ...r.notes].join(' · ')}</td>
+                      <td data-label={t('csv.details')} className="px-3 py-2 text-xs text-[var(--fg-muted)]">{[...r.errors, ...r.notes].join(' · ')}</td>
                     </tr>
                   ))}
                 </tbody>

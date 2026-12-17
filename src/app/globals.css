@@ -496,6 +496,178 @@
   }
 }
 
+/* ── Tables become cards on phones ────────────────────────────────────────
+   Every <table> carries .card-table (its box: .card-table-frame), and every
+   cell says what it is on the card:
+     data-label="…"        a "label: value" line
+     data-card="select"    checkbox / icon at the start of the heading line
+     data-card="title"     the card's heading
+     data-card="badge"     status, at the end of the heading line
+     data-card="actions"   buttons along the bottom
+     data-card="full"      message row (loading, empty, group name): no card
+   <tr data-card="detail"> is the opened part of the card above it.
+   In the header row only select-all and sort buttons stay visible.
+   Unlayered so it wins over the desktop cell utilities; only the card colour
+   is layered, so a row's own tint (selected, unread) still shows.
+   src/test/card-tables.test.ts checks that no table is left out. */
+@layer components {
+  @media (max-width: 767px) {
+    .card-table > tbody > tr { background-color: var(--card); }
+  }
+}
+@media (max-width: 767px) {
+  .card-table-frame {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .card-table {
+    display: block;
+    min-width: 0;
+    overflow: visible;
+    border: 0;
+  }
+  .card-table > tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    background: none;
+  }
+  .card-table > tbody > tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+  }
+  .card-table > tbody > tr > :is(td, th) {
+    display: grid;
+    grid-template-columns: minmax(5.5rem, 34%) minmax(0, 1fr);
+    column-gap: 0.75rem;
+    align-items: start;
+    justify-items: start;
+    flex: 0 0 100%;
+    min-width: 0;
+    max-width: none;
+    padding: 0;
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  /* The label spans every line the value needs; the value stays beside it. */
+  .card-table > tbody > tr > td[data-label]::before {
+    content: attr(data-label);
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    font: 400 0.75rem/1.6 var(--font-body);
+    color: var(--fg-muted);
+  }
+  .card-table > tbody > tr > td[data-label] > * {
+    grid-column: 2;
+    max-width: 100%;
+  }
+  .card-table > tbody > tr > td .truncate:not(button *) {
+    white-space: normal;
+  }
+  .card-table > tbody > tr > :is([data-card="select"], [data-card="title"], [data-card="badge"]) {
+    display: block;
+    flex: 0 0 auto;
+    order: -1;
+  }
+  .card-table > tbody > tr > [data-card="select"] { order: -3; }
+  .card-table > tbody > tr > [data-card="title"] {
+    flex: 1 1 0;
+    order: -2;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .card-table > tbody > tr > [data-card="title"] .text-xs { font-weight: 400; }
+  .card-table > tbody > tr > [data-card="actions"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding-top: 0.625rem;
+    border-top: 1px solid var(--border);
+  }
+  .card-table > tbody > tr > [data-card="actions"] > div {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  .card-table > tbody > tr > [data-card="actions"] :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    margin-inline: 0;
+  }
+  .card-table > tbody > tr > td:is(:empty, [data-card="actions"]:not(:has(a, button))) {
+    display: none;
+  }
+  .card-table > tbody > tr > [data-card="full"] {
+    display: block;
+    background: none;
+    border: 0;
+  }
+  .card-table > tbody > tr:has(> [data-card="full"]):not([data-card="detail"]) {
+    padding: 0.25rem 0;
+    border: 0;
+    background: none;
+  }
+  .card-table > tbody > tr:has(+ tr[data-card="detail"]) {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .card-table > tbody > tr[data-card="detail"] {
+    margin-top: -0.75rem;
+    border-top: 0;
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+
+  .card-table > thead {
+    display: block;
+    position: static;
+    border: 0;
+    background: none;
+  }
+  .card-table > thead > tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    border: 0;
+    background: none;
+  }
+  .card-table > thead > tr > th { display: none; }
+  .card-table > thead > tr > th[data-card] {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: auto;
+    padding: 0 0 0.75rem;
+  }
+  .card-table > thead > tr > th[data-card="select"] { padding-inline: 1rem; }
+  .card-table > thead > tr > th[data-card="select"]::after {
+    content: attr(data-label);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--fg-muted);
+  }
+  .card-table > thead > tr > th[data-card="sort"] > button {
+    min-height: 2.25rem;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    font-size: 0.8125rem;
+  }
+  .card-table:has(> tbody:empty) > thead { display: none; }
+}
+
 /* ── Persian / Arabic typography ──────────────────────────────────────────
    Unlayered on purpose: it must win over Tailwind's utilities layer.
    * Letter-spacing pulls the joined letters of Arabic script apart, so the

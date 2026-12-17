@@ -565,13 +565,13 @@ export default function AdminExtrasPage() {
                           <TableBody>
                             {groupExtras.map((extra) => (
                               <TableRow key={extra.id}>
-                                <TableCell>
+                                <TableCell data-card="title">
                                   <span className="font-medium">{extra.name}</span>
                                   {extra.description && <p className="text-xs text-[var(--fg-muted)] line-clamp-1">{extra.description}</p>}
                                 </TableCell>
-                                <TableCell>{formatCurrency(extra.price)}</TableCell>
-                                <TableCell>{extra.order ?? '—'}</TableCell>
-                                <TableCell>
+                                <TableCell data-label={t('priceColumn')}>{formatCurrency(extra.price)}</TableCell>
+                                <TableCell data-label={t('sortOrder')}>{extra.order ?? '—'}</TableCell>
+                                <TableCell data-card="badge">
                                   <button
                                     onClick={() => canUpdate && toggleExtraAvailable(extra)}
                                     disabled={!canUpdate || updateExtraMutation.isPending}
@@ -582,7 +582,7 @@ export default function AdminExtrasPage() {
                                     </Badge>
                                   </button>
                                 </TableCell>
-                                <TableCell>
+                                <TableCell data-card="actions">
                                   <div className="flex gap-1">
                                     {canUpdate && (
                                       <Button variant="ghost"size="icon-sm"onClick={() => openExtraEdit(extra)} aria-label={t('editExtraAria')}>

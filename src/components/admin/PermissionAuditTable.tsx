@@ -30,8 +30,8 @@ export function PermissionAuditTable({ entries, loading = false, compact = false
   }
 
   return (
-    <div className="rounded-lg border border-[var(--border)] overflow-hidden overflow-x-auto">
-      <table className="w-full text-sm min-w-[640px]">
+    <div className="card-table-frame rounded-lg border border-[var(--border)] overflow-hidden overflow-x-auto">
+      <table className="card-table w-full text-sm min-w-[640px]">
         <thead className="bg-[var(--card-hover)] border-b border-[var(--border)]">
           <tr>
             <th className="text-start px-4 py-2 font-medium text-[var(--fg-muted)]">{t('timeColumnLabel')}</th>
@@ -50,22 +50,22 @@ export function PermissionAuditTable({ entries, loading = false, compact = false
         <tbody className="divide-y divide-[var(--border)]">
           {entries.map((entry) => (
             <tr key={entry.id} className="hover:bg-[var(--card-hover)]">
-              <td className="px-4 py-2 text-xs text-[var(--fg-muted)] whitespace-nowrap">
+              <td data-label={t('timeColumnLabel')} className="px-4 py-2 text-xs text-[var(--fg-muted)] whitespace-nowrap">
                 {(dt.format(entry.timestamp) || '—')}
               </td>
-              <td className="px-4 py-2 text-xs">
+              <td data-label={t('actorColumnLabel')} className="px-4 py-2 text-xs">
                 {entry.actorName ?? entry.actorId ?? '—'}
               </td>
-              <td className="px-4 py-2 text-xs font-medium">{entry.action}</td>
+              <td data-card="title" className="px-4 py-2 text-xs font-medium">{entry.action}</td>
               {!compact && (
-                <td className="px-4 py-2 text-xs text-[var(--fg-muted)] font-mono">
+                <td data-label={t('membershipColumnLabel')} className="px-4 py-2 text-xs text-[var(--fg-muted)] font-mono">
                   {entry.membershipId ?? '—'}
                 </td>
               )}
-              <td className="px-4 py-2 text-xs font-mono">{entry.permission ?? '—'}</td>
-              <td className="px-4 py-2 text-xs">{entry.role ?? '—'}</td>
+              <td data-label={t('permissionColumnLabel')} className="px-4 py-2 text-xs font-mono">{entry.permission ?? '—'}</td>
+              <td data-label={t('roleColumnLabel')} className="px-4 py-2 text-xs">{entry.role ?? '—'}</td>
               {!compact && (
-                <td className="px-4 py-2 text-xs text-[var(--fg-muted)] max-w-[200px] truncate">
+                <td data-label={t('metadataColumnLabel')} className="px-4 py-2 text-xs text-[var(--fg-muted)] max-w-[200px] truncate">
                   {entry.metadata ? JSON.stringify(entry.metadata) : '—'}
                 </td>
               )}

@@ -258,12 +258,12 @@ export default function AdminOrdersPage() {
 
           {/* Orders Table */}
           {!showLoading && !isError && (
-            <div className="bg-[var(--card)] rounded-2xl border border-[var(--border)] overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+            <div className="card-table-frame bg-[var(--card)] rounded-2xl border border-[var(--border)] overflow-hidden">
+              <div className="card-table-frame overflow-x-auto">
+                <table className="card-table w-full text-sm">
                   <thead>
                     <tr className="border-b border-[var(--border)] bg-[var(--card-hover)]">
-                      <th className="px-4 py-3 w-10">
+                      <th className="px-4 py-3 w-10" data-card="select" data-label={t('selectAllOrdersAria')}>
                         <input
                           type="checkbox"
                           aria-label={t('selectAllOrdersAria')}
@@ -292,7 +292,7 @@ export default function AdminOrdersPage() {
                           transition={{ delay: i * 0.04 }}
                           className={`hover:bg-[var(--card-hover)] transition-colors ${selectedIds.has(order.id) ? 'bg-[var(--accent-subtle)]/40' : ''}`}
                         >
-                          <td className="px-4 py-3.5">
+                          <td data-card="select" className="px-4 py-3.5">
                             <input
                               type="checkbox"
                               aria-label={t('selectOrderAria', { number: ltr(order.order_number) })}
@@ -301,7 +301,7 @@ export default function AdminOrdersPage() {
                               className="rounded border-[var(--border)]"
                             />
                           </td>
-                          <td className="px-4 py-3.5 font-mono font-semibold text-[var(--fg)]">
+                          <td data-card="title" className="px-4 py-3.5 font-mono font-semibold text-[var(--fg)]">
                             <Link
                               href={`/console/orders/${order.id}`}
                               className="hover:underline hover:text-[var(--accent)]"
@@ -310,10 +310,10 @@ export default function AdminOrdersPage() {
                               <Ltr>{order.order_number}</Ltr>
                             </Link>
                           </td>
-                          <td className="px-4 py-3.5">
+                          <td data-label={t(`tableHeaders.customer`)} className="px-4 py-3.5">
                             <span className="font-medium text-[var(--fg)]">{orderCustomerName(order)}</span>
                           </td>
-                          <td className="px-4 py-3.5 text-[var(--fg-muted)] max-w-56">
+                          <td data-label={t(`tableHeaders.items`)} className="px-4 py-3.5 text-[var(--fg-muted)] max-w-56">
                             <button
                               type="button"
                               onClick={() => setExpandedId(expanded ? null : order.id)}
@@ -327,7 +327,7 @@ export default function AdminOrdersPage() {
                               <span className="sr-only">{expanded ? t('hideOrderItems') : t('showOrderItems', { count: itemCount })}</span>
                             </button>
                           </td>
-                          <td className="px-4 py-3.5">
+                          <td data-label={t(`tableHeaders.type`)} className="px-4 py-3.5">
                             <Badge variant="secondary"className="capitalize text-xs">
                               {order.order_type === 'dine_in' && (order.table_code || order.table_number)
                                 ? t('tableNumberLabel', { number: order.table_code || order.table_number! })
@@ -339,17 +339,17 @@ export default function AdminOrdersPage() {
                               </span>
                             )}
                           </td>
-                          <td className="px-4 py-3.5 font-semibold text-[var(--fg)] whitespace-nowrap">{formatCurrency(order.total)}</td>
-                          <td className="px-4 py-3.5">
+                          <td data-label={t(`tableHeaders.total`)} className="px-4 py-3.5 font-semibold text-[var(--fg)] whitespace-nowrap">{formatCurrency(order.total)}</td>
+                          <td data-card="badge" className="px-4 py-3.5">
                             <Badge variant={cfg.badge} className="capitalize whitespace-nowrap">
                               <cfg.icon className="h-3 w-3 me-1"/>
                               {translateOrderStatusLabel(tOrder, cfg.labelKey)}
                             </Badge>
                           </td>
-                          <td className="px-4 py-3.5 text-[var(--fg-muted)] whitespace-nowrap">
+                          <td data-label={t(`tableHeaders.time`)} className="px-4 py-3.5 text-[var(--fg-muted)] whitespace-nowrap">
                             {dt.relative(order.created_at)}
                           </td>
-                          <td className="px-4 py-3.5">
+                          <td data-card="actions" className="px-4 py-3.5">
                             {nextStatus && canManage && (
                               <Button
                                 size="sm"
@@ -366,9 +366,9 @@ export default function AdminOrdersPage() {
                           </td>
                         </motion.tr>
                         {expanded && (
-                          <tr id={`order-items-${order.id}`} className="bg-[var(--card-hover)]" data-testid="order-items-panel">
+                          <tr id={`order-items-${order.id}`} className="bg-[var(--card-hover)]" data-card="detail" data-testid="order-items-panel">
                             <td />
-                            <td colSpan={8} className="px-4 py-3">
+                            <td data-card="full" colSpan={8} className="px-4 py-3">
                               <OrderItemsList order={order} />
                             </td>
                           </tr>

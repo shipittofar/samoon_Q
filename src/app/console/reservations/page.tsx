@@ -314,12 +314,12 @@ export default function AdminReservationsPage() {
 
           {/* Table */}
           {!isLoading && !isError && (
-            <div className="bg-[var(--card)] rounded-2xl border border-[var(--border)] overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+            <div className="card-table-frame bg-[var(--card)] rounded-2xl border border-[var(--border)] overflow-hidden">
+              <div className="card-table-frame overflow-x-auto">
+                <table className="card-table w-full text-sm">
                   <thead>
                     <tr className="border-b border-[var(--border)] bg-[var(--card-hover)]">
-                      <th className="px-4 py-3 w-10">
+                      <th className="px-4 py-3 w-10" data-card="select" data-label={t('selectAllReservationsAria')}>
                         <input
                           type="checkbox"
                           aria-label={t('selectAllReservationsAria')}
@@ -345,7 +345,7 @@ export default function AdminReservationsPage() {
                           transition={{ delay: i * 0.04 }}
                           className={`hover:bg-[var(--card-hover)] transition-colors ${selectedIds.has(res.id) ? 'bg-[var(--accent-subtle)]/40' : ''}`}
                         >
-                          <td className="px-4 py-3.5">
+                          <td data-card="select" className="px-4 py-3.5">
                             <input
                               type="checkbox"
                               aria-label={t('selectReservationForAria', { name: res.name || t('floorLive.walkIn') })}
@@ -354,11 +354,11 @@ export default function AdminReservationsPage() {
                               className="rounded border-[var(--border)]"
                             />
                           </td>
-                          <td className="px-4 py-3.5">
+                          <td data-card="title" className="px-4 py-3.5">
                             <Link href={`/console/reservations/${res.id}`} className="font-medium text-[var(--fg)] hover:underline">{res.name || t('floorLive.walkIn')}</Link>
                             {res.confirmation_code && <p className="text-xs text-[var(--accent-text)] font-mono"><Ltr>{res.confirmation_code}</Ltr></p>}
                           </td>
-                          <td className="px-4 py-3.5 whitespace-nowrap">
+                          <td data-label={t(`reservationTableHeaders.dateTime`)} className="px-4 py-3.5 whitespace-nowrap">
                             <div className="flex items-center gap-1.5 text-[var(--fg)]">
                               <Calendar className="h-3.5 w-3.5 text-[var(--accent-text)]"/>{dt.day(res.date)}
                             </div>
@@ -366,7 +366,7 @@ export default function AdminReservationsPage() {
                               <Clock className="h-3.5 w-3.5"/><span dir="ltr">{res.end_time ? `${dt.clock(res.time)}–${dt.clock(res.end_time)}` : dt.clock(res.time)}</span>
                             </div>
                           </td>
-                          <td className="px-4 py-3.5">
+                          <td data-label={t(`reservationTableHeaders.guests`)} className="px-4 py-3.5">
                             <div className="flex items-center gap-1.5 text-[var(--fg)]">
                               <Users className="h-3.5 w-3.5 text-[var(--accent-text)]"/>{res.guests}
                             </div>
@@ -377,22 +377,22 @@ export default function AdminReservationsPage() {
                               </div>
                             )}
                           </td>
-                          <td className="px-4 py-3.5 text-[var(--fg-muted)] whitespace-nowrap">
+                          <td data-label={t(`reservationTableHeaders.branch`)} className="px-4 py-3.5 text-[var(--fg-muted)] whitespace-nowrap">
                             {getBranchName(res.branch_id)}
                           </td>
-                          <td className="px-4 py-3.5">
+                          <td data-label={t(`reservationTableHeaders.contact`)} className="px-4 py-3.5">
                             <div><PhoneLink value={res.phone_number} iconClassName="h-3 w-3" className="text-xs text-[var(--fg-muted)]" /></div>
                             <div><EmailLink value={res.email} iconClassName="h-3 w-3" className="text-xs text-[var(--fg-muted)]" /></div>
                           </td>
-                          <td className="px-4 py-3.5 text-xs text-[var(--fg-muted)] max-w-32">
+                          <td data-label={t(`reservationTableHeaders.notes`)} className="px-4 py-3.5 text-xs text-[var(--fg-muted)] max-w-32">
                             <span className="truncate block italic">{res.notes || '—'}</span>
                           </td>
-                          <td className="px-4 py-3.5">
+                          <td data-card="badge" className="px-4 py-3.5">
                             <Badge variant={STATUS_BADGE[res.status] || 'secondary'} className="capitalize">
                               {STATUS_KEY[res.status] ? t(STATUS_KEY[res.status]) : res.status}
                             </Badge>
                           </td>
-                          <td className="px-4 py-3.5">
+                          <td data-card="actions" className="px-4 py-3.5">
                             {res.status === 'pending' && (
                               <div className="flex gap-1">
                                 <Button

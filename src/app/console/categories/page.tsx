@@ -264,7 +264,7 @@ export default function AdminCategoriesPage() {
               <TableBody>
                 {filtered.map((category, i) => (
                   <TableRow key={category.id}>
-                    <TableCell>
+                    <TableCell data-label={t('sortOrder')}>
                       <div className="flex items-center gap-1">
                         <span className="tabular-nums text-[var(--fg-muted)] w-6">{category.sort_order}</span>
                         {canUpdate && (
@@ -289,7 +289,7 @@ export default function AdminCategoriesPage() {
                         )}
                       </div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell data-card="title">
                       <div className="flex items-center gap-2">
                         {category.icon && <span aria-hidden="true">{category.icon}</span>}
                         <span className="font-medium">{category.name}</span>
@@ -298,8 +298,8 @@ export default function AdminCategoriesPage() {
                         <p className="text-xs text-[var(--fg-muted)] line-clamp-1 mt-0.5">{category.description}</p>
                       )}
                     </TableCell>
-                    <TableCell>{adminBranch?.name ?? category.branch_id}</TableCell>
-                    <TableCell>
+                    <TableCell data-label={t('branch')}>{adminBranch?.name ?? category.branch_id}</TableCell>
+                    <TableCell data-card="badge">
                       <button
                         onClick={() => canUpdate && toggleActive(category)}
                         disabled={!canUpdate || updateMutation.isPending}
@@ -313,8 +313,8 @@ export default function AdminCategoriesPage() {
                         </Badge>
                       </button>
                     </TableCell>
-                    <TableCell>{dt.format(category.created_at, 'date')}</TableCell>
-                    <TableCell>
+                    <TableCell data-label={t('createdDate')}>{dt.format(category.created_at, 'date')}</TableCell>
+                    <TableCell data-card="actions">
                       <div className="flex gap-1">
                         {canUpdate && (
                           <Button variant="ghost"size="icon-sm"onClick={() => openEdit(category)} aria-label={t('editCategoryAria')}>

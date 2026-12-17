@@ -147,8 +147,8 @@ export function StatsTable({ rows }: { rows: TableStatRow[] }) {
   const pct = (v: number) => format.number(v, { style: 'percent', maximumFractionDigits: 0 })
   const by = (key: SortKey) => setSort((s) => ({ key, down: s.key === key ? !s.down : key !== 'code' }))
   return (
-    <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
-      <table className="w-full min-w-[640px] text-sm" data-testid="stats-table">
+    <div className="card-table-frame overflow-x-auto rounded-xl border border-[var(--border)]">
+      <table className="card-table w-full min-w-[640px] text-sm" data-testid="stats-table">
         <caption className="sr-only">{t('tableCaption')}</caption>
         <thead className="bg-[var(--surface-sunken)] text-[var(--fg-secondary)]">
           <tr>
@@ -156,6 +156,7 @@ export function StatsTable({ rows }: { rows: TableStatRow[] }) {
               <th
                 key={key}
                 scope="col"
+                data-card="sort"
                 className="px-3 py-2 text-start font-medium"
                 aria-sort={sort.key === key ? (sort.down ? 'descending' : 'ascending') : 'none'}
               >
@@ -170,16 +171,16 @@ export function StatsTable({ rows }: { rows: TableStatRow[] }) {
         <tbody>
           {sorted.map((r) => (
             <tr key={r.id} className="border-t border-[var(--border)]">
-              <th scope="row" className="px-3 py-2 text-start font-semibold text-[var(--fg)]">
+              <th scope="row" data-card="title" className="px-3 py-2 text-start font-semibold text-[var(--fg)]">
                 {r.code}
                 <span className="block text-xs font-normal text-[var(--fg-muted)]">
                   {t('seats', { count: r.seats })}{r.floor_name ? ` · ${r.floor_name}` : ''}
                 </span>
               </th>
-              <td className="px-3 py-2 tabular-nums text-[var(--fg)]">{format.number(r.visits)}</td>
-              <td className="px-3 py-2 tabular-nums text-[var(--fg)]">{format.number(r.guests)}</td>
-              <td className="px-3 py-2 tabular-nums text-[var(--fg)]">{format.number(r.turns_per_day, { maximumFractionDigits: 1 })}</td>
-              <td className="px-3 py-2">
+              <td data-label={t('columns.visits')} className="px-3 py-2 tabular-nums text-[var(--fg)]">{format.number(r.visits)}</td>
+              <td data-label={t('columns.guests')} className="px-3 py-2 tabular-nums text-[var(--fg)]">{format.number(r.guests)}</td>
+              <td data-label={t('columns.turns_per_day')} className="px-3 py-2 tabular-nums text-[var(--fg)]">{format.number(r.turns_per_day, { maximumFractionDigits: 1 })}</td>
+              <td data-label={t('columns.occupancy')} className="px-3 py-2">
                 <div className="flex items-center gap-2">
                   <span className="w-10 tabular-nums text-[var(--fg)]">{pct(r.occupancy)}</span>
                   <span className="h-1.5 w-20 overflow-hidden rounded-full bg-[var(--surface-sunken)]" aria-hidden="true">
@@ -187,8 +188,8 @@ export function StatsTable({ rows }: { rows: TableStatRow[] }) {
                   </span>
                 </div>
               </td>
-              <td className="px-3 py-2 tabular-nums text-[var(--fg)]">{r.visits ? pct(r.seat_fill) : '—'}</td>
-              <td className="px-3 py-2 tabular-nums text-[var(--fg)]">{format.number(r.no_shows)}</td>
+              <td data-label={t('columns.seat_fill')} className="px-3 py-2 tabular-nums text-[var(--fg)]">{r.visits ? pct(r.seat_fill) : '—'}</td>
+              <td data-label={t('columns.no_shows')} className="px-3 py-2 tabular-nums text-[var(--fg)]">{format.number(r.no_shows)}</td>
             </tr>
           ))}
         </tbody>
