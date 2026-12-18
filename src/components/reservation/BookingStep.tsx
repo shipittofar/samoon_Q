@@ -2,13 +2,13 @@
 
 /**
  * One step of the booking page (day, guests, time, place). Only the step in
- * hand is open; a finished step folds into one line with what was chosen and
- * a "Change" button, and a step not reached yet shows only its title.
+ * hand is open; a finished step folds into one line with what was chosen,
+ * and the whole line opens it again. A step not reached yet shows only its
+ * title.
  */
 import type { ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { Check } from 'lucide-react'
-import { cn } from '@/utils'
 
 export type StepState = 'open' | 'done' | 'waiting'
 
@@ -25,43 +25,44 @@ export function BookingStep({ index, title, state, summary, onOpen, children, te
   const t = useTranslations('reservation.steps')
   const headingId = `booking-step-${index}`
 
-  if (state !== 'open') {
-    const done = state === 'done'
+  if (state === 'waiting') {
     return (
       <section
         aria-labelledby={headingId}
         data-testid={testId}
         data-state={state}
-        className={cn(
-          'flex min-h-[56px] items-center justify-between gap-3 rounded-2xl border px-4 py-2',
-          done ? 'border-[var(--border)] bg-[var(--card)]' : 'border-dashed border-[var(--border)] bg-transparent',
-        )}
+        className="flex min-h-[56px] items-center gap-3 rounded-2xl border border-dashed border-[var(--border)] px-4 py-2"
       >
-        <div className="flex min-w-0 items-center gap-3">
-          <span
-            className={cn(
-              'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
-              done ? 'bg-[var(--accent)] text-[var(--accent-fg)]' : 'bg-[var(--card-hover)] text-[var(--fg-subtle)]',
-            )}
-            aria-hidden="true"
-          >
-            {done ? <Check className="h-3.5 w-3.5" /> : index}
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--card-hover)] text-xs font-semibold text-[var(--fg-subtle)]" aria-hidden="true">
+          {index}
+        </span>
+        <h3 id={headingId} className="text-sm text-[var(--fg-subtle)]">{title}</h3>
+      </section>
+    )
+  }
+
+  if (state === 'done') {
+    return (
+      <section aria-labelledby={headingId} data-testid={testId} data-state={state}>
+        <button
+          type="button"
+          onClick={onOpen}
+          aria-label={t('changeAria', { step: title })}
+          className="group flex min-h-[56px] w-full items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] px-4 py-2 text-start transition-colors hover:border-[var(--accent-border)] hover:bg-[var(--card-hover)]"
+        >
+          <span className="flex min-w-0 items-center gap-3">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-fg)]" aria-hidden="true">
+              <Check className="h-3.5 w-3.5" />
+            </span>
+            <span className="min-w-0">
+              <span id={headingId} className="block text-xs text-[var(--fg-muted)]">{title}</span>
+              <span className="block truncate text-sm font-semibold text-[var(--fg)]">{summary}</span>
+            </span>
           </span>
-          <div className="min-w-0">
-            <h3 id={headingId} className={cn('text-xs', done ? 'text-[var(--fg-muted)]' : 'text-sm text-[var(--fg-subtle)]')}>{title}</h3>
-            {done && <p className="truncate text-sm font-semibold text-[var(--fg)]">{summary}</p>}
-          </div>
-        </div>
-        {done && (
-          <button
-            type="button"
-            onClick={onOpen}
-            className="min-h-[36px] shrink-0 rounded-lg px-3 text-sm font-medium text-[var(--accent-text)] hover:bg-[var(--accent-subtle)]"
-            aria-label={t('changeAria', { step: title })}
-          >
+          <span className="shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium text-[var(--accent-text)] group-hover:bg-[var(--accent-subtle)]" aria-hidden="true">
             {t('change')}
-          </button>
-        )}
+          </span>
+        </button>
       </section>
     )
   }

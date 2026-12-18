@@ -28,6 +28,7 @@ import { ReservationSlotPicker } from '@/components/reservation/ReservationSlotP
 import { TableChoice, tableLabel } from '@/components/reservation/TableChoice'
 import { WaitlistOffer } from '@/components/reservation/WaitlistOffer'
 import { useFreeTables } from '@/hooks/reservation-tables'
+import { usePublicFloorPlan } from '@/hooks/floor-plans'
 import { AppointmentBooking } from '@/components/appointments/AppointmentBooking'
 import { useAppointmentCatalog } from '@/hooks/appointments'
 import { BranchPicker } from '@/components/reservation/BranchPicker'
@@ -112,6 +113,8 @@ export default function ReservationPage() {
   // Taken and passed times stay in view, greyed out; only these can be picked.
   const freeTimes = useMemo(() => (slots ? freeSlotTimes(slots) : undefined), [slots])
   const { data: freeTables, isLoading: tablesLoading } = useFreeTables(selectedBranch, selectedDate, watchedTime ?? '', watchedGuests)
+  // The branch's floor plan, fetched as soon as the branch is known so the place step opens on the map.
+  usePublicFloorPlan(selectedBranch || undefined)
   // A salon or clinic with people set up takes appointments, not tables.
   const tAppt = useTranslations('appointments.book')
   const appointmentBranchId = selectedBranch || activeBranchId || ''
@@ -389,14 +392,17 @@ export default function ReservationPage() {
   const contactName = watch('name')
   const contactPhone = watch('phone_number')
   const contactOpen = editContact || !!errors.name || !!errors.phone_number || !contactName || !contactPhone
+  // The button stays off until everything the booking needs is filled in.
+  const complete = ready && isAuthenticated && reservationSchema.shape.name.safeParse(contactName ?? '').success
+    && reservationSchema.shape.phone_number.safeParse(contactPhone ?? '').success
 
   const submitButton = (className?: string) => (
     <Button
       type="submit"
-      className={cn('w-full', className)}
+      className={cn('w-full disabled:border-transparent disabled:bg-[var(--card-hover)] disabled:text-[var(--fg-subtle)] disabled:opacity-100 disabled:shadow-none', className)}
       size="lg"
       loading={isSubmitting}
-      disabled={!isAuthenticated}
+      disabled={!complete}
       leftIcon={<CheckCircle2 className="h-5 w-5" />}
     >
       {isSubmitting ? t('confirmingReservation') : t('confirmReservationButton')}

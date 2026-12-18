@@ -44,7 +44,10 @@ export function TableChoice({
   branchId?: string
 }) {
   const t = useTranslations('reservation.table')
-  const plan = usePublicFloorPlan(tables?.length ? branchId : undefined)
+  // Asked for as soon as the branch is known (the booking page fetches it early too), so the map is
+  // ready when the free tables arrive instead of a list showing first and turning into the map.
+  const plan = usePublicFloorPlan(branchId)
+  const planHasTables = !!plan.data?.floors?.some((f) => f.tables.length > 0)
   const [view, setView] = useState<'map' | 'list'>('map')
   const knownTables = new Set((plan.data?.floors ?? []).flatMap((f) => f.tables.map((tb) => tb.id)))
   // The map only when the plan has every free table on it (it may be older or newer than the list).
@@ -53,7 +56,17 @@ export function TableChoice({
   const describe = (table: FreeTable) =>
     [t('label', { code: table.code }), t('seats', { count: table.seats }), where(table), ...tagsOf(table).map((tag) => t(`tags.${tag}`))]
       .filter(Boolean).join(', ')
-  if (loading) {
+  // While the free tables or the plan load, hold the map's place (or the list's, at a branch with no plan).
+  if (loading || (plan.isLoading && !!tables?.length)) {
+    if (plan.isLoading || planHasTables) {
+      return (
+        <div className="space-y-3" aria-busy="true" data-testid="table-choice-loading">
+          <Skeleton className="h-5 w-32 rounded-md" />
+          <Skeleton className="h-16 w-full rounded-xl" />
+          <Skeleton className="aspect-[16/9] max-h-[60vh] w-full rounded-xl" />
+        </div>
+      )
+    }
     return (
       <div className="flex flex-wrap gap-2" aria-busy="true">
         {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-16 w-40 rounded-xl" />)}

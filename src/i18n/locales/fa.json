@@ -785,6 +785,8 @@
     "history": "تاریخچه سفارشات"
   },
   "reservation": {
+    "earlierDays": "روزهای قبل",
+    "laterDays": "روزهای بعد",
     "today": "امروز",
     "tomorrow": "فردا",
     "otherDay": "روز دیگر (تقویم)",

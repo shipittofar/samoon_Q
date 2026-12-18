@@ -785,6 +785,8 @@
     "history": "سجل الطلبات"
   },
   "reservation": {
+    "earlierDays": "أيام سابقة",
+    "laterDays": "أيام لاحقة",
     "today": "اليوم",
     "tomorrow": "غدًا",
     "otherDay": "يوم آخر (التقويم)",

@@ -131,10 +131,10 @@ describe('choosing a table on the map', () => {
     expect(screen.queryByTestId('table-map')).not.toBeInTheDocument()
   })
 
-  it('reads no plan when nothing is free', async () => {
+  it('reads the plan as soon as the branch is known, so the map is ready when free tables arrive', async () => {
     render(withIntl(<Harness tables={[]} />))
-    await new Promise((r) => setTimeout(r, 20))
-    expect(h.get).not.toHaveBeenCalled()
+    await waitFor(() => expect(h.get).toHaveBeenCalled())
+    expect(screen.queryByTestId('table-map')).toBeNull()
   })
 })
 

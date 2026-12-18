@@ -785,6 +785,8 @@
     "history": "Order History"
   },
   "reservation": {
+    "earlierDays": "Earlier days",
+    "laterDays": "Later days",
     "today": "Today",
     "tomorrow": "Tomorrow",
     "otherDay": "Another day (calendar)",

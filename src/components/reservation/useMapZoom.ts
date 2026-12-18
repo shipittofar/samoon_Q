@@ -7,8 +7,10 @@
  *
  * Kept calm on purpose, so it never fights the page:
  * - zoom stays between 1× and 2.5×, in small steps;
- * - the wheel zooms only once the pointer has rested on the map for a moment,
- *   so scrolling the page past the map still scrolls the page;
+ * - the wheel zooms only right after the guest moved the mouse over the map:
+ *   a still mouse means the page is being scrolled (also when the map slides
+ *   under the pointer, or after a table was just picked), so the page scrolls;
+ * - once the page took a wheel turn, the map waits for the mouse to move again;
  * - at either end of the range the wheel scrolls the page again, except in
  *   the middle of one wheel flick, so the page does not jump mid-gesture;
  * - a drag never picks a table; a plain tap does.
@@ -19,8 +21,10 @@ export const MIN_ZOOM = 1
 export const MAX_ZOOM = 2.5
 const WHEEL_STEP = 1.12
 const BUTTON_STEP = 1.35
-/** ms the pointer rests on the map before the wheel zooms instead of scrolling the page. */
-const HOVER_INTENT_MS = 350
+/** ms after the mouse last moved over the map during which the wheel zooms instead of scrolling the page. */
+const INTENT_MS = 1200
+/** px the mouse must really move (not a page scroll sliding the map under it) to show intent. */
+const INTENT_PX = 3
 /** ms after the last zoom step during which the wheel still belongs to the map. */
 const GESTURE_MS = 250
 const DRAG_THRESHOLD = 6
@@ -58,7 +62,11 @@ export function useMapZoom(target: RefObject<HTMLElement | null>, box: Box, rese
   const boxRef = useRef(box)
   boxRef.current = box
 
-  const enteredAt = useRef(0)
+  // When the mouse last really moved over the map, and where it was.
+  const movedAt = useRef(0)
+  const lastMouse = useRef<{ x: number; y: number } | null>(null)
+  // When the page last took a wheel turn, or a table was last pressed: intent starts over after these.
+  const settledAt = useRef(0)
   const lastZoomAt = useRef(0)
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const drag = useRef<{ x: number; y: number; moved: boolean; pinch?: number } | null>(null)
@@ -78,11 +86,15 @@ export function useMapZoom(target: RefObject<HTMLElement | null>, box: Box, rese
     const onWheel = (e: WheelEvent) => {
       const now = performance.now()
       const inGesture = now - lastZoomAt.current < GESTURE_MS
-      if (!inGesture && now - enteredAt.current < HOVER_INTENT_MS) return
+      const intent = movedAt.current > settledAt.current && now - movedAt.current < INTENT_MS
       const v = viewRef.current
       const zoomIn = e.deltaY < 0
       const atEnd = zoomIn ? v.z >= MAX_ZOOM : v.z <= MIN_ZOOM
-      if (atEnd && !inGesture) return
+      if (!inGesture && (!intent || atEnd)) {
+        // The page scrolls; the map waits for the mouse to move again.
+        settledAt.current = now
+        return
+      }
       e.preventDefault()
       if (atEnd) return
       lastZoomAt.current = now
@@ -104,10 +116,11 @@ export function useMapZoom(target: RefObject<HTMLElement | null>, box: Box, rese
   }
 
   const handlers = {
-    onPointerEnter: (e: React.PointerEvent) => {
-      if (e.pointerType === 'mouse') enteredAt.current = performance.now()
+    onPointerLeave: () => {
+      lastMouse.current = null
     },
     onPointerDown: (e: React.PointerEvent) => {
+      settledAt.current = performance.now()
       pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
       dragged.current = false
       if (pointers.current.size === 2) {
@@ -118,6 +131,11 @@ export function useMapZoom(target: RefObject<HTMLElement | null>, box: Box, rese
       }
     },
     onPointerMove: (e: React.PointerEvent) => {
+      if (e.pointerType === 'mouse' && !drag.current) {
+        const last = lastMouse.current
+        if (last && Math.hypot(e.clientX - last.x, e.clientY - last.y) >= INTENT_PX) movedAt.current = performance.now()
+        lastMouse.current = { x: e.clientX, y: e.clientY }
+      }
       if (!pointers.current.has(e.pointerId) || !drag.current) return
       pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
       const v = viewRef.current

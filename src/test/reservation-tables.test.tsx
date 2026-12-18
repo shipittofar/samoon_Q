@@ -194,7 +194,8 @@ describe('the customer changing a reservation', () => {
     render(withIntl(<ChangeReservationModal reservation={reservation()} onClose={onClose} />))
     const save = screen.getByRole('button', { name: 'Save changes' })
     expect(save).toBeDisabled()
-    expect(screen.getByTestId('table-choice-T2')).toHaveAttribute('aria-checked', 'true')
+    // The list shows once the branch's (empty) floor plan has been read.
+    expect(await screen.findByTestId('table-choice-T2')).toHaveAttribute('aria-checked', 'true')
 
     await userEvent.click(screen.getByRole('button', { name: /19:30/ }))
     await userEvent.click(screen.getByTestId('table-choice-T4'))
