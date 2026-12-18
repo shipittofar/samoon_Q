@@ -355,6 +355,18 @@ export default function ReservationPage() {
   }
 
   const stepTitle = (s: Step) => t(`steps.${s}`)
+  // The chosen branch's opening hours on the chosen day, shown above its times.
+  const dayHours = (() => {
+    if (!selectedDate) return null
+    const weekday = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(`${selectedDate}T12:00:00Z`).getUTCDay()]
+    const row = reservationBranches.find((b) => b.id === selectedBranch)?.businessHours?.find((h) => h.day === weekday)
+    if (!row) return null
+    if (row.isClosed) return t('hoursClosed')
+    const open = row.open.slice(0, 5)
+    const close = row.close.slice(0, 5)
+    if (open === close) return t('hoursAllDay')
+    return t(close < open ? 'hoursOvernight' : 'hours', { open: dt.clock(open), close: dt.clock(close) })
+  })()
   const chosenTable = freeTables?.find((tb) => tb.id === tableId)
   const tableSummary = chosenTable ? tTable('label', { code: chosenTable.code }) : tTable('any')
   const summaryParts = [
@@ -486,6 +498,7 @@ export default function ReservationPage() {
                 onOpen={() => setStep('time')}
                 testId="step-time"
               >
+                {dayHours && <p className="mb-3 text-xs text-[var(--fg-muted)]" data-testid="day-hours">{dayHours}</p>}
                 {slotsLoading ? (
                   <div className="flex flex-wrap gap-2">
                     {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-9 w-20 rounded-xl" />)}

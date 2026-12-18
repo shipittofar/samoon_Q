@@ -46,7 +46,24 @@ export function sameHours(a: BranchBusinessHours[], b: BranchBusinessHours[]): b
   )
 }
 
-/** Same rule as the branch form: a day opens before it closes. */
+/**
+ * Same rule as the branch form: an open day needs both times. Closing at or
+ * before the opening time is fine: it means after midnight (18:00–02:00), or
+ * open around the clock when both are the same; the server reads them so too.
+ */
 export function wrongDays(hours: BranchBusinessHours[]): Weekday[] {
-  return hours.filter((h) => !h.isClosed && (!h.open || !h.close || h.open >= h.close)).map((h) => h.day)
+  return hours.filter((h) => !h.isClosed && (!h.open || !h.close)).map((h) => h.day)
+}
+
+/**
+ * What to tell the owner about a day's times, so they read them as the guests
+ * will get them: closing after midnight, open around the clock, or 12:00
+ * meaning noon (a common slip for midnight, which is 00:00).
+ */
+export function hoursNote(h: BranchBusinessHours): 'nextDay' | 'allDay' | 'noon' | null {
+  if (h.isClosed || !h.open || !h.close) return null
+  if (h.open === h.close) return 'allDay'
+  if (h.close < h.open) return 'nextDay'
+  if (h.close.startsWith('12:')) return 'noon'
+  return null
 }

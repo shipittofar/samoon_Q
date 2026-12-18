@@ -39,9 +39,11 @@ describe('branch hours form', () => {
     expect(savedHours(branch('a', 'A', []))).toEqual([])
   })
 
-  it('finds days that open after they close, and ignores times of closed days', () => {
+  it('finds days with a missing time (closing after midnight is fine), and ignores times of closed days', () => {
     const hours = starterHours()
     hours[0] = { ...hours[0], open: '23:00' }
+    expect(wrongDays(hours)).toEqual([])
+    hours[0] = { ...hours[0], close: '' }
     expect(wrongDays(hours)).toEqual(['Monday'])
     const closed = starterHours().map((h) => ({ ...h, isClosed: true }))
     expect(wrongDays(closed)).toEqual([])

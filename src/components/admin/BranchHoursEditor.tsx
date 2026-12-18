@@ -8,7 +8,7 @@ import { ChevronDown, Copy } from 'lucide-react'
 import { Badge, Card, Skeleton } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import type { BranchHoursDraft, BranchHoursRow } from '@/hooks/use-branch-hours-draft'
-import { starterHours, weekFor, wrongDays } from '@/lib/branch-hours-form'
+import { hoursNote, starterHours, weekFor, wrongDays } from '@/lib/branch-hours-form'
 import type { BranchBusinessHours } from '@/types/branch'
 import { cn } from '@/utils'
 
@@ -143,6 +143,9 @@ function BranchHoursCard({ row, startOpen, onChange, onCopyToAll }: {
                         </span>
                       )}
                       {bad && <p role="alert" className="w-full text-xs text-[var(--danger-text)]">{t('wrongDay')}</p>}
+                      {!bad && hoursNote(h) && (
+                        <p className="w-full text-xs text-[var(--fg-muted)]">{t(`note.${hoursNote(h)}`, { close: h.close })}</p>
+                      )}
                     </li>
                   )
                 })}

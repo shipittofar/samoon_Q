@@ -124,7 +124,8 @@ function uniqueBusinessDays(hours: BranchBusinessHours[]): BranchBusinessHours[]
 
 function hoursError(form: BranchFormState): string | null {
   for (const h of uniqueBusinessDays(form.businessHours)) {
-    if (!h.isClosed && h.open >= h.close) return 'invalidWorkingHoursError'
+    // Closing at or before opening means after midnight (or all day); only missing times are wrong.
+    if (!h.isClosed && (!h.open || !h.close)) return 'invalidWorkingHoursError'
   }
   return null
 }

@@ -3,7 +3,7 @@
 /** One branch's week: open or closed per day, with its hours. */
 import { useLocale, useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/Button'
-import { starterHours, weekFor, wrongDays } from '@/lib/branch-hours-form'
+import { hoursNote, starterHours, weekFor, wrongDays } from '@/lib/branch-hours-form'
 import type { BranchBusinessHours } from '@/types/branch'
 
 const timeClass =
@@ -77,6 +77,9 @@ export function WeekHoursFields({ hours, onChange }: {
                 </span>
               )}
               {bad && <p role="alert" className="w-full text-xs text-[var(--danger-text)]">{t('wrongDay')}</p>}
+              {!bad && hoursNote(h) && (
+                <p className="w-full text-xs text-[var(--fg-muted)]">{t(`note.${hoursNote(h)}`, { close: h.close })}</p>
+              )}
             </li>
           )
         })}

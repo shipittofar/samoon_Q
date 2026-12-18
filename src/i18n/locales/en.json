@@ -785,6 +785,10 @@
     "history": "Order History"
   },
   "reservation": {
+    "hours": "Open this day: {open} to {close}",
+    "hoursOvernight": "Open this day: {open} to {close} the next morning",
+    "hoursAllDay": "Open around the clock this day",
+    "hoursClosed": "Closed this day",
     "earlierDays": "Earlier days",
     "laterDays": "Later days",
     "today": "Today",
@@ -1791,7 +1795,8 @@
         "changed": "Unsaved",
         "openOn": "Open on {day}",
         "to": "to",
-        "wrongDay": "Opening time must be before closing time.",
+        "note": {"nextDay": "Closes after midnight: until {close} the next morning.", "allDay": "Open around the clock.", "noon": "{close} is noon. Open until midnight? Choose 00:00."},
+        "wrongDay": "Enter the opening and closing times.",
         "sameAsFirst": "Every day like {day}",
         "copyToAll": "Use for all branches"
       },
@@ -4548,7 +4553,7 @@
     "invalidSlugError": "Slug may only contain lowercase letters, numbers, and hyphens.",
     "invalidEmailError": "Please enter a valid email address.",
     "invalidPhoneError": "Please enter a valid phone number.",
-    "invalidWorkingHoursError": "Opening time must be before closing time on every open day.",
+    "invalidWorkingHoursError": "Enter opening and closing times for every open day.",
     "duplicateSlugError": "A branch with this slug already exists for this tenant.",
     "branchUpdatedSuccessfully": "Branch updated successfully.",
     "failedToUpdateBranchRetry": "Failed to update branch. Please try again.",
