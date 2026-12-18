@@ -5,7 +5,8 @@ import { uploadService, type UploadFileRequest } from '@/services/upload.service
 import { DirectUploadError, uploadError } from '@/lib/upload-errors'
 import { MOCK_BRANCHES, MOCK_TENANT_BRANCHES, MOCK_NOTIFICATIONS, MOCK_RESERVATIONS } from '@/lib/mock-data'
 import { branchBelongsToMockTenant } from '@/lib/mock-tenant-scope'
-import { normalizeDaySlots, type DaySlot } from '@/lib/reservation-slots'
+import { normalizeDaySlots, slotsFromHours, type DaySlot } from '@/lib/reservation-slots'
+import { branchTimeZone, wallClockIn } from '@/lib/datetime'
 import { mockTableFor } from '@/lib/mock-reservation-tables'
 import { mockFloorLive } from '@/lib/mock-floor-live'
 import { mockPlanTableFor } from './floor-plan.service'
@@ -179,10 +180,13 @@ export const reservationService = {
   async getDaySlots(date: string, branchId: string, guests = 1): Promise<DaySlot[]> {
     if (USE_MOCK) {
       await delay(500)
-      return normalizeDaySlots([
-        '12:00', '12:30', '13:00', { time: '13:30', status: 'full' }, '18:00', '18:30',
-        { time: '19:00', status: 'full' }, '19:30', '20:00', '20:30', '21:00',
-      ])
+      // Built from the mock branch's own opening hours, like the server does, so every opening time shows.
+      const { mockBranchById } = await import('./branch.service')
+      const branch = mockBranchById(branchId)
+      const clock = wallClockIn(branchTimeZone(branch?.timeZone))
+      const slots = slotsFromHours(branch?.businessHours ?? [], date, clock)
+      // A couple of booked times, to show how taken times look.
+      return slots.map((s) => (s.status === 'available' && (s.time === '13:30' || s.time === '19:00') ? { ...s, status: 'full' as const } : s))
     }
     const { data } = await api.get<unknown>(ENDPOINTS.RESERVATIONS.AVAILABLE_SLOTS, {
       params: { date, branch_id: branchId, guests, detail: 1 },

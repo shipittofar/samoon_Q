@@ -544,6 +544,11 @@ const MOCK_METRICS: Record<string, BranchMetrics> = {
 
 // Mutable in-session stores
 let MOCK_BRANCH_LIST: Branch[] = INITIAL_MOCK_BRANCHES.map((b) => ({ ...b }))
+
+/** A mock branch by id (mock mode only), e.g. for its opening hours. */
+export function mockBranchById(id: string): Branch | undefined {
+  return MOCK_BRANCH_LIST.find((b) => b.id === id)
+}
 let _branchCounter = 100
 
 // ── Helpers ───────────────────────────────────────────────────────────────────

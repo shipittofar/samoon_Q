@@ -52,3 +52,50 @@ export function slotsByPeriod(slots: DaySlot[]): Array<{ period: SlotPeriod; slo
     .map((period) => ({ period, slots: slots.filter((s) => slotPeriod(s.time) === period) }))
     .filter((g) => g.slots.length > 0)
 }
+
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const
+const toMinutes = (clock: string) => Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3, 5))
+const toClock = (minutes: number) =>
+  `${String(Math.floor(minutes / 60) % 24).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
+
+export interface SlotRules {
+  slotMinutes: number
+  lastBeforeCloseMinutes: number
+  leadMinutes: number
+}
+
+/** The server's built-in rules (reservations/services/rules.py BUILT_IN). */
+export const BUILT_IN_SLOT_RULES: SlotRules = { slotMinutes: 30, lastBeforeCloseMinutes: 60, leadMinutes: 60 }
+
+/**
+ * Every start time of one day from a branch's opening hours, the way the
+ * server builds them (reservations/services/slots.py day_slots): one every
+ * `slotMinutes` from opening, the last at least `lastBeforeCloseMinutes`
+ * before closing; hours that close after midnight carry into the next day;
+ * times before now + lead time are past. Used by mock mode, so what it shows
+ * matches the branch's hours.
+ */
+export function slotsFromHours(
+  hours: Array<{ day: string; open: string; close: string; isClosed?: boolean }>,
+  day: string,
+  now: { date: string; minutes: number },
+  rules: SlotRules = BUILT_IN_SLOT_RULES,
+): Array<{ time: string; status: DaySlotStatus }> {
+  const weekday = new Date(`${day}T12:00:00Z`).getUTCDay()
+  const byDay = new Map(hours.map((h) => [h.day, h]))
+  const out = new Map<number, DaySlotStatus>()
+  // Yesterday's hours may run past midnight into this day (offset -1440).
+  for (const [offsetDays, wd] of [[-1, (weekday + 6) % 7], [0, weekday]] as const) {
+    const row = byDay.get(WEEKDAYS[wd])
+    if (!row || row.isClosed || !row.open || !row.close) continue
+    const opens = toMinutes(row.open) + offsetDays * 1440
+    let closes = toMinutes(row.close) + offsetDays * 1440
+    if (closes <= opens) closes += 1440
+    for (let at = opens; at < closes && at + rules.lastBeforeCloseMinutes <= closes; at += rules.slotMinutes) {
+      if (at < 0 || at >= 1440) continue
+      const past = day < now.date || (day === now.date && at < now.minutes + rules.leadMinutes)
+      out.set(at, past ? 'past' : 'available')
+    }
+  }
+  return [...out.entries()].sort((a, b) => a[0] - b[0]).map(([at, status]) => ({ time: toClock(at), status }))
+}
