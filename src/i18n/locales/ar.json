@@ -1108,6 +1108,7 @@
       "booked": "تم حجز موعدك",
       "bookedLine": "{service} مع {person}، {date} الساعة {time}",
       "payThere": "الدفع في المكان.",
+      "codeLabel": "رمز الحجز",
       "needsConfirming": "يؤكّد المكان طلبك؛ والدفع هناك.",
       "myAppointments": "مواعيدي",
       "bookAnother": "احجز موعدًا آخر",

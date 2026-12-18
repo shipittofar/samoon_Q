@@ -7,13 +7,13 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { motion } from 'framer-motion'
 import { Armchair, Calendar, Clock, Users, User, Phone, CheckCircle2, MapPin, AlertCircle, Minus, Plus } from 'lucide-react'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Skeleton, Ltr } from '@/components/ui'
+import { TicketCard } from '@/components/ui/TicketCard'
 import { useCreateReservation, useDaySlots, useTenantsBranches } from '@/hooks'
 import { freeSlotTimes } from '@/lib/reservation-slots'
 import { useAuthStore, useBranchStore, useTenantStore } from '@/stores'
@@ -211,46 +211,23 @@ export default function ReservationPage() {
     return (
       <div className="min-h-screen bg-[var(--bg)]">
         <Header />
-        <div className="pb-16 flex items-center justify-center min-h-screen">
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="max-w-md w-full mx-4 bg-[var(--card)] rounded-3xl border border-[var(--border)] shadow-2xl overflow-hidden"
-          >
-            <div className="bg-gradient-to-br from-[var(--accent)] to-[var(--accent-active)] p-8 text-center">
-              <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.2, type: 'spring' }} className="inline-flex items-center justify-center h-20 w-20 rounded-full bg-white/20 mb-4">
-                <CheckCircle2 className="h-10 w-10 text-white"/>
-              </motion.div>
-              <h2 className="font-[var(--font-display)] text-2xl font-bold text-white mb-1">{confirmed.status === 'pending' ? t('requestSent') : t('confirmed')}</h2>
-              <p className="text-white/80 text-sm">{confirmed.status === 'pending' ? t('requestSentDesc') : t('lookForwardToSeeing')}</p>
-            </div>
-            <div className="p-6 space-y-4">
-              <div className="bg-[var(--card-hover)] rounded-2xl p-4 text-center">
-                <p className="text-xs text-[var(--fg-muted)] uppercase tracking-wider mb-1">{t('confirmationCode')}</p>
-                <p className="font-[var(--font-display)] text-2xl font-bold text-[var(--accent-text)]"><Ltr>{confirmed.confirmation_code}</Ltr></p>
-              </div>
-              <div className="space-y-3 text-sm">
-                {[
-                  { icon: User, label: t('name'), value: confirmed.name },
-                  { icon: Calendar, label: t('date'), value: dt.day(confirmed.date, 'dateFull') },
-                  { icon: Clock, label: t('time'), value: dt.clock(confirmed.time) },
-                  { icon: Users, label: t('guests'), value: t('peopleSuffix', { count: confirmed.guests }) },
-                  ...(confirmed.tables?.length ? [{ icon: Armchair, label: tTable('heading'), value: tableLabel(tTable, confirmed.tables) }] : []),
-                ].map(({ icon: Icon, label, value }) => (
-                  <div key={label} className="flex items-center gap-3">
-                    <div className="h-8 w-8 rounded-lg bg-[var(--accent-subtle)] flex items-center justify-center shrink-0">
-                      <Icon className="h-4 w-4 text-[var(--accent-text)]"/>
-                    </div>
-                    <div>
-                      <p className="text-xs text-[var(--fg-muted)]">{label}</p>
-                      <p className="font-medium text-[var(--fg)]">{value}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <Button className="w-full"onClick={() => setConfirmed(null)}>{t('makeAnotherReservation')}</Button>
-            </div>
-          </motion.div>
+        <div className="pb-16 px-4 flex items-center justify-center min-h-screen">
+          <TicketCard
+            className="max-w-3xl"
+            headingLevel={2}
+            icon={CheckCircle2}
+            title={confirmed.status === 'pending' ? t('requestSent') : t('confirmed')}
+            description={confirmed.status === 'pending' ? t('requestSentDesc') : t('lookForwardToSeeing')}
+            code={{ label: t('confirmationCode'), value: <Ltr>{confirmed.confirmation_code}</Ltr> }}
+            rows={[
+              { icon: User, label: t('name'), value: confirmed.name },
+              { icon: Calendar, label: t('date'), value: dt.day(confirmed.date, 'dateFull') },
+              { icon: Clock, label: t('time'), value: dt.clock(confirmed.time) },
+              { icon: Users, label: t('guests'), value: t('peopleSuffix', { count: confirmed.guests }) },
+              ...(confirmed.tables?.length ? [{ icon: Armchair, label: tTable('heading'), value: tableLabel(tTable, confirmed.tables) }] : []),
+            ]}
+            actions={<Button className="w-full"onClick={() => setConfirmed(null)}>{t('makeAnotherReservation')}</Button>}
+          />
         </div>
         <Footer />
       </div>

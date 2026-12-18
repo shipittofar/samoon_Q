@@ -11,9 +11,11 @@ import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
 import { useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, Clock, UserRound, Users } from 'lucide-react'
+import { CalendarDays, CheckCircle2, Clock, Sparkles, UserRound, Users } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
+import { Ltr } from '@/components/ui'
+import { TicketCard } from '@/components/ui/TicketCard'
 import { useMoney } from '@/hooks/use-money'
 import { useAppointmentTimes, useBookAppointment } from '@/hooks/appointments'
 import { useAuthStore } from '@/stores'
@@ -123,17 +125,29 @@ export function AppointmentBooking({ branchId, catalog, initialServiceId, day: f
 
   if (booked && !onBooked) {
     return (
-      <div className="space-y-4 rounded-3xl border border-[var(--border)] bg-[var(--card)] p-6 text-center" data-testid="appointment-booked">
-        <CheckCircle2 className="mx-auto h-10 w-10 text-[var(--success-text)]" aria-hidden="true" />
-        <p className="text-xl font-semibold text-[var(--fg)]">{booked.status === 'pending' ? t('requestSent') : t('booked')}</p>
-        <p className="text-[var(--fg)]">{t('bookedLine', { service: booked.service_name, person: booked.provider_name, date: dt.day(booked.local_date), time: dt.clock(booked.local_time) })}</p>
+      <TicketCard
+        testId="appointment-booked"
+        headingLevel={2}
+        tone={booked.status === 'pending' ? 'accent' : 'success'}
+        icon={CheckCircle2}
+        title={booked.status === 'pending' ? t('requestSent') : t('booked')}
+        description={t('bookedLine', { service: booked.service_name, person: booked.provider_name, date: dt.day(booked.local_date), time: dt.clock(booked.local_time) })}
+        code={{ label: t('codeLabel'), value: <Ltr>{booked.code}</Ltr> }}
+        rows={[
+          { icon: Sparkles, label: t('service'), value: booked.service_name },
+          { icon: UserRound, label: t('who'), value: booked.provider_name },
+          { icon: CalendarDays, label: t('day'), value: dt.day(booked.local_date) },
+          { icon: Clock, label: t('time'), value: dt.clock(booked.local_time) },
+        ]}
+        actions={
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Link href="/dashboard/appointments"><Button variant="secondary" className="w-full">{t('myAppointments')}</Button></Link>
+            <Button className="w-full" onClick={() => { setBooked(null); setTime('') }}>{t('bookAnother')}</Button>
+          </div>
+        }
+      >
         <p className="text-sm text-[var(--fg-muted)]">{t('payThere')}</p>
-        <p className="font-mono text-lg font-bold text-[var(--accent-text)]">{booked.code}</p>
-        <div className="flex flex-wrap justify-center gap-2">
-          <Link href="/dashboard/appointments"><Button variant="secondary">{t('myAppointments')}</Button></Link>
-          <Button onClick={() => { setBooked(null); setTime('') }}>{t('bookAnother')}</Button>
-        </div>
-      </div>
+      </TicketCard>
     )
   }
 

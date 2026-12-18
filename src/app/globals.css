@@ -730,3 +730,115 @@ html[dir="rtl"] input:is([type="email"], [type="url"], [type="tel"], [inputmode=
     text-align: right;
   }
 }
+
+/* ── Ticket: the "done" screens (<TicketCard>) ────────────────────────────
+   Stub (message, in the screen's colour) and receipt (details) with a torn
+   line between: two half-circle notches and a row of punched holes.
+   Phones: stub on top. From 768px: side by side, row-reverse so the stub
+   (first in the page) lands on the left in RTL and on the right in LTR.
+   Notches take the page colour (--ticket-notch) so they look cut out. */
+@layer components {
+  .ticket {
+    --ticket-notch: var(--bg);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 1.5rem;
+    background: var(--card);
+    box-shadow: 0 24px 48px -24px color-mix(in srgb, var(--fg) 30%, transparent);
+  }
+  .ticket-stub {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 2rem 1.75rem 1.75rem;
+    text-align: center;
+  }
+  /* Punched holes along the torn edge. */
+  .ticket-stub::after {
+    content: "";
+    position: absolute;
+    inset-inline: 1.25rem;
+    bottom: -1px;
+    border-top: 3px dotted var(--ticket-notch);
+  }
+  .ticket-notch {
+    position: absolute;
+    z-index: 1;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 9999px;
+    background: var(--ticket-notch);
+    box-shadow: inset 0 0 0 1px var(--border);
+    bottom: -0.75rem;
+  }
+  .ticket-notch-a { inset-inline-start: -0.75rem; }
+  .ticket-notch-b { inset-inline-end: -0.75rem; }
+  .ticket-barcode {
+    display: block;
+    width: 8.5rem;
+    height: 2rem;
+    margin-top: 0.5rem;
+    opacity: 0.55;
+    background: repeating-linear-gradient(90deg,
+      currentColor 0 2px, transparent 2px 4px,
+      currentColor 4px 5px, transparent 5px 8px,
+      currentColor 8px 11px, transparent 11px 13px,
+      currentColor 13px 14px, transparent 14px 17px);
+  }
+  .ticket-receipt {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
+    padding: 1.75rem 1.5rem 1.5rem;
+  }
+  .ticket-code {
+    padding-bottom: 1.25rem;
+    border-bottom: 2px dashed var(--border);
+    text-align: center;
+  }
+  .ticket-lines { font-size: 0.875rem; }
+  .ticket-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.625rem 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .ticket-line:last-child { border-bottom: 0; }
+  .ticket-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 1.25rem;
+    border-top: 2px dashed var(--border);
+  }
+
+  @media (min-width: 768px) {
+    .ticket { flex-direction: row-reverse; }
+    .ticket-stub {
+      flex: 0 0 16rem;
+      padding: 2.5rem 1.75rem;
+    }
+    .ticket-stub::after {
+      inset-inline: auto;
+      inset-inline-start: -1px;
+      top: 1.25rem;
+      bottom: 1.25rem;
+      border-top: 0;
+      border-inline-start: 3px dotted var(--ticket-notch);
+    }
+    .ticket-notch { bottom: auto; }
+    .ticket-notch-a { top: -0.75rem; inset-inline-start: -0.75rem; }
+    .ticket-notch-b { bottom: -0.75rem; inset-inline-start: -0.75rem; inset-inline-end: auto; }
+    .ticket-receipt { flex: 1 1 0; padding: 2rem; }
+  }
+}

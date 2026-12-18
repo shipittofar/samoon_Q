@@ -1108,6 +1108,7 @@
       "booked": "نوبت شما ثبت شد",
       "bookedLine": "{service} با {person}، {date} ساعت {time}",
       "payThere": "پرداخت در محل انجام می‌شود.",
+      "codeLabel": "کد نوبت",
       "needsConfirming": "مجموعه درخواست شما را تأیید می‌کند؛ پرداخت در محل است.",
       "myAppointments": "نوبت‌های من",
       "bookAnother": "گرفتن نوبت دیگر",

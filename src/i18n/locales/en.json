@@ -1108,6 +1108,7 @@
       "booked": "You're booked",
       "bookedLine": "{service} with {person}, {date} at {time}",
       "payThere": "You pay at the place.",
+      "codeLabel": "Booking code",
       "needsConfirming": "The place confirms your request; you pay there.",
       "myAppointments": "My appointments",
       "bookAnother": "Book another",

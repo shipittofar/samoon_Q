@@ -2,12 +2,13 @@
 
 import { useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { CheckCircle2, Package, ArrowRight, Home, Clock, AlertCircle, RefreshCw } from 'lucide-react'
+import { CheckCircle2, CreditCard, Package, ArrowRight, Home, Clock, AlertCircle, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Skeleton, Ltr } from '@/components/ui'
+import { TicketCard } from '@/components/ui/TicketCard'
+import { useMoney } from '@/hooks/use-money'
 import { OrderTracker } from '@/components/order/OrderTracker'
 import { useOrder } from '@/hooks'
 import { resolveOrderBranchMenuUrl } from '@/utils/navigation-intelligence'
@@ -19,19 +20,21 @@ function SuccessLoading() {
 
   return (
     <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center p-4">
-      <div className="max-w-lg w-full bg-[var(--card)] rounded-3xl border border-[var(--border)] shadow-2xl overflow-hidden p-6 space-y-6">
-        <div className="flex flex-col items-center gap-3 py-4">
-          <Skeleton className="h-20 w-20 rounded-full"/>
-          <Skeleton className="h-7 w-48"/>
-          <Skeleton className="h-4 w-64"/>
+      <div className="ticket max-w-3xl" aria-busy="true">
+        <div className="ticket-stub bg-[var(--card-hover)]">
+          <Skeleton className="h-16 w-16 rounded-full"/>
+          <Skeleton className="h-7 w-40"/>
+          <Skeleton className="h-4 w-48"/>
         </div>
-        <Skeleton className="h-16 w-full rounded-2xl"/>
-        <Skeleton className="h-32 w-full rounded-2xl"/>
-        <div className="grid grid-cols-2 gap-3">
-          <Skeleton className="h-10 w-full rounded-xl"/>
-          <Skeleton className="h-10 w-full rounded-xl"/>
+        <div className="ticket-receipt">
+          <Skeleton className="h-16 w-full rounded-2xl"/>
+          <Skeleton className="h-32 w-full rounded-2xl"/>
+          <div className="grid grid-cols-2 gap-3">
+            <Skeleton className="h-10 w-full rounded-xl"/>
+            <Skeleton className="h-10 w-full rounded-xl"/>
+          </div>
+          <p className="text-center text-sm text-[var(--fg-muted)]">{tCommon('loading')}</p>
         </div>
-        <p className="text-center text-sm text-[var(--fg-muted)]">{tCommon('loading')}</p>
       </div>
     </div>
   )
@@ -79,6 +82,8 @@ function SuccessError({
 function SuccessContent() {
   const t = useTranslations('checkoutResult')
   const tOrderDetail = useTranslations('orderDetail')
+  const tCheckout = useTranslations('checkout')
+  const money = useMoney()
   const params = useSearchParams()
   const orderId = params.get('orderId') || ''
   const { data: order, isLoading, isError, refetch } = useOrder(orderId)
@@ -120,55 +125,24 @@ function SuccessContent() {
   const resolvedStatus = resolveOrderStatus(order.status, order.order_type)
   const trackerActive = !isTerminalOrderStatus(order) && resolvedStatus !== 'cancelled'
 
+  const typeKey = { delivery: 'delivery', pickup: 'pickup', dine_in: 'dineIn' }[order.order_type]
+  const rows = [
+    ...(typeKey ? [{ icon: Package, label: tCheckout('orderType'), value: tCheckout(typeKey) }] : []),
+    ...(order.payment_method ? [{ icon: CreditCard, label: tCheckout('paymentMethod'), value: tCheckout(order.payment_method) }] : []),
+  ]
+
   return (
     <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center p-4">
-      <div className="max-w-lg w-full">
-        <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: 'spring', damping: 20, stiffness: 200 }}
-          className="bg-[var(--card)] rounded-3xl border border-[var(--border)] shadow-2xl overflow-hidden"
-        >
-          <div className="bg-[var(--success)] p-8 text-center">
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: 0.2, type: 'spring', stiffness: 300 }}
-              className="inline-flex items-center justify-center h-20 w-20 rounded-full bg-[var(--success-fg)]/20 mb-4"
-            >
-              <CheckCircle2 className="h-10 w-10 text-[var(--success-fg)]"/>
-            </motion.div>
-            <h1 className="font-[var(--font-display)] text-2xl font-bold text-[var(--success-fg)] mb-1">
-              {t('orderConfirmed')}
-            </h1>
-            <p className="text-[var(--success-fg)]/80 text-sm">{t('orderConfirmedDesc')}</p>
-          </div>
-
-          <div className="p-6 space-y-6">
-            <div className="text-center bg-[var(--card-hover)] rounded-2xl p-4">
-              <p className="text-xs text-[var(--fg-muted)] uppercase tracking-wider mb-1">
-                {t('orderNumberLabel')}
-              </p>
-              <p className="font-[var(--font-display)] text-2xl font-bold text-[var(--fg)]">
-                <Ltr>{order.order_number}</Ltr>
-              </p>
-            </div>
-
-            {resolvedStatus !== 'cancelled' && (
-              <div>
-                <h2 className="font-semibold text-[var(--fg)] mb-4 flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-[var(--accent-text)]"/> {t('liveOrderTracking')}
-                </h2>
-                <OrderTracker
-                  orderId={order.id}
-                  initialStatus={resolvedStatus}
-                  orderType={order.order_type}
-                  initialEstimatedTime={order.estimated_time}
-                  useMockSimulation={trackerActive}
-                />
-              </div>
-            )}
-
+      <TicketCard
+        className="max-w-3xl"
+        tone="success"
+        icon={CheckCircle2}
+        title={t('orderConfirmed')}
+        description={t('orderConfirmedDesc')}
+        code={{ label: t('orderNumberLabel'), value: <Ltr>{order.order_number}</Ltr> }}
+        rows={rows}
+        actions={
+          <>
             <div className="grid grid-cols-2 gap-3">
               <Link href={`/order/${order.id}`}>
                 <Button variant="secondary"className="w-full"leftIcon={<Package className="h-4 w-4"/>}>
@@ -176,7 +150,7 @@ function SuccessContent() {
                 </Button>
               </Link>
               <Link href={menuHref}>
-                <Button className="w-full"rightIcon={<ArrowRight className="h-4 w-4"/>}>
+                <Button className="w-full"rightIcon={<ArrowRight className="h-4 w-4 flip-rtl"/>}>
                   {t('orderMore')}
                 </Button>
               </Link>
@@ -187,9 +161,42 @@ function SuccessContent() {
             >
               <Home className="h-3.5 w-3.5"/> {t('backToHome')}
             </Link>
+          </>
+        }
+      >
+        {order.items?.length > 0 && (
+          <div className="text-sm">
+            <p className="mb-1 text-xs font-semibold text-[var(--fg-muted)]">{tOrderDetail('orderItems')}</p>
+            <ul>
+              {order.items.map((item) => (
+                <li key={item.id} className="ticket-line">
+                  <span className="min-w-0 text-[var(--fg)]"><span className="text-[var(--fg-muted)]">{item.quantity}×</span> {item.name}</span>
+                  <span className="shrink-0 text-[var(--fg)]">{money.formatIn(item.total_price, order.currency)}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-1 flex items-baseline justify-between gap-4 border-t-2 border-dashed border-[var(--border)] pt-3 font-bold text-[var(--fg)]">
+              <span>{tOrderDetail('total')}</span>
+              <span className="text-base">{money.formatIn(order.total, order.currency)}</span>
+            </div>
           </div>
-        </motion.div>
-      </div>
+        )}
+
+        {resolvedStatus !== 'cancelled' && (
+          <div>
+            <h2 className="font-semibold text-[var(--fg)] mb-4 flex items-center gap-2">
+              <Clock className="h-4 w-4 text-[var(--accent-text)]"/> {t('liveOrderTracking')}
+            </h2>
+            <OrderTracker
+              orderId={order.id}
+              initialStatus={resolvedStatus}
+              orderType={order.order_type}
+              initialEstimatedTime={order.estimated_time}
+              useMockSimulation={trackerActive}
+            />
+          </div>
+        )}
+      </TicketCard>
     </div>
   )
 }
