@@ -4,7 +4,7 @@ import { useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { CheckCircle2, CreditCard, Package, ArrowRight, Home, Clock, AlertCircle, RefreshCw } from 'lucide-react'
+import { CheckCircle2, CreditCard, Package, Receipt, ArrowRight, Home, Clock, AlertCircle, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Skeleton, Ltr } from '@/components/ui'
 import { TicketCard } from '@/components/ui/TicketCard'
@@ -20,7 +20,7 @@ function SuccessLoading() {
 
   return (
     <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center p-4">
-      <div className="ticket max-w-3xl" aria-busy="true">
+      <div className="ticket" aria-busy="true">
         <div className="ticket-stub bg-[var(--card-hover)]">
           <Skeleton className="h-16 w-16 rounded-full"/>
           <Skeleton className="h-7 w-40"/>
@@ -129,62 +129,59 @@ function SuccessContent() {
   const rows = [
     ...(typeKey ? [{ icon: Package, label: tCheckout('orderType'), value: tCheckout(typeKey) }] : []),
     ...(order.payment_method ? [{ icon: CreditCard, label: tCheckout('paymentMethod'), value: tCheckout(order.payment_method) }] : []),
+    { icon: Receipt, label: tOrderDetail('total'), value: money.formatIn(order.total, order.currency) },
   ]
 
   return (
     <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center p-4">
       <TicketCard
-        className="max-w-3xl"
         tone="success"
         icon={CheckCircle2}
         title={t('orderConfirmed')}
         description={t('orderConfirmedDesc')}
         code={{ label: t('orderNumberLabel'), value: <Ltr>{order.order_number}</Ltr> }}
+        qrValue={order.order_number}
         rows={rows}
         actions={
           <>
-            <div className="grid grid-cols-2 gap-3">
-              <Link href={`/order/${order.id}`}>
-                <Button variant="secondary"className="w-full"leftIcon={<Package className="h-4 w-4"/>}>
-                  {t('trackOrder')}
-                </Button>
-              </Link>
-              <Link href={menuHref}>
-                <Button className="w-full"rightIcon={<ArrowRight className="h-4 w-4 flip-rtl"/>}>
-                  {t('orderMore')}
-                </Button>
-              </Link>
-            </div>
-            <Link
-              href="/discover"
-              className="flex items-center justify-center gap-1.5 text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors"
-            >
-              <Home className="h-3.5 w-3.5"/> {t('backToHome')}
+            <Link href={`/order/${order.id}`}>
+              <Button variant="secondary"className="w-full"leftIcon={<Package className="h-4 w-4"/>}>
+                {t('trackOrder')}
+              </Button>
+            </Link>
+            <Link href={menuHref}>
+              <Button className="w-full"rightIcon={<ArrowRight className="h-4 w-4 flip-rtl"/>}>
+                {t('orderMore')}
+              </Button>
             </Link>
           </>
+        }
+        footer={
+          <Link
+            href="/discover"
+            className="flex items-center justify-center gap-1.5 text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors"
+          >
+            <Home className="h-3.5 w-3.5"/> {t('backToHome')}
+          </Link>
         }
       >
         {order.items?.length > 0 && (
           <div className="text-sm">
             <p className="mb-1 text-xs font-semibold text-[var(--fg-muted)]">{tOrderDetail('orderItems')}</p>
-            <ul>
+            <ul className="grid gap-x-6 sm:grid-cols-2">
               {order.items.map((item) => (
-                <li key={item.id} className="ticket-line">
-                  <span className="min-w-0 text-[var(--fg)]"><span className="text-[var(--fg-muted)]">{item.quantity}×</span> {item.name}</span>
+                <li key={item.id} className="flex items-baseline justify-between gap-3 border-b border-dashed border-[var(--border)] py-1.5">
+                  <span className="min-w-0 truncate text-[var(--fg)]"><span className="text-[var(--fg-muted)]">{item.quantity}×</span> {item.name}</span>
                   <span className="shrink-0 text-[var(--fg)]">{money.formatIn(item.total_price, order.currency)}</span>
                 </li>
               ))}
             </ul>
-            <div className="mt-1 flex items-baseline justify-between gap-4 border-t-2 border-dashed border-[var(--border)] pt-3 font-bold text-[var(--fg)]">
-              <span>{tOrderDetail('total')}</span>
-              <span className="text-base">{money.formatIn(order.total, order.currency)}</span>
-            </div>
           </div>
         )}
 
         {resolvedStatus !== 'cancelled' && (
           <div>
-            <h2 className="font-semibold text-[var(--fg)] mb-4 flex items-center gap-2">
+            <h2 className="text-sm font-semibold text-[var(--fg)] mb-3 flex items-center gap-2">
               <Clock className="h-4 w-4 text-[var(--accent-text)]"/> {t('liveOrderTracking')}
             </h2>
             <OrderTracker

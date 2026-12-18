@@ -732,10 +732,12 @@ html[dir="rtl"] input:is([type="email"], [type="url"], [type="tel"], [inputmode=
 }
 
 /* ── Ticket: the "done" screens (<TicketCard>) ────────────────────────────
-   Stub (message, in the screen's colour) and receipt (details) with a torn
-   line between: two half-circle notches and a row of punched holes.
-   Phones: stub on top. From 768px: side by side, row-reverse so the stub
-   (first in the page) lands on the left in RTL and on the right in LTR.
+   Stub (message + QR code, in the screen's colour) and receipt (code, the
+   details as tiles, buttons in one row) with a torn line between: two
+   half-circle notches and a row of punched holes. Wide and short so the
+   page fits without scrolling. Phones: stub on top, tiles two a row.
+   From 768px: side by side, row-reverse so the stub (first in the page)
+   lands on the left in RTL and on the right in LTR, tiles three a row.
    Notches take the page colour (--ticket-notch) so they look cut out. */
 @layer components {
   .ticket {
@@ -744,6 +746,7 @@ html[dir="rtl"] input:is([type="email"], [type="url"], [type="tel"], [inputmode=
     display: flex;
     flex-direction: column;
     width: 100%;
+    max-width: 44rem;
     overflow: hidden;
     border: 1px solid var(--border);
     border-radius: 1.5rem;
@@ -756,8 +759,8 @@ html[dir="rtl"] input:is([type="email"], [type="url"], [type="tel"], [inputmode=
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.75rem;
-    padding: 2rem 1.75rem 1.75rem;
+    gap: 0.5rem;
+    padding: 1.5rem 1.25rem;
     text-align: center;
   }
   /* Punched holes along the torn edge. */
@@ -780,54 +783,56 @@ html[dir="rtl"] input:is([type="email"], [type="url"], [type="tel"], [inputmode=
   }
   .ticket-notch-a { inset-inline-start: -0.75rem; }
   .ticket-notch-b { inset-inline-end: -0.75rem; }
-  .ticket-barcode {
-    display: block;
-    width: 8.5rem;
-    height: 2rem;
-    margin-top: 0.5rem;
-    opacity: 0.55;
-    background: repeating-linear-gradient(90deg,
-      currentColor 0 2px, transparent 2px 4px,
-      currentColor 4px 5px, transparent 5px 8px,
-      currentColor 8px 11px, transparent 11px 13px,
-      currentColor 13px 14px, transparent 14px 17px);
+  /* White box so the code scans on any stub colour. */
+  .ticket-qr {
+    width: 6.5rem;
+    height: 6.5rem;
+    margin-top: 0.25rem;
+    padding: 0.3rem;
+    border-radius: 0.75rem;
+    background: #ffffff;
   }
+  .ticket-qr > img { display: block; width: 100%; height: 100%; }
   .ticket-receipt {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 0.875rem;
     min-width: 0;
-    padding: 1.75rem 1.5rem 1.5rem;
+    padding: 1.25rem;
   }
   .ticket-code {
-    padding-bottom: 1.25rem;
-    border-bottom: 2px dashed var(--border);
-    text-align: center;
-  }
-  .ticket-lines { font-size: 0.875rem; }
-  .ticket-line {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.625rem 0;
-    border-bottom: 1px dashed var(--border);
+    padding-bottom: 0.875rem;
+    border-bottom: 2px dashed var(--border);
   }
-  .ticket-line:last-child { border-bottom: 0; }
-  .ticket-actions {
+  .ticket-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .ticket-tile {
     display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding-top: 1.25rem;
-    border-top: 2px dashed var(--border);
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
   }
+  .ticket-tile-wide { grid-column: span 2; }
+  .ticket-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: 0.5rem;
+  }
+  .ticket-actions > a > * { width: 100%; }
 
   @media (min-width: 768px) {
     .ticket { flex-direction: row-reverse; }
-    .ticket-stub {
-      flex: 0 0 16rem;
-      padding: 2.5rem 1.75rem;
-    }
+    .ticket-stub { flex: 0 0 11rem; }
     .ticket-stub::after {
       inset-inline: auto;
       inset-inline-start: -1px;
@@ -839,6 +844,7 @@ html[dir="rtl"] input:is([type="email"], [type="url"], [type="tel"], [inputmode=
     .ticket-notch { bottom: auto; }
     .ticket-notch-a { top: -0.75rem; inset-inline-start: -0.75rem; }
     .ticket-notch-b { bottom: -0.75rem; inset-inline-start: -0.75rem; inset-inline-end: auto; }
-    .ticket-receipt { flex: 1 1 0; padding: 2rem; }
+    .ticket-receipt { flex: 1 1 0; padding: 1.25rem 1.5rem; }
+    .ticket-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 }

@@ -7,7 +7,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Armchair, Calendar, Clock, Users, User, Phone, CheckCircle2, MapPin, AlertCircle, Minus, Plus } from 'lucide-react'
+import { Armchair, Calendar, Users, User, Phone, CheckCircle2, MapPin, AlertCircle, Minus, Plus } from 'lucide-react'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { Button } from '@/components/ui/Button'
@@ -213,18 +213,17 @@ export default function ReservationPage() {
         <Header />
         <div className="pb-16 px-4 flex items-center justify-center min-h-screen">
           <TicketCard
-            className="max-w-3xl"
             headingLevel={2}
             icon={CheckCircle2}
             title={confirmed.status === 'pending' ? t('requestSent') : t('confirmed')}
             description={confirmed.status === 'pending' ? t('requestSentDesc') : t('lookForwardToSeeing')}
             code={{ label: t('confirmationCode'), value: <Ltr>{confirmed.confirmation_code}</Ltr> }}
+            qrValue={confirmed.confirmation_code}
             rows={[
-              { icon: User, label: t('name'), value: confirmed.name },
-              { icon: Calendar, label: t('date'), value: dt.day(confirmed.date, 'dateFull') },
-              { icon: Clock, label: t('time'), value: dt.clock(confirmed.time) },
-              { icon: Users, label: t('guests'), value: t('peopleSuffix', { count: confirmed.guests }) },
+              { icon: Calendar, label: t('dateTimeHeading'), value: `${dt.day(confirmed.date, 'dateFull')} · ${dt.clock(confirmed.time)}`, wide: true },
               ...(confirmed.tables?.length ? [{ icon: Armchair, label: tTable('heading'), value: tableLabel(tTable, confirmed.tables) }] : []),
+              { icon: Users, label: t('guests'), value: t('peopleSuffix', { count: confirmed.guests }) },
+              { icon: User, label: t('name'), value: confirmed.name },
             ]}
             actions={<Button className="w-full"onClick={() => setConfirmed(null)}>{t('makeAnotherReservation')}</Button>}
           />

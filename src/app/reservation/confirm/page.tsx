@@ -3,9 +3,9 @@
 import { Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { Armchair, CheckCircle2, Calendar, Clock, Users, User, MapPin, Download, ExternalLink, Home, CalendarPlus } from 'lucide-react'
+import { Armchair, CheckCircle2, Calendar, Users, User, MapPin, Download, ExternalLink, Home } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
-import { Ltr } from '@/components/ui'
+import { Badge, Ltr } from '@/components/ui'
 import { TicketCard } from '@/components/ui/TicketCard'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
@@ -16,6 +16,7 @@ import { useDateTime } from '@/i18n/hooks'
 function ReservationConfirmContent() {
   const t = useTranslations('reservation')
   const tTable = useTranslations('reservation.table')
+  const tStatus = useTranslations('dashboard.reservationStatus')
   const dt = useDateTime()
   const params = useSearchParams()
 
@@ -72,12 +73,11 @@ function ReservationConfirmContent() {
   const displayDate = dt.day(date, 'dateFull')
 
   const details = [
-    { icon: User, label: t('nameLabel'), value: name },
-    { icon: Calendar, label: t('dateLabel'), value: displayDate || date },
-    { icon: Clock, label: t('timeLabel'), value: dt.clock(time) },
-    { icon: Users, label: t('guests'), value: t('peopleSuffix', { count: Number(guests) || 0 }) },
-    ...(branch ? [{ icon: MapPin, label: t('branchLabel'), value: branch }] : []),
+    { icon: Calendar, label: t('dateTimeHeading'), value: `${displayDate || date} · ${dt.clock(time)}`, wide: true },
     ...(table ? [{ icon: Armchair, label: tTable('heading'), value: tTable('label', { code: table }) }] : []),
+    { icon: Users, label: t('guests'), value: t('peopleSuffix', { count: Number(guests) || 0 }) },
+    { icon: User, label: t('nameLabel'), value: name },
+    ...(branch ? [{ icon: MapPin, label: t('branchLabel'), value: branch }] : []),
   ].filter((d) => d.value)
 
   return (
@@ -85,33 +85,18 @@ function ReservationConfirmContent() {
       <Header />
       <div className="flex-1 flex items-center justify-center p-4 pb-16">
         <TicketCard
-          className="max-w-3xl"
           icon={CheckCircle2}
           title={status === 'pending' ? t('requestSent') : t('confirmed')}
           description={status === 'pending' ? t('requestSentDesc') : t('lookForwardToSeeing')}
           code={{ label: t('confirmationCode'), value: <Ltr>{code}</Ltr> }}
+          qrValue={code}
+          badge={status ? <Badge variant={status === 'pending' ? 'warning' : 'success'}>{tStatus.has(status) ? tStatus(status) : status}</Badge> : null}
           rows={details}
           actions={
             <>
-              <Link href="/reservation">
-                <Button variant="secondary"className="w-full">{t('makeAnotherReservation')}</Button>
-              </Link>
-              <Link href="/"className="flex items-center justify-center gap-1.5 text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors">
-                <Home className="h-3.5 w-3.5"/> {t('backToHome')}
-              </Link>
-            </>
-          }
-        >
-          {/* Calendar actions */}
-          <div className="space-y-2">
-            <p className="text-xs font-semibold text-[var(--fg)] flex items-center gap-1.5">
-              <CalendarPlus className="h-3.5 w-3.5 text-[var(--accent-text)]"/>
-              {t('addToCalendar')}
-            </p>
-            <div className="grid gap-2 sm:grid-cols-2">
               <button
                 onClick={handleDownloadIcs}
-                className="flex items-center gap-2 w-full px-4 py-2.5 rounded-xl border border-[var(--border)] text-sm text-[var(--fg)] hover:bg-[var(--card-hover)] hover:border-[var(--accent-border)]/50 transition-all text-start"
+                className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[var(--border)] text-sm text-[var(--fg)] hover:bg-[var(--card-hover)] hover:border-[var(--accent-border)]/50 transition-all"
                 aria-label={t('downloadIcsAria')}
               >
                 <Download className="h-4 w-4 text-[var(--accent-text)] shrink-0"/>
@@ -121,15 +106,23 @@ function ReservationConfirmContent() {
                 href={googleUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 w-full px-4 py-2.5 rounded-xl border border-[var(--border)] text-sm text-[var(--fg)] hover:bg-[var(--card-hover)] hover:border-[var(--accent-border)]/50 transition-all"
+                className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[var(--border)] text-sm text-[var(--fg)] hover:bg-[var(--card-hover)] hover:border-[var(--accent-border)]/50 transition-all"
                 aria-label={t('addToGoogleCalendarAria')}
               >
                 <ExternalLink className="h-4 w-4 text-[var(--accent-text)] shrink-0"/>
                 {t('addToGoogleCalendar')}
               </a>
-            </div>
-          </div>
-        </TicketCard>
+              <Link href="/reservation">
+                <Button className="w-full">{t('makeAnotherReservation')}</Button>
+              </Link>
+            </>
+          }
+          footer={
+            <Link href="/"className="flex items-center justify-center gap-1.5 text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors">
+              <Home className="h-3.5 w-3.5"/> {t('backToHome')}
+            </Link>
+          }
+        />
       </div>
       <Footer />
     </div>

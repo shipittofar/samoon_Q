@@ -133,17 +133,17 @@ export function AppointmentBooking({ branchId, catalog, initialServiceId, day: f
         title={booked.status === 'pending' ? t('requestSent') : t('booked')}
         description={t('bookedLine', { service: booked.service_name, person: booked.provider_name, date: dt.day(booked.local_date), time: dt.clock(booked.local_time) })}
         code={{ label: t('codeLabel'), value: <Ltr>{booked.code}</Ltr> }}
+        qrValue={booked.code}
         rows={[
+          { icon: CalendarDays, label: `${t('day')} · ${t('time')}`, value: `${dt.day(booked.local_date)} · ${dt.clock(booked.local_time)}`, wide: true },
           { icon: Sparkles, label: t('service'), value: booked.service_name },
           { icon: UserRound, label: t('who'), value: booked.provider_name },
-          { icon: CalendarDays, label: t('day'), value: dt.day(booked.local_date) },
-          { icon: Clock, label: t('time'), value: dt.clock(booked.local_time) },
         ]}
         actions={
-          <div className="grid gap-3 sm:grid-cols-2">
+          <>
             <Link href="/dashboard/appointments"><Button variant="secondary" className="w-full">{t('myAppointments')}</Button></Link>
             <Button className="w-full" onClick={() => { setBooked(null); setTime('') }}>{t('bookAnother')}</Button>
-          </div>
+          </>
         }
       >
         <p className="text-sm text-[var(--fg-muted)]">{t('payThere')}</p>
