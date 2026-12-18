@@ -52,6 +52,14 @@ export interface TicketCardProps {
   testId?: string
 }
 
+/**
+ * A secondary button on the receipt: tinted fill and a firm border so it
+ * reads as a button against the card, label always on one line. Give it to
+ * plain <a>/<button> elements, or as className on <Button variant="secondary">.
+ */
+export const ticketButtonClass =
+  'inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[var(--border-strong)] bg-[var(--card-hover)] px-4 text-sm font-medium text-[var(--fg)] shadow-sm transition-all hover:border-[var(--accent-border)] hover:bg-[var(--accent-subtle)] active:scale-[0.98]'
+
 const TONES: Record<TicketTone, string> = {
   accent: 'bg-gradient-to-br from-[var(--accent)] to-[var(--accent-active)] text-[var(--accent-fg)]',
   success: 'bg-[var(--success)] text-[var(--success-fg)]',

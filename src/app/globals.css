@@ -746,7 +746,7 @@ html[dir="rtl"] input:is([type="email"], [type="url"], [type="tel"], [inputmode=
     display: flex;
     flex-direction: column;
     width: 100%;
-    max-width: 44rem;
+    max-width: 58rem;
     overflow: hidden;
     border: 1px solid var(--border);
     border-radius: 1.5rem;
@@ -823,16 +823,22 @@ html[dir="rtl"] input:is([type="email"], [type="url"], [type="tel"], [inputmode=
     border-radius: 0.75rem;
   }
   .ticket-tile-wide { grid-column: span 2; }
+  /* Set apart from the details by space and a torn line; each button
+     at least wide enough for its label on one line. */
   .ticket-actions {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-    gap: 0.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    padding-top: 1.25rem;
+    border-top: 2px dashed var(--border);
   }
+  .ticket-actions :is(a, button) { white-space: nowrap; }
   .ticket-actions > a > * { width: 100%; }
 
   @media (min-width: 768px) {
     .ticket { flex-direction: row-reverse; }
-    .ticket-stub { flex: 0 0 11rem; }
+    .ticket-stub { flex: 0 0 12rem; }
     .ticket-stub::after {
       inset-inline: auto;
       inset-inline-start: -1px;
@@ -844,7 +850,7 @@ html[dir="rtl"] input:is([type="email"], [type="url"], [type="tel"], [inputmode=
     .ticket-notch { bottom: auto; }
     .ticket-notch-a { top: -0.75rem; inset-inline-start: -0.75rem; }
     .ticket-notch-b { bottom: -0.75rem; inset-inline-start: -0.75rem; inset-inline-end: auto; }
-    .ticket-receipt { flex: 1 1 0; padding: 1.25rem 1.5rem; }
+    .ticket-receipt { flex: 1 1 0; padding: 1.5rem 1.75rem; }
     .ticket-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 }

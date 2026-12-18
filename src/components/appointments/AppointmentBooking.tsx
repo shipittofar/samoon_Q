@@ -15,7 +15,7 @@ import { CalendarDays, CheckCircle2, Clock, Sparkles, UserRound, Users } from 'l
 import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
 import { Ltr } from '@/components/ui'
-import { TicketCard } from '@/components/ui/TicketCard'
+import { TicketCard, ticketButtonClass } from '@/components/ui/TicketCard'
 import { useMoney } from '@/hooks/use-money'
 import { useAppointmentTimes, useBookAppointment } from '@/hooks/appointments'
 import { useAuthStore } from '@/stores'
@@ -141,8 +141,8 @@ export function AppointmentBooking({ branchId, catalog, initialServiceId, day: f
         ]}
         actions={
           <>
-            <Link href="/dashboard/appointments"><Button variant="secondary" className="w-full">{t('myAppointments')}</Button></Link>
-            <Button className="w-full" onClick={() => { setBooked(null); setTime('') }}>{t('bookAnother')}</Button>
+            <Link href="/dashboard/appointments"><Button variant="secondary" className={ticketButtonClass}>{t('myAppointments')}</Button></Link>
+            <Button className="h-11 w-full" onClick={() => { setBooked(null); setTime('') }}>{t('bookAnother')}</Button>
           </>
         }
       >

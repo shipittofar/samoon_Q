@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { Armchair, CheckCircle2, Calendar, Users, User, MapPin, Download, ExternalLink, Home } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Badge, Ltr } from '@/components/ui'
-import { TicketCard } from '@/components/ui/TicketCard'
+import { TicketCard, ticketButtonClass } from '@/components/ui/TicketCard'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { downloadIcs, buildGoogleCalendarUrl } from '@/lib/calendar'
@@ -96,7 +96,7 @@ function ReservationConfirmContent() {
             <>
               <button
                 onClick={handleDownloadIcs}
-                className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[var(--border)] text-sm text-[var(--fg)] hover:bg-[var(--card-hover)] hover:border-[var(--accent-border)]/50 transition-all"
+                className={ticketButtonClass}
                 aria-label={t('downloadIcsAria')}
               >
                 <Download className="h-4 w-4 text-[var(--accent-text)] shrink-0"/>
@@ -106,14 +106,14 @@ function ReservationConfirmContent() {
                 href={googleUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[var(--border)] text-sm text-[var(--fg)] hover:bg-[var(--card-hover)] hover:border-[var(--accent-border)]/50 transition-all"
+                className={ticketButtonClass}
                 aria-label={t('addToGoogleCalendarAria')}
               >
                 <ExternalLink className="h-4 w-4 text-[var(--accent-text)] shrink-0"/>
                 {t('addToGoogleCalendar')}
               </a>
               <Link href="/reservation">
-                <Button className="w-full">{t('makeAnotherReservation')}</Button>
+                <Button className="h-11 w-full">{t('makeAnotherReservation')}</Button>
               </Link>
             </>
           }

@@ -225,7 +225,7 @@ export default function ReservationPage() {
               { icon: Users, label: t('guests'), value: t('peopleSuffix', { count: confirmed.guests }) },
               { icon: User, label: t('name'), value: confirmed.name },
             ]}
-            actions={<Button className="w-full"onClick={() => setConfirmed(null)}>{t('makeAnotherReservation')}</Button>}
+            actions={<Button className="h-11 w-full"onClick={() => setConfirmed(null)}>{t('makeAnotherReservation')}</Button>}
           />
         </div>
         <Footer />

@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl'
 import { CheckCircle2, CreditCard, Package, Receipt, ArrowRight, Home, Clock, AlertCircle, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Skeleton, Ltr } from '@/components/ui'
-import { TicketCard } from '@/components/ui/TicketCard'
+import { TicketCard, ticketButtonClass } from '@/components/ui/TicketCard'
 import { useMoney } from '@/hooks/use-money'
 import { OrderTracker } from '@/components/order/OrderTracker'
 import { useOrder } from '@/hooks'
@@ -145,12 +145,12 @@ function SuccessContent() {
         actions={
           <>
             <Link href={`/order/${order.id}`}>
-              <Button variant="secondary"className="w-full"leftIcon={<Package className="h-4 w-4"/>}>
+              <Button variant="secondary"className={ticketButtonClass}leftIcon={<Package className="h-4 w-4"/>}>
                 {t('trackOrder')}
               </Button>
             </Link>
             <Link href={menuHref}>
-              <Button className="w-full"rightIcon={<ArrowRight className="h-4 w-4 flip-rtl"/>}>
+              <Button className="h-11 w-full"rightIcon={<ArrowRight className="h-4 w-4 flip-rtl"/>}>
                 {t('orderMore')}
               </Button>
             </Link>

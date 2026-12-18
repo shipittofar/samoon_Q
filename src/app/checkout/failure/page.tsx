@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { XCircle, RefreshCw, ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
-import { TicketCard } from '@/components/ui/TicketCard'
+import { TicketCard, ticketButtonClass } from '@/components/ui/TicketCard'
 
 export default function CheckoutFailurePage() {
   const t = useTranslations('checkoutResult')
@@ -16,8 +16,8 @@ export default function CheckoutFailurePage() {
         description={t('orderFailedDesc')}
         actions={
           <>
-            <Link href="/checkout"><Button className="w-full"leftIcon={<RefreshCw className="h-4 w-4"/>}>{t('tryAgain')}</Button></Link>
-            <Link href="/menu"><Button variant="secondary"className="w-full"leftIcon={<ArrowLeft className="h-4 w-4 flip-rtl"/>}>{t('backToMenu')}</Button></Link>
+            <Link href="/checkout"><Button className="h-11 w-full"leftIcon={<RefreshCw className="h-4 w-4"/>}>{t('tryAgain')}</Button></Link>
+            <Link href="/menu"><Button variant="secondary"className={ticketButtonClass}leftIcon={<ArrowLeft className="h-4 w-4 flip-rtl"/>}>{t('backToMenu')}</Button></Link>
           </>
         }
       >
