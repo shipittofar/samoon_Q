@@ -5,14 +5,17 @@
  * time and party are lit and can be picked; the others show where they are
  * but cannot be picked. A radio group: Tab reaches the chosen (or first free)
  * table, arrow keys move between free tables in reading order and pick them.
+ * The map zooms gently (wheel over the map, pinch, or the buttons; see useMapZoom).
  */
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { Maximize2, Minus, Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { PlanFixture, PlanFloor, PlanTable } from '@/types/floor-plan'
 import type { FreeTable } from '@/services/reservation-tables.service'
 import { contentBox } from '@/components/floor-plan/LiveFloorCanvas'
 import { AreaShape, FixtureShape, FloorBackdrop, TableShape, type TableTone } from '@/components/floor-plan/PlanShapes'
 import { cn } from '@/utils'
+import { useMapZoom } from './useMapZoom'
 
 const TONE_FREE: TableTone = { fill: 'color-mix(in oklab, var(--accent) 14%, var(--card))', stroke: 'var(--accent)' }
 const TONE_CHOSEN: TableTone = { fill: 'var(--accent)', stroke: 'var(--accent)', ink: 'var(--accent-fg)' }
@@ -53,12 +56,15 @@ export function TableMap({ floors, free, value, onChange, describe }: {
   const [floorId, setFloorId] = useState<string | null>(null)
   const floor = shown.find((f) => f.id === floorId) ?? start
   const refs = useRef(new Map<string, SVGGElement>())
+  const frame = useRef<HTMLDivElement>(null)
+  const box = useMemo(() => (floor ? contentBox(floor) : { x: 0, y: 0, width: 1, height: 1 }), [floor])
+  const zoom = useMapZoom(frame, box, floor?.id ?? '')
   if (!floor) return null
 
   const order = readingOrder(floor.tables.filter((tb) => freeIds.has(tb.id)))
   const focusable = order.find((tb) => tb.id === value)?.id ?? order[0]?.id
   const fixtureLabel = (f: PlanFixture) => f.label || tPlan(`fixtures.${f.kind}`)
-  const box = contentBox(floor)
+  const zoomButton = 'flex h-8 w-8 items-center justify-center rounded-lg text-[var(--fg)] hover:bg-[var(--card-hover)] disabled:opacity-40'
 
   const move = (e: KeyboardEvent, id: string) => {
     const i = order.findIndex((tb) => tb.id === id)
@@ -96,11 +102,29 @@ export function TableMap({ floors, free, value, onChange, describe }: {
           })}
         </div>
       )}
-      <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg)]">
+      <div
+        ref={frame}
+        className={cn('relative overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg)]', zoom.zoom > 1 && 'cursor-grab active:cursor-grabbing')}
+        style={{ touchAction: zoom.zoom > 1 ? 'none' : 'pan-x pan-y' }}
+        {...zoom.handlers}
+      >
+        <div className="absolute end-2 top-2 z-10 flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)]/90 p-0.5 shadow-sm backdrop-blur" role="group" aria-label={t('zoom.group')}>
+          <button type="button" className={zoomButton} onClick={zoom.zoomIn} disabled={!zoom.canZoomIn} aria-label={t('zoom.in')} title={t('zoom.in')}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button type="button" className={zoomButton} onClick={zoom.zoomOut} disabled={!zoom.canZoomOut} aria-label={t('zoom.out')} title={t('zoom.out')}>
+            <Minus className="h-4 w-4" aria-hidden="true" />
+          </button>
+          {zoom.canZoomOut && (
+            <button type="button" className={zoomButton} onClick={zoom.reset} aria-label={t('zoom.reset')} title={t('zoom.reset')}>
+              <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
         <svg
-          viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`}
-          className="block h-auto w-full touch-manipulation select-none"
-          style={{ maxHeight: '55vh' }}
+          viewBox={zoom.viewBox}
+          className="block h-auto w-full select-none"
+          style={{ maxHeight: '60vh', aspectRatio: `${box.width} / ${box.height}` }}
           role="radiogroup"
           aria-label={t('mapAria', { floor: floor.name })}
         >

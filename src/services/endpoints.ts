@@ -320,6 +320,8 @@ export const ENDPOINTS = {
 
   // Site footer (public read; platform superusers save / reset)
   SITE_FOOTER: '/platform/footer/',
+  // Suggested special requests on the reservation page (public read; superusers save / reset)
+  RESERVATION_REQUEST_PRESETS: '/platform/reservation-requests/',
 
   // Upload and storage settings (superusers) and the upload rules in use (public)
   STORAGE_SETTINGS: '/platform/storage/',

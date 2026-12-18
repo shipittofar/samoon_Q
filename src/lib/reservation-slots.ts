@@ -33,3 +33,22 @@ export function normalizeDaySlots(data: unknown): DaySlot[] {
 export function freeSlotTimes(slots: DaySlot[]): string[] {
   return slots.filter((s) => s.status === 'available').map((s) => s.time)
 }
+
+export type SlotPeriod = 'morning' | 'lunch' | 'afternoon' | 'dinner'
+export const SLOT_PERIODS: SlotPeriod[] = ['morning', 'lunch', 'afternoon', 'dinner']
+
+/** The part of the day a time falls in, for grouping times on the booking page. Past midnight counts as dinner. */
+export function slotPeriod(time: string): SlotPeriod {
+  const hour = Number(time.slice(0, 2))
+  if (hour >= 5 && hour < 11) return 'morning'
+  if (hour >= 11 && hour < 16) return 'lunch'
+  if (hour >= 16 && hour < 19) return 'afternoon'
+  return 'dinner'
+}
+
+/** Times grouped by part of the day, in day order, leaving out empty parts. */
+export function slotsByPeriod(slots: DaySlot[]): Array<{ period: SlotPeriod; slots: DaySlot[] }> {
+  return SLOT_PERIODS
+    .map((period) => ({ period, slots: slots.filter((s) => slotPeriod(s.time) === period) }))
+    .filter((g) => g.slots.length > 0)
+}

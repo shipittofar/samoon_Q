@@ -1,6 +1,6 @@
 'use client'
 
-/** Platform superuser: default reservation times, for everybody and per business type. */
+/** Platform superuser: default reservation times, for everybody and per business type, and the suggested special requests. */
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
@@ -8,6 +8,7 @@ import { Card, Skeleton } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import { ReservationRulesForm, rulesValid } from '@/components/admin/ReservationRulesForm'
 import { PageHeader } from '@/components/superadmin/shared'
+import { RequestPresetsEditor } from '@/components/superadmin/RequestPresetsEditor'
 import { apiErrorMessage, BUSINESS_TYPE_VALUES } from '@/services/superadmin.service'
 import { reservationRulesService, type PlatformRules, type RuleValues } from '@/services/reservation-rules.service'
 
@@ -90,6 +91,7 @@ export default function PlatformReservationRulesPage() {
           </div>
         </>
       )}
+      <RequestPresetsEditor />
     </div>
   )
 }

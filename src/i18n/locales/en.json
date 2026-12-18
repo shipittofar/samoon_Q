@@ -785,6 +785,46 @@
     "history": "Order History"
   },
   "reservation": {
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "otherDay": "Another day (calendar)",
+    "periods": {
+      "morning": "Breakfast",
+      "lunch": "Lunch",
+      "afternoon": "Afternoon",
+      "dinner": "Dinner"
+    },
+    "freeTimes": "{count} free",
+    "noFreeTimes": "Full",
+    "fewerGuests": "One fewer guest",
+    "moreGuestsAria": "One more guest",
+    "summaryAria": "Booking summary",
+    "summaryTitle": "Your booking",
+    "summaryEmpty": "Choose a day and time",
+    "bookingFor": "Booking for",
+    "steps": {
+      "date": "Day",
+      "guests": "Guests",
+      "time": "Time",
+      "space": "Choose a place",
+      "change": "Change",
+      "changeAria": "Change {step}",
+      "next": "Continue"
+    },
+    "requests": {
+      "add": "Special request",
+      "title": "Special request",
+      "remove": "Remove special request",
+      "suggestions": "Suggestions",
+      "placeholder": "Anything the restaurant should know…"
+    },
+    "branchPicker": {
+      "title": "Branch",
+      "count": "{count} branches",
+      "change": "Change",
+      "search": "Search branch or area",
+      "noMatch": "No branch by that name"
+    },
     "waitlist": {
       "offer": "A time you want is full? Join the waitlist",
       "title": "Join the waitlist",
@@ -801,6 +841,12 @@
       "seeMine": "See my waitlists"
     },
     "table": {
+      "zoom": {
+        "group": "Map zoom",
+        "in": "Zoom in",
+        "out": "Zoom out",
+        "reset": "Whole map"
+      },
       "heading": "Table",
       "groupAria": "Choose a table",
       "any": "Any free table",
@@ -1455,6 +1501,26 @@
     "must_accept_terms": "You must accept the terms"
   },
   "console": {
+    "requestPresets": {
+      "title": "Suggested special requests",
+      "subtitle": "Shown on the reservation page above the special-request box; guests add one with a tap. Everybody sees the same list for now; later it will be ordered per guest.",
+      "reset": "Back to the built-in list",
+      "resetConfirm": "Delete the saved list and go back to the built-in one?",
+      "langs": {
+        "fa": "Persian",
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "shown": "Shown to guests",
+      "up": "Move up",
+      "down": "Move down",
+      "remove": "Remove",
+      "add": "Add suggestion",
+      "save": "Save",
+      "saved": "Saved.",
+      "failed": "Could not load or save.",
+      "retry": "Try again"
+    },
     "categoryActiveHint": "When inactive, customers cannot see or order this category or its items.",
     "categoryTranslationsHint": "Customers see the category in their own language. Leave the menu’s own language empty.",
     "ingredientsLabel": "Ingredients",

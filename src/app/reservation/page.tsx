@@ -8,11 +8,11 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { motion } from 'framer-motion'
-import { Armchair, Calendar, Clock, Users, User, Phone, CheckCircle2, MapPin, AlertCircle } from 'lucide-react'
+import { Armchair, Calendar, Clock, Users, User, Phone, CheckCircle2, MapPin, AlertCircle, Minus, Plus } from 'lucide-react'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { Button } from '@/components/ui/Button'
-import { Input, Textarea } from '@/components/ui/Input'
+import { Input } from '@/components/ui/Input'
 import { Skeleton, Ltr } from '@/components/ui'
 import { useCreateReservation, useDaySlots, useTenantsBranches } from '@/hooks'
 import { freeSlotTimes } from '@/lib/reservation-slots'
@@ -30,10 +30,12 @@ import { WaitlistOffer } from '@/components/reservation/WaitlistOffer'
 import { useFreeTables } from '@/hooks/reservation-tables'
 import { AppointmentBooking } from '@/components/appointments/AppointmentBooking'
 import { useAppointmentCatalog } from '@/hooks/appointments'
-import { DateField } from '@/components/ui/DateField'
+import { BranchPicker } from '@/components/reservation/BranchPicker'
+import { BookingStep, type StepState } from '@/components/reservation/BookingStep'
+import { DayStrip } from '@/components/reservation/DayStrip'
+import { SpecialRequests } from '@/components/reservation/SpecialRequests'
 import { useDateTime } from '@/i18n/hooks'
 import { branchTimeZone, todayIn } from '@/lib/datetime'
-import { addDays } from '@/lib/calendar-month'
 
 // Schema messages are `validation` namespace keys (Phase E), resolved via
 // `tValidation()` wherever `errors.<field>.message` is rendered below.
@@ -50,6 +52,10 @@ const reservationSchema = z.object({
 type ReservationFormData = z.infer<typeof reservationSchema>
 
 const GUEST_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8]
+const MAX_GUESTS = 20
+
+/** The booking steps, in order. */
+type Step = 'date' | 'guests' | 'time' | 'space'
 
 /** Server refusals the guest can act on (core/exceptions/reservations.py). */
 const REFUSALS = ['reservation_time_unavailable', 'reservation_table_unavailable', 'reservation_already_booked', 'party_size_exceeds_capacity', 'reservations_disabled']
@@ -131,6 +137,44 @@ export default function ReservationPage() {
   useEffect(() => {
     if (tableId && (!watchedTime || (freeTables && !freeTables.some((table) => table.id === tableId)))) setTableId(null)
   }, [freeTables, tableId, watchedTime])
+
+  // One step open at a time; null: everything chosen, all steps folded.
+  const [step, setStep] = useState<Step | null>('date')
+  const [guestsConfirmed, setGuestsConfirmed] = useState(false)
+  const [editContact, setEditContact] = useState(false)
+  const showSpace = !!watchedTime && (tablesLoading || !!freeTables?.length)
+  const missingStep = (): Step => (!selectedDate ? 'date' : !guestsConfirmed ? 'guests' : 'time')
+  const stateOf = (s: Step): StepState => {
+    if (step === s) return 'open'
+    const done = { date: !!selectedDate, guests: guestsConfirmed, time: !!watchedTime, space: true }[s]
+    return done ? 'done' : 'waiting'
+  }
+
+  // The chosen time went away (another day, party size or branch): open the step that needs an answer.
+  useEffect(() => {
+    if (step === null && (!selectedDate || !watchedTime)) setStep(!selectedDate ? 'date' : !guestsConfirmed ? 'guests' : 'time')
+  }, [step, selectedDate, watchedTime, guestsConfirmed])
+
+  const pickDate = (day: string) => {
+    setSelectedDate(day)
+    setValue('date', day, { shouldValidate: true })
+    setStep(!guestsConfirmed ? 'guests' : !watchedTime ? 'time' : null)
+  }
+  const pickGuests = (n: number) => {
+    setValue('guests', n)
+    setGuestsConfirmed(true)
+    setStep(!selectedDate ? 'date' : watchedTime ? null : 'time')
+  }
+  const pickTime = (time: string) => {
+    setValue('time', time, { shouldValidate: true })
+    setStep('space')
+  }
+  const chooseBranch = (id: string) => {
+    if (id === selectedBranch) return
+    setSelectedBranch(id)
+    setValue('branch_id', id)
+    setStep(missingStep())
+  }
 
   const onSubmit = (data: ReservationFormData) => {
     createReservation({ ...data, ...(tableId ? { table_id: tableId } : {}) }, {
@@ -331,125 +375,138 @@ export default function ReservationPage() {
     )
   }
 
+  const stepTitle = (s: Step) => t(`steps.${s}`)
+  const chosenTable = freeTables?.find((tb) => tb.id === tableId)
+  const tableSummary = chosenTable ? tTable('label', { code: chosenTable.code }) : tTable('any')
+  const summaryParts = [
+    selectedDate ? dt.day(selectedDate, 'weekdayDay') : null,
+    watchedTime ? dt.clock(watchedTime) : null,
+    t('peopleSuffix', { count: watchedGuests }),
+    watchedTime && freeTables?.length ? tableSummary : null,
+  ].filter(Boolean) as string[]
+  const ready = !!selectedBranch && !!selectedDate && !!watchedTime
+  const notes = watch('notes') ?? ''
+  const contactName = watch('name')
+  const contactPhone = watch('phone_number')
+  const contactOpen = editContact || !!errors.name || !!errors.phone_number || !contactName || !contactPhone
+
+  const submitButton = (className?: string) => (
+    <Button
+      type="submit"
+      className={cn('w-full', className)}
+      size="lg"
+      loading={isSubmitting}
+      disabled={!isAuthenticated}
+      leftIcon={<CheckCircle2 className="h-5 w-5" />}
+    >
+      {isSubmitting ? t('confirmingReservation') : t('confirmReservationButton')}
+    </Button>
+  )
+
   return (
     <div className="min-h-screen bg-[var(--bg)]">
       <Header />
-      <div className="pb-16">
-        {/* Hero */}
-        <div className="bg-gradient-to-b from-[var(--accent-subtle)] to-transparent py-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <p className="text-sm font-medium text-[var(--accent-text)] uppercase tracking-widest mb-2">{t('reservationsLabel')}</p>
-            <h1 className="font-[var(--font-display)] text-4xl sm:text-5xl font-bold text-[var(--fg)] mb-3">{t('reserveYourTable')}</h1>
-            <p className="text-[var(--fg-muted)] max-w-lg mx-auto">
-              {t('bookPerfectExperience')}
-            </p>
+      <div className="pb-28 lg:pb-16">
+        <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
+          <div className="mb-5">
+            <h1 className="font-[var(--font-display)] text-2xl font-bold text-[var(--fg)] sm:text-3xl">{t('reserveYourTable')}</h1>
+            <p className="mt-1 text-sm text-[var(--fg-muted)]">{t('bookPerfectExperience')}</p>
           </div>
-        </div>
 
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
           {!authLoading && !isAuthenticated && (
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
               <p className="text-sm text-[var(--fg)]">{t('signInToReserve')}</p>
               <Link href={`/login?redirect=${encodeURIComponent(pathname)}`}>
                 <Button size="sm">{t('signIn')}</Button>
               </Link>
             </div>
           )}
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            {/* Branch */}
-            <div className="bg-[var(--card)] rounded-2xl border border-[var(--border)] p-6">
-              <h2 className="font-semibold text-[var(--fg)] mb-4 flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-[var(--accent-text)]"/> {t('chooseBranch')}
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {reservationBranches.map((branch) => (
-                  <button
-                    key={branch.id}
-                    type="button"
-                    onClick={() => { setSelectedBranch(branch.id); setValue('branch_id', branch.id) }}
-                    className={cn(
-                      'p-4 rounded-xl border-2 text-start transition-all',
-                      selectedBranch === branch.id
-                        ? 'border-[var(--accent-border)] bg-[var(--accent-subtle)]'
-                        : 'border-[var(--border)] hover:border-[var(--accent-border)]/50',
-                    )}
-                  >
-                    <p className={cn('text-sm font-semibold', selectedBranch === branch.id ? 'text-[var(--accent-text)]' : 'text-[var(--fg)]')}>{branch.name}</p>
-                    {/* <p className="text-xs text-[var(--fg-muted)] mt-1">{branch.city}</p>
-                    <p className="text-xs text-[var(--fg-muted)] mt-1">{branch.address}</p> */}
-                  </button>
-                ))}
-              </div>
+
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-6"
+          >
+            {/* Branch: its own column on a wide screen (right in Persian, left in English). */}
+            <div className="lg:col-start-1 lg:row-start-1">
+              <BranchPicker branches={reservationBranches} value={selectedBranch} onChange={chooseBranch} />
             </div>
 
-            {/* Date, Time, Guests */}
-            <div className="bg-[var(--card)] rounded-2xl border border-[var(--border)] p-6">
-              <h2 className="font-semibold text-[var(--fg)] mb-4 flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-[var(--accent-text)]"/> {t('dateTimeHeading')}
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {/* Date */}
-                <DateField
-                  id="reservation-date"
-                  label={t('date')}
-                  required
-                  value={selectedDate}
-                  min={branchToday}
-                  max={addDays(branchToday, 60)}
-                  onChange={(v) => { setSelectedDate(v); setValue('date', v, { shouldValidate: true }) }}
-                  className="h-10 border-[var(--border)]"
-                  error={errors.date ? tValidation(errors.date.message) : undefined}
-                />
+            {/* The steps: day, guests, time, place. */}
+            <div className="space-y-3 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+              <BookingStep
+                index={1}
+                title={stepTitle('date')}
+                state={stateOf('date')}
+                summary={selectedDate ? dt.day(selectedDate, 'dateFull') : null}
+                onOpen={() => setStep('date')}
+                testId="step-date"
+              >
+                <DayStrip today={branchToday} value={selectedDate} maxDays={60} onChange={pickDate} />
+                {errors.date && <p className="mt-2 text-xs text-[var(--danger-text)]">{tValidation(errors.date.message)}</p>}
+              </BookingStep>
 
-                {/* Guests */}
-                <div>
-                  <label className="text-sm font-medium text-[var(--fg)] mb-1.5 block">
-                    {t('guests')} <span className="text-[var(--accent-text)]">*</span>
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {GUEST_OPTIONS.map((n) => (
-                      <button
-                        key={n}
-                        type="button"
-                        onClick={() => setValue('guests', n)}
-                        className={cn(
-                          'h-10 w-10 rounded-xl border-2 text-sm font-medium transition-all',
-                          watchedGuests === n
-                            ? 'border-[var(--accent-border)] bg-[var(--accent)] text-[var(--accent-fg)] shadow-lg shadow-[var(--accent)]/30'
-                            : 'border-[var(--border)] text-[var(--fg-muted)] hover:border-[var(--accent-border)]/50',
-                        )}
-                      >
-                        {n}
-                      </button>
-                    ))}
+              <BookingStep
+                index={2}
+                title={stepTitle('guests')}
+                state={stateOf('guests')}
+                summary={t('peopleSuffix', { count: watchedGuests })}
+                onOpen={() => setStep('guests')}
+                testId="step-guests"
+              >
+                <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label={t('guests')}>
+                  {GUEST_OPTIONS.map((n) => (
                     <button
+                      key={n}
                       type="button"
-                      onClick={() => setValue('guests', 10)}
+                      role="radio"
+                      aria-checked={watchedGuests === n}
+                      onClick={() => pickGuests(n)}
                       className={cn(
-                        'h-10 px-3 rounded-xl border-2 text-sm font-medium transition-all',
-                        watchedGuests > 8
+                        'h-11 w-11 rounded-xl border-2 text-sm font-medium transition-all',
+                        watchedGuests === n
                           ? 'border-[var(--accent-border)] bg-[var(--accent)] text-[var(--accent-fg)]'
-                          : 'border-[var(--border)] text-[var(--fg-muted)] hover:border-[var(--accent-border)]/50',
+                          : 'border-[var(--border)] text-[var(--fg)] hover:border-[var(--accent-border)]/60',
                       )}
                     >
-                      {t('moreGuests')}
+                      {n}
+                    </button>
+                  ))}
+                  <div className="flex h-11 items-center gap-1 rounded-xl border-2 border-[var(--border)] px-1">
+                    <button
+                      type="button"
+                      onClick={() => setValue('guests', Math.max(1, watchedGuests - 1))}
+                      className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-[var(--card-hover)]"
+                      aria-label={t('fewerGuests')}
+                    >
+                      <Minus className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <span className="min-w-[2.5rem] text-center text-sm font-semibold text-[var(--fg)]" aria-live="polite">{watchedGuests}</span>
+                    <button
+                      type="button"
+                      onClick={() => setValue('guests', Math.min(MAX_GUESTS, watchedGuests + 1))}
+                      className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-[var(--card-hover)]"
+                      aria-label={t('moreGuestsAria')}
+                    >
+                      <Plus className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
+                  <Button type="button" size="sm" variant="secondary" onClick={() => pickGuests(watchedGuests)}>
+                    {t('steps.next')}
+                  </Button>
                 </div>
-              </div>
+              </BookingStep>
 
-              {/* Time Slots */}
-              <div className="mt-6">
-                <label className="text-sm font-medium text-[var(--fg)] mb-3 flex items-center gap-2 block">
-                  <Clock className="h-4 w-4 text-[var(--accent-text)]"/>
-                  {t('availableTimeSlots')} {selectedDate && <span className="text-[var(--fg-muted)] font-normal">{t('availableTimeSlotsFor', { date: dt.day(selectedDate, 'dateFull') })}</span>}
-                  <span className="text-[var(--accent-text)]">*</span>
-                </label>
-                {!selectedDate ? (
-                  <p className="text-sm text-[var(--fg-muted)] italic">{t('selectDateFirst')}</p>
-                ) : slotsLoading ? (
+              <BookingStep
+                index={3}
+                title={stepTitle('time')}
+                state={stateOf('time')}
+                summary={watchedTime ? dt.clock(watchedTime) : null}
+                onOpen={() => setStep('time')}
+                testId="step-time"
+              >
+                {slotsLoading ? (
                   <div className="flex flex-wrap gap-2">
-                    {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-9 w-20 rounded-xl"/>)}
+                    {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-9 w-20 rounded-xl" />)}
                   </div>
                 ) : slotsError ? (
                   <p className="text-sm text-[var(--danger-text)]">{t('slotsFailed')}</p>
@@ -462,50 +519,85 @@ export default function ReservationPage() {
                         {t(slots.some((s) => s.status === 'full') ? 'noFreeSlots' : 'noSlots')}
                       </p>
                     )}
-                    <ReservationSlotPicker
-                      slots={slots}
-                      selected={watchedTime}
-                      onSelect={(time) => setValue('time', time, { shouldValidate: true })}
-                    />
+                    <ReservationSlotPicker slots={slots} selected={watchedTime} onSelect={pickTime} />
                     <WaitlistOffer
                       key={`${selectedBranch}|${selectedDate}|${watchedGuests}`}
                       branchId={selectedBranch} date={selectedDate} guests={watchedGuests} slots={slots}
                       signedIn={isAuthenticated}
                       getContact={async () => {
-                        if (!(await trigger(['name', 'phone_number']))) return null
-                        const { name, phone_number, notes } = getValues()
-                        return { name, phone: phone_number, notes }
+                        if (!(await trigger(['name', 'phone_number']))) {
+                          setEditContact(true)
+                          return null
+                        }
+                        const { name, phone_number, notes: n } = getValues()
+                        return { name, phone: phone_number, notes: n }
                       }}
                     />
                   </>
                 )}
-                {errors.time && <p className="text-xs text-[var(--danger-text)] mt-2">⚠ {tValidation(errors.time.message)}</p>}
-              </div>
+                {errors.time && <p className="mt-2 text-xs text-[var(--danger-text)]">{tValidation(errors.time.message)}</p>}
+              </BookingStep>
 
-              {watchedTime && (
-                <div className="mt-6">
+              {showSpace && (
+                <BookingStep
+                  index={4}
+                  title={stepTitle('space')}
+                  state={stateOf('space')}
+                  summary={tableSummary}
+                  onOpen={() => setStep('space')}
+                  testId="step-space"
+                >
                   <TableChoice tables={freeTables} loading={tablesLoading} value={tableId} onChange={setTableId} branchId={selectedBranch} />
-                </div>
+                </BookingStep>
               )}
             </div>
 
-            {/* Contact */}
-            <div className="bg-[var(--card)] rounded-2xl border border-[var(--border)] p-6">
-              <h2 className="font-semibold text-[var(--fg)] mb-4 flex items-center gap-2">
-                <User className="h-4 w-4 text-[var(--accent-text)]"/> {t('contactInformation')}
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Input label={t('fullName')} required {...register('name')} error={errors.name?.message ? tValidation(errors.name.message) : undefined} leftIcon={<User className="h-3.5 w-3.5"/>} />
-                <Input label={t('phone_number')} type="tel"required {...register('phone_number')} error={errors.phone_number?.message ? tValidation(errors.phone_number.message) : undefined} leftIcon={<Phone className="h-3.5 w-3.5"/>} />
-                <div className="sm:col-span-2">
-                  <Textarea label={t('specialRequests')} {...register('notes')} placeholder={t('specialRequestsPlaceholder')} rows={3} />
+            {/* Who it's for, special requests, and the button: under the branch on a wide screen, after the steps on a phone. */}
+            <div className="space-y-3 lg:sticky lg:top-20 lg:col-start-1 lg:row-start-2 lg:self-start">
+              <section className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4" aria-label={t('summaryAria')}>
+                <div className="hidden lg:block">
+                  <p className="text-xs text-[var(--fg-muted)]">{t('summaryTitle')}</p>
+                  <p className="mt-0.5 text-sm font-semibold text-[var(--fg)]" data-testid="booking-summary">
+                    {ready ? summaryParts.join(' · ') : t('summaryEmpty')}
+                  </p>
                 </div>
-              </div>
+
+                {contactOpen ? (
+                  <div className="space-y-3">
+                    <Input label={t('fullName')} required {...register('name')} error={errors.name?.message ? tValidation(errors.name.message) : undefined} leftIcon={<User className="h-3.5 w-3.5" />} />
+                    <Input label={t('phone_number')} type="tel" required {...register('phone_number')} error={errors.phone_number?.message ? tValidation(errors.phone_number.message) : undefined} leftIcon={<Phone className="h-3.5 w-3.5" />} />
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between gap-2 border-[var(--border)] lg:border-t lg:pt-3" data-testid="contact-line">
+                    <div className="min-w-0">
+                      <p className="text-xs text-[var(--fg-muted)]">{t('bookingFor')}</p>
+                      <p className="truncate text-sm text-[var(--fg)]">
+                        {contactName} · <Ltr>{contactPhone}</Ltr>
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setEditContact(true)}
+                      className="min-h-[36px] shrink-0 rounded-lg px-3 text-sm font-medium text-[var(--accent-text)] hover:bg-[var(--accent-subtle)]"
+                    >
+                      {t('steps.change')}
+                    </button>
+                  </div>
+                )}
+
+                <SpecialRequests value={notes} onChange={(v) => setValue('notes', v)} />
+
+                {submitButton('hidden lg:flex')}
+              </section>
             </div>
 
-            <Button type="submit"className="w-full"size="xl"loading={isSubmitting} disabled={!isAuthenticated} leftIcon={<CheckCircle2 className="h-5 w-5"/>}>
-              {isSubmitting ? t('confirmingReservation') : t('confirmReservationButton')}
-            </Button>
+            {/* Phone: what's chosen and the button stay at the bottom of the screen. */}
+            <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--card)]/95 px-4 py-3 backdrop-blur lg:hidden" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+              <p className="mb-2 truncate text-center text-xs text-[var(--fg-muted)]" aria-live="polite">
+                {ready ? summaryParts.join(' · ') : t('summaryEmpty')}
+              </p>
+              {submitButton()}
+            </div>
           </form>
         </div>
       </div>

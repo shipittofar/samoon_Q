@@ -26,6 +26,9 @@ import {
 import { branchTimeZone, todayIn, wallClockIn } from '@/lib/datetime'
 import { cn } from '@/utils'
 
+/** About how tall the open calendar is (px), to decide whether it fits below the field. */
+const POPUP_HEIGHT = 360
+
 const triggerBase =
   'w-full flex items-center gap-2 rounded-xl border border-[var(--border-input)] bg-[var(--input-bg)] px-4 py-2.5 text-sm text-[var(--fg)] text-start transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]/40 focus:border-[var(--focus-ring)] disabled:opacity-50 disabled:cursor-not-allowed'
 
@@ -74,7 +77,10 @@ export function DateField({
   const weekdaysLong = useMemo(() => weekdayNames(dt.locale, weekStart, 'short'), [dt.locale, weekStart])
 
   const [open, setOpen] = useState(false)
+  // Open upward when the screen has no room for the calendar below the field.
+  const [above, setAbove] = useState(false)
   const [focus, setFocus] = useState('')
+  const popupRef = useRef<HTMLDivElement>(null)
   const wrapperRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const gridRef = useRef<HTMLDivElement>(null)
@@ -88,6 +94,11 @@ export function DateField({
     if (disabled) return
     setFocus(selected || clamp(dt.today()))
     moveFocusRef.current = true
+    const rect = triggerRef.current?.getBoundingClientRect()
+    if (rect) {
+      const below = window.innerHeight - rect.bottom
+      setAbove(below < POPUP_HEIGHT && rect.top > below)
+    }
     setOpen(true)
   }
 
@@ -108,6 +119,12 @@ export function DateField({
     moveFocusRef.current = false
     gridRef.current?.querySelector<HTMLButtonElement>(`[data-day="${focus}"]`)?.focus()
   }, [open, focus])
+
+  // Whatever is left of the calendar off screen scrolls into view, so it is never hidden below the page.
+  useEffect(() => {
+    if (!open) return
+    popupRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+  }, [open])
 
   // Click outside closes without stealing focus.
   useEffect(() => {
@@ -191,10 +208,11 @@ export function DateField({
         {open && view && (
           <div
             id={popupId}
+            ref={popupRef}
             role="dialog"
             aria-modal="false"
             aria-label={label ?? ariaLabel ?? t('chooseDate')}
-            className="absolute start-0 top-full z-50 mt-1 w-72 rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 shadow-xl"
+            className={cn('absolute start-0 z-50 w-72 max-w-[calc(100vw-2rem)] scroll-mb-36 scroll-mt-20 rounded-xl lg:scroll-mb-4', above ? 'bottom-full mb-1' : 'top-full mt-1', 'border border-[var(--border)] bg-[var(--card)] p-3 shadow-xl')}
             onKeyDown={(e) => {
               if (e.key === 'Escape') {
                 e.stopPropagation()
