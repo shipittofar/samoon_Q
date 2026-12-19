@@ -74,6 +74,8 @@ export interface MapViewProps {
   fitPoints?: GeoPoint[]
   /** Phase L3 — group nearby place markers into count bubbles. */
   cluster?: boolean
+  /** Glide the view to this point (keeping the zoom) whenever it changes, e.g. the card under the pointer. */
+  focusPoint?: GeoPoint | null
   /** Phase L3 — the customer moved or zoomed the map (programmatic moves are ignored). */
   onUserPan?: (center: GeoPoint, zoom: number, bounds: [number, number, number, number]) => void
   className?: string
@@ -196,6 +198,10 @@ function FitMarkers({ points, fitKey }: { points: GeoPoint[]; fitKey?: string })
   const map = useMap()
   useEffect(() => {
     if (!fitKey || points.length === 0) return
+    // Measure first: the map may have just been shown after being hidden.
+    const el = map.getContainer()
+    if (el.clientWidth === 0 || el.clientHeight === 0) return
+    map.invalidateSize({ pan: false })
     if (points.length === 1) {
       moveProgrammatically(map, () => map.setView([points[0].lat, points[0].lng], 13))
       return
@@ -207,6 +213,48 @@ function FitMarkers({ points, fitKey }: { points: GeoPoint[]; fitKey?: string })
       }),
     )
   }, [map, fitKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  return null
+}
+
+/**
+ * Leaflet measures its box once. When the box changes size later (the map
+ * mounts while hidden, the layout settles, the phone toolbar shows or hides)
+ * only the first-measured part gets tiles — re-measure on every resize.
+ */
+function SizeSync() {
+  const map = useMap()
+  useEffect(() => {
+    const el = map.getContainer()
+    if (typeof ResizeObserver === 'undefined') return
+    let frame = 0
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        if (el.clientWidth > 0 && el.clientHeight > 0) {
+          moveProgrammatically(map, () => map.invalidateSize({ pan: false }))
+        }
+      })
+    })
+    ro.observe(el)
+    return () => {
+      cancelAnimationFrame(frame)
+      ro.disconnect()
+    }
+  }, [map])
+  return null
+}
+
+/** Glides to `point` (keeps the zoom) when it changes. */
+function FocusPoint({ point }: { point?: GeoPoint | null }) {
+  const map = useMap()
+  useEffect(() => {
+    if (!point) return
+    const target = L.latLng(point.lat, point.lng)
+    // Already comfortably in view: leave the map still.
+    const inner = map.getBounds().pad(-0.15)
+    if (inner.contains(target)) return
+    moveProgrammatically(map, () => map.panTo(target, { animate: true, duration: 0.4 }))
+  }, [map, point?.lat, point?.lng]) // eslint-disable-line react-hooks/exhaustive-deps
   return null
 }
 
@@ -313,6 +361,7 @@ export default function MapView({
   fitMarkersKey,
   fitPoints,
   cluster = false,
+  focusPoint,
   onUserPan,
   className,
   ariaLabel,
@@ -336,6 +385,8 @@ export default function MapView({
         <ViewSync center={center} zoom={zoom} fit={fitToCircle ? circles[0] : undefined} keepView={keepView} />
         <FitMarkers points={fitPoints ?? markers.map((m) => m.position)} fitKey={fitMarkersKey} />
         <ClickHandler onMapClick={onMapClick} onUserPan={onUserPan} />
+        <SizeSync />
+        <FocusPoint point={focusPoint} />
         {circles.map((c) => (
           <Circle
             key={c.id}

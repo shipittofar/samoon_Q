@@ -27,6 +27,8 @@ export interface DiscoverMapProps<T extends NearbyInput & { tenant: { name: stri
   user: GeoPoint | null
   userLabel?: string
   highlightedTenantId?: string | null
+  /** Glide the map to this business's branch (the card under the pointer). */
+  focusTenantId?: string | null
   onSelectTenant?: (tenantId: string) => void
   /** Called with the visible area when the customer taps "Search this area". */
   onSearchArea?: (area: { center: GeoPoint; bounds: GeoBounds }) => void
@@ -44,6 +46,7 @@ export function DiscoverMap<T extends NearbyInput & { tenant: { name: string } }
   user,
   userLabel,
   highlightedTenantId,
+  focusTenantId,
   onSelectTenant,
   onSearchArea,
   autoFit = true,
@@ -85,6 +88,13 @@ export function DiscoverMap<T extends NearbyInput & { tenant: { name: string } }
     return [user, ...pts.filter((p) => distanceKm(p, user) <= FIT_AROUND_USER_KM)]
   }, [places, user])
 
+  // The branch to glide to: the business's best (in-scope) branch.
+  const focusPoint = useMemo<GeoPoint | null>(() => {
+    if (!focusTenantId) return null
+    const r = results.find((x) => x.item.tenant.id === focusTenantId)
+    return r?.best?.point ?? null
+  }, [results, focusTenantId])
+
   const center = user ?? places[0]?.position ?? { lat: 35.6892, lng: 51.389 }
 
   return (
@@ -96,6 +106,7 @@ export function DiscoverMap<T extends NearbyInput & { tenant: { name: string } }
         cluster
         fitMarkersKey={autoFit ? `${placeKey}|${user ? `${user.lat.toFixed(3)},${user.lng.toFixed(3)}` : ''}` : undefined}
         fitPoints={fitPoints}
+        focusPoint={focusPoint}
         onMarkerClick={(id) => {
           const tenantId = id.split('::')[0]
           if (tenantId && tenantId !== 'me') onSelectTenant?.(tenantId)

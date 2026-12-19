@@ -7,6 +7,7 @@ import { LocationChip } from '@/components/location/LocationChip'
 import Link from 'next/link'
 import { Clock, List, Loader2, Map as MapIcon, Route, Search, SlidersHorizontal, Store, Truck, X } from 'lucide-react'
 import { DiscoverMap } from '@/components/location/DiscoverMap'
+import { preloadMapView } from '@/components/maps'
 import { useUserLocation } from '@/hooks/location'
 import { useNavigationStore } from '@/stores/navigation-store'
 import { computeNearby, rankNearby, matchesMenuQuery, scopeResult, type BranchProximity, type NearbyResult } from '@/lib/nearby'
@@ -216,11 +217,45 @@ export function DiscoverClientPage() {
   const areaCenter = area?.center ?? null
   // The platform default centre is a guess — don't print distances from it.
   const deviceKnown = location.source !== 'default'
+  // A place the customer picked (map pin or saved address) is where they want
+  // to look: results stay inside it, with no quiet "showing all areas" fallback.
+  const locationChosen = location.source === 'manual' || location.source === 'address'
+  const [showEverywhere, setShowEverywhere] = useState(false)
+  useEffect(() => {
+    setShowEverywhere(false)
+  }, [location.point.lat, location.point.lng])
   // Distances are always from the customer; a chosen map area only decides
   // *which* businesses are listed (and is the reference when we don't know them).
   const origin = deviceKnown ? location.point : (areaCenter ?? location.point)
   const located = areaCenter !== null || deviceKnown
   const isMap = url.view === 'map'
+  // Once opened, the map stays mounted (hidden) so closing and reopening it is instant.
+  const [mapMounted, setMapMounted] = useState(isMap)
+  useEffect(() => {
+    if (isMap) setMapMounted(true)
+  }, [isMap])
+  // Fetch the map code while the browser is idle, before anyone taps "Map".
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (id: number) => void }
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(preloadMapView)
+      return () => w.cancelIdleCallback?.(id)
+    }
+    const id = window.setTimeout(preloadMapView, 1500)
+    return () => window.clearTimeout(id)
+  }, [])
+  // Desktop split view: the map sits right under the sticky search bar, whatever its height.
+  const barRef = useRef<HTMLDivElement>(null)
+  const [barHeight, setBarHeight] = useState(0)
+  useEffect(() => {
+    const el = barRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => setBarHeight(el.offsetHeight))
+    ro.observe(el)
+    setBarHeight(el.offsetHeight)
+    return () => ro.disconnect()
+  }, [])
   const [highlightedId, setHighlightedId] = useState<string | null>(null)
   const ignoreFocusRef = useRef(false)
   // Phone map view: sizes of the controls floating over the map (superuser setting).
@@ -234,9 +269,12 @@ export function DiscoverClientPage() {
     (patch: Partial<DiscoverQueryState>) => {
       const qs = serializeDiscoverQuery({ ...url, ...patch })
       if (qs === serializeDiscoverQuery(url)) return
-      router.replace(qs ? `/discover?${qs}` : '/discover', { scroll: false })
+      // Only the query string changes: update the address bar in place. A
+      // router navigation would refetch the page from the server first, which
+      // is what made opening and closing the map slow.
+      window.history.replaceState(window.history.state, '', qs ? `/discover?${qs}` : '/discover')
     },
-    [router, url],
+    [url],
   )
 
   const setSelectedCategory = useCallback(
@@ -324,9 +362,9 @@ export function DiscoverClientPage() {
   // and map pins then use only those branches.
   const whereScope = useMemo<((b: BranchProximity) => boolean) | null>(() => {
     if (area) return (b) => isInBounds(b.point, area.bounds)
-    if (deviceKnown) return (b) => b.inside || b.distanceKm <= nearbyRadiusKm
+    if (deviceKnown && !showEverywhere) return (b) => b.inside || b.distanceKm <= nearbyRadiusKm
     return null
-  }, [area, deviceKnown, nearbyRadiusKm])
+  }, [area, deviceKnown, nearbyRadiusKm, showEverywhere])
   const servesMe = url.near && deviceKnown
 
   const filteredState = useMemo(() => {
@@ -365,7 +403,9 @@ export function DiscoverClientPage() {
       scoped = scopeWith(whereScope)
       if (scoped.size === 0 && whereScope && !area && result.length > 0) {
         nearbyEmpty = true
-        scoped = servesMe ? scopeWith(null) : null
+        // A chosen place keeps the list empty (the notice offers "show all
+        // areas"); a device fix we only guessed falls back to every area.
+        if (!locationChosen) scoped = servesMe ? scopeWith(null) : null
       }
       if (scoped) {
         const keepIds = scoped
@@ -377,7 +417,7 @@ export function DiscoverClientPage() {
       ? rankNearby(result.map((i) => scopedOf(i.tenant.id)).filter((r): r is NearbyResult<DiscoverItem> => !!r)).map((r) => r.item)
       : sortItems(result, sortBy === 'nearest' ? 'recommended' : sortBy)
     return { items: sorted, nearbyEmpty, scoped }
-  }, [allWithMeta, searchQuery, selectedCategory, filters, sortBy, nearbyById, rankByDistance, whereScope, servesMe, area])
+  }, [allWithMeta, searchQuery, selectedCategory, filters, sortBy, nearbyById, rankByDistance, whereScope, servesMe, area, locationChosen])
   const filtered = filteredState.items
   const nearbyEmpty = filteredState.nearbyEmpty
 
@@ -413,6 +453,8 @@ export function DiscoverClientPage() {
     }
   }, [])
   const filterCount = countAdvancedFilters(filters)
+  // "Serves my area" lives in the filters sheet (too long a label for the top bar).
+  const sheetFilterCount = filterCount + (servesMe ? 1 : 0)
   // Phone map view: the business type moves into the filters sheet, so it counts there.
   const mapFilterCount = filterCount + (isMap && selectedCategory ? 1 : 0)
   const showRails = !selectedCategory && !isMap
@@ -502,11 +544,13 @@ export function DiscoverClientPage() {
     setDraftQuery('')
     setFilters(DEFAULT_FILTERS)
     setArea(null)
+    setShowEverywhere(false)
     replaceDiscoverQuery({ q: '', category: '', openNow: false, sort: 'recommended', near: false })
   }
 
   function resetAdvancedFilters() {
     setFilters((f) => ({ ...DEFAULT_FILTERS, openNow: f.openNow }))
+    replaceDiscoverQuery({ near: false })
   }
 
   const resultLabel = searchQuery
@@ -525,7 +569,7 @@ export function DiscoverClientPage() {
       <main id="main-content">
         <h1 className="sr-only">{t('headingPrefix')} {t('headingAccent')}</h1>
 
-        <div className={`sticky top-16 z-30 bg-[var(--bg)]/95 backdrop-blur-xl border-b border-[var(--border)]${isMap ? ' hidden lg:block' : ''}`}>
+        <div ref={barRef} className={`sticky top-16 z-30 bg-[var(--bg)]/95 backdrop-blur-xl border-b border-[var(--border)]${isMap ? ' hidden lg:block' : ''}`}>
           <div className="max-w-7xl mx-auto px-4 py-2 space-y-2">
             {/* Phase L2 — where we think the customer is, one tap to correct it. */}
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -581,16 +625,6 @@ export function DiscoverClientPage() {
               >
                 {tMarket('openNow')}
               </FilterChip>
-              {deviceKnown && (
-                <FilterChip
-                  data-testid="serves-me-chip"
-                  className="shrink-0"
-                  selected={url.near}
-                  onClick={() => replaceDiscoverQuery({ near: !url.near })}
-                >
-                  {tNear('servesMe')}
-                </FilterChip>
-              )}
               <button
                 type="button"
                 onClick={() => replaceDiscoverQuery({ view: isMap ? 'list' : 'map' })}
@@ -602,8 +636,13 @@ export function DiscoverClientPage() {
               </button>
             </div>
             {nearbyEmpty && (
-              <p className="text-xs text-[var(--warning-text)]" role="status" data-testid="nearby-empty">
-                {tNear('nothingWithin', { km: nearbyRadiusKm })}
+              <p className="flex flex-wrap items-center gap-x-2 text-xs text-[var(--warning-text)]" role="status" data-testid="nearby-empty">
+                <span>{locationChosen ? tNear('nothingAroundChosen', { km: nearbyRadiusKm }) : tNear('nothingWithin', { km: nearbyRadiusKm })}</span>
+                {locationChosen && (
+                  <button type="button" onClick={() => setShowEverywhere(true)} className="font-medium text-[var(--accent-text)] hover:underline">
+                    {tNear('showAllAreas')}
+                  </button>
+                )}
               </p>
             )}
             {areaCenter && (
@@ -631,9 +670,9 @@ export function DiscoverClientPage() {
                   />
                 </div>
                 <FilterChip
-                  selected={filterCount > 0}
+                  selected={sheetFilterCount > 0}
                   onClick={() => setShowFilters(true)}
-                  count={filterCount > 0 ? filterCount : undefined}
+                  count={sheetFilterCount > 0 ? sheetFilterCount : undefined}
                 >
                   {tSearch('filters')}
                 </FilterChip>
@@ -645,26 +684,33 @@ export function DiscoverClientPage() {
         <div
           className={isMap ? 'max-w-[1600px] mx-auto lg:px-4 lg:py-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-6' : 'max-w-7xl mx-auto px-4 py-6'}
         >
-          {isMap && !isLoading && !isError && (
+          {mapMounted && !isLoading && !isError && (
             <aside
-              className="relative isolate h-[calc(100dvh-4rem)] lg:h-auto lg:order-none lg:col-start-2 lg:row-start-1 max-lg:[&_.leaflet-control-zoom]:hidden"
+              className={cn(
+                // Phones: pinned under the header, so the page can't scroll it away.
+                'isolate max-lg:fixed max-lg:inset-x-0 max-lg:top-16 max-lg:bottom-0 max-lg:z-20 lg:relative lg:order-none lg:col-start-2 lg:row-start-1 max-lg:[&_.leaflet-control-zoom]:hidden',
+                !isMap && 'hidden',
+              )}
               style={{
                 '--dc-btn': `${controlSizes.buttonSize}px`,
                 '--dc-icon': `${controlSizes.iconSize}px`,
                 '--dc-search': `${controlSizes.searchHeight}px`,
+                '--dc-top': `calc(4rem + ${barHeight}px + 1rem)`,
               } as CSSProperties}
+              aria-hidden={!isMap || undefined}
             >
-              <div className="h-full lg:sticky lg:top-56 lg:h-[calc(100dvh-15rem)] lg:min-h-[320px]">
+              <div className="h-full lg:sticky lg:top-[var(--dc-top)] lg:h-[calc(100dvh_-_var(--dc-top)_-_1rem)] lg:min-h-[320px]">
                 <DiscoverMap
                   results={mapResults}
                   user={deviceKnown ? location.point : null}
                   highlightedTenantId={highlightedId}
+                  focusTenantId={isMap ? highlightedId : null}
                   onSelectTenant={selectFromMap}
                   onSearchArea={(a) => {
                     setArea(a)
                     setHighlightedId(null)
                   }}
-                  autoFit={!area}
+                  autoFit={isMap && !area}
                   className="h-full"
                   mapClassName="max-lg:rounded-none max-lg:border-0"
                   searchAreaClassName="max-lg:top-auto max-lg:bottom-20"
@@ -723,8 +769,13 @@ export function DiscoverClientPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex min-w-0 flex-col items-start gap-2">
                     {nearbyEmpty && (
-                      <p className="pointer-events-auto rounded-full bg-[var(--card)] px-3 py-1.5 text-xs text-[var(--warning-text)] shadow-md" role="status">
-                        {tNear('nothingWithin', { km: nearbyRadiusKm })}
+                      <p className="pointer-events-auto flex flex-wrap items-center gap-x-2 rounded-2xl bg-[var(--card)] px-3 py-1.5 text-xs text-[var(--warning-text)] shadow-md" role="status">
+                        <span>{locationChosen ? tNear('nothingAroundChosen', { km: nearbyRadiusKm }) : tNear('nothingWithin', { km: nearbyRadiusKm })}</span>
+                        {locationChosen && (
+                          <button type="button" onClick={() => setShowEverywhere(true)} className="font-medium text-[var(--accent-text)]">
+                            {tNear('showAllAreas')}
+                          </button>
+                        )}
                       </p>
                     )}
                     {areaCenter && (
@@ -983,7 +1034,7 @@ export function DiscoverClientPage() {
         open={showFilters}
         onClose={() => setShowFilters(false)}
         title={tSearch('filters')}
-        dirty={filterCount > 0}
+        dirty={sheetFilterCount > 0}
         onReset={resetAdvancedFilters}
       >
         {isMap && scopeItems.length > 1 && (
@@ -996,6 +1047,13 @@ export function DiscoverClientPage() {
               ))}
             </FilterSection>
           </div>
+        )}
+        {deviceKnown && (
+          <FilterSection title={tNear('locationSection')}>
+            <FilterChip data-testid="serves-me-chip" selected={url.near} onClick={() => replaceDiscoverQuery({ near: !url.near })}>
+              {tNear('servesMe')}
+            </FilterChip>
+          </FilterSection>
         )}
         <FilterSection title={tMarket('priceLevel')}>
           {([1, 2, 3, 4] as const).map((p) => (

@@ -206,6 +206,9 @@
   },
   "nearby": {
     "nothingWithin": "Nothing within {km} km of you yet — showing all areas.",
+    "nothingAroundChosen": "Nothing within {km} km of the place you chose yet.",
+    "showAllAreas": "Show all areas",
+    "locationSection": "Location",
     "planMyDay": "Plan my day",
     "directions": "Directions",
     "eta_taxi": "~{minutes} min by taxi",
@@ -2097,7 +2100,27 @@
       "mapAria": "Service area map",
       "clickToMovePin": "Click the map to move the branch pin to its exact location.",
       "pinFromAddress": "Move the pin on the map in the Location section above.",
-      "noLocation": "Set the branch location first to see its service area on the map."
+      "noLocation": "Set the branch location first to see its service area on the map.",
+      "shape": "Area shape",
+      "shapes": {
+        "circle": "Radius around the branch",
+        "region": "Draw on the map",
+        "city": "A city or region"
+      },
+      "effectiveArea": "Active area: {mode}, {area} ({source})",
+      "drawnRegion": "region drawn on the map",
+      "areaName": "Area",
+      "regionHint": "Tap the map all the way around the area you serve. Each tap is one corner.",
+      "regionPoints": "{count, plural, =0 {No points yet} one {# point} other {# points}}",
+      "undoPoint": "Remove last point",
+      "clearRegion": "Clear all",
+      "regionNeedsPoints": "At least {min} points are needed before the area is saved.",
+      "cityChosen": "Area: all of {name}",
+      "citySearch": "Search a city or region",
+      "citySearchPlaceholder": "City or region name, e.g. Tehran",
+      "cityError": "The map server can't be reached. Try again, or draw the area on the map.",
+      "cityNone": "No place found with that name.",
+      "cityHint": "The real border of the city or region is saved; every customer inside it counts as in your area."
     },
     "pendingInGroupAria": "Waiting",
     "adminNavGroups": {

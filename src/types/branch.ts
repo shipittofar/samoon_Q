@@ -93,8 +93,12 @@ export interface GeoPoint {
 
 export type ServiceAreaShape =
   | { type: 'circle'; radiusKm: number }
-  /** Closed polygon, vertices in order (first ≠ last; the ring closes implicitly). */
-  | { type: 'polygon'; points: GeoPoint[] }
+  /**
+   * Closed polygon, vertices in order (first ≠ last; the ring closes implicitly).
+   * Drawn by the owner on the map, or a city/region border picked by name
+   * (then `name` holds the place, e.g. "تهران").
+   */
+  | { type: 'polygon'; points: GeoPoint[]; name?: string }
 
 /** Optional distance bands with their own fee / ETA (e.g. 0–3 km free, 3–8 km $2). */
 export interface ServiceAreaZone {

@@ -302,6 +302,8 @@ describe('Discover category, Open now, and rails', () => {
       const i = href.indexOf('?')
       searchParamsState.current = new URLSearchParams(i >= 0 ? href.slice(i + 1) : '')
     })
+    // Discover changes its query string in place (no server round trip).
+    vi.spyOn(window.history, 'replaceState').mockImplementation((_s, _t, url) => mockReplace(String(url)))
   })
 
   it('scopes All Businesses to category=bar and hides unscoped rails', () => {

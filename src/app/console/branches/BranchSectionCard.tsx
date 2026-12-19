@@ -20,6 +20,7 @@ import { readMapsSettings } from '@/lib/maps/config'
 import { cn } from '@/utils'
 import type { Branch } from '@/types/branch'
 import type { BranchField, BranchSection } from '@/types/branch-form'
+import { serviceAreaKind } from '@/components/console/ServiceAreaEditor'
 import { BranchSectionFields } from './BranchFormFields'
 import { useBranchLabels } from './branch-labels'
 
@@ -335,7 +336,10 @@ function ServiceAreaSummary({ branch }: { branch: Branch }) {
     <Rows
       rows={[
         [t('serviceArea.mode'), t(`serviceArea.modes.${area.mode}`)],
-        [t('serviceArea.radiusKm'), area.shape.type === 'circle' ? area.shape.radiusKm : null],
+        [t('serviceArea.shape'), t(`serviceArea.shapes.${serviceAreaKind(area)}`)],
+        area.shape.type === 'circle'
+          ? [t('serviceArea.radiusKm'), area.shape.radiusKm]
+          : [t('serviceArea.areaName'), area.shape.name ?? t('serviceArea.drawnRegion')],
         [t('branchEdit.serviceArea.source'), t(`serviceArea.sources.${source}`)],
       ]}
     />
