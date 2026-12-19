@@ -1,566 +1,453 @@
-# Samoon: Strategic Product Vision and Development Roadmap
+# Samoon: Strategic Product Vision and Roadmap
 
-> Status: strategy reference, written 2026-12-18.
-> Evidence comes from two repositories: the frontend `samoon_Q` (594 commits, branch `my-new-branch`) and the backend `SamoonBackend` (135 commits, branch `server-env-settings`, last commit 2026-12-18).
-> **Nothing in sections 5–11 exists yet unless the text says so.** Future capabilities are proposals.
-> Companion document: [SAMOON_FUTURE_TECHNICAL_ARCHITECTURE.md](SAMOON_FUTURE_TECHNICAL_ARCHITECTURE.md).
+> **Document role:** this document explains *what* Samoon is and *why* each direction matters.
+> - The *how* is in [SAMOON_FUTURE_TECHNICAL_ARCHITECTURE.md](SAMOON_FUTURE_TECHNICAL_ARCHITECTURE.md).
+> - The *sequence of work* is in [SAMOON_MASTER_IMPLEMENTATION_ROADMAP.md](SAMOON_MASTER_IMPLEMENTATION_ROADMAP.md).
+>
+> **Revision 2, 2026-12-19.** This revision replaces revision 1 (commit `1a96b93`). Main changes: proprietary hardware is now a committed workstream; the business model is now discovery-only marketplace plus subscriptions; tourists and travellers are added as end users; Europe is the first hardware market.
+>
+> **Evidence base:**
+> - Frontend repository `samoon_Q` (branch `my-new-branch`).
+> - Backend repository `SamoonBackend` (branch `server-env-settings`, latest commit `bfc6930`).
+>
+> **Labels used throughout:**
+> - **[Confirmed decision]** = decided by the project owner.
+> - **[Recommendation]** = our proposal, still open.
+> - **[Assumption]** = needs validation.
+> - Anything not marked as existing is future work.
 
 ---
 
 ## 1. Executive Summary
 
-**What Samoon is today:** a working, multi-tenant hospitality and service-business platform. It has a Django 6 / DRF / Channels backend with 23 domain apps and about 1,900 backend test functions. The frontend is Next.js 15 / React 19, with Persian, English and Arabic message catalogues. It covers discovery, menus, ordering, reservations with floor plans, appointments, kitchen display, staff and RBAC, reviews, loyalty, wallet and settlement, analytics, and AI menu import from photos and voice.
+**Samoon: an inclusive platform, powered by AI and IoT, for intelligent business operations and accessible physical environments.**
 
-**The main gap today is deployment, not features.** A large share of recent work (roughly 30 feature batches since early December 2026) is committed and pushed but **not deployed**, and several batches need database migrations. Samoon has no production user validation for most of its features yet.
+**Samoon today** is a multi-tenant business SaaS for hospitality and service businesses, and it is **more developed than a typical MVP**:
+- Backend: Django 6, DRF, Channels, Celery and PostgreSQL, with 24 domain apps and about 1,900 backend test functions.
+- Frontend: Next.js 15, with Persian, English and Arabic catalogues.
+- Coverage: discovery, menus, ordering, KDS, reservations with floor plans, appointments, staff/RBAC, reviews, loyalty, analytics, promotions, and AI menu import.
 
-**What Samoon should become:** an inclusive platform for intelligent business operations and accessible physical places. It would connect business data (orders, bookings, staff), environmental data (occupancy, noise, light, equipment status) and accessibility data (structured, verified and live), with AI as the layer that analyses and explains all three.
+**What Samoon is not yet:**
+- **Deployed in its current form.** Many recent feature batches are pushed but not deployed, with database migrations pending.
+- **Commercially validated.** There are no recorded paying customers, revenue, pilot results or letters of intent. This document does not claim any.
+- **A hardware company.** Hardware maturity is **Concept**: there is no prototype or bill of materials.
+- **Production-ready for phone sign-up.** Phone OTP codes are not sent; an administrator reads them in Django admin (`accounts/services/code_delivery.py`).
 
-**The strategy:**
-1. **Deploy and prove the current product first** (Phase 1). Start foundational accessibility (WCAG 2.2 AA) and internationalization fixes now, because both are cheap now and expensive later.
-2. **Build AI business intelligence on data Samoon already collects** (Phase 2). The existing AI provider router and daily analytics tables are a real foundation for this.
-3. **Add IoT as monitoring only**, through a separate ingestion path and time-series storage, starting with off-the-shelf sensors (Phase 3).
-4. **Make accessibility a data product**: structured, source-labelled and verifiable accessibility information, with routing built on the existing `Floor` / `Area` floor-plan models (Phase 4).
-5. **Combine the three** only after each one is producing reliable data (Phase 5).
+**Where Samoon is going.** Four pillars, joined by place discovery:
+1. Business digitalization
+2. AI and intelligent automation
+3. Smart environment monitoring with **Samoon's own hardware**, starting with Samoon Hub and Samoon Sense
+4. Accessibility and inclusion
 
-The Django monolith stays the core. Only two components are likely to justify running separately, and only once load proves it: **telemetry ingestion** and **analytics/time-series storage**.
+These serve businesses, local residents, tourists and travellers, and people with disabilities or temporary limitations.
+
+**Strategic order:**
+1. Make the existing SaaS commercially ready and sell it to hospitality businesses: monthly and annual subscriptions, with a **discovery-only** marketplace.
+2. Build AI business intelligence on data Samoon already collects.
+3. Develop **Gen 1 hardware** (Hub and Sense) through gated engineering stages toward a European hospitality pilot. Feasibility work runs in parallel with steps 1–2.
+4. Turn accessibility into structured, evidence-based data, with the foundations starting now.
+5. Combine everything into connected intelligent environments.
 
 ---
 
-## 2. Current Product Assessment
+## 2. Current Product Assessment (verified)
 
-### 2.1 Repository facts
+Status labels:
+- **OP** = implemented and operational in code, with tests
+- **CFG** = implemented, needs configuration or deployment
+- **PART** = partial
+- **PLAN** = planned, not implemented
+- **FUT** = proposed future
+- **LOCK** = deliberately locked
 
-| Area | Evidence |
-|---|---|
-| Backend stack | `requirements.txt`: Django 6.0.5, DRF 3.17, simplejwt, drf-spectacular, Channels 4.3 + channels_redis, Daphne, Celery 5.4, Redis, psycopg 3, boto3 + django-storages, Pillow, `anthropic` 2.18, pypdfium2, openpyxl |
-| Database | **PostgreSQL** (`SmartRestaurant/settings.py`, `ENGINE: django.db.backends.postgresql`). MySQL is not used. |
-| Tenancy model | Shared database and shared schema; data is separated by a tenant/branch foreign key on each row (`tenants/models/tenant.py`). There is no schema-per-tenant. |
-| Time | `TIME_ZONE='UTC'`; every branch has a `time_zone` field (default `"UTC"`), and the code has a `BUSINESS_TIME_ZONE` fallback (default `Asia/Tehran`). |
-| Money | Each branch has a `currency` field (default `IRT`), plus a `currencies` app with 2 models. |
-| Country | Each branch has an ISO `country_code`; AI providers are routed per country (`ai/router.py: providers_for(country_code)`). |
-| Realtime | `core/ws/` (consumers, groups, publisher, routing) using Channels and Redis. |
-| Background jobs | 17 Celery Beat jobs in `CELERY_BEAT_SCHEDULE`: orphan uploads, settlement, wallet top-up expiry and health, unaccepted orders, reservation and appointment reminders and closing, analytics (recent and monthly), discover facts, loyalty expiry, recovery of stuck menu imports, daily cleanup. |
-| Frontend | Next.js 15 App Router, Zustand and React Query, `src/i18n` with `fa.json`, `en.json`, `ar.json`, Playwright and Vitest (327 test files), Sentry configured. |
-| Deployment | Docker Compose with Nginx; `deploy/` has install, backend-up (clones the backend branch), SSL (Let's Encrypt) and verify scripts. |
+Detailed evidence, with file paths, is in the technical architecture document (§2).
 
-### 2.2 Backend apps (model count / test functions)
+### 2.1 Customer-facing platform
 
-| App | Models | Tests | Responsibility |
-|---|---:|---:|---|
-| tenants | 7 | 417 | Tenant, Owner, branch/place, working hours, QR codes, business requests |
-| access | 8 | 254 | Roles, permissions, staff memberships, permission overrides, **permission audit** |
-| menu | 11 | 217 | Categories, items, options, pictures, presets, imports |
-| accounts | 5 | 152 | Users, OTP auth |
-| orders | 5 | 135 | Orders, kitchen queue and timing |
-| reservations | 3 | 80 | Bookings, waitlist |
-| platform_settings | 3 | 71 | Superuser-managed settings |
-| addresses | 2 | 66 | Customer addresses |
-| uploads | 1 | 64 | File uploads, orphan cleanup |
-| core | 1 | 54 | Middleware, cache, CSRF, WebSockets |
-| floorplans | 4 | 54 | `FloorPlan`, `Shape`, **`Floor`**, **`Area`** |
-| website_builder | 2 | 39 | **Locked** behind a feature flag |
-| wallet | 4 | 35 | Customer wallet and top-ups |
-| reviews | 4 | 25 | Reviews and photos |
-| currencies | 2 | 22 | Currency list and rates |
-| appointments | 4 | 20 | Salon and clinic bookings |
-| notifications | 3 | 20 | Push (FCM) and email (SMTP); SMS provider not chosen |
-| day_route | 3 | 17 | Multi-stop outing planner and alerts |
-| analytics | 2 | 13 | `BranchDayStats`, `ItemDayStats` (precomputed daily totals) |
-| loyalty | 5 | 13 | Clubs, points, expiry |
-| settlement | 5 | 13 | Payouts and commission |
-| ai | 1 | 9 | `AIProvider`, provider router, encrypted keys |
-| superadmin | 0 | 9 | Platform operator tools |
-
-Counts are approximate (`grep` for model classes and `def test_`).
-
-### 2.3 Implementation status by capability
-
-Status labels: **IT** = implemented and tested · **IU** = implemented, light tests · **ND** = implemented, not deployed · **P** = partial · **PL** = planned · **F** = proposed future.
-
-| Capability | Status | Evidence / note |
+| Capability | Status | Note |
 |---|---|---|
-| Tenancy, branches, RBAC | IT | `tenants` 417 tests, `access` 254 tests, permission audit model |
-| Menu management, CSV import, presets | IT | `menu` 217 tests |
-| AI menu import (photo, voice, PDF) | IU, ND | `ai/` 9 tests; the cause of the GapGPT provider failure is not confirmed |
-| Default menu picture bank | ND | Needs migration `menu 0028` |
-| Ordering, staff orders, KDS | IT, ND | `orders` 135 tests; KDS needs migrations `orders 0015` and `tenants 0027` |
-| Reservations, floor plans phases 0–7 | IT, ND | Migrations up to `reservations 0006` and `floorplans 0002` pending |
-| Appointments | IU, ND | 20 tests |
-| Loyalty | IU, ND | 13 tests |
-| Reviews | IU, ND | 25 tests |
-| Day route and route alerts | IU, ND | 17 tests; Beat restart required |
-| Analytics (daily totals, 1–12 month periods) | IU, ND | 13 tests; descriptive only, no forecasting |
-| Wallet and settlement | IU | Real-money paths with light tests: high risk |
-| Notifications: push and email | P | Built; server keys not configured |
-| Notifications: SMS OTP | PL | Provider not chosen |
-| Customer CRM tabs | P | Hidden in production until they have a backend |
-| Business notification matrix | P | Saved in the UI; no effect in the backend yet |
-| Website builder | P (locked) | `LOCKED_FEATURES` / `WEBSITE_BUILDER_LOCKED` |
-| Digital accessibility | P | ARIA or `role=` in 324 of 567 `.tsx` files; reduced-motion handling in only 8 files; no WCAG audit has been done |
-| Structured physical accessibility data | F | No model |
-| IoT, devices, telemetry | F | No code |
-| AI business assistant, forecasting | F | No code |
-| GDPR tooling (export, deletion, consent) | F / P | Privacy page exists; no data-export or erasure workflow found |
+| Discovery: map and list, filters, ratings, hours | OP / CFG | Leaflet map (`react-leaflet`), `tenants.tasks.refresh_discover_facts`; recent map changes not deployed |
+| Digital menu: pictures, categories, ingredients, dietary filter, translations | OP / CFG | `menu` app (11 models, about 217 tests); migrations `menu 0026–0028` pending |
+| QR access to menu, table and reservation | OP / CFG | `tenants/models/qr_code.py` |
+| Online, table and takeaway ordering | OP | `orders` app (about 135 tests) |
+| Table reservations: branch choice, floor-plan table choice, special requests, ticket confirmation with QR | OP / CFG | `reservations`, `floorplans`; migrations up to `reservations 0006` pending |
+| Appointments with staff or service choice | OP / CFG | `appointments` (about 20 tests) |
+| Reviews with photos | OP / CFG | `reviews` |
+| Loyalty club | OP / CFG | `loyalty` (about 13 tests) |
+| Customer profile and history | OP / CFG | Real profile endpoint; CRM tabs hidden |
+| Day route planner and route alerts | OP / CFG | `day_route`; needs migrations and a Beat restart |
+| Promotions | CFG | `promotions` app added in `bfc6930`; migration `promotions 0001` pending |
 
-### 2.4 Technical debt and limits that matter for the vision
+### 2.2 Business management platform
 
-- **Deployment backlog:** many unapplied migrations across apps. This is the main operational risk.
-- **Frontend debt register:** `TECHNICAL_DEBT.md` lists 18 open items, including C-01 "No Route Authentication Middleware" (critical; check whether it is still current).
-- **Repository documentation drift:** `ARCHITECTURE.md` still says "single-tenant"; the code is multi-tenant. Update it.
-- **Light test coverage** in wallet, settlement, loyalty, analytics and AI compared with how important they are.
-- **Iran-specific defaults** (`IRT`, `Asia/Tehran`, OTP via SMS, Jalali calendar). These are configurable fields, which is good, but defaults and flows should become country-driven.
-- **Analytics is relational and daily.** That is fine for business stats but unsuitable for high-frequency sensor data.
-- **Accessibility is ad hoc,** not enforced by the design system. The existing lint and test practice (for example the `samoon/ltr-values` lint rule and the card-table test) shows how to fix that.
+| Capability | Status | Note |
+|---|---|---|
+| Business and branch management, hours, location | OP / CFG | `tenants` (about 417 tests) |
+| Menu management, picture bank, CSV import and export | OP / CFG | `menu/api/views/branch_csv.py` |
+| AI menu import from photo, PDF or voice | OP / CFG | `ai/` router and engines; one provider (GapGPT) has an unresolved failure |
+| Order management | OP | |
+| Kitchen display: queue, steps, dish timing, batch alerts | OP / CFG | Migrations `orders 0015`, `tenants 0027`, `access 0021` pending |
+| Reservations: floor-plan editor, table QR, live floor, timeline, waitlist, statistics | OP / CFG | Phases 0–7 built, not deployed |
+| Staff, roles, permissions, invitations, permission audit | OP / CFG | `access` (about 254 tests), `PermissionAudit` model |
+| Customer relationship management | PART | Profile only; CRM tabs hidden until they have a backend |
+| Analytics (daily totals, 1–12 month periods) | OP / CFG | `analytics` `BranchDayStats`, `ItemDayStats` |
+| Push notifications (FCM) | CFG | `notifications/push.py`; server key missing |
+| Email notifications and email OTP | CFG | Sent only when `EMAIL_HOST` is set |
+| **SMS / phone OTP** | **PLAN** | No provider; codes are read by an admin |
+| Notification preference matrix | PART | Saved in the UI; no backend effect |
+| Superuser platform configuration | OP | `platform_settings`, `superadmin` |
+| Wallet, settlement, commission | OP (code) | It exists, but under the new business model it is **not part of the initial revenue model** (§6.2) |
+| **Website builder** | **LOCK** | `WEBSITE_BUILDER_LOCKED=True` (`SmartRestaurant/settings.py:125`). Not presented as a capability. |
 
-### 2.5 Abstractions the future can reuse
+### 2.3 AI, IoT, hardware, accessibility, internationalization
 
-| Existing piece | Future use |
+| Area | Verified state |
 |---|---|
-| `Tenant` → branch (`country_code`, `time_zone`, `currency`) | Root of ownership for devices, sites and accessibility data |
-| `floorplans.Floor` / `Area` / `Shape` | Starting point for building zones, sensor placement and indoor routing |
-| `ai.router` (per-country, multi-provider, fallback, encrypted keys) | Gateway for all future AI features |
-| `analytics.BranchDayStats` / `ItemDayStats` | Feature store for forecasting |
-| Celery `heavy` queue and Beat | Model training, aggregation, alert evaluation |
-| Channels `core/ws` publisher | Live dashboards and alerts |
-| `access` RBAC and permission audit | Device and accessibility-data permissions, audit trail |
-| Module flags and `LOCKED_FEATURES` | Roll out IoT and accessibility modules per tenant |
-| `day_route` and route alerts | Accessibility-aware outing planner |
+| AI | A per-country provider router with fallback, image + JSON-schema extraction, transcription, encrypted keys, heavy Celery queue. Cost tracking is only per image (`ai/models.py: cost_per_image`); there is **no token or usage ledger**. No assistant and no forecasting. |
+| IoT software | None: no device, telemetry or ingestion code. |
+| Hardware | **Concept.** No design files, prototype, BOM or supplier. |
+| Accessibility (digital) | PART: ARIA or `role` attributes in about 324 of 567 `.tsx` files; reduced-motion handling in 8 files; no `jsx-a11y` lint, no axe tests, no WCAG audit. |
+| Accessibility (physical data) | None. |
+| Internationalization | PART: `fa`, `en`, `ar` catalogues; `country_code`, `time_zone`, `currency` per branch; but defaults are `IRT` and `Asia/Tehran`, and there are no VAT, EU payment or SMS adapters. |
+| Privacy | PART: permission audit exists; no data export, erasure or consent workflow. |
+| Commercial validation | **No evidence** of paying customers, revenue, pilots or LOIs. Pilots in Iran and Italy are **planned**. |
+
+### 2.4 Corrections to revision 1
+
+- "Custom hardware manufacturing" was listed as postponed. It is now a **committed workstream**, with Concept maturity.
+- "Marketplace commission (already modelled in settlement)" was listed as a revenue source. The initial model is now **discovery-only**; the settlement and wallet code stays but is optional.
+- `TECHNICAL_DEBT.md` C-01 ("no route authentication middleware") is **outdated**: `src/middleware.ts` now protects `/dashboard`, `/console`, `/platform-admin` and `/business`.
+- SMS was described as "provider not chosen". More precisely, **phone OTP does not reach users at all**, which blocks phone-based production sign-up.
+- The analytics test count and the existence of `promotions` were updated.
 
 ---
 
-## 3. Product Vision and Positioning
+## 3. Product Identity and Positioning
 
-**Vision:** *an inclusive platform, powered by AI and IoT, for intelligent business operations and accessible physical places.*
+**Definition [Confirmed decision]:** *Samoon — An Inclusive AI & IoT-Powered Platform for Intelligent Business Operations and Accessible Physical Environments.*
 
-**Positioning in plain words:** Samoon helps a venue run better and helps every visitor, including disabled people and people with sensory or mobility needs, know in advance whether the place will work for them, and get there.
+Samoon starts as a multi-tenant SaaS that digitizes hospitality and service businesses. Over time it connects:
+- businesses
+- customers and visitors
+- physical environments
+- Samoon devices
+- AI intelligence
+- accessibility information
 
-**Why this combination is defensible:**
-- Business SaaS competitors such as POS and booking tools don't have environmental or accessibility data.
-- Accessibility directories don't have live operational data or a commercial relationship with the venue.
-- IoT building platforms don't reach customers.
+**Samoon is not "a digital menu app" or "a restaurant POS."** The digital menu is the entry point, not the product.
 
-Samoon already sits between the venue and the customer, so it is the natural place to join these three.
-
-**Principles:**
-1. Accessibility is a requirement, not a feature.
-2. Monitoring, not control, of physical equipment.
-3. Aggregate, non-identifying data by default.
-4. Persian-first, never Iran-only.
-5. Evolve the monolith; separate components only when the data justifies it.
-
----
-
-## 4. Core Product Domains
+### How the pillars reinforce each other
 
 ```mermaid
 flowchart LR
-  subgraph Today["Exists today"]
-    BO[Business operations<br/>menu · orders · KDS · bookings · staff]
-    CX[Customer marketplace<br/>discover · order · book · review · loyalty]
-    AI0[AI menu import]
-  end
-  subgraph Future["Proposed"]
-    AI[AI intelligence layer]
-    IOT[IoT & environment]
-    A11Y[Accessibility & inclusion]
-  end
-  BO --> AI
-  CX --> AI
-  AI0 --> AI
-  IOT --> AI
-  A11Y --> CX
-  IOT --> A11Y
-  AI --> A11Y
+  BD[1 Business digitalization<br/>menus · orders · bookings · staff] -->|operational data| AI[2 AI & automation]
+  IOT[3 Environment monitoring<br/>Samoon Hub + Sense] -->|telemetry| AI
+  IOT -->|live conditions| ACC[4 Accessibility & inclusion]
+  BD -->|venue facts| ACC
+  AI -->|insights, recommendations| BD
+  AI -->|matching, explanation| ACC
+  ACC --> DISC[5 Physical + digital discovery<br/>residents · tourists · people with disabilities]
+  BD --> DISC
+  IOT --> DISC
 ```
 
-| Domain | Today | Direction |
+- **Digitalization** creates the business relationship and the data.
+- **AI** turns that data into decisions; it is a reason to stay and pay more.
+- **Hardware** adds facts no competitor's software has (how loud, bright or warm a place is), and it is a second revenue line.
+- **Accessibility** gives visitors trustworthy information before they travel, and gives Samoon a mission-driven, defensible position.
+- **Discovery** is where all of this reaches the end user.
+
+---
+
+## 4. Stakeholders
+
+| Group | Examples | Pays? | Gets |
+|---|---|---|---|
+| **Business customers (initial focus: hospitality)** [Confirmed decision] | Restaurants, cafés, hotels, hospitality chains | Yes: subscription, hardware | Operations, AI insights, environment monitoring |
+| Other service businesses | Clinics, salons, service providers | Yes | Appointments, operations |
+| Facilities and institutions (later) | Commercial buildings, malls, campuses, hospitals | Yes: enterprise | Building-level monitoring, accessibility management |
+| Public sector (later) | Municipalities, tourism boards | Yes: contracts or grants | Aggregate accessibility and environment insight |
+| **End users (free)** | Local residents; **tourists and international travellers**; people new to a city; people with disabilities or temporary or permanent mobility, sensory or cognitive limitations | No | Discovery, conditions before visiting, accessibility information, planning |
+| Beneficiaries | Everyone who avoids a wasted trip or an unsuitable venue | — | Independence, saved time |
+| Data and technology partners | Hardware manufacturing partners, sensor and component suppliers, building operators, hospitality tech providers (POS, PMS), accessibility auditors and disability organisations, mapping and infrastructure data providers | Partner terms | Integration, co-selling, data exchange |
+
+### Tourists and travellers
+A visitor who has just arrived in a city should be able to use Samoon to:
+- find suitable places in their own language
+- see current conditions (busy, noisy, bright) and accessibility evidence
+- book or order
+- plan a day route that avoids wasted travel
+
+This requires multilingual content (AI-translated menus already exist), currency display, and no forced local phone number for sign-up. That last point makes **email or passkey sign-up important**, because phone OTP depends on a local SMS provider.
+
+---
+
+## 5. Future Capabilities (what and why)
+
+| Pillar | Capability | Why it matters | Phase |
+|---|---|---|---|
+| AI | Weekly natural-language summary; read-only business assistant; demand forecasting; KDS and order anomaly alerts; reservation peak prediction | Owners get answers, not charts; a paid tier | 2 |
+| AI + IoT | Environmental pattern analysis; comparison between areas; anomaly detection; recommendations (correlation, never claimed as causation) | A unique insight nobody else has | 3–5 |
+| IoT | Samoon Hub + Sense Gen 1: light, noise, temperature and humidity monitoring in hospitality spaces | New data, hardware revenue, venue stickiness | 3 |
+| IoT (later) | Flow (occupancy), Facility (elevator and escalator status, read-only), Access (kiosks, beacons, NFC) | Crowd and accessibility status | 5 |
+| Accessibility | WCAG 2.2 AA foundation | Legal pressure in the EU (European Accessibility Act) and better UX for all | 1 onward |
+| Accessibility | Structured accessibility evidence, verification, accessibility-aware discovery and routing | Trustworthy pre-visit information | 4 |
+| Discovery | Tourist-friendly multilingual discovery and day routes with conditions | Grows the end-user base, which drives B2B value | 1–4 |
+
+---
+
+## 6. Business Model [Confirmed decisions, with labelled hypotheses]
+
+### 6.1 SaaS subscriptions
+- **Monthly and annual** plans; annual at a discount [Assumption: the discount size needs testing].
+- Value-based pricing. Levers: business type, number of branches, users, modules (reservations, KDS, loyalty, appointments), order and reservation volume, AI usage, IoT device count, analytics depth, enterprise needs (SSO, SLA, data residency).
+- Illustrative packaging **[Assumption, not validated prices]**: *Starter* (menu, QR, discovery listing) → *Operations* (orders, KDS, reservations, staff) → *Insights* (AI) → *Enterprise*. Environment monitoring is an add-on priced per device.
+- No price figures are given until willingness-to-pay research is done (Master roadmap WP C-04).
+
+### 6.2 Marketplace: discovery-only
+- Samoon helps customers find businesses. **There is no transaction commission and no marketplace payment processing in the initial model.**
+- The existing `wallet` and `settlement` code (commission and payouts) stays in the codebase, switched off by default for new tenants. Whether existing tenants keep it is an open decision (Master roadmap S-13). Transaction fees are a **possible later expansion**, not a revenue source today.
+- Consequence: B2C adoption is **not a prerequisite** for B2B sales. Each venue gets value from the SaaS on its own.
+
+### 6.3 Accessibility: mixed model
+- **Free and always open:** essential accessibility information, accessibility filters in discovery, accessibility of the customer apps, user reports.
+- **Paid:** venue accessibility management tools, the verification service and badge, enterprise and municipal accessibility analytics, organisation-wide features.
+- Essential accessibility information is **never** behind a paywall.
+
+### 6.4 AI monetization
+- **Available today:** AI menu import, included in plans [Recommendation: bound it by a fair-use quota per plan].
+- **Future:** Insights tier (assistant, forecasting, advanced BI), usage-based credits beyond quota, enterprise AI. This requires a usage ledger, which doesn't exist yet.
+
+### 6.5 Hardware and IoT monetization (modelled separately from software)
+
+| Revenue line | Type |
+|---|---|
+| Direct hardware sales (Hub, Sense) | One-off; hardware margin |
+| Hardware-as-a-Service / leasing | Recurring; capital-intensive for Samoon |
+| Installation and commissioning | One-off service |
+| Device monitoring subscription (per device per month) | Recurring software |
+| Maintenance and extended warranty | Recurring service |
+| Advanced environmental analytics | Recurring software (AI) |
+| Enterprise deployments | Contract |
+
+Hardware gross margin, unit cost, installation cost and support cost are **unknown**. No large-scale hardware revenue is assumed before prototypes, cost estimates and demonstrated demand.
+
+---
+
+## 7. Proprietary Hardware Strategy
+
+**[Confirmed decision]** Samoon designs and develops its own hardware. Manufacturing is **hybrid**. **Current maturity: Concept.**
+
+### 7.1 Product families (working names, not registered trademarks)
+
+| Family | Purpose | Status |
 |---|---|---|
-| Business operations | Strong, broad | Stabilize, deploy, deepen inventory and staffing |
-| Customer experience | Strong, broad | Accessibility-first redesign of shared components |
-| AI | One feature (menu import) with good infrastructure | Business intelligence, assistant, then environmental and accessibility intelligence |
-| IoT | None | Monitoring platform for third-party sensors |
-| Accessibility | Partial digital work | WCAG 2.2 AA, structured venue data, accessibility-aware routing |
+| **Samoon Hub** (possibly Lite / Pro on one shared platform) | Gateway: Ethernet + Wi-Fi, durable local buffer, secure cloud link, device management, OTA updates | **Gen 1** |
+| **Samoon Sense** | Environment sensing: lux, noise level (dBA, computed on the device, **no audio recording**), temperature, humidity. Later CO₂, VOC | **Gen 1** |
+| Samoon Flow | Privacy-preserving occupancy, people counting, crowd density; no facial recognition | Future |
+| Samoon Facility | Elevator and escalator status (**read-only, non-intrusive**), vibration, door contacts, BMS integration | Future |
+| Samoon Access | Access points, QR/NFC devices, accessible kiosks, beacons, navigation aids | Future |
+
+**Do not develop all five at once.** Hub + Sense come first; the other families are gated behind a successful Gen 1 pilot.
+
+### 7.2 Gen 1 decisions [Confirmed decisions]
+
+| Decision | Selection |
+|---|---|
+| First customer segment | Hospitality |
+| First Sense capabilities | Light, noise, temperature, humidity combined |
+| Hub connectivity | Ethernet + Wi-Fi |
+| Physical interaction | Standalone; no display, no required controls |
+| Development stage | Concept |
+| Manufacturing | Hybrid |
+| Market | Europe |
+
+**The product:** Samoon Environment Monitoring System Gen 1 = **Sense + Hub + Samoon Cloud IoT integration + a business environment dashboard**, for indoor hospitality spaces (dining rooms, cafés, hotel receptions, waiting areas). It does continuous monitoring. It is **not** an autonomous building-control system.
+
+**Preliminary engineering targets [Assumption, to be validated]:**
+- lux ±10%
+- temperature ±0.5 °C
+- humidity ±3 %RH
+- noise ±2 dBA after calibration under defined conditions
+- continuous operation, with a 30-day engineering soak test
+- at least 99% availability during controlled pilot periods
+
+The full requirements are in the technical document, §5.
+
+### 7.3 Hybrid manufacturing
+
+| Samoon owns | Partners may provide |
+|---|---|
+| Product architecture and specifications; PCB and system design ownership; firmware; device identity and provisioning; security; cloud integration; calibration strategy; validation; final quality requirements; IP | PCB fabrication; SMT assembly; enclosures; selected components; contract manufacturing; volume assembly |
+
+Partner management: supplier selection criteria, incoming and outgoing quality control, component traceability (lot and serial), IP protection (NDAs, design-file control, firmware signing keys never leave Samoon), and a second source for critical parts.
+
+### 7.4 Hardware lifecycle with gates
+Product definition and feasibility → component research and preliminary BOM → electrical architecture → engineering prototype → firmware and Hub software → integrated prototype → calibration and validation → reliability and environmental testing → design refinement → compliance assessment → pilot manufacturing → hospitality field pilot → commercial launch → scaling.
+
+Every stage has a go/no-go gate; see the master roadmap §E.
 
 ---
 
-## 5. AI Development Strategy
+## 8. AI Strategy
 
-### 5.1 Existing AI (implemented)
-- **Menu import from photo, PDF or voice:** `ai/engines/anthropic_engine.py`, `ai/engines/openai_compatible.py` (for providers such as GapGPT), `ai/router.py` (per-country provider order with fallback, `NoProviderAnswered`), transcription, `ai/secrets.py` (Fernet-encrypted keys), and superuser provider management through the API. Runs on the Celery heavy queue, with a recovery job for stuck imports.
-- **Rule-based "suggestions"** such as default pictures and suggested reservation requests. These are not machine-learning models.
-
-### 5.2 Proposed AI opportunities
-
-Ratings: V = value, C = complexity, Pr = privacy sensitivity; each rated L, M or H. "Phase" refers to section 11.
-
-| Opportunity | V | Data needed | Integrations | C | Pr | Depends on | Phase |
-|---|---|---|---|---|---|---|---|
-| Natural-language sales and performance summaries | H | `BranchDayStats`, `ItemDayStats`, orders | Existing `ai.router` | L | L | Deployed analytics | 2 |
-| Report generation (PDF/Excel) | M | Analytics | openpyxl (already a dependency) | L | L | Same | 2 |
-| Business assistant (Q&A over tenant data, tool-calling, read-only first) | H | Analytics, orders, reservations, menu | LLM tool use | M | M | Permission-scoped query layer | 2 |
-| Demand forecasting by item, hour and branch | H | 3–6+ months of orders | Statistical models first (seasonal baselines), ML later | M | L | Enough history | 2 |
-| Reservation no-show and peak prediction | M | Reservations, waitlist | — | M | M | Phase 1 data | 2 |
-| Menu engineering (margin × popularity, recommendations) | M | Item costs (**not collected yet**), sales | — | M | L | Item cost field | 2 |
-| Operational anomaly detection (KDS delays, order spikes) | M | Order and KDS timing (exists) | — | M | L | KDS deployed | 2 |
-| Staffing recommendations | M | Forecasts plus shift data (**not collected**) | — | H | M | Shift model | 2–5 |
-| Inventory forecasting | M | Stock data (**not collected**) | — | H | L | Inventory module | 5 |
-| Occupancy and congestion prediction | H | Sensor telemetry plus bookings | IoT pipeline | M | L (aggregate) | Phase 3 | 3–5 |
-| Environmental anomaly detection | M | Telemetry | — | M | L | Phase 3 | 3 |
-| Accessibility-aware place matching | H | Structured accessibility data | — | M | **H** | Phase 4 data and consent | 4 |
-| Natural-language accessibility help (voice or text) | H | Same plus routing | Speech-to-text (transcription exists) | M | H | Phase 4 | 4 |
-| Combined business, environment and accessibility recommendations | H | Everything | — | H | M | Phases 2–4 | 5 |
-
-### 5.3 AI rules
-- All model calls go through `ai.router` (one gateway: cost, logging, country routing, provider fallback).
-- The assistant starts **read-only**. Any write action needs explicit human confirmation and is recorded in the audit log.
-- Tenant data never crosses tenants in prompts. Platform-wide benchmarks use aggregated, anonymised data only.
-- Predictions show their confidence and the data they are based on. No black-box decisions about people.
-- Prefer simple statistical baselines before training custom models.
+- **Existing and verified:** the AI menu import pipeline. `AIProvider` lets the superuser add and test providers per country. `ai/router.py` tries providers in order and falls back if one fails. There are image + JSON-schema extraction and transcription engines (Anthropic, OpenAI-compatible), Fernet-encrypted keys, and Celery heavy-queue processing with recovery of stuck imports.
+- **Gaps:** no text or tool-calling mode, no usage or token ledger, no per-tenant AI quota, no evaluation suite.
+- **Direction:** one AI gateway (extend `ai.router`) serving:
+  1. **Business intelligence:** sales, menu performance, trends, bottlenecks, forecasting.
+  2. **Environmental intelligence:** patterns, comparison between areas and times, anomalies, operator recommendations.
+  3. **Assistant:** read-only tools (sales by period, top products, order and reservation statistics, KDS delays, environment trends, device health, alert history). It is scoped by tenant and role. **Numbers come from backend tools, never from the model.**
+  4. **Combined AI + IoT:** for example, whether noise above a level coincides with shorter visits in a given area. These are always reported as **correlation, not causation**.
+- **Safeguards:** prompt-injection defences (tool allow-lists, no tool chosen from user-supplied text, output validation), tenant and role checks inside every tool, no cross-tenant context, per-tenant cost caps, logging of every tool call.
 
 ---
 
-## 6. IoT and Smart Environment Strategy
+## 9. Accessibility and Inclusion
 
-**Position:** Samoon is a **device-agnostic monitoring and analytics platform**. It does not manufacture sensors. It may offer a reference "Samoon kit" built from commercial parts later.
+**Principle:** accessibility is both a **current design rule** (Phase 1) and a **future product area** (Phase 4).
 
-**Sensor types, in priority order:**
-1. Occupancy: people-counting beams, PIR, CO₂ as a proxy, mmWave radar. All non-imaging.
-2. Sound level (dBA only, never audio recording) and ambient light (lux).
-3. Comfort: temperature, humidity, CO₂.
-4. Equipment status: elevator and escalator running or stopped, door cycles, fault flags, read only through authorized interfaces (the building management system, the manufacturer's API, or isolated vibration and current sensors that do not connect to the controller).
-5. Kitchen equipment usage (fridge temperature, power use). This links to KDS and food safety.
+- **Digital:** target WCAG 2.2 AA. Covers screen readers in RTL and LTR, keyboard use, semantic HTML, contrast, text resizing, touch targets, clear validation, reduced motion and plain language. Voice assistance comes later. It is enforced in shared components and checked automatically.
+- **Physical information:** step-free entrances, wheelchair routes, elevators, accessible toilets, door and corridor widths, seating, parking, hearing loops and more.
+- **Environmental context:** Sense readings (noise, light, temperature, humidity) and later Flow (crowding) help people choose a place and a time. **These measurements never prove physical accessibility**, and they are never used to infer anyone's disability or health.
+- **Evidence model:** every claim carries its source (business-declared, verified audit, sensor-derived status, user report), timestamp, scope, confidence, verification status, expiry, any conflicting reports, moderation state and history. The value shown is chosen by **freshness and context**, not a fixed ranking of sources. A recent, confirmed user report of a broken ramp can override an older audit.
+- **Routing:** step-free routes, avoiding stairs, alternatives to elevators, lower-crowd routes, indoor navigation. Preferences are **stored on the device by default**; syncing them to the server requires explicit consent.
 
-**Architecture summary** (detailed in the companion document):
+---
+
+## 10. European Market Strategy
+
+### 10.1 Market choice
+- **Hardware market: Europe** [Confirmed decision].
+- **First European location: Estonia / Tallinn** [Recommendation, needs validation].
+  - Pros: digital-first administration, an English-friendly business environment, a startup ecosystem and Startup Visa route, EU single market access, and a hospitality and tourism sector of manageable size for pilots.
+  - Cons: a small domestic market, so expansion to Finland, Latvia and Lithuania must be planned early.
+- **Italy:** a planned pilot [Assumption]. It is a large hospitality market and a good second EU test of localization (Italian, VAT and fiscal receipt rules).
+- **Iran:** planned pilots continue for the SaaS, where the product is already localized. Hardware for the EU and software for Iran have separate compliance, payment and hosting paths.
+
+### 10.2 What must change for EU deployment
+Country profiles (EUR, VAT, Gregorian calendar default, the EU time zones), Estonian, Italian and Russian languages, EU payment providers, an EU SMS or OTP provider plus email and passkey sign-in, **EU data residency**, GDPR processes, European Accessibility Act alignment for the customer-facing service, and hardware conformity work (CE marking under EMC/RED, RoHS, WEEE, and the Cyber Resilience Act as applicable). Details are in the technical document, §9–10.
+
+**A product that can technically be deployed is not automatically legally or commercially ready.** Legal and conformity specialists are needed. See the master roadmap §H.
+
+### 10.3 Hospitality go-to-market
+1. Interview hospitality owners and managers in Tallinn (and Italy if the pilot goes ahead) about pains, current tools and willingness to pay.
+2. Competitor map: POS and booking suites, QR-menu tools, environment sensor vendors, accessibility directories.
+3. A value proposition for each segment: independent café, restaurant group, hotel.
+4. Pilot proposals: a free or discounted SaaS pilot, then a **paid** pilot, then a subscription.
+5. Hardware pilots only once Gen 1 passes its integration gate.
+6. Local partners for installation and maintenance.
+
+---
+
+## 11. Validation Strategy
+
+Three levels of evidence, recorded and never invented:
+
+| Level | Evidence | Example target [Assumption] |
+|---|---|---|
+| 1 Product usage | Active venues, weekly orders and bookings, retention | Pilot venues using Samoon weekly for 8+ weeks |
+| 2 Commercial intent | Interviews, letters of intent, conditional agreements | Documented LOIs from hospitality venues |
+| 3 Revenue | Paid subscriptions, paid pilots, signed contracts | First paying EU venues |
+
+Pilots planned in Iran and Italy count as level-1 evidence only once they actually run and produce recorded data.
+
+---
+
+## 12. Phased Roadmap (strategic view)
+
+The phases overlap. Workstreams run in parallel and are joined by gates.
 
 ```mermaid
-flowchart LR
-  S1[Off-the-shelf sensor] -->|MQTT/TLS| GW[Edge gateway<br/>buffer + sign]
-  S2[Samoon reference kit] -->|MQTT/TLS| GW
-  S3[3rd-party cloud<br/>e.g. vendor API] -->|Webhook/HTTPS| ING
-  GW -->|MQTT/TLS or HTTPS batch| ING[Ingestion service]
-  ING --> TS[(Time-series store)]
-  ING --> Q[Event stream / Redis]
-  Q --> AL[Alert evaluator - Celery]
-  Q --> WS[Channels live dashboard]
-  TS --> AN[Aggregates → Django analytics]
-  DJ[Django: device registry,<br/>tenants, sites, RBAC] --- ING
+gantt
+  dateFormat X
+  axisFormat %s
+  title Workstreams (relative months; planning windows, not deadlines)
+  section SaaS
+  P1 Foundation & commercial readiness :0, 6
+  section AI
+  P2 AI business intelligence          :4, 12
+  section Hardware/IoT
+  P3a Gen1 feasibility & design         :2, 8
+  P3b Prototypes & validation           :8, 16
+  P3c Compliance, pilot, launch         :14, 24
+  section Accessibility
+  WCAG foundation (part of P1)          :0, 6
+  P4 Accessibility intelligence         :10, 20
+  section Connected
+  P5 Connected environments             :20, 30
 ```
 
-**Required capabilities:** device registration and claim codes; credentials per device (X.509 or per-device token); links from device to tenant to site to zone; sensor metadata and calibration history; ingestion with idempotent message IDs; local buffering on the gateway with replay (store-and-forward, so a disconnection never silently loses data); time-series retention tiers; health tracking (last seen, battery, signal strength); signed firmware and configuration; alert rules.
-
-**Safety boundary:** Samoon will **never** send commands to elevators, escalators or any safety-certified controller. Integration is read-only, through interfaces the building owner or maintainer has authorized. Equipment status shown to customers is labelled "reported status", never a guarantee.
-
----
-
-## 7. Accessibility and Inclusion Strategy
-
-### 7.1 Digital accessibility (start in Phase 1)
-- Target: **WCAG 2.2 AA** for the customer site and the console.
-- Enforce it in shared components rather than page by page: buttons, dialogs (focus trap and return), forms (labels, `aria-describedby` errors), tabs, drop-downs, the map with list alternatives, cards and tables.
-- Automate it, the same way the existing card-table test and the `samoon/ltr-values` lint rule work: add `eslint-plugin-jsx-a11y` and axe checks in Playwright for key flows (menu, order, reservation, login).
-- Global `prefers-reduced-motion` handling (currently found in only 8 files), visible focus, text scaling to 200%, touch targets of at least 24×24 px (WCAG 2.2 minimum; 44 px preferred), and colour contrast tokens.
-- Screen-reader checks in Persian (RTL) and English: NVDA on Windows, TalkBack on Android, VoiceOver on iOS.
-- Write accessible-menu content: dish descriptions, allergens, dietary tags as text rather than icons only, and alt text for pictures (AI can draft it; the owner confirms).
-
-### 7.2 Structured physical accessibility data (Phase 4, data model proposed)
-Attributes such as step-free entrance, ramp, doorway width, elevator, accessible toilet, accessible seating, parking, hearing loop, quiet hours, assistance-animal policy, and floor or area coverage.
-
-Every attribute carries a **source** and a **verification status**:
-
-| Source | Meaning |
-|---|---|
-| `business_declared` | Entered by the venue |
-| `verified_audit` | Checked by Samoon, a partner or a certified auditor, with a date |
-| `sensor_status` | Live operational status, e.g. "elevator reported running" |
-| `user_reported` | Visitor report, moderated, with time decay |
-
-**Rule:** sensor data is never proof of accessibility. It only reports the *current status* of a feature already declared or verified.
-
-### 7.3 Accessibility-aware navigation (Phase 4)
-- Outdoor: hand off to an external routing provider with wheelchair profiles where available (OpenStreetMap-based routers such as OpenRouteService support this).
-- Indoor: a graph built from `Floor` / `Area` plus new edges (doors, ramps, elevators, stairs). Edges are filtered by the user's needs and by the live status of elevators.
-- Extend `day_route` to plan step-free outings and to warn about temporary disruptions.
-- Needs are a **set of independent preferences** (avoid stairs, needs elevator, prefers quiet, prefers low light, avoids crowds, needs seating), not one "disabled" profile.
-
-### 7.4 Sensory and environmental information
-Public, aggregate indicators such as "usually quiet 14:00–17:00", "currently busy" or "bright lighting". They are shown as ranges and trends with the time of the last update, never as medical advice.
-
-### 7.5 Privacy of accessibility preferences
-Preferences can reveal health information (special-category data under GDPR Art. 9). They are therefore **stored on the device by default**, synced only with explicit opt-in consent, never shared with venues without the user's action, and never used for advertising.
-
----
-
-## 8. Unified Data Architecture
-
-### 8.1 Conceptual model (future entities marked ✱)
-
-```mermaid
-erDiagram
-  TENANT ||--o{ BRANCH : owns
-  BRANCH ||--o{ FLOOR : has
-  FLOOR ||--o{ AREA : contains
-  BRANCH ||--o| SITE_LINK : "located in ✱"
-  SITE ||--o{ BUILDING : "✱"
-  BUILDING ||--o{ FLOOR : "✱ shared floors"
-  AREA ||--o{ DEVICE_PLACEMENT : "✱"
-  DEVICE ||--o{ DEVICE_PLACEMENT : "✱"
-  DEVICE ||--o{ SENSOR : "✱"
-  SENSOR ||--o{ MEASUREMENT : "✱ time-series"
-  SENSOR ||--o{ CALIBRATION : "✱"
-  AREA ||--o{ ENV_EVENT : "✱ alerts"
-  BRANCH ||--o{ ACCESS_FEATURE : "✱"
-  AREA ||--o{ ACCESS_FEATURE : "✱"
-  ACCESS_FEATURE ||--o{ ACCESS_EVIDENCE : "✱ source+verification"
-  ACCESS_FEATURE }o--o| SENSOR : "✱ live status"
-  BRANCH ||--o{ ORDER : has
-  BRANCH ||--o{ RESERVATION : has
-  BRANCH ||--o{ BRANCH_DAY_STATS : has
-  AREA ||--o{ AREA_HOUR_STATS : "✱ aggregated telemetry"
-```
-
-`SITE` and `BUILDING` are needed because a shopping mall or medical building contains many tenants. Elevators and corridors belong to the building, not to one business.
-
-### 8.2 Monolith vs. separate components
-
-| Component | Where | Why |
+| Phase | Focus | Exit gate (summary) |
 |---|---|---|
-| Tenants, RBAC, menu, orders, bookings, loyalty, reviews | **Monolith** | Transactional, strongly related data |
-| Device registry, sites, zones, accessibility data, alert rules | **Monolith** (new apps `devices`, `sites`, `accessibility`) | Needs tenant/RBAC joins; low write volume |
-| AI gateway (`ai.router`) | **Monolith** | Already there; keep one gateway |
-| Analytics aggregates | **Monolith + Celery** | Already works at this scale |
-| Telemetry ingestion | **Separate service when justified** (MQTT broker plus a small worker) | High-frequency writes must not hit Django request workers |
-| Raw time-series | **TimescaleDB extension on PostgreSQL first**; a dedicated store only if needed | Same database technology, less operational load |
-| Analytics warehouse | Later (Phase 5), if cross-tenant analytics need it | Avoid premature infrastructure |
+| **1. Business SaaS foundation and commercial readiness** | Deploy the backlog, fix phone OTP, configure push and email, security and backups, internationalization groundwork, discovery-only marketplace, WCAG foundation, first paying segment, Gen 1 PRD draft | Everything pushed is deployed; first paid customers (level-3 evidence); no serious WCAG violations in key flows |
+| **2. AI business intelligence** | Usage ledger and cost caps, summaries, read-only assistant, forecasting, anomaly alerts; environmental data once available | Assistant passes a numerical-accuracy benchmark; per-tenant AI cost under control |
+| **3. Proprietary IoT and hardware** (committed) | Hub + Sense design, prototypes, telemetry pipeline, device management, calibration, reliability, compliance, hospitality pilot, first commercial units | Each hardware gate passed; pilot data completeness met; compliance path cleared |
+| **4. Accessibility and inclusive intelligence** | Evidence model, verification, accessibility-aware discovery and routing, environmental context, business accessibility tools | Co-design testing with disabled users; a measurable share of venues with verified data |
+| **5. Connected intelligent environments** | Combined SaaS, AI, IoT and accessibility; Flow and Facility families; enterprise, municipal and international expansion | First building-level or enterprise customer |
 
-### 8.3 Event-driven where it pays off
-Domain events (`order.created`, `reservation.seated`, `device.offline`, `measurement.threshold_crossed`, `access_feature.status_changed`) go out through a small in-process event bus that hands work to Celery or Channels. The frontend `ROADMAP.md` already plans this (P1B.5, "Domain Event Contract Readiness"). Introduce an external broker such as Kafka only if more than one service needs to consume events.
+Detailed work packages, owners, effort and acceptance criteria are in the master roadmap.
 
 ---
 
-## 9. Internationalization Strategy
+## 13. Competitive Differentiation
 
-**Already in place:** `fa`, `en` and `ar` catalogues (`src/i18n/language-registry.ts`); `country_code`, `time_zone` and `currency` per branch; a currencies app; AI routing per country; a branch-clock rule (times shown in the branch's zone, never the device's).
+| Competitor type | What they lack that Samoon combines |
+|---|---|
+| POS, booking and QR-menu SaaS | Environmental data, accessibility evidence, own hardware |
+| Environment sensor vendors | Customer reach, business operations data, discovery |
+| Accessibility directories | A live operational relationship with the venue, sensor status, business tools |
+| Building IoT platforms | Hospitality focus, consumer discovery, affordable small-venue entry |
 
-**Needed before entering Estonia or the EU:**
-- Add `et` (Estonian) and confirm `en` coverage. Plan for `ru`, since Estonia has a large Russian-speaking population.
-- Choose the calendar per locale: Jalali for `fa`, Gregorian elsewhere. Don't key it on language alone; make it a user and tenant setting.
-- Country profiles: default currency (EUR), tax model (VAT rates per item category), receipt rules, legal pages, OTP and sign-in methods (email, passkeys, Smart-ID or Mobile-ID as options), and payment providers (Stripe, Montonio, Maksekeskus). These are adapters per country.
-- Replace the `IRT` and `Asia/Tehran` defaults with defaults derived from the tenant's country.
-- Number, date and address formats through `Intl`. Address schemas per country.
-- Translations of accessibility vocabulary (use standard terms, e.g. from EN 17210, the EU standard for accessibility of the built environment).
-- Data residency: host EU tenants in the EU.
+**Defensibility:** venue relationships, combined datasets, verified accessibility evidence, and integrated hardware and software. This holds only if the data is trustworthy, so provenance is mandatory everywhere.
 
 ---
 
-## 10. Privacy and Security Strategy
+## 14. Commercial and Strategic Risks
 
-*Technical recommendations, not legal advice. A formal GDPR assessment by qualified counsel is required before EU launch.*
-
-| Topic | Current | Recommendation |
-|---|---|---|
-| Tenant isolation | Foreign key on each row, with scoping in querysets | Add a mandatory tenant-scoped manager and tests that try cross-tenant access; consider PostgreSQL row-level security for IoT tables |
-| RBAC | `access` app with roles, overrides and a permission audit | Extend to device, accessibility and AI-assistant permissions |
-| Audit log | Permission audit exists | A general audit log of sensitive actions (exports, deletions, assistant actions, device changes) |
-| Encryption | HTTPS via Nginx and Let's Encrypt; Fernet for AI keys | Encryption at rest for the database and object storage; a key-management plan |
-| Data subject rights | Not found | Self-service data export and erasure; retention jobs (Celery Beat already used for cleanup) |
-| Consent | Not found | A consent registry for marketing, accessibility profile sync and analytics cookies |
-| Minimisation | — | Store aggregates, not individuals, for occupancy; no video, biometrics or MAC-address tracking |
-| Devices | — | Unique credentials per device, rotation, revocation, signed firmware, no default passwords (EU Cyber Resilience Act / ETSI EN 303 645) |
-| Accessibility preferences | — | Treat as special-category data; on the device by default; explicit consent; never sold |
-| AI | Keys encrypted | Data processing agreements with providers; EU-region providers for EU tenants; no training on tenant data; transparency obligations under the EU AI Act for chat assistants |
+| Risk | Mitigation |
+|---|---|
+| Building more than can be sold (a large feature set, no paying customers) | Phase 1 commercial gate; freeze new features until the backlog is deployed |
+| Hardware absorbs cash before demand is proven | Gated lifecycle; LOIs before pilot manufacturing; HaaS only with financing |
+| Iran-centred infrastructure blocks the EU (payments, SMS, hosting, sanctions on providers) | Separate EU hosting and per-country adapters |
+| Wrong accessibility information harms users | Evidence model, freshness, moderation |
+| Privacy concerns about sensors | No audio recording, no cameras in Gen 1, aggregates only, transparent signage templates |
+| Compliance costs and timelines for CE/RED/CRA are unknown | Early specialist assessment; prefer pre-certified radio modules [Recommendation] |
+| A small team spread thin | Strict priorities; one hardware product family at a time |
 
 ---
 
-## 11. Five-Phase Development Roadmap
+## 15. Strategic Dependencies
 
-No dates are given on purpose. Each phase ends when its acceptance criteria are met.
+- **EU SaaS sales** depend on: deployment, EU hosting, OTP without SMS (email or passkey), VAT and currency profiles.
+- **AI tier** depends on: deployed analytics, a usage ledger, a few months of real data.
+- **Hardware pilot** depends on: the integrated prototype, the telemetry pipeline, a calibration rig, a compliance pre-assessment, a pilot venue LOI.
+- **Accessibility intelligence** depends on: the WCAG foundation, the evidence model, venue participation, partner auditors.
+- **Connected environments** depend on: reliable data from Phases 2–4.
 
-### Phase 1: Stabilize, deploy and validate the existing platform
+## 16. Long-term Scalability
 
-| Item | Detail |
-|---|---|
-| Business objective | Real tenants using Samoon daily; proof that the product fits the market |
-| User value | Everything already built becomes usable |
-| Features | Deploy the backlog (migrations in menu, orders, tenants, reservations, floorplans, access and more); configure FCM and SMTP keys; choose an SMS provider; fix and confirm the GapGPT provider issue; finish the CRM backend or remove the hidden tabs; connect the notification matrix to the backend |
-| Foundational accessibility | Accessibility rules in shared components, the jsx-a11y lint plugin, axe in Playwright, global reduced-motion handling, focus states, a contrast audit |
-| Foundational i18n | Defaults by country, a calendar setting, Estonian catalogue scaffolding |
-| Technical | A staging environment matching production; migration rehearsal; backups and restore drill; Sentry alerting; more tests for wallet and settlement; update `ARCHITECTURE.md` |
-| Dependencies | Server access, provider keys |
-| Architecture changes | None structural |
-| Data | Start keeping clean order, reservation and KDS history (the fuel for Phase 2) |
-| Security and privacy | Pen-test the auth and tenant boundary; data export and erasure endpoints; retention policies |
-| Risks | Migration failures on live data; money bugs in wallet and settlement |
-| Complexity | Medium |
-| Acceptance criteria | All pushed features deployed; zero pending migrations; key flows pass axe with no serious violations; documented restore |
-| Success indicators | Active tenants; weekly active businesses; orders and bookings per week; crash-free sessions; P95 API latency |
-
-### Phase 2: AI-powered business intelligence
-
-| Item | Detail |
-|---|---|
-| Business objective | A paid "Insights" tier; tenants keep using Samoon because it is useful |
-| User value | Owners get answers and recommendations, not just charts |
-| Features | Natural-language weekly summary; read-only business assistant; demand forecast by item and hour; KDS and order anomaly alerts; reservation peak and no-show prediction; report export; menu engineering once item cost is collected |
-| Technical | A tool layer over analytics that respects permissions; prompt templates; evaluation set; cost metering per tenant within `ai.router` |
-| Dependencies | Phase 1 data (ideally 3+ months); deployed analytics |
-| Architecture changes | New `insights` app; LLM tool-calling; forecasting jobs on the heavy queue |
-| Data | Item cost, optional shift schedule |
-| Security and privacy | Assistant scoped by tenant and role; audit log of every answer's data access; no cross-tenant prompts |
-| Risks | Hallucinated numbers, so answers must quote computed figures from tools, never free-generated text; AI cost |
-| Complexity | Medium |
-| Acceptance criteria | The assistant answers a benchmark of real owner questions with ≥95% numerical correctness; the forecast beats a naive baseline by a stated margin |
-| Success indicators | Weekly assistant users; insight-to-action rate; Insights tier conversion; forecast error (MAPE) |
-
-### Phase 3: IoT and smart-environment infrastructure
-
-| Item | Detail |
-|---|---|
-| Business objective | Pilot with 2–5 venues; establish the sensor-data asset |
-| User value | Venues see live occupancy, noise and comfort; customers see "how busy is it now" |
-| Features | Device registry and claiming; support for 2–3 commercial sensor models plus one gateway; live dashboard; history; threshold alerts; device health; public "busy now / usually quiet" indicators |
-| Technical | MQTT broker (e.g. Mosquitto or EMQX); ingestion worker; TimescaleDB; gateway store-and-forward; idempotent ingestion |
-| Dependencies | `sites`/zones model linked to `floorplans`; hardware partners |
-| Architecture changes | New apps `devices`, `sites`, `telemetry`; the ingestion service runs as a separate process |
-| Data | Measurements, calibration, placements |
-| Security and privacy | Per-device credentials, TLS, firmware signing; only non-imaging occupancy sensors |
-| Risks | Hardware logistics, connectivity, calibration drift; venues reluctant to install |
-| Complexity | High |
-| Acceptance criteria | ≥99% of measurements delivered across a 24-hour network outage (gateway replay); alerts reach staff in under 60 seconds; a device can be revoked in one action |
-| Success indicators | Devices online %; data completeness %; pilot venues renewing |
-
-### Phase 4: Accessibility and inclusive intelligence
-
-| Item | Detail |
-|---|---|
-| Business objective | A distinct, mission-driven product position; a route into public-sector and EU-funded partnerships |
-| User value | Disabled people and others with specific needs can decide and plan visits independently |
-| Features | Venue accessibility editor; verification workflow; user reports with moderation; filters in Discover by needs; accessible-menu standard; indoor step-free routing on floor plans; elevator status from Phase 3; voice-assisted search |
-| Technical | `accessibility` app; routing graph; an external outdoor routing provider |
-| Dependencies | Phase 1 WCAG foundation; Phase 3 status data (optional) |
-| Architecture changes | New apps; extensions to `day_route` |
-| Data | Accessibility features with evidence; preference sets stored on the device |
-| Security and privacy | Special-category data controls; consent |
-| Risks | Wrong data harming users, so source labels and freshness are mandatory; low venue participation |
-| Complexity | Medium–High |
-| Acceptance criteria | Co-design testing with disabled users and organisations; full WCAG 2.2 AA conformance report |
-| Success indicators | % of venues with verified data; accessibility searches; user-reported accuracy; task-completion rate in usability tests |
-
-### Phase 5: Intelligent connected environments
-
-| Item | Detail |
-|---|---|
-| Business objective | A platform for multi-tenant buildings (malls, hospitals, campuses) |
-| User value | Predictions and recommendations that combine sales, occupancy and accessibility |
-| Features | Congestion forecasting; staffing tied to predicted occupancy; equipment maintenance indicators; automated workflows with human approval; building-level dashboards; partner APIs |
-| Technical | Analytics warehouse if needed; open API and webhooks; standards such as BACnet/Modbus through gateways and Brick schema metadata |
-| Dependencies | Phases 2–4 producing reliable data |
-| Risks | Scope creep; integration cost |
-| Complexity | High |
-| Acceptance criteria | At least one building-level customer in production |
-| Success indicators | Revenue per site; prediction accuracy; number of automated actions approved by staff |
-
-### 11.1 Prioritised feature list
-
-1. Deploy the backlog and zero pending migrations
-2. Provider keys (FCM, SMTP, SMS)
-3. WCAG foundation in shared components with automated checks
-4. Data export, erasure and retention
-5. Country profiles (currency, calendar, tax) and Estonian locale scaffolding
-6. Weekly AI summary (the cheapest visible AI win)
-7. Read-only business assistant
-8. Demand forecast
-9. Accessibility data model and editor (can start in parallel with 6–8, since it needs no IoT)
-10. Device registry and ingestion pilot
-11. Public occupancy indicators
-12. Indoor accessible routing
-13. Combined intelligence
-
----
-
-## 12. Technical Dependencies
-
-```mermaid
-flowchart TD
-  P1[Phase 1 deploy + data] --> P2[AI BI]
-  P1 --> A11yF[WCAG foundation]
-  A11yF --> P4[Accessibility intelligence]
-  P1 --> SITES[Sites/zones model]
-  SITES --> P3[IoT]
-  SITES --> P4
-  P3 -->|live status optional| P4
-  P2 --> P5[Connected environments]
-  P3 --> P5
-  P4 --> P5
-```
-
-## 13. Major Risks and Mitigation
-
-| Risk | Impact | Mitigation |
-|---|---|---|
-| Deployment backlog keeps growing | Features never validated | Freeze new features until Phase 1 is done; rehearse migrations on staging |
-| Spreading effort across too many domains | Nothing finished | Strict phase gates; IoT starts only after Phase 1 succeeds |
-| Wrong accessibility information | Harm to users, reputation | Source and verification labels, freshness dates, reporting button |
-| Privacy breach or cross-tenant leak | Legal and trust damage | Isolation tests, row-level security for new tables, audit log, external pen-test |
-| AI states wrong numbers | Bad decisions | Numbers come from tools; evaluation set; show sources |
-| Hardware dependency | Delays | Off-the-shelf sensors first; vendor-agnostic adapters |
-| Safety-critical equipment | Liability | Read-only, authorized interfaces only; written in contracts |
-| Iran-specific infrastructure (payments, SMS, sanctions on providers) | Blocks EU expansion | Payment and SMS adapters per country; separate EU hosting |
-| Small team | Throughput | Reuse the stack; avoid microservices; buy rather than build for brokers and routing |
-
-## 14. Business and Product Opportunities
-- **Tiered SaaS:** Core (operations), Insights (AI), Environment (IoT add-on per device and month), Inclusive (accessibility verification badge).
-- **Marketplace commission** (already modelled in settlement).
-- **Accessibility verification service** for venues and municipalities, with a public "verified accessible" badge.
-- **Aggregated, anonymised venue intelligence** for city planners and tourism boards.
-- **EU alignment:** the European Accessibility Act (in force since June 2025) drives demand for accessible digital services. Smart-city and inclusion grants and programmes are a fit. Estonia's digital ecosystem suits piloting.
-
-## 15. Suggested Success Metrics
-
-| Layer | Metrics |
-|---|---|
-| Business | Paying tenants, MRR, churn, net revenue retention, ARPU per tier |
-| Product | Weekly active businesses, orders and bookings per tenant, feature adoption |
-| AI | Assistant weekly users, answer accuracy, forecast MAPE, AI cost per tenant |
-| IoT | Devices online, data completeness, alert latency, false-alert rate |
-| Accessibility | WCAG violations (axe) per release, % of venues with verified data, task success in usability tests with disabled users |
-| Reliability | Uptime, P95 latency, deployment frequency, change failure rate |
-| Trust | Data-subject requests handled within SLA, security incidents |
-
-## 16. Recommended Immediate Next Steps
-1. Write a deployment runbook and deploy the entire pushed backlog to staging, then production.
-2. Configure FCM and SMTP; choose an SMS provider; confirm the GapGPT failure cause.
-3. Add `eslint-plugin-jsx-a11y`, axe Playwright tests and global reduced-motion handling; fix the shared components.
-4. Replace hardcoded `IRT` and `Asia/Tehran` defaults with country-profile defaults; add a calendar setting.
-5. Build data export and erasure endpoints plus retention jobs.
-6. Update `ARCHITECTURE.md` (multi-tenant reality) and refresh `TECHNICAL_DEBT.md`.
-7. Write an architecture decision record for: TimescaleDB, MQTT broker choice, `sites` model, and the accessibility evidence model. Decide these now; build them later.
-8. Prepare the Startup Visa evidence: this roadmap, test counts, a deployed demo and pilot letters of intent.
-
-**Decide now:** tenant-scoped base manager; country-profile pattern; accessibility evidence model shape; AI only through `ai.router`; monitoring-only IoT policy.
-**Postpone deliberately:** a separate analytics warehouse, Kafka, microservices, custom hardware, mobile native apps, automated control actions.
+- The platform stays a **modular Django monolith**, with clear app boundaries and separate processes only where load demands (telemetry ingestion).
+- Country profiles make new markets a matter of configuration rather than a fork.
+- One hardware platform with configuration variants avoids fragmentation.
+- Partner APIs and webhooks let others build on Samoon's data, subject to consent and aggregation rules.
 
 ## 17. Current vs Future Capabilities Matrix
 
-| Capability | Today | Future phase |
+| Capability | Today | Phase |
 |---|---|---|
-| Multi-tenant business management | ✅ Implemented and tested | 1 (deploy) |
-| Digital menu, ordering, KDS | ✅ Implemented, partly not deployed | 1 |
-| Reservations and floor plans | ✅ Implemented, not deployed | 1 |
-| Appointments, loyalty, reviews, day route | ✅ Implemented, lightly tested, not deployed | 1 |
-| Wallet and settlement | ✅ Implemented, lightly tested | 1 (more tests) |
-| Analytics (descriptive) | ✅ Implemented, not deployed | 1 |
-| AI menu import | ✅ Implemented, provider issue open | 1 |
-| Push and email notifications | 🟡 Built, keys missing | 1 |
-| SMS OTP | ⬜ Planned | 1 |
-| WCAG 2.2 AA | 🟡 Partial | 1 → 4 |
-| GDPR tooling | ⬜ Not found | 1 |
-| Multi-country (EUR, Estonian, VAT) | 🟡 Fields exist | 1 → 2 |
-| AI summaries and assistant | ⬜ Proposed | 2 |
-| Forecasting and anomaly detection | ⬜ Proposed | 2 |
-| Device registry and telemetry | ⬜ Proposed | 3 |
-| Occupancy, noise and light indicators | ⬜ Proposed | 3 |
-| Elevator and escalator status (read-only) | ⬜ Proposed | 3 |
-| Structured accessibility data | ⬜ Proposed | 4 |
-| Accessible indoor and outdoor routing | ⬜ Proposed (floor-plan base exists) | 4 |
-| Combined intelligence and building platform | ⬜ Proposed | 5 |
-| Website builder | 🔒 Locked | Later |
+| Multi-tenant SaaS, menus, ordering, KDS, reservations, floor plans, appointments, reviews, loyalty, day route, promotions | Built; much of it not deployed | 1 |
+| Analytics (descriptive) | Built, not deployed | 1 |
+| AI menu import | Built; one provider issue open | 1 |
+| Push and email | Built; keys missing | 1 |
+| Phone OTP via SMS | **Not delivered** | 1 |
+| Discovery-only marketplace | Discovery built; commission code exists, to be switched off | 1 |
+| Monthly and annual subscriptions, billing | Console `billing` route exists; plan billing not verified | 1 |
+| WCAG 2.2 AA | Partial | 1 → 4 |
+| GDPR export, erasure, consent | Missing | 1 |
+| EU country profile (EUR, VAT, Estonian) | Fields exist; profile missing | 1 |
+| AI assistant, forecasting, usage ledger | Missing | 2 |
+| Samoon Hub + Sense Gen 1 | **Concept** | 3 |
+| Device registry, telemetry, environment dashboard | Missing | 3 |
+| Accessibility evidence, routing | Missing (floor-plan base exists) | 4 |
+| Flow, Facility, Access families | Concept only | 5 |
+| Website builder | Locked | Not scheduled |
