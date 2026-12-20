@@ -227,6 +227,7 @@
     "moreItems": "+{count} more",
     "nearYouRail": "Near you",
     "servesMe": "Serves my area",
+    "servesMeShort": "Serves me",
     "showMap": "Map",
     "hideMap": "Hide map",
     "showList": "List",

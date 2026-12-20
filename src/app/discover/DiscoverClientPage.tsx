@@ -271,8 +271,10 @@ export function DiscoverClientPage() {
       if (qs === serializeDiscoverQuery(url)) return
       // Only the query string changes: update the address bar in place. A
       // router navigation would refetch the page from the server first, which
-      // is what made opening and closing the map slow.
-      window.history.replaceState(window.history.state, '', qs ? `/discover?${qs}` : '/discover')
+      // is what made opening and closing the map slow. The state must be null:
+      // Next.js ignores a state that carries its own marker (__NA) and then
+      // never updates useSearchParams, so the map would not open.
+      window.history.replaceState(null, '', qs ? `/discover?${qs}` : '/discover')
     },
     [url],
   )
@@ -453,8 +455,6 @@ export function DiscoverClientPage() {
     }
   }, [])
   const filterCount = countAdvancedFilters(filters)
-  // "Serves my area" lives in the filters sheet (too long a label for the top bar).
-  const sheetFilterCount = filterCount + (servesMe ? 1 : 0)
   // Phone map view: the business type moves into the filters sheet, so it counts there.
   const mapFilterCount = filterCount + (isMap && selectedCategory ? 1 : 0)
   const showRails = !selectedCategory && !isMap
@@ -550,7 +550,6 @@ export function DiscoverClientPage() {
 
   function resetAdvancedFilters() {
     setFilters((f) => ({ ...DEFAULT_FILTERS, openNow: f.openNow }))
-    replaceDiscoverQuery({ near: false })
   }
 
   const resultLabel = searchQuery
@@ -569,21 +568,24 @@ export function DiscoverClientPage() {
       <main id="main-content">
         <h1 className="sr-only">{t('headingPrefix')} {t('headingAccent')}</h1>
 
+        {/* Phase L2 — where we think the customer is, one tap to correct it.
+            One short line that scrolls away: only the search bar stays pinned. */}
+        <div className={`max-w-7xl mx-auto px-4 pt-2 flex items-center justify-between gap-2${isMap ? ' hidden lg:flex' : ''}`}>
+          <LocationChip compact />
+          {/* Phase L5 — multi-stop day planner */}
+          <Link
+            href="/plan"
+            className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-[var(--accent-text)] hover:bg-[var(--accent-subtle)]"
+            data-testid="plan-my-day-link"
+            aria-label={tNear('planMyDay')}
+          >
+            <Route className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden sm:inline">{tNear('planMyDay')}</span>
+          </Link>
+        </div>
+
         <div ref={barRef} className={`sticky top-16 z-30 bg-[var(--bg)]/95 backdrop-blur-xl border-b border-[var(--border)]${isMap ? ' hidden lg:block' : ''}`}>
           <div className="max-w-7xl mx-auto px-4 py-2 space-y-2">
-            {/* Phase L2 — where we think the customer is, one tap to correct it. */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <LocationChip />
-              {/* Phase L5 — multi-stop day planner */}
-              <Link
-                href="/plan"
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-[var(--accent-text)] hover:bg-[var(--accent-subtle)]"
-                data-testid="plan-my-day-link"
-              >
-                <Route className="h-4 w-4" aria-hidden="true" />
-                {tNear('planMyDay')}
-              </Link>
-            </div>
             <div className="flex items-center gap-2">
               <form
                 className="min-w-0 flex-1"
@@ -618,13 +620,6 @@ export function DiscoverClientPage() {
                   placeholder={t('searchPlaceholder')}
                 />
               </form>
-              <FilterChip
-                className="shrink-0"
-                selected={filters.openNow}
-                onClick={() => replaceDiscoverQuery({ openNow: !filters.openNow })}
-              >
-                {tMarket('openNow')}
-              </FilterChip>
               <button
                 type="button"
                 onClick={() => replaceDiscoverQuery({ view: isMap ? 'list' : 'map' })}
@@ -667,12 +662,36 @@ export function DiscoverClientPage() {
                     selected={selectedCategory}
                     onChange={setSelectedCategory}
                     ariaLabel={tMarket('filterByBusinessTypeAria')}
+                    leading={
+                      <>
+                        <FilterChip
+                          className="shrink-0 snap-start"
+                          selected={filters.openNow}
+                          onClick={() => replaceDiscoverQuery({ openNow: !filters.openNow })}
+                        >
+                          {tMarket('openNow')}
+                        </FilterChip>
+                        {deviceKnown && (
+                          <FilterChip
+                            data-testid="serves-me-chip"
+                            className="shrink-0 snap-start"
+                            selected={url.near}
+                            onClick={() => replaceDiscoverQuery({ near: !url.near })}
+                            title={tNear('servesMe')}
+                            icon={<Truck className="h-3.5 w-3.5" />}
+                          >
+                            {tNear('servesMeShort')}
+                          </FilterChip>
+                        )}
+                        <span className="mx-0.5 w-px shrink-0 self-stretch bg-[var(--border)]" aria-hidden="true" />
+                      </>
+                    }
                   />
                 </div>
                 <FilterChip
-                  selected={sheetFilterCount > 0}
+                  selected={filterCount > 0}
                   onClick={() => setShowFilters(true)}
-                  count={sheetFilterCount > 0 ? sheetFilterCount : undefined}
+                  count={filterCount > 0 ? filterCount : undefined}
                 >
                   {tSearch('filters')}
                 </FilterChip>
@@ -1034,7 +1053,7 @@ export function DiscoverClientPage() {
         open={showFilters}
         onClose={() => setShowFilters(false)}
         title={tSearch('filters')}
-        dirty={sheetFilterCount > 0}
+        dirty={filterCount > 0}
         onReset={resetAdvancedFilters}
       >
         {isMap && scopeItems.length > 1 && (
@@ -1047,13 +1066,6 @@ export function DiscoverClientPage() {
               ))}
             </FilterSection>
           </div>
-        )}
-        {deviceKnown && (
-          <FilterSection title={tNear('locationSection')}>
-            <FilterChip data-testid="serves-me-chip" selected={url.near} onClick={() => replaceDiscoverQuery({ near: !url.near })}>
-              {tNear('servesMe')}
-            </FilterChip>
-          </FilterSection>
         )}
         <FilterSection title={tMarket('priceLevel')}>
           {([1, 2, 3, 4] as const).map((p) => (
