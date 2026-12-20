@@ -433,7 +433,7 @@ export function DiscoverClientPage() {
         // areas"); a device fix we only guessed falls back to every area.
         if (!locationChosen) scoped = servesMe ? scopeWith(null) : null
       }
-      if (scoped.size === 0 && activeRegion && result.length > 0) nearbyEmpty = true
+      if (scoped?.size === 0 && activeRegion && result.length > 0) nearbyEmpty = true
       if (scoped) {
         const keepIds = scoped
         result = result.filter((i) => keepIds.has(i.tenant.id))
