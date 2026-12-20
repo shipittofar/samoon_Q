@@ -904,7 +904,7 @@ export function DiscoverClientPage() {
               )}
             </aside>
           )}
-          <div className={isMap ? 'hidden lg:block lg:col-start-1 lg:row-start-1 min-w-0 lg:h-full lg:overflow-y-auto lg:overscroll-contain lg:pe-1 lg:pt-1' : undefined} data-discover-list>
+          <div className={isMap ? 'hidden lg:block lg:col-start-1 lg:row-start-1 min-w-0 lg:h-full lg:overflow-y-auto lg:overscroll-contain scrollbar-hide lg:pt-1' : undefined} data-discover-list>
           {isError && (
             <div className="py-20 text-center" role="alert">
               <Store className="w-12 h-12 text-[var(--fg-muted)] mx-auto mb-4" aria-hidden="true" />
