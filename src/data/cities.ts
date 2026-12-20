@@ -112,3 +112,14 @@ export function findCity(countryCode: string | null | undefined, name: string | 
   if (!countryCode || !wanted) return null
   return CITIES[countryCode.toUpperCase()]?.find((c) => c.fa === name!.trim() || c.en.toLowerCase() === wanted) ?? null
 }
+
+/** Two stored city names for the same place ("Tehran" and "تهران" are one city). */
+export function sameCity(a: string | null | undefined, b: string | null | undefined): boolean {
+  const x = a?.trim() ?? ''
+  const y = b?.trim() ?? ''
+  if (!x || !y) return false
+  if (x.toLowerCase() === y.toLowerCase()) return true
+  const of = (v: string) => Object.values(CITIES).flat().find((c) => c.fa === v || c.en.toLowerCase() === v.toLowerCase())
+  const cx = of(x)
+  return !!cx && cx === of(y)
+}

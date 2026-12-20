@@ -262,6 +262,8 @@ export function useUserLocation({ watch = false }: { watch?: boolean } = {}): Us
   useEffect(() => {
     if (!watch) return
     if (location.source === 'default' || location.source === 'address') return
+    // A city picked from the list keeps the name the customer chose.
+    if (location.border?.length) return
     const last = lastGeocodedRef.current
     if (location.city && last && distanceKm(last, location.point) < REGEOCODE_AFTER_KM) return
     let cancelled = false
@@ -277,7 +279,7 @@ export function useUserLocation({ watch = false }: { watch?: boolean } = {}): Us
     return () => {
       cancelled = true
     }
-  }, [watch, location.point, location.city, location.source, setPlace])
+  }, [watch, location.point, location.city, location.source, location.border, setPlace])
 
   const requestDeviceLocation = useCallback(() => {
     if (!settings.geolocationEnabled) return

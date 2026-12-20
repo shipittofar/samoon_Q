@@ -32,6 +32,8 @@ export interface UserLocation extends LocationFix {
   confirmed: boolean
   city?: string
   area?: string
+  /** A city the customer picked from the list: its border. Results stay in (and around) it. */
+  border?: GeoPoint[]
 }
 
 /** Ignore movements smaller than this (metres). */

@@ -22,6 +22,8 @@ export interface MapMarker {
   emoji?: string
   label?: string
   highlighted?: boolean
+  /** Shown as a small dark label (name + a second line such as the rating) instead of the round emoji pin. */
+  pill?: { title: string; sub?: string }
   /** `user` = the blue "you are here" dot (never clustered). */
   variant?: 'place' | 'user'
 }
@@ -83,6 +85,8 @@ export interface MapViewProps {
   focusPoint?: GeoPoint | null
   /** Phase L3 — the customer moved or zoomed the map (programmatic moves are ignored). */
   onUserPan?: (center: GeoPoint, zoom: number, bounds: [number, number, number, number]) => void
+  /** Every time the view settles (also after our own fitting): the visible area [south, west, north, east]. */
+  onViewChange?: (bounds: [number, number, number, number]) => void
   className?: string
   /** Accessible name for the map region. */
   ariaLabel?: string
@@ -100,6 +104,23 @@ function emojiIcon(emoji: string, highlighted?: boolean) {
     html: `<div style="display:flex;align-items:center;justify-content:center;width:${highlighted ? 40 : 32}px;height:${highlighted ? 40 : 32}px;border-radius:9999px;background:#fff;border:2px solid ${highlighted ? '#f97316' : '#111827'};box-shadow:0 2px 6px rgba(0,0,0,.35);font-size:${highlighted ? 20 : 16}px;line-height:1">${emoji}</div>`,
     iconSize: highlighted ? [40, 40] : [32, 32],
     iconAnchor: highlighted ? [20, 20] : [16, 16],
+  })
+}
+
+const escapeHtml = (v: string) =>
+  v.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c)
+
+/** Dark label pin: the business name and a second line (rating); the highlighted one is orange. */
+function pillIcon(pill: { title: string; sub?: string }, highlighted?: boolean) {
+  const bg = highlighted ? '#f97316' : '#1c1917'
+  const subColor = highlighted ? '#fff' : '#fde68a'
+  const title = escapeHtml(pill.title.length > 22 ? `${pill.title.slice(0, 21)}…` : pill.title)
+  const sub = pill.sub ? `<span style="display:block;font-weight:500;font-size:11px;color:${subColor}">${escapeHtml(pill.sub)}</span>` : ''
+  return L.divIcon({
+    className: '',
+    html: `<div style="position:absolute;bottom:6px;left:0;transform:translateX(-50%);white-space:nowrap;background:${bg};color:#fff;border-radius:10px;padding:4px 9px;font-weight:600;font-size:12px;line-height:1.35;font-family:inherit;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.3)">${title}${sub}<span style="position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:${bg}"></span></div>`,
+    iconSize: [0, 0],
+    iconAnchor: [0, 0],
   })
 }
 
@@ -143,9 +164,11 @@ const isProgrammatic = (map: L.Map) => (programmaticUntil.get(map) ?? 0) > Date.
 function ClickHandler({
   onMapClick,
   onUserPan,
+  onViewChange,
 }: {
   onMapClick?: (p: GeoPoint) => void
   onUserPan?: (center: GeoPoint, zoom: number, bounds: [number, number, number, number]) => void
+  onViewChange?: (bounds: [number, number, number, number]) => void
 }) {
   // A move counts as the customer's only right after they touched the map
   // (pointer, wheel, touch, keyboard) — layout resizes and our own fitting
@@ -162,6 +185,10 @@ function ClickHandler({
       userMoveRef.current = true
     },
     moveend() {
+      if (onViewChange) {
+        const vb = map.getBounds()
+        onViewChange([vb.getSouth(), vb.getWest(), vb.getNorth(), vb.getEast()])
+      }
       const byInput = Date.now() - lastInputRef.current < USER_INPUT_WINDOW_MS && !isProgrammatic(map)
       if (!userMoveRef.current && !byInput) return
       userMoveRef.current = false
@@ -201,23 +228,39 @@ function ClickHandler({
 /** Fits the view to every marker when `fitKey` changes. */
 function FitMarkers({ points, fitKey }: { points: GeoPoint[]; fitKey?: string }) {
   const map = useMap()
+  const pointsRef = useRef(points)
+  pointsRef.current = points
   useEffect(() => {
-    if (!fitKey || points.length === 0) return
-    // Measure first: the map may have just been shown after being hidden.
-    const el = map.getContainer()
-    if (el.clientWidth === 0 || el.clientHeight === 0) return
-    map.invalidateSize({ pan: false })
-    if (points.length === 1) {
-      moveProgrammatically(map, () => map.setView([points[0].lat, points[0].lng], 13))
-      return
+    if (!fitKey) return
+    const fit = () => {
+      const pts = pointsRef.current
+      if (pts.length === 0) return true
+      // Measure first: the map may have just been shown after being hidden.
+      const el = map.getContainer()
+      if (el.clientWidth === 0 || el.clientHeight === 0) return false
+      map.invalidateSize({ pan: false })
+      if (pts.length === 1) {
+        moveProgrammatically(map, () => map.setView([pts[0].lat, pts[0].lng], 13))
+        return true
+      }
+      moveProgrammatically(map, () =>
+        map.fitBounds(L.latLngBounds(pts.map((p) => [p.lat, p.lng] as [number, number])), {
+          padding: [40, 40],
+          maxZoom: 15,
+        }),
+      )
+      return true
     }
-    moveProgrammatically(map, () =>
-      map.fitBounds(L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number])), {
-        padding: [40, 40],
-        maxZoom: 15,
-      }),
-    )
-  }, [map, fitKey]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (fit()) return
+    // Hidden right now (the list is showing): fit once the map has a size again.
+    const el = map.getContainer()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => {
+      if (fit()) ro.disconnect()
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [map, fitKey])
   return null
 }
 
@@ -264,6 +307,9 @@ function FocusPoint({ point }: { point?: GeoPoint | null }) {
 }
 
 const CLUSTER_PX = 44
+/** Label pins (name + rating) are about this wide and tall. */
+const PILL_CLUSTER_X = 130
+const PILL_CLUSTER_Y = 46
 
 /**
  * Greedy screen-space clustering at the current zoom — enough for a
@@ -281,14 +327,23 @@ function PlaceMarkers({
 }) {
   const map = useMap()
   const [zoom, setZoom] = useState(() => map.getZoom())
-  useMapEvents({ zoomend: () => setZoom(map.getZoom()) })
+  useMapEvents({ zoomend: () => setZoom(map.getZoom()), moveend: () => setZoom(map.getZoom()) })
+  // A fit without animation changes the zoom before these listeners exist: read it once mounted too.
+  useEffect(() => {
+    setZoom(map.getZoom())
+  }, [map, markers])
 
   const groups = useMemo(() => {
     if (!cluster) return markers.map((m) => [m])
     const out: { px: L.Point; items: MapMarker[] }[] = []
     for (const m of markers) {
       const px = map.project([m.position.lat, m.position.lng], zoom)
-      const hit = m.highlighted ? undefined : out.find((g) => !g.items[0].highlighted && g.px.distanceTo(px) < CLUSTER_PX)
+      // Label pins are wide: group them while their labels would overlap.
+      const near = (g: { px: L.Point; items: MapMarker[] }) =>
+        m.pill || g.items[0].pill
+          ? Math.abs(g.px.x - px.x) < PILL_CLUSTER_X && Math.abs(g.px.y - px.y) < PILL_CLUSTER_Y
+          : g.px.distanceTo(px) < CLUSTER_PX
+      const hit = m.highlighted ? undefined : out.find((g) => !g.items[0].highlighted && near(g))
       if (hit) hit.items.push(m)
       else out.push({ px, items: [m] })
     }
@@ -304,11 +359,11 @@ function PlaceMarkers({
             <Marker
               key={m.id}
               position={[m.position.lat, m.position.lng]}
-              icon={emojiIcon(m.emoji ?? '📍', m.highlighted)}
+              icon={m.pill ? pillIcon(m.pill, m.highlighted) : emojiIcon(m.emoji ?? '📍', m.highlighted)}
               zIndexOffset={m.highlighted ? 1000 : 0}
               eventHandlers={onMarkerClick ? { click: () => onMarkerClick(m.id) } : undefined}
             >
-              {m.label && <Tooltip direction="top" offset={[0, -14]}>{m.label}</Tooltip>}
+              {m.label && !m.pill && <Tooltip direction="top" offset={[0, -14]}>{m.label}</Tooltip>}
             </Marker>
           )
         }
@@ -368,6 +423,7 @@ export default function MapView({
   cluster = false,
   focusPoint,
   onUserPan,
+  onViewChange,
   className,
   ariaLabel,
 }: MapViewProps) {
@@ -389,7 +445,7 @@ export default function MapView({
         <TileLayer url={tiles.url} attribution={tiles.attribution} maxZoom={tiles.maxZoom} {...(tiles.subdomains ? { subdomains: tiles.subdomains } : {})} />
         <ViewSync center={center} zoom={zoom} fit={fitToCircle ? circles[0] : undefined} keepView={keepView} />
         <FitMarkers points={fitPoints ?? markers.map((m) => m.position)} fitKey={fitMarkersKey} />
-        <ClickHandler onMapClick={onMapClick} onUserPan={onUserPan} />
+        <ClickHandler onMapClick={onMapClick} onUserPan={onUserPan} onViewChange={onViewChange} />
         <SizeSync />
         <FocusPoint point={focusPoint} />
         {circles.map((c) => (

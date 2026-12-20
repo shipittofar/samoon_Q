@@ -158,9 +158,10 @@ describe('search system wiring', () => {
     expect(src).not.toContain('left-1/2')
   })
 
-  it('Discover uses SearchField, overlay, and no marketing hero', () => {
+  it('Discover uses the where/what bar, overlay, and no marketing hero', () => {
     const src = readFileSync(join(ROOT, 'app', 'discover', 'DiscoverClientPage.tsx'), 'utf8')
-    expect(src).toContain('SearchField')
+    expect(src).toContain('WhereWhatBar')
+    expect(src).toContain('WherePanel')
     expect(src).toContain('SearchOverlay')
     expect(src).toContain('useDiscover')
     expect(src).toContain('branches={branches}')
@@ -355,8 +356,9 @@ describe('Discover category, Open now, and rails', () => {
 
     const openNow = screen.getByRole('button', { name: 'Open now' })
     expect(openNow).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('searchbox')).toBeInTheDocument()
-    expect(openNow.compareDocumentPosition(screen.getByRole('searchbox')) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
+    // The search bar (where + what) comes first, the quick toggles after it.
+    const what = screen.getByTestId('what-button')
+    expect(openNow.compareDocumentPosition(what) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
 
     const filters = screen.getByRole('button', { name: 'Filters' })
     expect(filters).toHaveAttribute('aria-pressed', 'false')

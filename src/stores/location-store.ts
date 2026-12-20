@@ -37,7 +37,7 @@ interface LocationState {
 
   applyFix: (fix: LocationFix, options: { minAccuracyM: number }) => void
   /** Pin chosen on the map (also used to confirm a doubtful fix at a corrected spot). */
-  setManual: (point: GeoPoint, meta?: { city?: string; area?: string }) => void
+  setManual: (point: GeoPoint, meta?: { city?: string; area?: string; border?: GeoPoint[] }) => void
   /** Accept the pending fix exactly as reported. */
   confirmPending: () => void
   /** The customer asked for and accepted a fresh device position. */

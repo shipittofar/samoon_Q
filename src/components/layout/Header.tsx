@@ -110,8 +110,9 @@ export function Header({ overlay = false, tucked = false }: HeaderProps) {
     <header
       className={cn(
         'fixed top-0 inset-x-0 z-40 transition-all duration-300',
-        scrolled
-          ? 'bg-[var(--card)]/90 backdrop-blur-xl border-b border-[var(--border)] shadow-sm'
+        // Part of the page, not a strip on top of it: the page's own surface, no line or shadow.
+        scrolled || !isTransparentHero
+          ? 'bg-[var(--bg)]'
           : 'bg-transparent',
         tucked && !mobileOpen && 'max-md:-translate-y-full max-md:focus-within:translate-y-0',
       )}

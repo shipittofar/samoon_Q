@@ -194,3 +194,39 @@ export function circleBounds(center: GeoPoint, radiusKm: number): [number, numbe
   const dLng = dLat / Math.max(Math.cos(toRad(center.lat)), 1e-6)
   return [center.lat - dLat, center.lng - dLng, center.lat + dLat, center.lng + dLng]
 }
+
+/** Shortest distance (km) from a point to a polygon's edge; 0 inside. City scale (flat-earth per edge). */
+export function distanceToPolygonKm(point: GeoPoint, polygon: readonly GeoPoint[]): number {
+  if (polygon.length < 2) return polygon[0] ? distanceKm(point, polygon[0]) : Infinity
+  if (polygon.length >= 3 && isPointInPolygon(point, polygon)) return 0
+  const kx = Math.cos(toRad(point.lat)) * ((Math.PI * EARTH_RADIUS_KM) / 180)
+  const ky = (Math.PI * EARTH_RADIUS_KM) / 180
+  let best = Infinity
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const a = polygon[j]!
+    const b = polygon[i]!
+    const ax = (a.lng - point.lng) * kx
+    const ay = (a.lat - point.lat) * ky
+    const bx = (b.lng - point.lng) * kx
+    const by = (b.lat - point.lat) * ky
+    const dx = bx - ax
+    const dy = by - ay
+    const len = dx * dx + dy * dy
+    const t = len > 0 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len)) : 0
+    const d = Math.hypot(ax + t * dx, ay + t * dy)
+    if (d < best) best = d
+  }
+  return best
+}
+
+/** Inside the region or within `marginKm` of its border ("the city and around it"). */
+export function isInRegion(point: GeoPoint, polygon: readonly GeoPoint[], marginKm: number): boolean {
+  return distanceToPolygonKm(point, polygon) <= marginKm
+}
+
+/** Average of the border points — a good enough centre for a city. */
+export function polygonCenter(polygon: readonly GeoPoint[]): GeoPoint | null {
+  if (!polygon.length) return null
+  const s = polygon.reduce((acc, p) => ({ lat: acc.lat + p.lat, lng: acc.lng + p.lng }), { lat: 0, lng: 0 })
+  return { lat: s.lat / polygon.length, lng: s.lng / polygon.length }
+}

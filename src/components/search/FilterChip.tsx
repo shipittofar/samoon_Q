@@ -26,7 +26,7 @@ export function FilterChip({
       aria-pressed={selected}
       disabled={disabled}
       className={cn(
-        'inline-flex items-center justify-center gap-1.5 min-h-11 px-4 rounded-full text-sm font-medium whitespace-nowrap shrink-0',
+        'inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-xl text-[13px] font-medium whitespace-nowrap shrink-0',
         'transition-colors duration-[var(--search-motion)]',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--focus-ring-offset)]',
         selected
