@@ -51,6 +51,7 @@ export function mapDiscoverBranchToPublicBranchInfo(branch: DiscoverBranch): Pub
     latitude: branch.location.latitude,
     longitude: branch.location.longitude,
     serviceArea: branch.serviceArea,
+    cityAreaId: branch.cityAreaId ?? null,
     locationVerifiedAt: branch.locationVerifiedAt,
     menuItemNames: branch.menuItemNames,
     menuCategoryNames: branch.menuCategoryNames,

@@ -84,6 +84,8 @@ function proximityFor(
       location: { latitude: branch.latitude, longitude: branch.longitude },
       serviceArea: branch.serviceArea ?? undefined,
       checkout: branch.checkout,
+      cityArea: branch.cityArea ?? null,
+      city: branch.city,
     } as Parameters<typeof checkServiceArea>[0],
     user,
     vertical,

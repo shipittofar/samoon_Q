@@ -1,10 +1,15 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { NextIntlClientProvider } from 'next-intl'
+import fa from '@/i18n/locales/fa.json'
 import { CITIES, cityName, findCity } from '@/data/cities'
 import { CitySelect, TimeZoneSelect, countryCodeOf } from '@/components/address/CitySelect'
 import { isValidTimeZone } from '@/lib/datetime'
 
-vi.mock('next-intl', () => ({ useLocale: () => 'fa' }))
+const search = vi.fn()
+vi.mock('@/services/city-boundary.service', () => ({ cityBoundaryService: { search: (...a: unknown[]) => search(...a) } }))
+
+const withIntl = (ui: React.ReactElement) => render(<NextIntlClientProvider locale="fa" messages={fa}>{ui}</NextIntlClientProvider>)
 
 describe('city list', () => {
   it('gives every city a real time zone', () => {
@@ -29,29 +34,51 @@ describe('city list', () => {
 })
 
 describe('CitySelect', () => {
-  it("lists the country's cities and hands back the city's time zone", () => {
+  it("lists the country's cities, searchable, and hands back the city's time zone", () => {
     const onChange = vi.fn()
-    render(<CitySelect id="c" country="United Arab Emirates" value="" onChange={onChange} />)
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'دبی' } })
+    withIntl(<CitySelect id="c" country="United Arab Emirates" value="" onChange={onChange} />)
+    fireEvent.click(document.getElementById('c')!)
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'dubai' } })
+    fireEvent.click(screen.getByRole('option', { name: 'دبی' }))
     expect(onChange).toHaveBeenCalledWith('دبی', expect.objectContaining({ en: 'Dubai', zone: 'Asia/Dubai' }))
   })
 
   it('shows a city saved in English under its Persian name', () => {
-    render(<CitySelect id="c" country="Iran" value="Shiraz" onChange={() => {}} />)
-    expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('شیراز')
+    withIntl(<CitySelect id="c" country="Iran" value="Shiraz" onChange={() => {}} />)
+    expect(document.getElementById('c')!.textContent).toContain('شیراز')
   })
 
-  it('lets the name be written for a country with no list yet', () => {
-    render(<CitySelect id="c" country="Iceland" value="" onChange={() => {}} />)
-    expect(screen.getByRole('textbox')).toBeTruthy()
+  it('has no typing box: a country with no list finds its cities on the map server', async () => {
+    vi.useFakeTimers()
+    search.mockResolvedValue([{ name: 'Reykjavík', displayName: 'Reykjavík, Iceland', points: [] }])
+    const onChange = vi.fn()
+    withIntl(<CitySelect id="c" country="Iceland" value="" onChange={onChange} />)
+    expect(screen.queryByRole('textbox')).toBeNull()
+    fireEvent.click(document.getElementById('c')!)
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'reyk' } })
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(500)
+    })
+    vi.useRealTimers()
+    expect(search).toHaveBeenCalledWith('reyk', 'fa', 'IS')
+    fireEvent.click(screen.getByRole('option', { name: /Reykjavík/ }))
+    expect(onChange).toHaveBeenCalledWith('Reykjavík', null)
+  })
+
+  it('waits for a country before offering cities', () => {
+    withIntl(<CitySelect id="c" country="" value="" onChange={() => {}} />)
+    expect((document.getElementById('c') as HTMLButtonElement).disabled).toBe(true)
   })
 })
 
 describe('TimeZoneSelect', () => {
-  it('offers zones from a list and reads the "UTC" default as not set', () => {
-    render(<TimeZoneSelect id="z" value="UTC" onChange={() => {}} />)
-    const select = screen.getByRole('combobox') as HTMLSelectElement
-    expect(select.value).toBe('')
-    expect([...select.options].some((o) => o.value === 'Asia/Tehran')).toBe(true)
+  it('offers searchable zones and reads the "UTC" default as not set', () => {
+    const onChange = vi.fn()
+    withIntl(<TimeZoneSelect id="z" value="UTC" onChange={onChange} />)
+    expect(document.getElementById('z')!.textContent).not.toContain('UTC')
+    fireEvent.click(document.getElementById('z')!)
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'tehran' } })
+    fireEvent.click(screen.getByRole('option', { name: 'Asia/Tehran' }))
+    expect(onChange).toHaveBeenCalledWith('Asia/Tehran')
   })
 })

@@ -1,7 +1,7 @@
 /**
- * City / region borders for a branch's service area. The backend looks the
- * place up on the map server, simplifies the border and caches it; the
- * branch then stores it as a named polygon (see BranchServiceArea).
+ * Places and city borders from the map server (via the backend, cached):
+ *  - `search` — places by name, for city pickers (a city not in data/cities.ts);
+ *  - `areas`  — the border of each branch's city, its default service area.
  */
 import api from './axios.instance'
 import type { GeoPoint } from '@/types/branch'
@@ -12,6 +12,13 @@ export interface CityBoundary {
   name: string
   /** Full name with province and country, to tell places apart. */
   displayName: string
+  points: GeoPoint[]
+}
+
+/** A branch's city border: its service area unless the owner edited it. */
+export interface CityAreaBorder {
+  id: number
+  name: string
   points: GeoPoint[]
 }
 
@@ -40,15 +47,38 @@ const MOCK_CITIES: CityBoundary[] = [
   },
 ]
 
+/** Mock borders: id 1 = Tehran, 2 = Karaj (mock branches use these). */
+const MOCK_AREAS: CityAreaBorder[] = MOCK_CITIES.map((c, i) => ({ id: i + 1, name: c.name, points: c.points }))
+
+/** Mock mode: the border id a branch in this city would get from the backend. */
+export function mockCityAreaIdFor(city: string | null | undefined): number | null {
+  const name = (city ?? '').trim().toLowerCase()
+  if (name === 'tehran' || name === 'تهران') return 1
+  if (name === 'karaj' || name === 'کرج') return 2
+  return null
+}
+
 export const cityBoundaryService = {
-  async search(query: string, lang: string): Promise<CityBoundary[]> {
+  /** Places named like `query`, optionally only in one country (ISO code). */
+  async search(query: string, lang: string, country?: string | null): Promise<CityBoundary[]> {
     const q = query.trim()
     if (q.length < 2) return []
     if (USE_MOCK) {
       const needle = q.toLowerCase()
       return MOCK_CITIES.filter((c) => c.displayName.toLowerCase().includes(needle) || c.id.includes(needle))
     }
-    const { data } = await api.get<{ results: CityBoundary[] }>('/branches/city-boundaries/', { params: { q, lang } })
+    const { data } = await api.get<{ results: CityBoundary[] }>('/branches/city-boundaries/', {
+      params: { q, lang, ...(country ? { country } : {}) },
+    })
+    return data.results ?? []
+  },
+
+  /** Borders of the cities branches are in (cityAreaId), by id. Missing ones are left out. */
+  async areas(ids: readonly number[]): Promise<CityAreaBorder[]> {
+    const wanted = [...new Set(ids)].filter((id) => Number.isInteger(id) && id > 0).sort((a, b) => a - b)
+    if (!wanted.length) return []
+    if (USE_MOCK) return MOCK_AREAS.filter((a) => wanted.includes(a.id))
+    const { data } = await api.get<{ results: CityAreaBorder[] }>('/public/city-areas/', { params: { ids: wanted.join(',') } })
     return data.results ?? []
   },
 }

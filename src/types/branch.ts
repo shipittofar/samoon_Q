@@ -94,10 +94,12 @@ export interface GeoPoint {
 export type ServiceAreaShape =
   | { type: 'circle'; radiusKm: number }
   /**
-   * Closed polygon, vertices in order (first ≠ last; the ring closes implicitly).
-   * Drawn by the owner on the map, or a city/region border picked by name
-   * (then `name` holds the place, e.g. "تهران").
+   * The branch's whole city (its border: Branch.cityAreaId), with parts the
+   * owner added and parts they took away. This is what a branch has unless
+   * the owner edits it; `border`/`name` are filled in on the client only.
    */
+  | { type: 'city'; add?: GeoPoint[][]; remove?: GeoPoint[][]; border?: GeoPoint[]; name?: string }
+  /** Older areas: closed polygon, vertices in order (the ring closes implicitly). */
   | { type: 'polygon'; points: GeoPoint[]; name?: string }
 
 /** Optional distance bands with their own fee / ETA (e.g. 0–3 km free, 3–8 km $2). */
@@ -170,10 +172,14 @@ export interface Branch {
   /** Stable QR payload from the backend. Encode `qr.url` only — never slugs. */
   qr?: QrCode | null
   /**
-   * Phase L1 — where this branch serves customers. Absent → derived by
-   * resolveBranchServiceArea() (delivery radius, else the vertical default).
+   * The owner's edit of where this branch serves customers. Absent → the
+   * whole city (resolveBranchServiceArea() in lib/geo).
    */
   serviceArea?: BranchServiceArea
+  /** The border of the branch's city (GET /public/city-areas/?ids=); null = not known yet. */
+  cityAreaId?: number | null
+  /** That border, filled in on the client (useCityAreas). */
+  cityArea?: GeoPoint[] | null
   /**
    * Phase L2 — when the owner last confirmed the map pin is exact (ISO).
    * Null/absent → unverified (nearby results can flag it).

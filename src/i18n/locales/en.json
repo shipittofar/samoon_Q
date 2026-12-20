@@ -1611,7 +1611,8 @@
         "off": "Delivery is off for this branch. These settings apply once you turn it on under Ordering.",
         "radius": "Delivery radius (km)",
         "minimum": "Minimum order",
-        "minimumIn": "Minimum order ({currency})"
+        "minimumIn": "Minimum order ({currency})",
+        "areaIsServiceArea": "Delivery goes to the branch's service area (the whole city, unless you change it under \"Service area\")."
       },
       "reservations": {
         "title": "Reservations",
@@ -2081,46 +2082,40 @@
       "confirmPin": "Confirm pin is exact",
       "title": "Service area",
       "hint": "Where this branch serves customers. It decides who sees the branch in \"near me\" results and where delivery or on-site service is offered.",
-      "useDefault": "Use the default for {vertical}",
-      "custom": "Custom area",
       "mode": "Service type",
       "modes": {
         "delivery": "Delivery",
         "on_site": "Service at customer's location",
         "visit_only": "Customers visit the branch"
       },
-      "radiusKm": "Radius (km)",
-      "maxRadiusHint": "Platform maximum: {max} km",
-      "effective": "Active area: {mode}, {radius} km ({source})",
-      "sources": {
-        "custom": "custom",
-        "delivery": "from the delivery radius",
-        "default": "business-type default"
-      },
       "mapAria": "Service area map",
       "clickToMovePin": "Click the map to move the branch pin to its exact location.",
       "pinFromAddress": "Move the pin on the map in the Location section above.",
       "noLocation": "Set the branch location first to see its service area on the map.",
-      "shape": "Area shape",
-      "shapes": {
-        "circle": "Radius around the branch",
-        "region": "Draw on the map",
-        "city": "A city or region"
-      },
-      "effectiveArea": "Active area: {mode}, {area} ({source})",
-      "drawnRegion": "region drawn on the map",
-      "areaName": "Area",
-      "regionHint": "Tap the map all the way around the area you serve. Each tap is one corner.",
-      "regionPoints": "{count, plural, =0 {No points yet} one {# point} other {# points}}",
-      "undoPoint": "Remove last point",
-      "clearRegion": "Clear all",
-      "regionNeedsPoints": "At least {min} points are needed before the area is saved.",
-      "cityChosen": "Area: all of {name}",
-      "citySearch": "Search a city or region",
-      "citySearchPlaceholder": "City or region name, e.g. Tehran",
-      "cityError": "The map server can't be reached. Try again, or draw the area on the map.",
-      "cityNone": "No place found with that name.",
-      "cityHint": "The real border of the city or region is saved; every customer inside it counts as in your area."
+      "cityRule": "Every branch serves its whole city — the city's real border. If needed, add a part outside the city or take a part of the city away.",
+      "needCity": "First choose the branch's city under \"Location\"; the area is that city.",
+      "cityChanged": "The city changed to \"{city}\". Once you save, its border becomes the branch's area and you can edit it.",
+      "borderLoading": "Getting the city's border…",
+      "borderMissing": "The border of \"{city}\" hasn't arrived yet; check back in a few minutes. Until then the area is {radius} km around the branch.",
+      "legacyCircle": "This branch still has an older area: a circle of {radius} km.",
+      "legacyDrawn": "This branch still has an older area drawn on the map.",
+      "useWholeCity": "Use the whole of {city} instead",
+      "addPart": "Add a part outside the city",
+      "removePart": "Take a part of the city away",
+      "backToWholeCity": "Back to the whole city",
+      "addedPart": "Added part {n}",
+      "removedPart": "Removed part {n}",
+      "deletePart": "Delete",
+      "drawAddHint": "Tap around the part you want to add. Each tap is a corner.",
+      "drawRemoveHint": "Tap around the part of the city you don't serve. Each tap is a corner.",
+      "cornerCount": "{count, plural, =0 {No corners yet} one {# corner} other {# corners}} — at least {min} needed",
+      "finishPart": "Done",
+      "undoCorner": "Remove last corner",
+      "cancelPart": "Cancel",
+      "summaryCity": "{mode} across all of {city}{added, plural, =0 {} one {, plus # part} other {, plus # parts}}{removed, plural, =0 {} one {, except # part} other {, except # parts}}",
+      "summaryCircle": "{mode} up to {radius} km around the branch",
+      "summaryDrawn": "{mode} in the area drawn on the map",
+      "summaryWaiting": "{mode} across all of {city} (border on its way; {radius} km around the branch for now)"
     },
     "pendingInGroupAria": "Waiting",
     "adminNavGroups": {
@@ -8194,7 +8189,8 @@
         "pending": "Under review",
         "approved": "Approved",
         "rejected": "Not approved"
-      }
+      },
+      "areaIsCity": "Your service area is your whole city; once approved, you can add or take away parts in the branch settings."
     }
   },
   "currencyDisplay": {
@@ -9379,7 +9375,9 @@
       "baseUrl": "API URL",
       "apiKeyReplace": "API key (current: ••••{hint}; type to replace)",
       "apiKey": "API key",
-      "countriesInput": "Country codes (e.g. AE, TR, or * for all)",
+      "countriesInput": "Countries this provider may serve",
+        "allCountriesOption": "All countries",
+        "noCountriesYet": "No country chosen yet: this provider serves no branch.",
       "timeout": "Timeout (seconds)",
       "options": "Options (JSON)",
       "optionsHint": "For example effort set to high for Claude; json_mode set to object for APIs without json_schema; transcribe_model set to a speech model (e.g. whisper-1) to turn voice into text.",
@@ -9636,5 +9634,24 @@
     "tables": "Table {tables}",
     "notArrived": "Not arrived",
     "arrivingSoon": "Arriving soon"
+  },
+  "searchSelect": {
+    "search": "Search",
+    "choose": "Choose",
+    "noResults": "Nothing found.",
+    "searching": "Searching…",
+    "searchFailed": "The search didn't work. Try again.",
+    "remove": "Remove {label}",
+    "add": "Add",
+    "pinned": "Common",
+    "allCountries": "All countries",
+    "searchCountry": "Country name or code",
+    "chooseCountry": "Choose a country",
+    "addCountry": "Add a country",
+    "fromMap": "From the map",
+    "searchCity": "City name",
+    "chooseCity": "Choose a city",
+    "chooseCountryFirst": "Choose the country first",
+    "searchZone": "Time zone, e.g. Tehran"
   }
 }

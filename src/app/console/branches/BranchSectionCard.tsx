@@ -20,7 +20,7 @@ import { readMapsSettings } from '@/lib/maps/config'
 import { cn } from '@/utils'
 import type { Branch } from '@/types/branch'
 import type { BranchField, BranchSection } from '@/types/branch-form'
-import { serviceAreaKind } from '@/components/console/ServiceAreaEditor'
+import { useCityAreas } from '@/hooks/city-areas'
 import { BranchSectionFields } from './BranchFormFields'
 import { useBranchLabels } from './branch-labels'
 
@@ -263,7 +263,6 @@ function SectionSummary({ section, branch, showCuisines }: { section: BranchSect
           <Flags items={flagKeys(checkout.delivery).map((key) => [labels.deliveryOption(key), checkout.delivery[key] === true])} />
           <Rows
             rows={[
-              [te('delivery.radius'), checkout.delivery.radius],
               [te('delivery.minimum'), checkout.delivery.minimumOrder && money.formatIn(checkout.delivery.minimumOrder, branch.currency)],
             ]}
           />
@@ -330,17 +329,25 @@ function ServiceAreaSummary({ branch }: { branch: Branch }) {
   const t = useTranslations('console')
   const vertical = useTenantVertical()
   const maxRadiusKm = useMemo(() => readMapsSettings().maxServiceRadiusKm, [])
-  const area = resolveBranchServiceArea(branch, vertical, { maxRadiusKm })
-  const source = branch.serviceArea ? 'custom' : area.mode === 'delivery' ? 'delivery' : 'default'
+  const borders = useCityAreas([branch.cityAreaId])
+  const cityArea = branch.cityAreaId ? borders.data?.get(branch.cityAreaId) ?? null : null
+  const area = resolveBranchServiceArea({ ...branch, cityArea, city: branch.location.city }, vertical, { maxRadiusKm })
+  const shape = area.shape
+  const mode = t(`serviceArea.modes.${area.mode}`)
+  const own = branch.serviceArea?.shape
+  const where =
+    shape.type === 'city'
+      ? t('serviceArea.summaryCity', { mode, city: shape.name ?? branch.location.city, added: shape.add?.length ?? 0, removed: shape.remove?.length ?? 0 })
+      : own?.type === 'circle' || own?.type === 'polygon' || !branch.location.city
+        ? shape.type === 'circle'
+          ? t('serviceArea.summaryCircle', { mode, radius: shape.radiusKm })
+          : t('serviceArea.summaryDrawn', { mode })
+        : t('serviceArea.summaryWaiting', { mode, city: branch.location.city, radius: shape.type === 'circle' ? shape.radiusKm : 0 })
   return (
     <Rows
       rows={[
-        [t('serviceArea.mode'), t(`serviceArea.modes.${area.mode}`)],
-        [t('serviceArea.shape'), t(`serviceArea.shapes.${serviceAreaKind(area)}`)],
-        area.shape.type === 'circle'
-          ? [t('serviceArea.radiusKm'), area.shape.radiusKm]
-          : [t('serviceArea.areaName'), area.shape.name ?? t('serviceArea.drawnRegion')],
-        [t('branchEdit.serviceArea.source'), t(`serviceArea.sources.${source}`)],
+        [t('serviceArea.mode'), mode],
+        [t('branchEdit.serviceArea.source'), where],
       ]}
     />
   )

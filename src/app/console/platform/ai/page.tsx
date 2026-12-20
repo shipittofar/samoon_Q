@@ -6,12 +6,13 @@
  * API keys are write-only: only their last 4 characters are ever shown.
  */
 import { useCallback, useEffect, useState } from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { Plus } from 'lucide-react'
 import { Badge, Card } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
+import { CountryMultiSelect } from '@/components/address/CountrySelect'
 import { ErrorBox, PageHeader, selectClass } from '@/components/superadmin/shared'
 import { Notice } from '@/components/menu/MenuScanButton'
 import {
@@ -27,6 +28,7 @@ import {
 
 export default function PlatformAiPage() {
   const t = useTranslations('menuScan.platform')
+  const countryNames = useCountryNames()
   const [providers, setProviders] = useState<AIProvider[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [editing, setEditing] = useState<AIProvider | 'new' | null>(null)
@@ -59,7 +61,7 @@ export default function PlatformAiPage() {
               {p.canTranscribe && <Badge variant="secondary">{t('voiceBadge')}</Badge>}
               <Badge variant={p.isActive ? 'success' : 'secondary'}>{p.isActive ? t('active') : t('inactive')}</Badge>
             </div>
-            <p className="mt-2 text-sm">{t('countries')}: <span dir="ltr">{p.countries.join(', ') || '—'}</span></p>
+            <p className="mt-2 text-sm">{t('countries')}: {countryNames(p.countries)}</p>
             <p className="text-xs text-[var(--fg-muted)]">
               {t('priority')}: {p.priority} · {t('key')}: {p.hasApiKey ? `••••${p.apiKeyHint}` : t('noKey')}
             </p>
@@ -81,6 +83,23 @@ export default function PlatformAiPage() {
   )
 }
 
+/** "Iran, Türkiye" in the viewer's language; "*" = every country. */
+function useCountryNames() {
+  const locale = useLocale()
+  const t = useTranslations('menuScan.platform')
+  return (codes: readonly string[]) => {
+    if (codes.includes('*')) return t('allCountriesOption')
+    if (!codes.length) return '—'
+    let names: Intl.DisplayNames | null = null
+    try {
+      names = new Intl.DisplayNames([locale], { type: 'region' })
+    } catch {
+      names = null
+    }
+    return codes.map((c) => names?.of(c.toUpperCase()) ?? c).join(locale.startsWith('en') ? ', ' : '، ')
+  }
+}
+
 function ProviderDialog({ provider, onClose, onSaved }: { provider: AIProvider | null; onClose: () => void; onSaved: () => void }) {
   const t = useTranslations('menuScan.platform')
   const [form, setForm] = useState({
@@ -88,7 +107,7 @@ function ProviderDialog({ provider, onClose, onSaved }: { provider: AIProvider |
     kind: provider?.kind ?? 'anthropic',
     model: provider?.model ?? '',
     baseUrl: provider?.baseUrl ?? '',
-    countries: (provider?.countries ?? []).join(', '),
+    countries: (provider?.countries ?? []).map((c) => c.trim().toUpperCase()).filter(Boolean),
     priority: String(provider?.priority ?? 100),
     isActive: provider?.isActive ?? true,
     timeoutSeconds: String(provider?.timeoutSeconds ?? 180),
@@ -107,10 +126,11 @@ function ProviderDialog({ provider, onClose, onSaved }: { provider: AIProvider |
       setTest({ ok: false, code: 'request', message: scanError(e).detail })
     }
   }
-  const set = (k: keyof typeof form, v: string | boolean) => setForm((f) => ({ ...f, [k]: v }))
+  const set = (k: keyof typeof form, v: string | boolean | string[]) => setForm((f) => ({ ...f, [k]: v }))
+  const allCountries = form.countries.includes('*')
   // GapGPT is an Iranian service: a new one starts serving Iran (editable).
   const setKind = (kind: AIProvider['kind']) =>
-    setForm((f) => ({ ...f, kind, countries: !provider && kind === 'gapgpt' && !f.countries.trim() ? 'IR' : f.countries }))
+    setForm((f) => ({ ...f, kind, countries: !provider && kind === 'gapgpt' && f.countries.length === 0 ? ['IR'] : f.countries }))
 
   const submit = async () => {
     setError('')
@@ -126,7 +146,7 @@ function ProviderDialog({ provider, onClose, onSaved }: { provider: AIProvider |
       kind: form.kind as AIProvider['kind'],
       model: form.model,
       baseUrl: form.baseUrl,
-      countries: form.countries.split(/[,\s]+/).map((c) => c.trim()).filter(Boolean),
+      countries: form.countries,
       priority: Number(form.priority),
       isActive: form.isActive,
       timeoutSeconds: Number(form.timeoutSeconds),
@@ -182,7 +202,21 @@ function ProviderDialog({ provider, onClose, onSaved }: { provider: AIProvider |
           value={form.apiKey}
           onChange={(e) => set('apiKey', e.target.value)}
         />
-        <Input label={t('countriesInput')} value={form.countries} dir="ltr" placeholder="AE, TR, *" onChange={(e) => set('countries', e.target.value)} />
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium text-[var(--fg)]">{t('countriesInput')}</legend>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={allCountries} onChange={(e) => set('countries', e.target.checked ? ['*'] : [])} />
+            {t('allCountriesOption')}
+          </label>
+          {!allCountries && (
+            <CountryMultiSelect
+              value={form.countries}
+              onChange={(codes) => set('countries', codes)}
+              emptyLabel={t('noCountriesYet')}
+              aria-label={t('countriesInput')}
+            />
+          )}
+        </fieldset>
         <div className="grid grid-cols-2 gap-3">
           <Input label={t('priority')} inputMode="numeric" value={form.priority} onChange={(e) => set('priority', e.target.value)} />
           <Input label={t('timeout')} inputMode="numeric" value={form.timeoutSeconds} onChange={(e) => set('timeoutSeconds', e.target.value)} />

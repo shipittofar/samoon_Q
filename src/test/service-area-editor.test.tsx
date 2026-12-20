@@ -1,87 +1,155 @@
 /**
- * Branch service area: radius, a region drawn on the map, or a city/region
- * picked by name (stored as a named polygon).
+ * Branch service area: the whole city by default; the owner may only add a
+ * part outside it or take a part of it away. No circle / shape choice.
  */
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { NextIntlClientProvider } from 'next-intl'
 import en from '@/i18n/locales/en.json'
 import type { BranchServiceArea, GeoPoint } from '@/types/branch'
+import { isInServiceArea, resolveBranchServiceArea, serviceAreaForSave } from '@/lib/geo'
 
-const mapProps: { current: { onMapClick?: (p: GeoPoint) => void; polygons?: unknown[] } } = { current: {} }
+type MapProps = { onMapClick?: (p: GeoPoint) => void; polygons?: { id: string }[]; circles?: unknown[] }
+const mapProps: { current: MapProps } = { current: {} }
 vi.mock('@/components/maps', () => ({
-  MapViewLazy: (props: { onMapClick?: (p: GeoPoint) => void; polygons?: unknown[] }) => {
+  MapViewLazy: (props: MapProps) => {
     mapProps.current = props
     return <div data-testid="area-map" />
   },
 }))
-vi.mock('@/hooks/verticals', () => ({
-  useTenantVertical: () => ({ key: 'restaurant', emoji: '🍽️', defaultServiceArea: { mode: 'visit_only', radiusKm: 5 } }),
-}))
-const search = vi.fn()
-vi.mock('@/services/city-boundary.service', () => ({ cityBoundaryService: { search: (...a: unknown[]) => search(...a) } }))
+const VERTICAL = { key: 'restaurant', emoji: '🍽️', defaultServiceArea: { mode: 'visit_only', radiusKm: 5 } }
+vi.mock('@/hooks/verticals', () => ({ useTenantVertical: () => VERTICAL }))
 
-import { ServiceAreaEditor, serviceAreaKind } from '@/components/console/ServiceAreaEditor'
+// A square "city" around (35.7, 51.4).
+const BORDER: GeoPoint[] = [
+  { lat: 35.6, lng: 51.3 },
+  { lat: 35.6, lng: 51.5 },
+  { lat: 35.8, lng: 51.5 },
+  { lat: 35.8, lng: 51.3 },
+]
+const borders = { data: new Map<number, GeoPoint[]>([[7, BORDER]]) as Map<number, GeoPoint[]> | undefined, isLoading: false }
+vi.mock('@/hooks/city-areas', () => ({ useCityAreas: () => borders }))
 
-const CHECKOUT = {} as never
-const CIRCLE: BranchServiceArea = { mode: 'delivery', shape: { type: 'circle', radiusKm: 4 } }
+import { ServiceAreaEditor } from '@/components/console/ServiceAreaEditor'
 
-function renderEditor(value: BranchServiceArea | null, onChange = vi.fn()) {
+const CHECKOUT = { orderTypes: { delivery: true }, delivery: { radius: 9 } } as never
+
+function renderEditor(value: BranchServiceArea | null, opts: { city?: string; savedCity?: string; areaId?: number | null } = {}) {
+  const onChange = vi.fn()
   render(
     <NextIntlClientProvider locale="en" messages={en}>
-      <ServiceAreaEditor value={value} checkout={CHECKOUT} latitude={35.7} longitude={51.4} onChange={onChange} />
+      <ServiceAreaEditor
+        value={value}
+        checkout={CHECKOUT}
+        latitude={35.7}
+        longitude={51.4}
+        city={opts.city ?? 'Tehran'}
+        cityAreaCity={opts.savedCity ?? 'Tehran'}
+        cityAreaId={opts.areaId === undefined ? 7 : opts.areaId}
+        onChange={onChange}
+      />
     </NextIntlClientProvider>,
   )
   return onChange
 }
 
-describe('service area shapes', () => {
+const tapCorners = (points: GeoPoint[]) => {
+  for (const p of points) act(() => mapProps.current.onMapClick?.(p))
+}
+
+describe('service area editor', () => {
   beforeEach(() => {
-    search.mockReset()
     mapProps.current = {}
+    borders.data = new Map([[7, BORDER]])
+    borders.isLoading = false
   })
 
-  it('tells the shapes apart', () => {
-    expect(serviceAreaKind(CIRCLE)).toBe('circle')
-    expect(serviceAreaKind({ mode: 'delivery', shape: { type: 'polygon', points: [] } })).toBe('region')
-    expect(serviceAreaKind({ mode: 'delivery', shape: { type: 'polygon', points: [], name: 'Tehran' } })).toBe('city')
+  it('shows the whole city with no shape choice', () => {
+    renderEditor(null)
+    expect(screen.queryByText(/radius around/i)).toBeNull()
+    expect(screen.queryByRole('radio', { name: /draw on the map/i })).toBeNull()
+    expect(screen.getByTestId('service-area-summary').textContent).toBe('Delivery across all of Tehran')
+    expect(mapProps.current.polygons?.map((p) => p.id)).toEqual(['city'])
+    expect(mapProps.current.circles).toEqual([])
   })
 
-  it('saves a drawn region once it has three corners', () => {
-    const onChange = renderEditor(CIRCLE)
-    fireEvent.click(screen.getByRole('radio', { name: 'Draw on the map' }))
-    expect(onChange).not.toHaveBeenCalled()
-    act(() => mapProps.current.onMapClick?.({ lat: 35.7, lng: 51.3 }))
-    act(() => mapProps.current.onMapClick?.({ lat: 35.8, lng: 51.4 }))
-    expect(onChange).not.toHaveBeenCalled()
-    expect(screen.getByText('At least 3 points are needed before the area is saved.')).toBeInTheDocument()
-    act(() => mapProps.current.onMapClick?.({ lat: 35.6, lng: 51.5 }))
+  it('adds a drawn part outside the city once it has three corners', () => {
+    const onChange = renderEditor(null)
+    fireEvent.click(screen.getByRole('button', { name: /add a part outside the city/i }))
+    tapCorners([{ lat: 35.9, lng: 51.4 }, { lat: 35.9, lng: 51.6 }])
+    expect(screen.getByRole('button', { name: 'Done' })).toBeDisabled()
+    tapCorners([{ lat: 36, lng: 51.5 }])
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }))
     expect(onChange).toHaveBeenLastCalledWith({
       mode: 'delivery',
-      shape: { type: 'polygon', points: [{ lat: 35.7, lng: 51.3 }, { lat: 35.8, lng: 51.4 }, { lat: 35.6, lng: 51.5 }] },
+      shape: { type: 'city', add: [[{ lat: 35.9, lng: 51.4 }, { lat: 35.9, lng: 51.6 }, { lat: 36, lng: 51.5 }]] },
     })
   })
 
-  it('saves a picked city as a named polygon', async () => {
-    vi.useFakeTimers()
-    const points = [{ lat: 35.8, lng: 51.2 }, { lat: 35.8, lng: 51.5 }, { lat: 35.6, lng: 51.4 }]
-    search.mockResolvedValue([{ id: 'r:1', name: 'Tehran', displayName: 'Tehran, Iran', points }])
-    const onChange = renderEditor(CIRCLE)
-    fireEvent.click(screen.getByRole('radio', { name: 'A city or region' }))
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Search a city or region' }), { target: { value: 'Tehr' } })
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(500)
-    })
-    vi.useRealTimers()
-    expect(search).toHaveBeenCalledWith('Tehr', 'en')
-    fireEvent.click(screen.getByRole('button', { name: /Tehran, Iran/ }))
-    expect(onChange).toHaveBeenLastCalledWith({ mode: 'delivery', shape: { type: 'polygon', name: 'Tehran', points } })
+  it('takes a part away and can go back to the whole city', () => {
+    const part = [{ lat: 35.65, lng: 51.35 }, { lat: 35.65, lng: 51.4 }, { lat: 35.7, lng: 51.4 }]
+    const onChange = renderEditor({ mode: 'delivery', shape: { type: 'city', remove: [part] } })
+    expect(screen.getByTestId('service-area-summary').textContent).toBe('Delivery across all of Tehran, except 1 part')
+    expect(mapProps.current.polygons?.map((p) => p.id)).toEqual(['city', 'remove-0'])
+    fireEvent.click(screen.getByRole('button', { name: /back to the whole city/i }))
+    // The usual mode and no parts is no edit at all.
+    expect(onChange).toHaveBeenLastCalledWith(null)
   })
 
-  it('shows a saved city by name', () => {
-    renderEditor({ mode: 'visit_only', shape: { type: 'polygon', name: 'Karaj', points: [{ lat: 1, lng: 1 }, { lat: 2, lng: 1 }, { lat: 2, lng: 2 }] } })
-    expect(screen.getByText('Area: all of Karaj')).toBeInTheDocument()
-    expect(screen.getByTestId('service-area-summary').textContent).toContain('Karaj')
-    expect(mapProps.current.polygons).toHaveLength(1)
+  it('cancelling a drawing saves nothing', () => {
+    const onChange = renderEditor(null)
+    fireEvent.click(screen.getByRole('button', { name: /take a part of the city away/i }))
+    tapCorners(BORDER.slice(0, 3))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(onChange).not.toHaveBeenCalled()
+    expect(screen.queryByTestId('service-area-drawing')).toBeNull()
+  })
+
+  it('offers to replace an older circle with the whole city', () => {
+    const onChange = renderEditor({ mode: 'delivery', shape: { type: 'circle', radiusKm: 4 } })
+    expect(screen.getByTestId('service-area-legacy').textContent).toContain('4 km')
+    expect(screen.queryByRole('button', { name: /add a part/i })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /whole of tehran/i }))
+    expect(onChange).toHaveBeenLastCalledWith(null)
+  })
+
+  it('says when the city changed and is not saved yet', () => {
+    renderEditor(null, { city: 'Karaj' })
+    expect(screen.getByRole('status').textContent).toContain('Karaj')
+    expect(screen.queryByRole('button', { name: /add a part/i })).toBeNull()
+  })
+
+  it('falls back to the delivery radius while the border is unknown', () => {
+    borders.data = new Map()
+    renderEditor(null)
+    expect(screen.getByRole('status').textContent).toContain('9 km')
+    expect(mapProps.current.circles).toHaveLength(1)
+  })
+})
+
+describe('whole-city area rule', () => {
+  const center = { lat: 35.7, lng: 51.4 }
+  const hole = [{ lat: 35.65, lng: 51.35 }, { lat: 35.65, lng: 51.45 }, { lat: 35.75, lng: 51.45 }, { lat: 35.75, lng: 51.35 }]
+  const extra = [{ lat: 35.8, lng: 51.4 }, { lat: 35.9, lng: 51.4 }, { lat: 35.9, lng: 51.45 }]
+  const area = resolveBranchServiceArea(
+    { serviceArea: { mode: 'delivery', shape: { type: 'city', add: [extra], remove: [hole] } }, checkout: {} as never, cityArea: BORDER, city: 'Tehran' },
+    VERTICAL as never,
+  )
+
+  it('is the city border with the owner’s parts', () => {
+    expect(area.shape).toMatchObject({ type: 'city', border: BORDER, name: 'Tehran' })
+    expect(isInServiceArea(area, center, { lat: 35.62, lng: 51.32 })).toBe(true) // inside the city
+    expect(isInServiceArea(area, center, { lat: 35.7, lng: 51.4 })).toBe(false) // taken away
+    expect(isInServiceArea(area, center, { lat: 35.85, lng: 51.42 })).toBe(true) // added
+    expect(isInServiceArea(area, center, { lat: 36.5, lng: 52 })).toBe(false) // elsewhere
+  })
+
+  it('needs no edit for a branch to serve its city', () => {
+    const plain = resolveBranchServiceArea({ checkout: {} as never, cityArea: BORDER }, VERTICAL as never)
+    expect(plain).toMatchObject({ mode: 'visit_only', shape: { type: 'city', border: BORDER } })
+  })
+
+  it('saves only the owner’s edit', () => {
+    expect(serviceAreaForSave(area)).toEqual({ mode: 'delivery', shape: { type: 'city', add: [extra], remove: [hole] } })
   })
 })

@@ -30,6 +30,8 @@ export interface DiscoverBranch {
   }
   /** Phase L1 — custom service area; omitted/null = fallback chain. */
   serviceArea?: BranchServiceArea | null
+  /** The border of the branch's city (fetched from /public/city-areas/). */
+  cityAreaId?: number | null
   /** Phase L2 — pin confirmation time; null = unverified. */
   locationVerifiedAt?: string | null
   checkout?: BranchCheckout

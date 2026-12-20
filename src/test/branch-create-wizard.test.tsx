@@ -84,14 +84,20 @@ function renderWizard() {
   )
 }
 
+/** City and country are searchable pickers: open the list, choose the option. */
+function pickOption(view: ReturnType<typeof renderWizard>, label: RegExp, option: string) {
+  fireEvent.click(view.getByLabelText(label))
+  fireEvent.click(view.getByRole('option', { name: option }))
+}
+
 async function goToFinalStep(view: ReturnType<typeof renderWizard>) {
   fireEvent.change(view.getByLabelText(/name/i), { target: { value: 'Downtown' } })
   fireEvent.click(view.getByTestId('branch-wizard-next'))
 
   fireEvent.change(view.getByLabelText(/address/i), { target: { value: '1 Main' } })
   // City and country are pickers: the country first, then one of its cities.
-  fireEvent.change(view.getByLabelText(/country/i), { target: { value: 'United States' } })
-  fireEvent.change(view.getByLabelText(/city/i), { target: { value: 'New York' } })
+  pickOption(view, /country/i, 'United States')
+  pickOption(view, /city/i, 'New York')
   fireEvent.click(view.getByTestId('branch-wizard-next'))
 
   fireEvent.click(view.getByTestId('branch-wizard-next'))
@@ -140,8 +146,8 @@ describe('Branch create wizard submission', () => {
     fireEvent.change(view.getByLabelText(/name/i), { target: { value: 'Downtown' } })
     fireEvent.click(view.getByTestId('branch-wizard-next'))
     fireEvent.change(view.getByLabelText(/address/i), { target: { value: '1 Main' } })
-    fireEvent.change(view.getByLabelText(/country/i), { target: { value: 'United States' } })
-    fireEvent.change(view.getByLabelText(/city/i), { target: { value: 'New York' } })
+    pickOption(view, /country/i, 'United States')
+    pickOption(view, /city/i, 'New York')
     fireEvent.click(view.getByTestId('branch-wizard-next'))
     fireEvent.click(view.getByTestId('branch-wizard-next'))
 

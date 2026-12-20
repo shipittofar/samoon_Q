@@ -10,6 +10,8 @@ import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { CollapsibleSection, SelectableOptionRow } from '@/components/ui'
 import { MapSelector } from './MapSelector'
+import { CitySelect } from './CitySelect'
+import { CountrySelect } from './CountrySelect'
 import { AddressSuggestionTile } from './AddressSuggestionTile'
 import { useAddressSuggestions } from '@/hooks/address'
 import { useAddressOwnerProfile } from '@/hooks/useAddressOwnerProfile'
@@ -28,11 +30,14 @@ export interface AddressFormProps {
   submitLabel?: string
 }
 
+const DEFAULT_ADDRESS_COUNTRY = 'IR'
+
 function toFormDefaults(initial?: Partial<UserAddress>): UserAddressFormData {
   return {
     address_type: initial?.address_type ?? 'home',
     custom_label: initial?.custom_label ?? '',
-    country: initial?.country ?? 'US',
+    // The platform's home country; the customer picks another from the list.
+    country: initial?.country ?? DEFAULT_ADDRESS_COUNTRY,
     province: initial?.province ?? '',
     city: initial?.city ?? '',
     district: initial?.district ?? '',
@@ -46,6 +51,24 @@ function toFormDefaults(initial?: Partial<UserAddress>): UserAddressFormData {
     longitude: initial?.longitude ?? null,
     is_default: initial?.is_default ?? false,
   }
+}
+
+/** Label + picker + error, laid out like <Input>. */
+function PickerField({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-medium text-[var(--fg)]">
+        {label}
+        <span className="ms-1 text-[var(--danger)]" aria-hidden="true">*</span>
+      </label>
+      {children}
+      {error && (
+        <p id={`${id}-error`} className="text-xs text-[var(--danger-text)]" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  )
 }
 
 function FormSection({
@@ -102,6 +125,13 @@ export function AddressForm({ initial, onSubmit, onCancel, loading, submitLabel 
   const addressType = watch('address_type')
   const latitude = watch('latitude')
   const longitude = watch('longitude')
+  const country = watch('country')
+  const city = watch('city')
+  // Set through pickers (no text box), so registered here for validation.
+  useEffect(() => {
+    register('country')
+    register('city')
+  }, [register])
 
   useEffect(() => {
     if (initial) {
@@ -122,7 +152,7 @@ export function AddressForm({ initial, onSubmit, onCancel, loading, submitLabel 
     if (s.district) setValue('district', s.district, { shouldValidate: true })
     if (s.building_number) setValue('building_number', s.building_number, { shouldValidate: true })
     setValue('postal_code', s.postal_code ?? '', { shouldValidate: true })
-    setValue('country', s.country ?? 'US', { shouldValidate: true })
+    if (s.country) setValue('country', s.country, { shouldValidate: true })
     setValue('latitude', s.latitude, { shouldValidate: true })
     setValue('longitude', s.longitude, { shouldValidate: true })
     setSuggestionQuery(s.formatted_address)
@@ -199,8 +229,33 @@ export function AddressForm({ initial, onSubmit, onCancel, loading, submitLabel 
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <Input label={t('country')} required {...register('country')} error={fieldError('country')} />
-          <Input label={t('city')} required {...register('city')} error={fieldError('city')} />
+          <PickerField id="address-country" label={t('country')} error={fieldError('country')}>
+            <CountrySelect
+              id="address-country"
+              valueAs="code"
+              value={country}
+              required
+              aria-invalid={!!fieldError('country')}
+              aria-describedby={fieldError('country') ? 'address-country-error' : undefined}
+              // A city of another country no longer fits.
+              onChange={(code) => {
+                if (code === country) return
+                setValue('country', code, { shouldValidate: true, shouldDirty: true })
+                setValue('city', '', { shouldDirty: true })
+              }}
+            />
+          </PickerField>
+          <PickerField id="address-city" label={t('city')} error={fieldError('city')}>
+            <CitySelect
+              id="address-city"
+              country={country}
+              value={city}
+              required
+              aria-invalid={!!fieldError('city')}
+              aria-describedby={fieldError('city') ? 'address-city-error' : undefined}
+              onChange={(name) => setValue('city', name, { shouldValidate: true, shouldDirty: true })}
+            />
+          </PickerField>
         </div>
 
         <Input label={t('street')} required {...register('street')} error={fieldError('street')} />

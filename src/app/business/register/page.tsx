@@ -35,7 +35,6 @@ interface FormState {
   city: string
   address: string
   point: GeoPoint | null
-  radius: string
 }
 
 const EMPTY_FORM: FormState = {
@@ -46,7 +45,6 @@ const EMPTY_FORM: FormState = {
   city: '',
   address: '',
   point: null,
-  radius: '',
 }
 
 function RequestStatusCard({ item }: { item: BusinessRequest }) {
@@ -165,7 +163,6 @@ function RegisterBusinessContent() {
         address: form.address.trim(),
         latitude: form.point ? form.point.lat.toFixed(6) : null,
         longitude: form.point ? form.point.lng.toFixed(6) : null,
-        service_radius_km: form.radius ? Number(form.radius) : null,
       })
       setForm(EMPTY_FORM)
       setShowForm(false)
@@ -176,8 +173,6 @@ function RegisterBusinessContent() {
       setSubmitting(false)
     }
   }
-
-  const radiusKm = Number(form.radius) || 0
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
@@ -283,21 +278,12 @@ function RegisterBusinessContent() {
                   scrollWheelZoom={false}
                   onMapClick={(p) => set('point', p)}
                   markers={form.point ? [{ id: 'business', position: form.point, emoji: '📍' }] : []}
-                  circles={form.point && radiusKm > 0 ? [{ id: 'radius', center: form.point, radiusKm }] : []}
                   ariaLabel={t('register.location')}
                 />
               </div>
             </div>
 
-            <Input
-              label={t('register.radius')}
-              hint={t('register.radiusHint')}
-              type="number"
-              min={0}
-              max={200}
-              value={form.radius}
-              onChange={(e) => set('radius', e.target.value)}
-            />
+            <p className="text-xs text-[var(--fg-muted)]">{t('register.areaIsCity')}</p>
 
             {submitError && <ErrorBox message={submitError} />}
             <div className="flex justify-end gap-2">

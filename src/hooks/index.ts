@@ -22,6 +22,7 @@ import {
 import { authService, type GetMeResponse } from '@/services/auth.service'
 import { qrExperienceService } from '@/services/qr-experience.service'
 import { analyticsService } from '@/services/analytics.service'
+import { attachCityAreas } from './city-areas'
 import { tenantProvisioningService } from '@/services/tenant-provisioning.service'
 import { tenantService, TenantNotFoundError } from '@/services/tenant.service'
 import { PUBLIC_TENANTS_QUERY_KEY, fetchPublicTenantBySlug } from '@/lib/public-tenant-resolution'
@@ -3345,7 +3346,8 @@ export function useDiscover() {
     queryKey: ['public-discover'],
     queryFn: async () => {
       const response = await discoverService.getDiscover()
-      return adaptDiscoverResponse(response)
+      // Each branch's city border: who it "serves" is decided against it.
+      return attachCityAreas(adaptDiscoverResponse(response))
     },
     staleTime: STALE_TIME,
   })

@@ -45,12 +45,15 @@ export interface BranchFormState {
   cuisines: string[]
   amenities: string[]
   /**
-   * Phase L1 — custom service area; null/undefined → use the default
-   * (delivery radius, else the vertical default). Optional for legacy callers.
+   * The owner's edit of the service area; null/undefined → the whole city.
+   * Optional for legacy callers.
    */
   serviceArea?: import('./branch').BranchServiceArea | null
   /** Phase L2 — pin confirmed exact (ISO time); null = unverified. */
   locationVerifiedAt?: string | null
+  /** Read-only: the saved city's border id, and the city it belongs to. Never sent. */
+  cityAreaId?: number | null
+  cityAreaCity?: string
 }
 
 const DAYS: BranchBusinessHours['day'][] = [
@@ -615,5 +618,7 @@ export function branchToFormInput(branch: Branch): BranchFormState {
     amenities: branch.amenities ?? [],
     serviceArea: branch.serviceArea ?? null,
     locationVerifiedAt: branch.locationVerifiedAt ?? null,
+    cityAreaId: branch.cityAreaId ?? null,
+    cityAreaCity: branch.location.city ?? '',
   }
 }

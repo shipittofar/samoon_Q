@@ -8,7 +8,7 @@
  * the Discover/public projection or a local presentation compose step.
  */
 
-import type { Branch, BranchCheckout, BranchBusinessHours, BranchServiceArea } from '@/types/branch'
+import type { Branch, BranchCheckout, BranchBusinessHours, BranchServiceArea, GeoPoint } from '@/types/branch'
 import { resolveBranchHoursStatus } from '@/lib/branch-hours'
 import { normalizeSearchText } from '@/lib/search-normalize'
 import { anyBranchTakesReservations } from '@/lib/reservation-rule'
@@ -56,8 +56,11 @@ export interface PublicBranchInfo {
   /** Phase L3 — branch map pin (WGS84). Absent when the owner never placed it. */
   latitude?: number
   longitude?: number
-  /** Phase L1 — custom service area (absent = fallback chain in src/lib/geo.ts). */
+  /** The owner's edit of the service area (absent = the whole city, src/lib/geo.ts). */
   serviceArea?: BranchServiceArea | null
+  /** The city's border id, and the border once fetched (useCityAreas). */
+  cityAreaId?: number | null
+  cityArea?: GeoPoint[] | null
   /** Phase L2 — when the owner confirmed the pin; null = unverified. */
   locationVerifiedAt?: string | null
   /** Phase L3 — menu item names for "pizza near me" item search. */
@@ -307,6 +310,7 @@ export function publicBranchFromDetail(branch: Branch): PublicBranchInfo {
     latitude: branch.location.latitude,
     longitude: branch.location.longitude,
     serviceArea: branch.serviceArea,
+    cityAreaId: branch.cityAreaId ?? null,
     locationVerifiedAt: branch.locationVerifiedAt,
   }
 }

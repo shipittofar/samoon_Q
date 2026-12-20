@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { NextIntlClientProvider } from 'next-intl'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -238,23 +238,26 @@ describe('menu scan wiring', () => {
 })
 
 describe('CountrySelect', () => {
-  const wrap = (value: string) =>
+  const wrap = (value: string, onChange = vi.fn()) => {
     render(
-      <NextIntlClientProvider locale="en" messages={{}}>
-        <CountrySelect id="c" value={value} onChange={() => {}} />
+      <NextIntlClientProvider locale="en" messages={en}>
+        <CountrySelect id="c" value={value} onChange={onChange} />
       </NextIntlClientProvider>,
     )
+    return onChange
+  }
 
-  it('saves the English country name', () => {
-    wrap('United Arab Emirates')
-    const select = screen.getByRole('combobox') as HTMLSelectElement
-    expect(select.value).toBe('United Arab Emirates')
-    expect([...select.options].some((o) => o.value === 'Turkey')).toBe(true)
+  it('saves the English country name, chosen from a searchable list', () => {
+    const onChange = wrap('United Arab Emirates')
+    expect(document.getElementById('c')!.textContent).toContain('United Arab Emirates')
+    fireEvent.click(document.getElementById('c')!)
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'turk' } })
+    fireEvent.click(screen.getByRole('option', { name: /Türkiye|Turkey/ }))
+    expect(onChange).toHaveBeenCalledWith('Turkey')
   })
 
-  it('keeps an old free-text value selectable', () => {
+  it('still shows an old free-text value', () => {
     wrap('ایران')
-    const select = screen.getByRole('combobox') as HTMLSelectElement
-    expect(select.value).toBe('ایران')
+    expect(document.getElementById('c')!.textContent).toContain('ایران')
   })
 })

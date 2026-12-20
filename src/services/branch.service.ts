@@ -420,7 +420,7 @@ const INITIAL_MOCK_BRANCHES: Branch[] = [
     businessHours: defaultHours('09:00', '20:00'),
     ...mockCheckoutFields({ delivery: false, pickup: false, dineIn: false, reservationsEnabled: true, maxCapacity: 8 }),
     // Phase L1 demo: stylists also work at the customer's home within 6 km.
-    serviceArea: { mode: 'on_site', shape: { type: 'circle', radiusKm: 6 } },
+    serviceArea: { mode: 'on_site', shape: { type: 'city' } },
     amenities: ['WiFi', 'Accessible'],
     created_at: '2024-07-01T00:00:00Z',
     updated_at: '2024-07-01T00:00:00Z',
@@ -489,7 +489,7 @@ const INITIAL_MOCK_BRANCHES: Branch[] = [
     contact: { phone_number: '+98 21 8800 0300' },
     businessHours: defaultHours('10:00', '21:00'),
     ...mockCheckoutFields({ delivery: false, pickup: false, dineIn: false, reservationsEnabled: true, maxCapacity: 6 }),
-    serviceArea: { mode: 'on_site', shape: { type: 'circle', radiusKm: 6 } },
+    serviceArea: { mode: 'on_site', shape: { type: 'city' } },
     locationVerifiedAt: '2026-11-01T00:00:00.000Z',
     created_at: '2026-11-01T00:00:00Z',
     updated_at: '2026-11-01T00:00:00Z',

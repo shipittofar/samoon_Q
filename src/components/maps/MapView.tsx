@@ -39,6 +39,11 @@ export interface MapAreaPolygon {
   id: string
   points: GeoPoint[]
   mode?: ServiceAreaMode
+  /** Explicit colour (e.g. a part added to / taken from an area); overrides `mode`. */
+  color?: string
+  dashed?: boolean
+  /** Fill strength, default 0.12. */
+  fillOpacity?: number
 }
 
 /** Phase L4 — a route line (dashed = estimated guide, not a road route). */
@@ -399,7 +404,12 @@ export default function MapView({
           <Polygon
             key={p.id}
             positions={p.points.map((pt) => [pt.lat, pt.lng] as [number, number])}
-            pathOptions={{ color: MODE_COLORS[p.mode ?? 'visit_only'], fillOpacity: 0.12, weight: 2 }}
+            pathOptions={{
+              color: p.color ?? MODE_COLORS[p.mode ?? 'visit_only'],
+              fillOpacity: p.fillOpacity ?? 0.12,
+              weight: 2,
+              dashArray: p.dashed ? '6 6' : undefined,
+            }}
           />
         ))}
         {routes.map((rt) => (

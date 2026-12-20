@@ -378,6 +378,9 @@ function ServiceAreaFields({ form, onChange }: BranchFieldsProps) {
     <ServiceAreaEditor
       value={form.serviceArea}
       checkout={form.checkout}
+      city={form.city}
+      cityAreaId={form.cityAreaId}
+      cityAreaCity={form.cityAreaCity}
       latitude={form.latitude}
       longitude={form.longitude}
       onChange={(serviceArea) => onChange({ serviceArea })}
@@ -538,18 +541,9 @@ function DeliveryFields({ form, onChange, currency }: BranchFieldsProps) {
       {!form.checkout.orderTypes.delivery && (
         <p className="rounded-xl bg-[var(--card-hover)] px-4 py-3 text-sm text-[var(--fg-muted)]">{te('off')}</p>
       )}
+      {/* Where it delivers is the service area (the whole city unless edited), not a radius. */}
+      <p className="text-sm text-[var(--fg-secondary)]">{te('areaIsServiceArea')}</p>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Input
-          id="branch-delivery-radius"
-          type="number"
-          inputMode="numeric"
-          dir="ltr"
-          min={0}
-          label={te('radius')}
-          value={delivery.radius ?? ''}
-          // The server keeps whole kilometres.
-          onChange={(e) => setDelivery({ radius: wholeNumber(e.target.value) ?? null })}
-        />
         <Input
           id="branch-minimum-order"
           type="number"

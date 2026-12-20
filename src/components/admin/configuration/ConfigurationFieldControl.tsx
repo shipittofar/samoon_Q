@@ -10,6 +10,7 @@
  * through this same component, so a new module never needs its own control
  * mapping written by hand.
  */
+import { CountryMultiSelect, CountrySelect } from '@/components/address/CountrySelect'
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Eye, EyeOff } from 'lucide-react'
@@ -86,6 +87,26 @@ export function ConfigurationFieldControl({ field, value, onChange, disabled, op
     }
 
     case 'country_selector':
+      return (
+        <CountrySelect
+          valueAs="code"
+          value={String(value ?? '')}
+          disabled={disabled}
+          onChange={(code) => onChange(code)}
+          className={inputClass}
+        />
+      )
+
+    case 'country_multi_selector':
+      return (
+        <CountryMultiSelect
+          value={Array.isArray(value) ? value.map(String) : []}
+          disabled={disabled}
+          onChange={(codes) => onChange(codes)}
+          aria-label={field.title}
+        />
+      )
+
     case 'language_selector':
     case 'currency_picker':
     case 'otp_provider_picker':

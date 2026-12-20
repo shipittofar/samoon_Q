@@ -9,6 +9,7 @@ import type { DiscoverBranch, DiscoverResponse, DiscoverTenant } from '@/types/d
 import type { Branch } from '@/types/branch'
 import type { PaginatedResponse } from '@/types'
 import { MOCK_BRANCH_CATEGORIES, MOCK_BRANCH_ITEMS } from '@/lib/mock-data'
+import { mockCityAreaIdFor } from '@/services/city-boundary.service'
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true'
 const delay = (ms = 300) => new Promise((r) => setTimeout(r, ms))
@@ -38,6 +39,7 @@ function branchEntityToDiscoverBranch(branch: Branch): DiscoverBranch {
       longitude: branch.location.longitude,
     },
     serviceArea: branch.serviceArea,
+    cityAreaId: branch.cityAreaId ?? mockCityAreaIdFor(branch.location.city),
     locationVerifiedAt: branch.locationVerifiedAt,
     // Only branches with their own mock menu advertise items (no default fallback).
     menuItemNames: MOCK_BRANCH_ITEMS[branch.id]?.filter((i) => i.available !== false).map((i) => i.name),

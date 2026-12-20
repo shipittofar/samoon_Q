@@ -70,15 +70,31 @@ export interface ServiceAreaOptions {
   maxRadiusKm?: number
 }
 
+/** What decides a branch's area: the owner's edit, its checkout, its city's border. */
+export type ServiceAreaInput = Pick<Branch, 'serviceArea' | 'checkout'> & {
+  /** The city's border (Branch.cityArea), once fetched. */
+  cityArea?: GeoPoint[] | null
+  /** The city's name, shown as the area's name. */
+  city?: string | null
+}
+
+/** Usable border: at least a triangle. */
+function borderOf(branch: ServiceAreaInput): GeoPoint[] | null {
+  return branch.cityArea && branch.cityArea.length >= 3 ? branch.cityArea : null
+}
+
 /**
- * The effective service area of a branch, in priority order:
- *   1. the branch's own `serviceArea`
- *   2. a delivery area from its checkout config (delivery enabled + radius)
- *   3. the vertical's default (e.g. salon: visit-only, 5 km)
- * Circle radii are clamped to `maxRadiusKm` when given.
+ * The effective service area of a branch:
+ *   - the whole city (its border), with the parts the owner added or took
+ *     away — what every branch has unless the owner edits it;
+ *   - an older circle/polygon the owner saved, as it is;
+ *   - while the city's border is not known yet: the delivery radius, else
+ *     the vertical's default circle (as the backend does).
+ * The mode is the owner's choice, else delivery when the branch delivers,
+ * else the vertical's default. Circle radii are clamped to `maxRadiusKm`.
  */
 export function resolveBranchServiceArea(
-  branch: Pick<Branch, 'serviceArea' | 'checkout'>,
+  branch: ServiceAreaInput,
   vertical: VerticalDefinition = DEFAULT_VERTICAL,
   options: ServiceAreaOptions = {},
 ): BranchServiceArea {
@@ -86,26 +102,53 @@ export function resolveBranchServiceArea(
     options.maxRadiusKm && options.maxRadiusKm > 0 ? Math.min(km, options.maxRadiusKm) : km
 
   const own = branch.serviceArea
-  if (own) {
-    return own.shape.type === 'circle'
-      ? { ...own, shape: { type: 'circle', radiusKm: clamp(own.shape.radiusKm) } }
-      : own
+  if (own?.shape.type === 'circle') return { ...own, shape: { type: 'circle', radiusKm: clamp(own.shape.radiusKm) } }
+  if (own?.shape.type === 'polygon') return own
+
+  const delivers = Boolean(branch.checkout?.orderTypes?.delivery)
+  const mode = own?.mode ?? (delivers ? 'delivery' : vertical.defaultServiceArea.mode)
+  const border = borderOf(branch)
+  if (border) {
+    const edit = own?.shape.type === 'city' ? own.shape : null
+    return {
+      mode,
+      shape: {
+        type: 'city',
+        ...(edit?.add?.length ? { add: edit.add } : {}),
+        ...(edit?.remove?.length ? { remove: edit.remove } : {}),
+        border,
+        ...(branch.city ? { name: branch.city } : {}),
+      },
+    }
   }
 
   const delivery = branch.checkout?.delivery
   const deliveryRadius = typeof delivery?.radius === 'number' && delivery.radius > 0 ? delivery.radius : null
-  if (deliveryRadius && branch.checkout?.orderTypes?.delivery) {
-    return { mode: 'delivery', shape: { type: 'circle', radiusKm: clamp(deliveryRadius) } }
+  if (deliveryRadius && delivers) {
+    return { mode, shape: { type: 'circle', radiusKm: clamp(deliveryRadius) } }
   }
-
-  const fallback = vertical.defaultServiceArea
-  return { mode: fallback.mode, shape: { type: 'circle', radiusKm: clamp(fallback.radiusKm) } }
+  return { mode, shape: { type: 'circle', radiusKm: clamp(vertical.defaultServiceArea.radiusKm) } }
 }
 
 /** Whether `user` lies inside `area`, centred on `center` (the branch). */
 export function isInServiceArea(area: BranchServiceArea, center: GeoPoint, user: GeoPoint): boolean {
-  if (area.shape.type === 'circle') return distanceKm(center, user) <= area.shape.radiusKm
-  return isPointInPolygon(user, area.shape.points)
+  const shape = area.shape
+  if (shape.type === 'circle') return distanceKm(center, user) <= shape.radiusKm
+  if (shape.type === 'polygon') return isPointInPolygon(user, shape.points)
+  if (!shape.border) return false
+  if (shape.remove?.some((part) => isPointInPolygon(user, part))) return false
+  if (shape.add?.some((part) => isPointInPolygon(user, part))) return true
+  return isPointInPolygon(user, shape.border)
+}
+
+/** The owner's edit as saved: the runtime-only border and name are dropped. */
+export function serviceAreaForSave(area: BranchServiceArea): BranchServiceArea {
+  if (area.shape.type !== 'city') return area
+  const { add, remove } = area.shape
+  return {
+    mode: area.mode,
+    shape: { type: 'city', ...(add?.length ? { add } : {}), ...(remove?.length ? { remove } : {}) },
+  }
 }
 
 /** The zone (fee/ETA band) that applies at `km`, if the area defines zones. */
@@ -126,7 +169,7 @@ export interface ServiceAreaCheck {
  * is missing/invalid (never pretend a branch is near when we can't tell).
  */
 export function checkServiceArea(
-  branch: Pick<Branch, 'serviceArea' | 'checkout' | 'location'>,
+  branch: ServiceAreaInput & Pick<Branch, 'location'>,
   user: GeoPoint | null | undefined,
   vertical: VerticalDefinition = DEFAULT_VERTICAL,
   options: ServiceAreaOptions = {},

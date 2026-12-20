@@ -31,8 +31,8 @@ describe('Console-readiness metadata is additive only (P9.1.2.1)', () => {
 
   it('new metadata groups are absent by default and never required', async () => {
     const { platformConfigurationRegistry } = await freshConfig()
-    // countries.enabled_codes was never touched with new metadata in this phase.
-    const untouched = platformConfigurationRegistry.getField('countries.enabled_codes')
+    // languages.supported was never touched with new metadata in this phase.
+    const untouched = platformConfigurationRegistry.getField('languages.supported')
     expect(untouched?.uiControl).toBeUndefined()
     expect(untouched?.display).toBeUndefined()
     expect(untouched?.governance).toBeUndefined()

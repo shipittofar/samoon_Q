@@ -208,6 +208,8 @@ export type ConfigUIControlType =
   | 'checkbox'
   | 'radio'
   | 'country_selector'
+  /** Several countries (ISO codes, in order), picked from a searchable list. */
+  | 'country_multi_selector'
   | 'language_selector'
   | 'color_picker'
   | 'font_selector'
