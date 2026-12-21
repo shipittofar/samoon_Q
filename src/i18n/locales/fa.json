@@ -229,16 +229,12 @@
     "cityNotFound": "مرز و مختصات «{city}» پیدا نشد؛ شهر دیگری را امتحان کنید.",
     "inRegion": "در محدودهٔ {city}",
     "inMapArea": "در این محدودهٔ نقشه",
-    "mapAreaHint": "با جابه‌جا کردن نقشه، فهرست خودش عوض می‌شود.",
-    "nothingInRegion": "در محدودهٔ {city} کسب‌وکاری با این شرایط پیدا نشد.",
     "topRated": "بهترین امتیاز"
   },
   "nearby": {
     "removeBoundary": "حذف مرزبندی",
     "noReviewsYet": "بدون نظر",
     "nothingWithin": "هنوز موردی تا {km} کیلومتری شما نیست — همه مناطق نمایش داده می‌شود.",
-    "nothingAroundChosen": "در {km} کیلومتری جایی که انتخاب کردید هنوز موردی نیست.",
-    "showAllAreas": "نمایش همه مناطق",
     "locationSection": "موقعیت",
     "planMyDay": "برنامه‌ریزی روزم",
     "directions": "مسیریابی",

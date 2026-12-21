@@ -55,6 +55,8 @@ export interface DiscoverMapProps<T extends NearbyInput & { tenant: { name: stri
   regionButtonClassName?: string
 }
 
+/** After a fit, view changes this soon are still the fit settling (not a glide). */
+const SETTLE_MS = 1500
 const centerOf = ([s, w, n, e]: GeoBounds): GeoPoint => ({ lat: (s + n) / 2, lng: (w + e) / 2 })
 
 export function DiscoverMap<T extends NearbyInput & { tenant: { name: string } }>({
@@ -75,6 +77,7 @@ export function DiscoverMap<T extends NearbyInput & { tenant: { name: string } }
 }: DiscoverMapProps<T>) {
   const t = useTranslations('nearby')
   const viewRef = useRef<GeoBounds | null>(null)
+  const fitAtRef = useRef(0)
 
   const places = useMemo<MapMarker[]>(() => {
     const out: MapMarker[] = []
@@ -138,6 +141,8 @@ export function DiscoverMap<T extends NearbyInput & { tenant: { name: string } }
         markers={markers}
         polygons={polygons}
         cluster
+        // The view is ours (fits, the customer's panning): never snap back to a centre.
+        keepView
         fitMarkersKey={fitKey}
         fitPoints={fitPoints}
         focusPoint={focusPoint}
@@ -147,6 +152,14 @@ export function DiscoverMap<T extends NearbyInput & { tenant: { name: string } }
         }}
         onViewChange={(b) => {
           viewRef.current = b
+          // The map can still settle (its box finishes sizing) right after a fit.
+          if (!region && Date.now() - fitAtRef.current < SETTLE_MS) onAreaChange?.({ center: centerOf(b), bounds: b })
+        }}
+        // With no city boundary the list is "what the map shows" from the first view on.
+        onFit={(b) => {
+          viewRef.current = b
+          fitAtRef.current = Date.now()
+          if (!region) onAreaChange?.({ center: centerOf(b), bounds: b })
         }}
         onUserPan={(c, _zoom, bounds) => {
           viewRef.current = bounds

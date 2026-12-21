@@ -447,6 +447,9 @@ export function DiscoverClientPage() {
   }, [allWithMeta, searchQuery, selectedCategory, filters, sortBy, nearbyById, rankByDistance, whereScope, servesMe, area, activeRegion, locationChosen])
   const filtered = filteredState.items
   const nearbyEmpty = filteredState.nearbyEmpty
+  // Only when we quietly widened a guessed (device) radius. A place the
+  // customer chose, or the map area, is self-explanatory: no "within N km" line.
+  const showNearbyNotice = nearbyEmpty && !locationChosen && !activeRegion && !area
 
   // Cards and pins use the in-scope branches only (a chain's branches
   // elsewhere, or ones that don't serve the customer, never show).
@@ -482,10 +485,12 @@ export function DiscoverClientPage() {
   const filterCount = countAdvancedFilters(filters)
   // Phone map view: the business type moves into the filters sheet, so it counts there.
   const mapFilterCount = filterCount + (isMap && selectedCategory ? 1 : 0)
-  const showRails = !selectedCategory && !isMap
+  // Once a place is chosen (city, map pin, address or the map area) the page is
+  // just "what is there": no Popular / New / Featured rails.
+  const showRails = !selectedCategory && !isMap && !activeRegion && !area && !locationChosen
 
   // Rails show what is in the chosen place too (never a business in another city).
-  const railBase = activeRegion || area ? filtered : allWithMeta
+  const railBase = allWithMeta
   const featured = useMemo(() => railBase.filter(({ meta }) => meta.featured), [railBase])
   const popular = useMemo(() => railBase.filter(({ meta }) => meta.popular && !meta.featured), [railBase])
   const newest = useMemo(() => railBase.filter(({ meta }) => meta.isNew), [railBase])
@@ -585,12 +590,13 @@ export function DiscoverClientPage() {
     : t('resultsCount', { count: filtered.length })
 
   // "Where" token: what decides the results right now.
-  const whereText = showEverywhere
-    ? tWhere('everywhere')
-    : activeRegion
-      ? activeRegion.name || tWhere('pickedCity')
-      : area
-        ? tWhere('mapArea')
+  // What the list shows right now: the map area wins once the map decides it.
+  const whereText = activeRegion
+    ? activeRegion.name || tWhere('pickedCity')
+    : area
+      ? tWhere('mapArea')
+      : showEverywhere
+        ? tWhere('everywhere')
         : location.source === 'gps'
           ? location.city || tWhere('nearYou')
           : location.source === 'manual'
@@ -684,20 +690,9 @@ export function DiscoverClientPage() {
                 {isMap ? tNear('hideMap') : tNear('showMap')}
               </button>
             </div>
-            {nearbyEmpty && (
+            {showNearbyNotice && (
               <p className="flex flex-wrap items-center gap-x-2 text-xs text-[var(--warning-text)]" role="status" data-testid="nearby-empty">
-                <span>
-                  {activeRegion
-                    ? tWhere('nothingInRegion', { city: activeRegion.name })
-                    : locationChosen
-                      ? tNear('nothingAroundChosen', { km: nearbyRadiusKm })
-                      : tNear('nothingWithin', { km: nearbyRadiusKm })}
-                </span>
-                {(activeRegion || locationChosen) && (
-                  <button type="button" onClick={() => setShowEverywhere(true)} className="font-medium text-[var(--accent-text)] hover:underline">
-                    {tNear('showAllAreas')}
-                  </button>
-                )}
+                <span>{tNear('nothingWithin', { km: nearbyRadiusKm })}</span>
               </p>
             )}
 
@@ -837,20 +832,9 @@ export function DiscoverClientPage() {
 
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex min-w-0 flex-col items-start gap-2">
-                    {nearbyEmpty && (
+                    {showNearbyNotice && (
                       <p className="pointer-events-auto mt-12 flex flex-wrap items-center gap-x-2 rounded-2xl bg-[var(--card)] px-3 py-1.5 text-xs text-[var(--warning-text)] shadow-md" role="status">
-                        <span>
-                          {activeRegion
-                            ? tWhere('nothingInRegion', { city: activeRegion.name })
-                            : locationChosen
-                              ? tNear('nothingAroundChosen', { km: nearbyRadiusKm })
-                              : tNear('nothingWithin', { km: nearbyRadiusKm })}
-                        </span>
-                        {(activeRegion || locationChosen) && (
-                          <button type="button" onClick={() => setShowEverywhere(true)} className="font-medium text-[var(--accent-text)]">
-                            {tNear('showAllAreas')}
-                          </button>
-                        )}
+                        <span>{tNear('nothingWithin', { km: nearbyRadiusKm })}</span>
                       </p>
                     )}
                   </div>
@@ -1006,9 +990,6 @@ export function DiscoverClientPage() {
                     >
                       {listHeading}
                     </h2>
-                    {area && isMap && !activeRegion && (
-                      <p className="-mt-1 mb-2 text-xs text-[var(--fg-muted)]">{tWhere('mapAreaHint')}</p>
-                    )}
                     {allWithMeta.length > 0 && (
                       <div className="mb-4">
                         <ResultToolbar

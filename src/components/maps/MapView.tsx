@@ -87,6 +87,8 @@ export interface MapViewProps {
   onUserPan?: (center: GeoPoint, zoom: number, bounds: [number, number, number, number]) => void
   /** Every time the view settles (also after our own fitting): the visible area [south, west, north, east]. */
   onViewChange?: (bounds: [number, number, number, number]) => void
+  /** After a fit to `fitPoints` settles: the view it ended on. */
+  onFit?: (bounds: [number, number, number, number]) => void
   className?: string
   /** Accessible name for the map region. */
   ariaLabel?: string
@@ -226,10 +228,20 @@ function ClickHandler({
 }
 
 /** Fits the view to every marker when `fitKey` changes. */
-function FitMarkers({ points, fitKey }: { points: GeoPoint[]; fitKey?: string }) {
+function FitMarkers({
+  points,
+  fitKey,
+  onFit,
+}: {
+  points: GeoPoint[]
+  fitKey?: string
+  onFit?: (bounds: [number, number, number, number]) => void
+}) {
   const map = useMap()
   const pointsRef = useRef(points)
   pointsRef.current = points
+  const onFitRef = useRef(onFit)
+  onFitRef.current = onFit
   useEffect(() => {
     if (!fitKey) return
     const fit = () => {
@@ -239,6 +251,11 @@ function FitMarkers({ points, fitKey }: { points: GeoPoint[]; fitKey?: string })
       const el = map.getContainer()
       if (el.clientWidth === 0 || el.clientHeight === 0) return false
       map.invalidateSize({ pan: false })
+      // Leaflet fires moveend even when the view did not change.
+      map.once('moveend', () => {
+        const vb = map.getBounds()
+        onFitRef.current?.([vb.getSouth(), vb.getWest(), vb.getNorth(), vb.getEast()])
+      })
       if (pts.length === 1) {
         moveProgrammatically(map, () => map.setView([pts[0].lat, pts[0].lng], 13))
         return true
@@ -424,6 +441,7 @@ export default function MapView({
   focusPoint,
   onUserPan,
   onViewChange,
+  onFit,
   className,
   ariaLabel,
 }: MapViewProps) {
@@ -444,7 +462,7 @@ export default function MapView({
       <MapContainer center={[center.lat, center.lng]} zoom={zoom} scrollWheelZoom={scrollWheelZoom} className="h-full w-full">
         <TileLayer url={tiles.url} attribution={tiles.attribution} maxZoom={tiles.maxZoom} {...(tiles.subdomains ? { subdomains: tiles.subdomains } : {})} />
         <ViewSync center={center} zoom={zoom} fit={fitToCircle ? circles[0] : undefined} keepView={keepView} />
-        <FitMarkers points={fitPoints ?? markers.map((m) => m.position)} fitKey={fitMarkersKey} />
+        <FitMarkers points={fitPoints ?? markers.map((m) => m.position)} fitKey={fitMarkersKey} onFit={onFit} />
         <ClickHandler onMapClick={onMapClick} onUserPan={onUserPan} onViewChange={onViewChange} />
         <SizeSync />
         <FocusPoint point={focusPoint} />

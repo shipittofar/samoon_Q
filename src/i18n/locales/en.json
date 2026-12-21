@@ -229,16 +229,12 @@
     "cityNotFound": "Couldn't find where “{city}” is; try another city.",
     "inRegion": "In {city}",
     "inMapArea": "In this map area",
-    "mapAreaHint": "Move the map and the list updates by itself.",
-    "nothingInRegion": "Nothing in {city} matches these filters.",
     "topRated": "Top rated"
   },
   "nearby": {
     "removeBoundary": "Remove boundary",
     "noReviewsYet": "No reviews",
     "nothingWithin": "Nothing within {km} km of you yet — showing all areas.",
-    "nothingAroundChosen": "Nothing within {km} km of the place you chose yet.",
-    "showAllAreas": "Show all areas",
     "locationSection": "Location",
     "planMyDay": "Plan my day",
     "directions": "Directions",
