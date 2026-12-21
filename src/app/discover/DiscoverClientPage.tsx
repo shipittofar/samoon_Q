@@ -1095,6 +1095,7 @@ export function DiscoverClientPage() {
         onSelectSuggestion={handleSuggestion}
         recents={recents.items}
         onRemoveRecent={recents.remove}
+        onClearRecents={recents.clear}
         suggestionGroups={suggestionGroups}
         placeholder={t('searchPlaceholder')}
         label={tMarket('searchBusinesses')}

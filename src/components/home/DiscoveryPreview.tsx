@@ -10,6 +10,9 @@ const BUSINESS_TYPE_KEYS: Record<string, string> = {
   food_truck: 'food_truck',
   food_court: 'food_court',
   mobile_cafe: 'mobile_cafe',
+  gym: 'gym',
+  beauty_salon: 'beauty_salon',
+  clinic: 'clinic',
 }
 
 interface MockBusiness {

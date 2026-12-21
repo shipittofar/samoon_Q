@@ -54,6 +54,7 @@ const BUSINESS_TYPE_EMOJIS: Record<string, string> = {
   hotel:       '🏨',
   beauty_salon: '💇',
   clinic:      '🩺',
+  gym:         '🏋️',
 }
 
 const BUSINESS_TYPE_DISPLAY: Record<string, string> = {
@@ -68,6 +69,7 @@ const BUSINESS_TYPE_DISPLAY: Record<string, string> = {
   hotel:       'Hotel',
   beauty_salon: 'Beauty Salon',
   clinic:      'Clinic',
+  gym:         'Gym',
 }
 
 /**
@@ -76,11 +78,15 @@ const BUSINESS_TYPE_DISPLAY: Record<string, string> = {
  *
  * Example: getBusinessTypeBadge(['cafe', 'bakery']) → '☕ Cafe'
  */
-export function getBusinessTypeBadge(businessTypes: string[]): string | null {
+export function getBusinessTypeBadge(
+  businessTypes: string[],
+  /** The type's name in the page's language (falls back to English). */
+  localize?: (type: string) => string | undefined,
+): string | null {
   if (!businessTypes || businessTypes.length === 0) return null
   const primary = businessTypes[0]
   const emoji = BUSINESS_TYPE_EMOJIS[primary]
-  const label = BUSINESS_TYPE_DISPLAY[primary]
+  const label = BUSINESS_TYPE_DISPLAY[primary] ? (localize?.(primary) ?? BUSINESS_TYPE_DISPLAY[primary]) : undefined
   if (!emoji || !label) return null
   return `${emoji} ${label}`
 }

@@ -207,6 +207,7 @@ export const BUSINESS_TYPE_LABELS: Record<string, string> = {
   other:       'Other',
   beauty_salon: 'Beauty Salon',
   clinic:      'Clinic',
+  gym:         'Gym',
 }
 
 export const PRICE_LEVEL_LABELS: Record<number, string> = {

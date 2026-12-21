@@ -221,6 +221,8 @@
     "searching": "Searching…",
     "noCity": "No city with that name",
     "recent": "Recent searches",
+    "removeRecent": "Remove “{city}” from history",
+    "clearRecent": "Clear all",
     "popular": "Popular cities",
     "nearMe": "Near me",
     "nearMeHint": "Uses your device location",
@@ -6476,6 +6478,15 @@
           },
           "mobile_cafe": {
             "label": "Mobile Cafe"
+          },
+          "gym": {
+            "label": "Gym"
+          },
+          "beauty_salon": {
+            "label": "Beauty Salon"
+          },
+          "clinic": {
+            "label": "Clinic"
           }
         }
       }
@@ -6946,6 +6957,7 @@
   "searchUi": {
     "clear": "Clear search",
     "recentSearches": "Recent searches",
+    "clearRecents": "Clear all",
     "removeRecent": "Remove {query} from recent searches",
     "removeFilter": "Remove {label} filter",
     "groupBusinesses": "Places",
@@ -7018,6 +7030,7 @@
       "food_court": "Food Court",
       "food_truck": "Food Truck",
       "mobile_cafe": "Mobile Café",
+      "gym": "Gym",
       "hotel": "Hotel",
       "other": "Other",
       "beauty_salon": "Beauty Salon",
@@ -7652,6 +7665,7 @@
       "food_court": "Food Court",
       "food_truck": "Food Truck",
       "mobile_cafe": "Mobile Café",
+      "gym": "Gym",
       "hotel": "Hotel",
       "other": "Other",
       "beauty_salon": "Beauty Salon",

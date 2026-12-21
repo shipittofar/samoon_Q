@@ -221,6 +221,8 @@
     "searching": "جارٍ البحث…",
     "noCity": "لا توجد مدينة بهذا الاسم",
     "recent": "عمليات البحث الأخيرة",
+    "removeRecent": "إزالة «{city}» من السجل",
+    "clearRecent": "مسح الكل",
     "popular": "مدن شائعة",
     "nearMe": "بالقرب مني",
     "nearMeHint": "باستخدام موقع جهازك",
@@ -6466,6 +6468,15 @@
           },
           "mobile_cafe": {
             "label": "مقهى متنقل"
+          },
+          "gym": {
+            "label": "نادي رياضي"
+          },
+          "beauty_salon": {
+            "label": "صالون تجميل"
+          },
+          "clinic": {
+            "label": "عيادة"
           }
         }
       }
@@ -6936,6 +6947,7 @@
   "searchUi": {
     "clear": "مسح البحث",
     "recentSearches": "عمليات البحث الأخيرة",
+    "clearRecents": "مسح الكل",
     "removeRecent": "إزالة {query} من عمليات البحث الأخيرة",
     "removeFilter": "إزالة فلتر {label}",
     "groupBusinesses": "أماكن",
@@ -7008,6 +7020,7 @@
       "food_court": "ساحة طعام",
       "food_truck": "شاحنة طعام",
       "mobile_cafe": "مقهى متنقل",
+      "gym": "نادي رياضي",
       "hotel": "فندق",
       "other": "أخرى",
       "beauty_salon": "صالون تجميل",
@@ -7642,6 +7655,7 @@
       "food_court": "ساحة طعام",
       "food_truck": "شاحنة طعام",
       "mobile_cafe": "مقهى متنقل",
+      "gym": "نادي رياضي",
       "hotel": "فندق",
       "other": "أخرى",
       "beauty_salon": "صالون تجميل",

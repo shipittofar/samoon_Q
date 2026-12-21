@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { NextIntlClientProvider } from 'next-intl'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import fa from '@/i18n/locales/fa.json'
 import { distanceToPolygonKm, isInRegion, polygonCenter } from '@/lib/geo'
 import { sameCity } from '@/data/cities'
 import { useLocationStore } from '@/stores/location-store'
 import { WherePanel } from '@/components/location/WherePanel'
+import { readGuestHistory } from '@/lib/search-history'
 import type { UseUserLocationResult } from '@/hooks/location'
 
 const search = vi.fn()
@@ -69,6 +71,8 @@ describe('WherePanel', () => {
       <NextIntlClientProvider locale="fa" messages={fa}>
         <WherePanel open onClose={onClose} loc={loc} businessCities={['Tehran', 'Ramsar']} cityCenter={() => null} onEverywhere={onEverywhere} />
       </NextIntlClientProvider>,
+      // The panel's recent places use React Query, as under the app's providers.
+      { wrapper: ({ children }) => <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider> },
     )
 
   it('offers each city once, in Persian, without typing', () => {
@@ -88,7 +92,8 @@ describe('WherePanel', () => {
     expect(manual.city).toBe('رامسر')
     expect(manual.border).toHaveLength(4)
     expect(manual.point.lat).toBeCloseTo(35.695, 3)
-    expect(JSON.parse(localStorage.getItem('samoon-recent-cities')!)).toEqual(['رامسر'])
+    // A guest's recent places live in a cookie on this device.
+    expect(readGuestHistory('place', 'where').map((e) => e.label)).toEqual(['رامسر'])
   })
 
   it('searches the list as the customer types', async () => {

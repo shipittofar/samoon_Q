@@ -221,6 +221,8 @@
     "searching": "در حال جستجو…",
     "noCity": "شهری با این نام پیدا نشد",
     "recent": "جستجوهای اخیر",
+    "removeRecent": "حذف «{city}» از سابقه",
+    "clearRecent": "پاک کردن همه",
     "popular": "شهرهای پرطرفدار",
     "nearMe": "نزدیک من",
     "nearMeHint": "با اجازهٔ موقعیت دستگاه",
@@ -6466,6 +6468,15 @@
           },
           "mobile_cafe": {
             "label": "کافه سیار"
+          },
+          "gym": {
+            "label": "باشگاه ورزشی"
+          },
+          "beauty_salon": {
+            "label": "سالن زیبایی"
+          },
+          "clinic": {
+            "label": "کلینیک"
           }
         }
       }
@@ -6936,6 +6947,7 @@
   "searchUi": {
     "clear": "پاک کردن جستجو",
     "recentSearches": "جستجوهای اخیر",
+    "clearRecents": "پاک کردن همه",
     "removeRecent": "حذف «{query}» از جستجوهای اخیر",
     "removeFilter": "حذف فیلتر {label}",
     "groupBusinesses": "مکان‌ها",
@@ -7008,6 +7020,7 @@
       "food_court": "فودکورت",
       "food_truck": "فودتراک",
       "mobile_cafe": "کافه سیار",
+      "gym": "باشگاه ورزشی",
       "hotel": "هتل",
       "other": "سایر",
       "beauty_salon": "سالن زیبایی",
@@ -7642,6 +7655,7 @@
       "food_court": "فودکورت",
       "food_truck": "فودتراک",
       "mobile_cafe": "کافه سیار",
+      "gym": "باشگاه ورزشی",
       "hotel": "هتل",
       "other": "سایر",
       "beauty_salon": "سالن زیبایی",
@@ -7921,8 +7935,8 @@
       "bar": "بار",
       "food_truck": "فودتراک",
       "food_court": "فودکورت",
-      "mobile_cafe": "کافه‌ی سیار",
-      "gym": "باشگاه",
+      "mobile_cafe": "کافه سیار",
+      "gym": "باشگاه ورزشی",
       "beauty_salon": "آرایشگاه و سالن زیبایی",
       "clinic": "کلینیک"
     },

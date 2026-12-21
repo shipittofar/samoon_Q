@@ -6,6 +6,7 @@ import { bandsToPriceRange } from '@/components/search/priceLevels'
 import { HighlightText } from '@/components/search/HighlightText'
 import { render, screen, within, fireEvent } from '@testing-library/react'
 import { NextIntlClientProvider } from 'next-intl'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import en from '@/i18n/locales/en.json'
 import type { DiscoverItem } from '@/lib/discover-adapter'
 import {
@@ -287,10 +288,13 @@ const CATALOG: DiscoverItem[] = [
 ]
 
 function renderDiscover() {
+  const client = new QueryClient()
   return render(
     <NextIntlClientProvider locale="en" messages={en}>
       <DiscoverClientPage />
     </NextIntlClientProvider>,
+    // Recent searches use React Query, as under the app's providers.
+    { wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider> },
   )
 }
 

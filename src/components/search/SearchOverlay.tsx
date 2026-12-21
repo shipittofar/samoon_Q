@@ -16,6 +16,8 @@ interface SearchOverlayProps {
   onSelectSuggestion: (item: SuggestionItem) => void
   recents: string[]
   onRemoveRecent: (query: string) => void
+  /** Forget every recent search of this list. */
+  onClearRecents?: () => void
   suggestionGroups: SuggestionGroup[]
   loading?: boolean
   placeholder: string
@@ -34,6 +36,7 @@ export function SearchOverlay({
   onSelectSuggestion,
   recents,
   onRemoveRecent,
+  onClearRecents,
   suggestionGroups,
   loading = false,
   placeholder,
@@ -219,6 +222,18 @@ export function SearchOverlay({
             </div>
 
             <div className="min-h-0 overflow-y-auto px-2 pb-6">
+              {onClearRecents && !value.trim() && recents.length > 0 && (
+                <div className="flex justify-end px-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={onClearRecents}
+                    className="min-h-9 rounded-lg px-2 text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--danger-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                    data-testid="clear-recent-searches"
+                  >
+                    {t('clearRecents')}
+                  </button>
+                </div>
+              )}
               <SuggestionList
                 groups={displayGroups}
                 query={value}

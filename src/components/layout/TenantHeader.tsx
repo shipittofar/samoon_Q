@@ -68,6 +68,7 @@ interface TenantHeaderProps {
 export function TenantHeader({ tucked = false }: TenantHeaderProps = {}) {
   const t = useTranslations('header')
   const tVerticals = useTranslations('verticals')
+  const tMarketplace = useTranslations('marketplace')
   const tenantNavLabel = useTenantNavLabel()
   const pathname = usePathname()
   const { isAuthenticated, user } = useAuthStore()
@@ -168,7 +169,9 @@ export function TenantHeader({ tucked = false }: TenantHeaderProps = {}) {
   const primaryType = tenant.businessTypes?.[0]
   const businessBadge = primaryType && isKnownVertical(primaryType)
     ? `${VERTICALS[primaryType].emoji} ${tVerticals(`labels.${primaryType}`)}`
-    : getBusinessTypeBadge(tenant.businessTypes ?? [])
+    : getBusinessTypeBadge(tenant.businessTypes ?? [], (type) =>
+        tMarketplace.has(`businessTypes.${type}`) ? tMarketplace(`businessTypes.${type}`) : undefined,
+      )
 
   // Labels the owner customized in Website Builder are kept verbatim.
   const navLabel = (link: TenantNavLink): string =>

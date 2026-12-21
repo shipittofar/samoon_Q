@@ -17,34 +17,17 @@ import { normalizeSearch } from '@/components/ui/SearchSelect'
 import { cityBoundaryService, type CityBoundary } from '@/services/city-boundary.service'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { useLocationStore } from '@/stores/location-store'
+import { useSearchHistory } from '@/components/search/useRecentSearches'
 import { polygonCenter } from '@/lib/geo'
 import type { GeoPoint } from '@/types/branch'
 import type { UseUserLocationResult } from '@/hooks/location'
 import { LocationPickerModal } from './LocationPickerModal'
 import { cn } from '@/utils'
 
-const RECENT_KEY = 'samoon-recent-cities'
-const MAX_RECENT = 4
+/** Places picked before: signed in, the most used first; a guest, the latest first (lib/search-history). */
+const MAX_RECENT = 6
 /** Well-known cities offered before anything is typed (after the ones businesses are in). */
 const POPULAR_FA = ['تهران', 'مشهد', 'اصفهان', 'شیراز', 'تبریز', 'رامسر', 'رشت', 'کیش']
-
-function readRecent(): string[] {
-  try {
-    const v = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]')
-    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, MAX_RECENT) : []
-  } catch {
-    return []
-  }
-}
-
-function pushRecent(name: string) {
-  try {
-    const next = [name, ...readRecent().filter((n) => n !== name)].slice(0, MAX_RECENT)
-    localStorage.setItem(RECENT_KEY, JSON.stringify(next))
-  } catch {
-    /* private mode: no recents */
-  }
-}
 
 type CityOption = { name: string; hint?: string; place?: CityBoundary }
 
@@ -72,7 +55,8 @@ export function WherePanel({
   const locale = useLocale()
   const setManual = useLocationStore((s) => s.setManual)
   const [query, setQuery] = useState('')
-  const [recent, setRecent] = useState<string[]>([])
+  const history = useSearchHistory('place', 'where')
+  const recent = history.items.slice(0, MAX_RECENT)
   const [busy, setBusy] = useState<string | null>(null)
   const [picker, setPicker] = useState<null | 'device' | 'map'>(null)
   const [remote, setRemote] = useState<CityBoundary[]>([])
@@ -82,7 +66,6 @@ export function WherePanel({
     if (!open) return
     setQuery('')
     setRemote([])
-    setRecent(readRecent())
     const id = window.setTimeout(() => inputRef.current?.focus(), 30)
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
@@ -180,13 +163,13 @@ export function WherePanel({
           return
         }
         setManual(center, points.length >= 3 ? { city: opt.name, border: points } : { city: opt.name })
-        pushRecent(opt.name)
+        history.add(opt.name)
         onClose()
       } finally {
         setBusy(null)
       }
     },
-    [locale, cityCenter, setManual, onClose, t],
+    [locale, cityCenter, setManual, onClose, t, history],
   )
 
   if (!open && !picker) return null
@@ -261,19 +244,41 @@ export function WherePanel({
               <>
                 {recent.length > 0 && (
                   <section className="mt-5">
-                    <h3 className="mb-2 text-xs font-medium text-[var(--fg-muted)]">{t('recent')}</h3>
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <h3 className="text-xs font-medium text-[var(--fg-muted)]">{t('recent')}</h3>
+                      <button
+                        type="button"
+                        onClick={history.clear}
+                        className="rounded-lg px-2 py-1 text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--danger-text)]"
+                        data-testid="where-clear-recent"
+                      >
+                        {t('clearRecent')}
+                      </button>
+                    </div>
                     <div className="flex flex-wrap gap-2">
                       {recent.map((n) => (
-                        <button
+                        <span
                           key={n}
-                          type="button"
-                          disabled={!!busy}
-                          onClick={() => void choose({ name: n })}
-                          className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--border)] px-3 text-sm font-medium text-[var(--fg)] hover:bg-[var(--card-hover)]"
+                          className="inline-flex h-10 items-center rounded-xl border border-[var(--border)] text-sm font-medium text-[var(--fg)]"
                         >
-                          {busy === n ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Clock className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />}
-                          {n}
-                        </button>
+                          <button
+                            type="button"
+                            disabled={!!busy}
+                            onClick={() => void choose({ name: n })}
+                            className="inline-flex h-full items-center gap-2 rounded-s-xl ps-3 pe-1 hover:bg-[var(--card-hover)]"
+                          >
+                            {busy === n ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Clock className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />}
+                            {n}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => history.remove(n)}
+                            aria-label={t('removeRecent', { city: n })}
+                            className="grid h-full w-8 place-items-center rounded-e-xl text-[var(--fg-muted)] hover:bg-[var(--card-hover)] hover:text-[var(--danger-text)]"
+                          >
+                            <X className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </span>
                       ))}
                     </div>
                   </section>
