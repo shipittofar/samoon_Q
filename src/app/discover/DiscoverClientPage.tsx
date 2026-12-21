@@ -91,8 +91,12 @@ export type DiscoverQueryState = {
   sort: SortOption
   /** Phase L3 — list (default) or split list + map. */
   view: 'list' | 'map'
-  /** Phase L3 — only businesses with a branch whose service area covers the customer. */
-  near: boolean
+  /**
+   * Only businesses with a branch whose service area covers the customer's
+   * place. null = automatic: on as soon as a place is known (near=1 / near=0
+   * are the customer's own choice).
+   */
+  near: boolean | null
 }
 
 export function parseDiscoverQuery(searchParams: { get: (key: string) => string | null }): DiscoverQueryState {
@@ -103,7 +107,7 @@ export function parseDiscoverQuery(searchParams: { get: (key: string) => string 
     openNow: searchParams.get('openNow') === '1',
     sort: sort && SORT_VALUES.has(sort) ? (sort as SortOption) : 'recommended',
     view: searchParams.get('view') === 'map' ? 'map' : 'list',
-    near: searchParams.get('near') === '1',
+    near: searchParams.get('near') === '1' ? true : searchParams.get('near') === '0' ? false : null,
   }
 }
 
@@ -113,7 +117,7 @@ export function serializeDiscoverQuery(state: DiscoverQueryState): string {
   if (state.category) params.set('category', state.category)
   if (state.openNow) params.set('openNow', '1')
   if (state.sort !== 'recommended') params.set('sort', state.sort)
-  if (state.near) params.set('near', '1')
+  if (state.near !== null && state.near !== undefined) params.set('near', state.near ? '1' : '0')
   if (state.view === 'map') params.set('view', 'map')
   return params.toString()
 }
@@ -178,7 +182,7 @@ function LoadingSkeleton() {
       {Array.from({ length: 6 }).map((_, i) => (
         <div
           key={i}
-          className="h-72 rounded-2xl bg-[var(--card)] border border-[var(--border)] animate-pulse"
+          className="h-72 rounded-[1.125rem] bg-[var(--card)] border border-[var(--border)]/50 animate-pulse"
           aria-hidden="true"
         />
       ))}
@@ -249,8 +253,13 @@ export function DiscoverClientPage() {
   const activeRegion = chosenRegion && !regionCleared && !showEverywhere ? chosenRegion : null
   // Distances are always from the customer; a chosen map area only decides
   // *which* businesses are listed (and is the reference when we don't know them).
-  const origin = deviceKnown ? location.point : (areaCenter ?? location.point)
-  const located = areaCenter !== null || deviceKnown
+  // Any place the customer gave (device, map pin, address, city).
+  const placeKnown = location.source !== 'default'
+  // "Serves me" and distances are measured from that place, never from the map's middle.
+  const origin = placeKnown ? location.point : (areaCenter ?? location.point)
+  // Distances only from where the customer really is (device, map pin, address):
+  // never from a city's centre or the middle of the map.
+  const located = deviceKnown
   const isMap = url.view === 'map'
   // Once opened, the map stays mounted (hidden) so closing and reopening it is instant.
   const [mapMounted, setMapMounted] = useState(isMap)
@@ -301,6 +310,16 @@ export function DiscoverClientPage() {
     },
     [url],
   )
+
+  // A newly chosen place turns "serves me" back on (automatic), even if the
+  // customer had turned it off for the previous place. Device updates don't.
+  const placeKey = location.source === 'gps' ? 'gps' : `${location.source}:${location.point.lat}:${location.point.lng}:${location.timestamp}`
+  const lastPlaceKeyRef = useRef(placeKey)
+  useEffect(() => {
+    if (lastPlaceKeyRef.current === placeKey) return
+    lastPlaceKeyRef.current = placeKey
+    if (url.near === false) replaceDiscoverQuery({ near: null })
+  }, [placeKey, url.near, replaceDiscoverQuery])
 
   const setSelectedCategory = useCallback(
     (category: string) => replaceDiscoverQuery({ category }),
@@ -391,7 +410,8 @@ export function DiscoverClientPage() {
     if (deviceKnown && !showEverywhere) return (b) => b.inside || b.distanceKm <= nearbyRadiusKm
     return null
   }, [activeRegion, area, deviceKnown, nearbyRadiusKm, showEverywhere])
-  const servesMe = url.near && deviceKnown
+  // On by itself once a place is known; the chip turns it off (near=0).
+  const servesMe = placeKnown && (url.near ?? true)
 
   const filteredState = useMemo(() => {
     let result = allWithMeta
@@ -578,7 +598,7 @@ export function DiscoverClientPage() {
     setArea(null)
     setShowEverywhere(false)
     setRegionCleared(false)
-    replaceDiscoverQuery({ q: '', category: '', openNow: false, sort: 'recommended', near: false })
+    replaceDiscoverQuery({ q: '', category: '', openNow: false, sort: 'recommended', near: null })
   }
 
   function resetAdvancedFilters() {
@@ -721,12 +741,12 @@ export function DiscoverClientPage() {
                     >
                       {tMarket('openNow')}
                     </FilterChip>
-                    {deviceKnown && (
+                    {placeKnown && (
                       <FilterChip
                         data-testid="serves-me-chip"
                         className="shrink-0 snap-start"
-                        selected={url.near}
-                        onClick={() => replaceDiscoverQuery({ near: !url.near })}
+                        selected={servesMe}
+                        onClick={() => replaceDiscoverQuery({ near: !servesMe })}
                         title={tNear('servesMe')}
                         icon={<Truck className="h-3.5 w-3.5" />}
                       >
@@ -849,14 +869,14 @@ export function DiscoverClientPage() {
                     >
                       <Clock className="h-[var(--dc-icon)] w-[var(--dc-icon)]" aria-hidden="true" />
                     </button>
-                    {deviceKnown && (
+                    {placeKnown && (
                       <button
                         type="button"
-                        onClick={() => replaceDiscoverQuery({ near: !url.near })}
-                        aria-pressed={url.near}
+                        onClick={() => replaceDiscoverQuery({ near: !servesMe })}
+                        aria-pressed={servesMe}
                         aria-label={tNear('servesMe')}
                         title={tNear('servesMe')}
-                        className={cn(MAP_FAB, url.near && MAP_FAB_ON)}
+                        className={cn(MAP_FAB, servesMe && MAP_FAB_ON)}
                       >
                         <Truck className="h-[var(--dc-icon)] w-[var(--dc-icon)]" aria-hidden="true" />
                       </button>
@@ -888,7 +908,7 @@ export function DiscoverClientPage() {
               )}
             </aside>
           )}
-          <div className={isMap ? 'hidden lg:block lg:col-start-1 lg:row-start-1 min-w-0 lg:h-full lg:overflow-y-auto lg:overscroll-contain scrollbar-hide lg:pt-1' : undefined} data-discover-list>
+          <div className={isMap ? 'hidden lg:block lg:col-start-1 lg:row-start-1 min-w-0 lg:h-full lg:overflow-y-auto lg:overscroll-contain scrollbar-hide lg:px-1.5 lg:pt-1.5 lg:pb-6' : undefined} data-discover-list>
           {isError && (
             <div className="py-20 text-center" role="alert">
               <Store className="w-12 h-12 text-[var(--fg-muted)] mx-auto mb-4" aria-hidden="true" />

@@ -7842,6 +7842,17 @@
       "name": "Name",
       "branchButton": "Import / export file"
     },
+    "typePictures": {
+      "title": "Business placeholder pictures",
+      "subtitle": "A business without a cover picture shows the picture of its type on Discover and search cards. Set one picture per type; a type without one shows the built-in drawing of that type.",
+      "upload": "Upload picture",
+      "change": "Change picture",
+      "remove": "Remove picture and use the built-in drawing",
+      "custom": "Your picture",
+      "builtIn": "Built-in drawing",
+      "saved": "Picture saved.",
+      "badFile": "This file is not a supported picture."
+    },
     "menuPictures": {
       "title": "Default menu pictures",
       "subtitle": "Suggested when someone adds an item, by hand or with AI, based on the item name, its category and the business type. Each business gets its own copy.",
@@ -7989,6 +8000,7 @@
       "requests": "Business requests",
       "menuTemplates": "Ready-made menus",
       "menuPictures": "Default menu pictures",
+      "typePictures": "Business placeholder pictures",
       "catalog": "Menu library",
       "presets": "Ready-made settings",
       "currencies": "Currencies & rates",

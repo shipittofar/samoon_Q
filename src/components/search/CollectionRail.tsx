@@ -19,7 +19,7 @@ export function CollectionRail({ title, children, headingId }: CollectionRailPro
       >
         {title}
       </h2>
-      <div className="flex gap-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-1 -mx-4 px-4">
+      <div className="flex gap-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory -mx-4 px-4 scroll-px-4 py-1.5">
         {children}
       </div>
     </section>

@@ -206,6 +206,11 @@ describe('discover URL state', () => {
     const qs = serializeDiscoverQuery({ q: 'pizza', category: '', openNow: false, sort: 'nearest', view: 'map', near: true })
     expect(qs).toBe('q=pizza&sort=nearest&near=1&view=map')
     expect(parseDiscoverQuery(new URLSearchParams(qs))).toMatchObject({ sort: 'nearest', view: 'map', near: true })
+    // "Serves me" is automatic (null) unless the customer chose: near=0 keeps it off.
+    expect(parseDiscoverQuery(new URLSearchParams('')).near).toBeNull()
+    expect(parseDiscoverQuery(new URLSearchParams('near=0')).near).toBe(false)
+    expect(serializeDiscoverQuery({ q: '', category: '', openNow: false, sort: 'recommended', view: 'list', near: false })).toBe('near=0')
+    expect(serializeDiscoverQuery({ q: '', category: '', openNow: false, sort: 'recommended', view: 'list', near: null })).toBe('')
   })
 })
 

@@ -12,6 +12,11 @@ const search = vi.fn()
 vi.mock('@/services/city-boundary.service', () => ({ cityBoundaryService: { search: (...a: unknown[]) => search(...a) } }))
 vi.mock('react-hot-toast', () => ({ default: { error: vi.fn(), success: vi.fn() } }))
 vi.mock('@/components/location/LocationPickerModal', () => ({ LocationPickerModal: () => null }))
+// A real element (the shared mock returns a DOM node React can't render).
+vi.mock('next/image', () => ({
+  // eslint-disable-next-line @next/next/no-img-element
+  default: ({ src, 'data-testid': testId }: { src: string; 'data-testid'?: string }) => <img src={src} alt="" data-testid={testId} />,
+}))
 
 // A ~10 km square around central Tehran.
 const SQUARE = [
@@ -100,5 +105,29 @@ describe('WherePanel', () => {
     renderPanel(vi.fn(), onEverywhere)
     fireEvent.click(screen.getByTestId('where-all'))
     expect(onEverywhere).toHaveBeenCalled()
+  })
+})
+
+describe('placeholder picture per business type', () => {
+  it('draws the type when no picture is set, and uses the superuser picture when there is one', async () => {
+    const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query')
+    const { TypePlaceholder } = await import('@/components/marketplace/TypePlaceholder')
+    const { TYPE_PICTURES_KEY } = await import('@/hooks/useTypePictures')
+    const client = new QueryClient()
+    client.setQueryData(TYPE_PICTURES_KEY, {})
+    const view = render(
+      <QueryClientProvider client={client}>
+        <TypePlaceholder businessTypes={['cafe']} />
+      </QueryClientProvider>,
+    )
+    expect(screen.getByTestId('type-placeholder')).toHaveAttribute('data-type', 'cafe')
+    expect(screen.getByTestId('type-placeholder').textContent).toBe('☕')
+
+    // With a superuser picture for cafés the drawing gives way to it.
+    act(() => client.setQueryData(TYPE_PICTURES_KEY, { cafe: 'https://cdn.test/cafe.png' }))
+    // React Query tells its readers on the next tick.
+    await waitFor(() => expect(screen.queryByTestId('type-placeholder')).toBeNull())
+    expect(screen.getByTestId('type-picture')).toHaveAttribute('src', 'https://cdn.test/cafe.png')
+    view.unmount()
   })
 })

@@ -18,6 +18,7 @@ import { ProximityLine } from '@/components/location/ProximityLine'
 import type { BranchProximity } from '@/lib/nearby'
 import { DirectionsSheet } from '@/components/location/DirectionsSheet'
 import { resolveVertical } from '@/verticals'
+import { TypePlaceholder } from './TypePlaceholder'
 import { anyBranchTakesReservations } from '@/lib/reservation-rule'
 
 interface BusinessCardProps {
@@ -110,8 +111,9 @@ export function BusinessCard({
   return (
     <article
       className={cn(
-        'group flex flex-col bg-[var(--card)] rounded-2xl border border-[var(--border)]',
-        'overflow-hidden shadow-[var(--shadow-soft)] hover:shadow-md hover:-translate-y-0.5',
+        // A light frame: hairline border, modest corners (not the 2rem theme radius).
+        'group flex flex-col bg-[var(--card)] rounded-[1.125rem] border border-[var(--border)]/50',
+        'overflow-hidden hover:shadow-md hover:-translate-y-0.5',
         'transition-all duration-200',
         highlighted && 'ring-2 ring-[var(--accent)] -translate-y-0.5 shadow-md',
         className,
@@ -136,9 +138,10 @@ export function BusinessCard({
             loading="lazy"
           />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-[var(--accent-subtle)] to-[var(--card-hover)] flex items-center justify-center">
-            <span className="text-4xl opacity-40">🍽️</span>
-          </div>
+          <TypePlaceholder
+            businessTypes={tenant.businessTypes}
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
+          />
         )}
         {meta.openNow !== undefined && (
           <span

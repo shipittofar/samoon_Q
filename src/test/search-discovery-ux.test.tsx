@@ -219,7 +219,7 @@ describe('parseDiscoverQuery / serializeDiscoverQuery', () => {
       openNow: true,
       sort: 'newest',
       view: 'list',
-      near: false,
+      near: null,
     })
     expect(qs).toBe('q=wine&category=bar&openNow=1&sort=newest')
     expect(parseDiscoverQuery(new URLSearchParams(qs))).toEqual({
@@ -228,7 +228,7 @@ describe('parseDiscoverQuery / serializeDiscoverQuery', () => {
       openNow: true,
       sort: 'newest',
       view: 'list',
-      near: false,
+      near: null,
     })
   })
 
@@ -239,7 +239,7 @@ describe('parseDiscoverQuery / serializeDiscoverQuery', () => {
       openNow: false,
       sort: 'recommended',
       view: 'list',
-      near: false,
+      near: null,
     })
     expect(serializeDiscoverQuery({
       q: '',
@@ -247,7 +247,7 @@ describe('parseDiscoverQuery / serializeDiscoverQuery', () => {
       openNow: false,
       sort: 'recommended',
       view: 'list',
-      near: false,
+      near: null,
     })).toBe('')
   })
 })
