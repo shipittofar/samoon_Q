@@ -6,12 +6,12 @@
  */
 
 import { useState, type ReactNode } from 'react'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { Check, MapPin } from 'lucide-react'
 import { ChoiceRow, FixedValue, SettingsCard, ToggleCard } from '@/components/admin/tenant-settings-controls'
 import { WeekHoursFields } from '@/components/admin/branch/WeekHoursFields'
 import { CountrySelect } from '@/components/address/CountrySelect'
-import { CitySelect, TimeZoneSelect, countryCodeOf } from '@/components/address/CitySelect'
+import { CitySelect, ProvinceSelect, TimeZoneSelect, countryCodeOf, useProvinces } from '@/components/address/CitySelect'
 import { MapSelector } from '@/components/address/MapSelector'
 import { ServiceAreaEditor } from '@/components/console/ServiceAreaEditor'
 import { ImageUploader } from '@/components/ImageUploader'
@@ -20,7 +20,6 @@ import { Button } from '@/components/ui/Button'
 import { ContactPhoneInput } from '@/components/ui/ContactPhoneInput'
 import { Input, Textarea } from '@/components/ui/Input'
 import { COUNTRIES } from '@/data/countries'
-import { cityName, findCity } from '@/data/cities'
 import { useReverseGeocode } from '@/hooks'
 import type { BranchFormChange } from '@/hooks/use-branch-edit'
 import { BRANCH_AMENITY_OPTIONS, BRANCH_CUISINE_OPTIONS, mergeCatalogOptions } from '@/lib/branch-catalog'
@@ -224,28 +223,32 @@ function ContactFields({ form, onChange, errors }: BranchFieldsProps) {
 interface FoundAddress {
   address: string
   city: string
+  /** The listed city the pin is in (the backend matches the map's name to it). */
+  cityId: number | null
+  province: string
   country: string
   postalCode: string
 }
 
-/** The found place as form values; a listed city also brings its time zone. */
-function foundToForm(found: FoundAddress, locale: string): Partial<BranchFormState> {
+/** The found place as form values. The city's time zone comes when it is picked from the list. */
+function foundToForm(found: FoundAddress): Partial<BranchFormState> {
   const code = countryCodeOf(found.country)
-  const city = findCity(code, found.city)
   return {
     address: found.address,
-    ...(found.city && { city: city ? cityName(city, locale) : found.city }),
+    ...(found.city && { city: found.city, cityId: found.cityId, province: found.province }),
     ...(code && { country: COUNTRIES.find((c) => c.code === code)?.name ?? found.country }),
     ...(found.postalCode && { postalCode: found.postalCode }),
-    ...(city && { timeZone: city.zone }),
   }
 }
 
 function LocationFields({ form, onChange, errors }: BranchFieldsProps) {
   const t = useTranslations('console')
   const te = useTranslations('console.branchEdit.location')
-  const locale = useLocale()
   const error = useFieldError(errors)
+  // Cities are listed per province once one is chosen.
+  const { data: provinces = [] } = useProvinces(countryCodeOf(form.country))
+  const province = form.province ?? ''
+  const provinceCode = provinces.find((p) => p.code === province || p.canonical === province || p.name === province)?.code
   const reverseGeocode = useReverseGeocode()
   const [found, setFound] = useState<FoundAddress | null>(null)
   const hasPin = parseMapCoordinates(form.latitude, form.longitude) !== null
@@ -261,13 +264,15 @@ function LocationFields({ form, onChange, errors }: BranchFieldsProps) {
         const next: FoundAddress = {
           address: result.formatted_address || [result.building_number, result.street].filter(Boolean).join(' '),
           city: result.city ?? '',
+          cityId: result.city_id ?? null,
+          province: result.province ?? '',
           country: result.country ?? '',
           postalCode: result.postal_code ?? '',
         }
         if (!next.address) return
         setFound(next)
         // Filled in by itself only while nothing was written yet.
-        onChange((current) => (current.address.trim() || current.city.trim() ? {} : foundToForm(next, locale)))
+        onChange((current) => (current.address.trim() || current.city.trim() ? {} : foundToForm(next)))
       },
     })
   }
@@ -285,7 +290,7 @@ function LocationFields({ form, onChange, errors }: BranchFieldsProps) {
             <span className="block text-xs text-[var(--fg-muted)]">{te('foundLabel')}</span>
             <bdi>{found.address}</bdi>
           </p>
-          <Button type="button" variant="secondary" size="sm" onClick={() => onChange(foundToForm(found, locale))}>
+          <Button type="button" variant="secondary" size="sm" onClick={() => onChange(foundToForm(found))}>
             {te('useFound')}
           </Button>
         </div>
@@ -328,10 +333,24 @@ function LocationFields({ form, onChange, errors }: BranchFieldsProps) {
           <CountrySelect
             id="branch-country"
             value={form.country}
-            // A new country empties a city that is not in it.
+            // Another country: its own provinces and cities are listed.
             onChange={(country) =>
-              onChange((current) => ({ country, city: findCity(countryCodeOf(country), current.city) ? current.city : '' }))
+              onChange((current) =>
+                countryCodeOf(country) === countryCodeOf(current.country) ? { country } : { country, province: '', city: '', cityId: null },
+              )
             }
+            className={selectClass}
+          />
+        </Picker>
+        <Picker id="branch-province" label={te('provinceLabel')}>
+          <ProvinceSelect
+            id="branch-province"
+            country={form.country}
+            value={province}
+            onChange={(picked) => {
+              if (!picked || picked.code === provinceCode) return
+              onChange({ province: picked.canonical, city: '', cityId: null })
+            }}
             className={selectClass}
           />
         </Picker>
@@ -339,9 +358,18 @@ function LocationFields({ form, onChange, errors }: BranchFieldsProps) {
           <CitySelect
             id="branch-city"
             country={form.country}
+            province={provinceCode}
             value={form.city}
+            cityId={form.cityId}
             // The city decides the branch's clock: its zone comes with it.
-            onChange={(city, listed) => onChange({ city, ...(listed && { timeZone: listed.zone }) })}
+            onChange={(city, listed) =>
+              onChange({
+                city,
+                cityId: listed?.id ?? null,
+                ...(listed?.provinceCanonical && { province: listed.provinceCanonical }),
+                ...(listed?.timeZone && { timeZone: listed.timeZone }),
+              })
+            }
             className={selectClass}
           />
         </Picker>

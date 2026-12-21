@@ -19,6 +19,10 @@ export interface BranchFormState {
   type: BranchType
   address: string
   city: string
+  /** The picked city (geo id); null when not picked from the list yet. */
+  cityId?: number | null
+  /** The city's province, shown only (the backend fills it from the city). */
+  province?: string
   country: string
   postalCode: string
   latitude: number | null
@@ -70,6 +74,8 @@ export const EMPTY_BRANCH_FORM: BranchFormState = {
   type: 'physical',
   address: '',
   city: '',
+  cityId: null,
+  province: '',
   country: '',
   postalCode: '',
   latitude: null,
@@ -161,7 +167,7 @@ export type BranchSection = (typeof BRANCH_SECTIONS)[number]
 const SECTION_PARTS: Record<BranchSection, (f: BranchFormState) => unknown> = {
   basics: (f) => [f.name, f.description, f.type, f.isDefault, f.marketplaceVisible, f.language],
   contact: (f) => [f.phone_number, f.email, f.website],
-  location: (f) => [f.address, f.city, f.country, f.postalCode, f.latitude, f.longitude, f.locationVerifiedAt, f.timeZone],
+  location: (f) => [f.address, f.city, f.cityId ?? null, f.country, f.postalCode, f.latitude, f.longitude, f.locationVerifiedAt, f.timeZone],
   serviceArea: (f) => f.serviceArea ?? null,
   hours: (f) => f.businessHours.map((h) => [h.day, h.isClosed || [h.open, h.close]]),
   ordering: (f) => [f.checkout.orderingEnabled, f.checkout.orderTypes, f.orderWarnMinutes, f.orderAutoCancelMinutes],
@@ -269,6 +275,7 @@ export function validateBranchCreateForm(form: BranchFormState): string | null {
 export interface BranchWriteLocation {
   address: string
   city: string
+  cityId?: number | null
   country: string
   postalCode?: string
   latitude?: number | null
@@ -372,6 +379,7 @@ function buildLocation(
   const location: BranchWriteLocation = {
     address: form.address.trim(),
     city: form.city.trim(),
+    cityId: form.cityId ?? null,
     country: form.country.trim(),
     postalCode: form.postalCode.trim() || (options?.forUpdate ? '' : undefined),
   }
@@ -579,6 +587,8 @@ export function branchToFormInput(branch: Branch): BranchFormState {
     type: branch.type,
     address: branch.location.address,
     city: branch.location.city,
+    cityId: branch.location.cityId ?? null,
+    province: branch.location.province ?? '',
     country: branch.location.country,
     postalCode: branch.location.postalCode ?? '',
     latitude: coords?.lat ?? null,

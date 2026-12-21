@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { CollapsibleSection, SelectableOptionRow } from '@/components/ui'
 import { MapSelector } from './MapSelector'
-import { CitySelect } from './CitySelect'
+import { CitySelect, ProvinceSelect, useProvinces } from './CitySelect'
 import { CountrySelect } from './CountrySelect'
 import { AddressSuggestionTile } from './AddressSuggestionTile'
 import { useAddressSuggestions } from '@/hooks/address'
@@ -40,6 +40,7 @@ function toFormDefaults(initial?: Partial<UserAddress>): UserAddressFormData {
     country: initial?.country ?? DEFAULT_ADDRESS_COUNTRY,
     province: initial?.province ?? '',
     city: initial?.city ?? '',
+    city_id: initial?.city_id ?? null,
     district: initial?.district ?? '',
     street: initial?.street ?? '',
     building_number: initial?.building_number ?? '',
@@ -127,10 +128,17 @@ export function AddressForm({ initial, onSubmit, onCancel, loading, submitLabel 
   const longitude = watch('longitude')
   const country = watch('country')
   const city = watch('city')
+  const cityId = watch('city_id')
+  const province = watch('province') ?? ''
+  // Cities are listed per province once one is chosen.
+  const { data: provinces = [] } = useProvinces(country || null)
+  const provinceCode = provinces.find((p) => p.code === province || p.canonical === province || p.name === province)?.code
   // Set through pickers (no text box), so registered here for validation.
   useEffect(() => {
     register('country')
+    register('province')
     register('city')
+    register('city_id')
   }, [register])
 
   useEffect(() => {
@@ -148,6 +156,8 @@ export function AddressForm({ initial, onSubmit, onCancel, loading, submitLabel 
   const applySuggestion = (s: AddressSuggestion) => {
     setValue('street', s.street ?? '', { shouldValidate: true })
     setValue('city', s.city ?? '', { shouldValidate: true })
+    // Found by text on the map: the backend matches it to a listed city on save.
+    setValue('city_id', null)
     if (s.province) setValue('province', s.province, { shouldValidate: true })
     if (s.district) setValue('district', s.district, { shouldValidate: true })
     if (s.building_number) setValue('building_number', s.building_number, { shouldValidate: true })
@@ -228,7 +238,7 @@ export function AddressForm({ initial, onSubmit, onCancel, loading, submitLabel 
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <PickerField id="address-country" label={t('country')} error={fieldError('country')}>
             <CountrySelect
               id="address-country"
@@ -241,7 +251,24 @@ export function AddressForm({ initial, onSubmit, onCancel, loading, submitLabel 
               onChange={(code) => {
                 if (code === country) return
                 setValue('country', code, { shouldValidate: true, shouldDirty: true })
+                setValue('province', '', { shouldDirty: true })
                 setValue('city', '', { shouldDirty: true })
+                setValue('city_id', null, { shouldDirty: true })
+              }}
+            />
+          </PickerField>
+          <PickerField id="address-province" label={t('province')} error={fieldError('province')}>
+            <ProvinceSelect
+              id="address-province"
+              country={country}
+              value={province}
+              aria-invalid={!!fieldError('province')}
+              // Another province: its own cities are listed, the old city no longer fits.
+              onChange={(picked) => {
+                if (!picked || picked.code === provinceCode) return
+                setValue('province', picked.canonical, { shouldValidate: true, shouldDirty: true })
+                setValue('city', '', { shouldDirty: true })
+                setValue('city_id', null, { shouldDirty: true })
               }}
             />
           </PickerField>
@@ -249,11 +276,18 @@ export function AddressForm({ initial, onSubmit, onCancel, loading, submitLabel 
             <CitySelect
               id="address-city"
               country={country}
+              province={provinceCode}
               value={city}
+              cityId={cityId}
               required
               aria-invalid={!!fieldError('city')}
               aria-describedby={fieldError('city') ? 'address-city-error' : undefined}
-              onChange={(name) => setValue('city', name, { shouldValidate: true, shouldDirty: true })}
+              onChange={(name, picked) => {
+                setValue('city', name, { shouldValidate: true, shouldDirty: true })
+                setValue('city_id', picked?.id ?? null, { shouldDirty: true })
+                // A city found by search also fills in its province.
+                if (picked?.provinceCanonical) setValue('province', picked.provinceCanonical, { shouldDirty: true })
+              }}
             />
           </PickerField>
         </div>
@@ -281,10 +315,7 @@ export function AddressForm({ initial, onSubmit, onCancel, loading, submitLabel 
       >
         <p className="text-xs text-[var(--fg-muted)] -mt-2 mb-4">{t('sections.optionalDesc')}</p>
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
-            <Input label={t('province')} {...register('province')} error={fieldError('province')} />
-            <Input label={t('district')} {...register('district')} error={fieldError('district')} />
-          </div>
+          <Input label={t('district')} {...register('district')} error={fieldError('district')} />
           <Input
             label={t('customLabel')}
             placeholder={t('customLabelPlaceholder')}

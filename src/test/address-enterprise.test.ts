@@ -239,11 +239,12 @@ describe('address form UX', () => {
   })
 
   it('uses collapsible optional section without required province/district', () => {
+    // Province is a picker next to the city, never required.
+    expect(formSrc()).not.toMatch(/<ProvinceSelect[^>]*\brequired\b/)
     expect(formSrc()).toContain('CollapsibleSection')
     expect(formSrc()).toContain("sections.required")
     expect(formSrc()).toContain("sections.optional")
     expect(formSrc()).toContain("register('postal_code')")
-    expect(formSrc()).not.toMatch(/label=\{t\('province'\)\}[^]*required/)
     expect(formSrc()).not.toMatch(/label=\{t\('district'\)\}[^]*required/)
     expect(formSrc()).toContain("mode: 'onChange'")
   })

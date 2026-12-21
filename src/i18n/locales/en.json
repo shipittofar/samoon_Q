@@ -1604,6 +1604,7 @@
         "foundLabel": "Found at this point:",
         "useFound": "Use this one",
         "removePin": "Remove pin",
+        "provinceLabel": "Province",
         "timeZoneHint": "Set for you when you pick the place.",
         "noPin": "This branch is not on the map yet.",
         "mapAria": "Map of the branch"
@@ -9690,6 +9691,8 @@
     "addCountry": "Add a country",
     "fromMap": "From the map",
     "searchCity": "City name",
+    "searchProvince": "Province name",
+    "chooseProvince": "Choose a province",
     "chooseCity": "Choose a city",
     "chooseCountryFirst": "Choose the country first",
     "searchZone": "Time zone, e.g. Tehran"

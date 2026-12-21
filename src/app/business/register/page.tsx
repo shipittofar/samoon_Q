@@ -33,6 +33,8 @@ interface FormState {
   description: string
   phone: string
   city: string
+  /** The picked city (geo id). */
+  city_id: number | null
   address: string
   point: GeoPoint | null
 }
@@ -43,6 +45,7 @@ const EMPTY_FORM: FormState = {
   description: '',
   phone: '',
   city: '',
+  city_id: null,
   address: '',
   point: null,
 }
@@ -160,6 +163,7 @@ function RegisterBusinessContent() {
         description: form.description.trim(),
         phone: form.phone.trim(),
         city: form.city.trim(),
+        city_id: form.city_id,
         address: form.address.trim(),
         latitude: form.point ? form.point.lat.toFixed(6) : null,
         longitude: form.point ? form.point.lng.toFixed(6) : null,
@@ -251,7 +255,15 @@ function RegisterBusinessContent() {
                   {t('register.city')}<span className="text-[var(--danger)] ms-1" aria-hidden="true">*</span>
                 </label>
                 {/* Businesses join from Iran: its cities, picked from the list. */}
-                <CitySelect id="register-city" country="IR" value={form.city} onChange={(name) => set('city', name)} required className={selectClass} />
+                <CitySelect
+                  id="register-city"
+                  country="IR"
+                  value={form.city}
+                  cityId={form.city_id}
+                  onChange={(name, picked) => setForm((f) => ({ ...f, city: name, city_id: picked?.id ?? null }))}
+                  required
+                  className={selectClass}
+                />
                 {errors.city && <p className="text-xs text-[var(--danger-text)]">{errors.city}</p>}
               </div>
             </div>

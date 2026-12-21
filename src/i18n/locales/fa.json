@@ -1604,6 +1604,7 @@
         "foundLabel": "نشانی این نقطه:",
         "useFound": "استفاده از این نشانی",
         "removePin": "حذف پین",
+        "provinceLabel": "استان",
         "timeZoneHint": "با انتخاب شهر، خودش تنظیم می‌شود.",
         "noPin": "جای شعبه هنوز روی نقشه مشخص نشده است.",
         "mapAria": "نقشه محل شعبه"
@@ -9680,6 +9681,8 @@
     "addCountry": "افزودن کشور",
     "fromMap": "از نقشه",
     "searchCity": "نام شهر",
+    "searchProvince": "نام استان",
+    "chooseProvince": "استان را انتخاب کنید",
     "chooseCity": "شهر را انتخاب کنید",
     "chooseCountryFirst": "اول کشور را انتخاب کنید",
     "searchZone": "نام منطقه‌ی زمانی، مثلاً Tehran"

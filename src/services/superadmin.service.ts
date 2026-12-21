@@ -149,13 +149,16 @@ export interface BusinessRequestInput {
   description?: string
   phone?: string
   city?: string
+  /** The picked city (geo id); `city` comes back in the page's language. */
+  city_id?: number | null
   address?: string
   latitude?: string | null
   longitude?: string | null
   service_radius_km?: number | null
 }
 
-export interface BusinessRequest extends Required<Omit<BusinessRequestInput, 'latitude' | 'longitude' | 'service_radius_km'>> {
+export interface BusinessRequest extends Required<Omit<BusinessRequestInput, 'latitude' | 'longitude' | 'service_radius_km' | 'city_id'>> {
+  city_id?: number | null
   id: string
   status: BusinessRequestStatus
   latitude: string | null

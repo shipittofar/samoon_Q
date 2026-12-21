@@ -1,7 +1,11 @@
 /**
- * Cities a branch can be in, per country (ISO 3166-1 alpha-2), each with the
- * IANA time zone it keeps. Picking the city sets the branch's time zone, so
- * the branch's hours, bookings and "today" follow the clock where it is.
+ * A short list of main cities per country (ISO 3166-1 alpha-2), each with
+ * its IANA time zone.
+ *
+ * NOT the platform's city list: pickers read every province and city of
+ * every country from the backend (services/geo.service). This list only
+ * stands in when there is no backend (mock mode) or it can't be reached,
+ * and feeds the time zone picker.
  *
  * Names: Persian (`fa`) and English (`en`); other languages show English.
  */

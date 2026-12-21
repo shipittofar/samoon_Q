@@ -17,7 +17,11 @@ export type BranchResolutionState = 'idle' | 'loading' | 'ready' | 'empty' | 'er
 
 export interface BranchLocation {
   address: string
+  /** In the page's language (the backend names it from `cityId`). */
   city: string
+  /** The city picked from the list (geo id). */
+  cityId?: number | null
+  province?: string
   country: string
   postalCode?: string
   latitude?: number

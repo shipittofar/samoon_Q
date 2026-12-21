@@ -16,6 +16,15 @@ vi.mock('@/services/superadmin.service', async (original) => ({
 }))
 vi.mock('@/components/auth/AuthGuard', () => ({ AuthGuard: ({ children }: { children: ReactNode }) => children }))
 vi.mock('@/components/maps', () => ({ MapViewLazy: () => null }))
+vi.mock('@/services/geo.service', () => ({
+  geoService: {
+    provinces: async () => [],
+    citiesByIds: async () => [],
+    cities: async () => [
+      { id: 112931, name: 'تهران', canonical: 'تهران', countryCode: 'IR', provinceCode: 'IR.26', provinceName: 'تهران', provinceCanonical: 'تهران', timeZone: 'Asia/Tehran' },
+    ],
+  },
+}))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }))
 
 function Phone({ country, start = '' }: { country?: string; start?: string }) {
@@ -90,9 +99,12 @@ describe('registering a business', () => {
     expect(screen.getByText('+98')).toBeInTheDocument()
     fireEvent.change(phone, { target: { value: '02188001122' } })
     fireEvent.change(document.querySelector('form input')!, { target: { value: 'Glow' } })
-    const city = document.getElementById('register-city') as HTMLSelectElement
-    fireEvent.change(city, { target: { value: [...city.options].find((o) => o.value)!.value } })
+    // The city is picked from the list, never typed.
+    fireEvent.click(document.getElementById('register-city')!)
+    fireEvent.click(await screen.findByRole('option', { name: /تهران/ }))
     fireEvent.submit(phone.closest('form')!)
-    await waitFor(() => expect(mocks.create).toHaveBeenCalledWith(expect.objectContaining({ phone: '+982188001122' })))
+    await waitFor(() =>
+      expect(mocks.create).toHaveBeenCalledWith(expect.objectContaining({ phone: '+982188001122', city: 'تهران', city_id: 112931 })),
+    )
   })
 })

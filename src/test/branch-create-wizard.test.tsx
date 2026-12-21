@@ -54,6 +54,16 @@ vi.mock('@/components/ImageUploader', async (importOriginal) => {
   }
 })
 
+// Provinces and cities come from the backend.
+vi.mock('@/services/geo.service', () => ({
+  geoService: {
+    provinces: async () => [],
+    citiesByIds: async () => [],
+    cities: async () => [
+      { id: 5128581, name: 'New York', canonical: 'نیویورک', countryCode: 'US', provinceCode: 'US.NY', provinceName: 'New York', provinceCanonical: 'نیویورک', timeZone: 'America/New_York' },
+    ],
+  },
+}))
 vi.mock('react-hot-toast', () => ({
   default: { success: vi.fn(), error: vi.fn() },
 }))
@@ -85,9 +95,9 @@ function renderWizard() {
 }
 
 /** City and country are searchable pickers: open the list, choose the option. */
-function pickOption(view: ReturnType<typeof renderWizard>, label: RegExp, option: string) {
+async function pickOption(view: ReturnType<typeof renderWizard>, label: RegExp, option: string | RegExp) {
   fireEvent.click(view.getByLabelText(label))
-  fireEvent.click(view.getByRole('option', { name: option }))
+  fireEvent.click(await view.findByRole('option', { name: option }))
 }
 
 async function goToFinalStep(view: ReturnType<typeof renderWizard>) {
@@ -96,8 +106,8 @@ async function goToFinalStep(view: ReturnType<typeof renderWizard>) {
 
   fireEvent.change(view.getByLabelText(/address/i), { target: { value: '1 Main' } })
   // City and country are pickers: the country first, then one of its cities.
-  pickOption(view, /country/i, 'United States')
-  pickOption(view, /city/i, 'New York')
+  await pickOption(view, /country/i, 'United States')
+  await pickOption(view, /city/i, /^New York/)
   fireEvent.click(view.getByTestId('branch-wizard-next'))
 
   fireEvent.click(view.getByTestId('branch-wizard-next'))
@@ -146,8 +156,8 @@ describe('Branch create wizard submission', () => {
     fireEvent.change(view.getByLabelText(/name/i), { target: { value: 'Downtown' } })
     fireEvent.click(view.getByTestId('branch-wizard-next'))
     fireEvent.change(view.getByLabelText(/address/i), { target: { value: '1 Main' } })
-    pickOption(view, /country/i, 'United States')
-    pickOption(view, /city/i, 'New York')
+    await pickOption(view, /country/i, 'United States')
+    await pickOption(view, /city/i, /^New York/)
     fireEvent.click(view.getByTestId('branch-wizard-next'))
     fireEvent.click(view.getByTestId('branch-wizard-next'))
 

@@ -19,6 +19,7 @@ export const ADDRESS_REQUIRED_FIELDS = [
 
 export const ADDRESS_OPTIONAL_FIELDS = [
   'province',
+  'city_id',
   'district',
   'building_number',
   'unit',
@@ -74,7 +75,9 @@ export function sanitizeAddressInput<T extends UserAddressInput | UserAddressUpd
 export function hasOptionalAddressData(
   data: Partial<Pick<UserAddressInput, AddressOptionalField>>,
 ): boolean {
+  // Province and city are picked in the main section, not the optional one.
   return ADDRESS_OPTIONAL_FIELDS.some((key) => {
+    if (key === 'province' || key === 'city_id') return false
     const value = data[key]
     if (typeof value === 'string') return value.trim().length > 0
     if (typeof value === 'boolean') return value

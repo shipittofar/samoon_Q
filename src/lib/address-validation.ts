@@ -19,6 +19,8 @@ export const userAddressSchema = z.object({
   country: z.string().min(2, 'required').max(2),
   province: optionalString(128),
   city: z.string().min(1, 'required').max(128),
+  /** The picked city (geo id); the backend keeps city/province text in step with it. */
+  city_id: z.number().int().positive().optional().nullable(),
   district: optionalString(128),
   street: z.string().min(1, 'required').max(256),
   building_number: optionalString(32),

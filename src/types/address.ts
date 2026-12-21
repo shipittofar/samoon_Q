@@ -22,6 +22,8 @@ export interface UserAddress {
   country: string
   province?: string | null
   city: string
+  /** The picked city (geo id); `city`/`province` come back in the page's language. */
+  city_id?: number | null
   district?: string | null
   street: string
   building_number?: string | null
@@ -47,6 +49,8 @@ export interface UserAddressInput {
   country: string
   province?: string | null
   city: string
+  /** The picked city (geo id): the backend stores its canonical names. */
+  city_id?: number | null
   district?: string | null
   street: string
   building_number?: string | null
@@ -107,6 +111,8 @@ export interface ReverseGeocodeResult {
   formatted_address: string
   country: string
   province?: string
+  /** The platform city (geo id) the point is in; `city` is its name in the page's language. */
+  city_id?: number | null
   city: string
   district?: string
   street: string
