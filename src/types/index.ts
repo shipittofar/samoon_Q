@@ -120,6 +120,10 @@ export interface RegisterData {
   confirm_password?: string
   first_name: string
   last_name: string
+  /** Optional invite code (see src/lib/referral.ts). */
+  referral_code?: string
+  referral_from_link?: boolean
+  device_id?: string
 }
 
 export interface OTPVerifyData {

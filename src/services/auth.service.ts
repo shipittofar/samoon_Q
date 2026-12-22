@@ -1,5 +1,6 @@
 import api, { clearTokens, setTokens, writeMockSessionEmailCookie } from './axios.instance'
 import { ENDPOINTS } from './endpoints'
+import { forgetReferral, referralSignupFields } from '@/lib/referral'
 import { DEMO_PHONE_TO_EMAIL } from '@/utils/auth-redirect'
 import {
   MOCK_USER,
@@ -394,9 +395,12 @@ export const authService = {
       & AuthSessionRbacPayload
     >(
       ENDPOINTS.AUTH.REGISTER,
-      data,
+      // An invite code kept from /r/CODE (or typed in the form) goes along;
+      // a bad one never stops the signup (the server ignores it).
+      { ...referralSignupFields(), ...data },
     )
     setTokens(res.tokens.access, res.tokens.refresh)
+    forgetReferral()
     return res
   },
 

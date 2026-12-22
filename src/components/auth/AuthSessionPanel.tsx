@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/Button'
 import { PhoneInput } from '@/components/ui/PhoneInput'
 import { OTPInput } from '@/components/ui/OTPInput'
 import { useLogin, useRegister, useSendOTP, useVerifyOTP } from '@/hooks'
+import { ReferralCodeField } from '@/components/referrals/ReferralCodeField'
 import { useConfigurationField } from '@/hooks/use-platform-configuration'
 import { ForgotPasswordPanel } from '@/app/login/ForgotPasswordPanel'
 import { LOGIN_LIMIT } from '@/lib/rate-limit'
@@ -524,6 +525,7 @@ export function AuthSessionPanel({ onAuthenticated }: AuthSessionPanelProps) {
               error={profileForm.formState.errors.last_name?.message ? tValidation(profileForm.formState.errors.last_name.message) : undefined}
             />
           </div>
+          <ReferralCodeField />
           <label className="flex items-start gap-3 cursor-pointer">
             <input type="checkbox" {...profileForm.register('terms')} className="mt-0.5 h-4 w-4 rounded accent-[var(--accent)]" />
             <span className="text-sm text-[var(--fg-muted)]">

@@ -11,7 +11,7 @@ export interface WalletAccount {
   frozen: boolean
 }
 
-export type WalletTxKind = 'order_payment' | 'order_refund' | 'topup' | 'adjustment' | 'reversal'
+export type WalletTxKind = 'order_payment' | 'order_refund' | 'topup' | 'adjustment' | 'reversal' | 'referral_reward'
 
 export interface WalletLine {
   id: number

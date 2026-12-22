@@ -979,6 +979,7 @@ export const DASHBOARD_MODULE: Module = {
     { href: '/dashboard/appointments', label: 'Appointments', icon: 'CalendarClock' },
     { href: '/dashboard/loyalty', label: 'Loyalty clubs', icon: 'Gift' },
     { href: '/dashboard/wallet', label: 'Wallet', icon: 'Wallet' },
+    { href: '/dashboard/referrals', label: 'Invite friends', icon: 'Share2' },
     { href: '/dashboard/notifications', label: 'Notifications', icon: 'Bell' },
     { href: '/dashboard/invitations', label: 'Invitations', icon: 'UserPlus' },
     { href: '/dashboard/settings', label: 'Settings', icon: 'Settings' },

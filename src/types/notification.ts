@@ -92,6 +92,9 @@ export type RichNotificationType =
   | 'appointment_reminder'
   | 'loyalty_points_earned'
   | 'loyalty_points_expired'
+  | 'referral_joined'
+  | 'referral_rewarded'
+  | 'referral_welcome_rewarded'
   // Day route, only while the customer is on it:
   | 'route_time_to_go'
   | 'route_order_ready'
@@ -110,7 +113,7 @@ export interface NotificationActor {
 }
 
 export interface NotificationDeepLink {
-  type: 'order' | 'reservation' | 'appointment' | 'loyalty' | 'route' | 'staff' | 'branch' | 'promotion' | 'audit_log' | 'vendor' | 'tenant'
+  type: 'order' | 'reservation' | 'appointment' | 'loyalty' | 'referral' | 'route' | 'staff' | 'branch' | 'promotion' | 'audit_log' | 'vendor' | 'tenant'
   id: string
   href: string
 }

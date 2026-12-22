@@ -21,6 +21,7 @@ import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { useRegister } from '@/hooks'
 import { PhoneLink } from '@/components/ui'
+import { ReferralCodeField } from '@/components/referrals/ReferralCodeField'
 import toast from 'react-hot-toast'
 
 // ── Schema ─────────────────────────────────────────────────────────────────────
@@ -143,6 +144,8 @@ function CompleteProfileInner() {
               error={errors.last_name?.message ? tValidation(errors.last_name.message) : undefined}
             />
           </div>
+
+          <ReferralCodeField />
 
           <label className="flex items-start gap-3 cursor-pointer group">
             <input
