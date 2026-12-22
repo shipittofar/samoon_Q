@@ -4,7 +4,7 @@
  * its business has switched on.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, within, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { NextIntlClientProvider } from 'next-intl'
 import React from 'react'
@@ -200,8 +200,29 @@ describe('screen 2: add from a business page, route bar', () => {
     expect(screen.queryByTestId('route-bar')).toBeNull()
     useDayPlanStore.getState().addPlace({ tenantId: 'aria', tenantName: 'Cafe Aria', branchId: 'aria-n' })
     rerender(<NextIntlClientProvider locale="en" messages={en}><RouteBar /></NextIntlClientProvider>)
-    const bar = screen.getByTestId('route-bar')
-    expect(bar.textContent).toContain("Today's route: 1 stop")
-    expect(within(bar).getByRole('link').getAttribute('href')).toBe('/plan')
+    const tab = screen.getByTestId('route-bar')
+    expect(tab.getAttribute('aria-label')).toBe("Today's route: 1 stop")
+    expect(tab.textContent).toContain('1')
+    expect(tab.getAttribute('aria-expanded')).toBe('false')
+
+    // Keyboard click opens the drawer with the stops and the way to the route page.
+    fireEvent.click(tab, { detail: 0 })
+    expect(tab.getAttribute('aria-expanded')).toBe('true')
+    const drawer = screen.getByRole('dialog', { name: "Today's route" })
+    expect(drawer.textContent).toContain('Cafe Aria')
+    expect(within(drawer).getByRole('link').getAttribute('href')).toBe('/plan')
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Close' }))
+    expect(tab.getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('the route tab stays while the cart has items', async () => {
+    const { RouteBar } = await import('@/components/plan/RouteBar')
+    const { useCartStore } = await import('@/stores')
+    pathname = '/discover'
+    useDayPlanStore.getState().addPlace({ tenantId: 'aria', tenantName: 'Cafe Aria', branchId: 'aria-n' })
+    useCartStore.setState({ items: [{ id: 'x' } as never] })
+    wrap(<RouteBar />)
+    expect(screen.getByTestId('route-bar')).toBeTruthy()
+    useCartStore.setState({ items: [] })
   })
 })

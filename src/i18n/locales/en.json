@@ -63,6 +63,8 @@
     "routeBarAria": "Today's route",
     "routeBarStops": "Today's route: {count, plural, one {# stop} other {# stops}}",
     "routeBarOpen": "See route",
+    "routeTabHint": "Tap or pull to see the route. Drag up or down to move it.",
+    "routeTabClose": "Close",
     "actions": {
       "order": "Order",
       "menu": "Menu",

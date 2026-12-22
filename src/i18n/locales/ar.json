@@ -63,6 +63,8 @@
     "routeBarAria": "مسار اليوم",
     "routeBarStops": "مسار اليوم: {count, plural, one {محطة واحدة} other {# محطات}}",
     "routeBarOpen": "عرض المسار",
+    "routeTabHint": "انقر أو اسحب لعرض المسار. اسحب للأعلى أو للأسفل لتحريكه.",
+    "routeTabClose": "إغلاق",
     "actions": {
       "order": "اطلب",
       "menu": "القائمة",

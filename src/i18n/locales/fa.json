@@ -63,6 +63,8 @@
     "routeBarAria": "مسیر امروز",
     "routeBarStops": "مسیر امروز: {count} ایستگاه",
     "routeBarOpen": "دیدن مسیر",
+    "routeTabHint": "برای دیدن مسیر بزنید یا بکشید. برای جابه‌جایی بالا و پایین بکشید.",
+    "routeTabClose": "بستن",
     "actions": {
       "order": "سفارش",
       "menu": "منو",
