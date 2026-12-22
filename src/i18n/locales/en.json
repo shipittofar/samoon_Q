@@ -1,4 +1,105 @@
 {
+  "monitoring": {
+    "title": "Server status",
+    "subtitle": "Health of the backend instances, the server, the database and background jobs. Refreshes every 15 seconds. You get a notification when something goes wrong.",
+    "allWell": "Everything is healthy.",
+    "loadFailed": "Could not load the data.",
+    "refreshFailed": "Could not refresh. The numbers below are old.",
+    "stale": "The server was last measured {time}. Background jobs have probably stopped.",
+    "notCollected": "Nothing has been measured yet. This fills in a minute or two after an update.",
+    "versionsDiffer": "The instances run different code. That is normal during an update; if it stays, run samoon update again.",
+    "since": "since {time}",
+    "fromTo": "{from} to {to}",
+    "never": "Never",
+    "overLimit": "Over the limit",
+    "history": "History",
+    "period": "Period",
+    "noHistory": "Nothing measured in this period.",
+    "pastAlerts": "Solved problems",
+    "range": {
+      "24h": "24 hours",
+      "7d": "7 days"
+    },
+    "unit": {
+      "percent": "{value}%",
+      "ms": "{value} ms",
+      "seconds": "{value} s",
+      "gb": "{value} GB",
+      "mb": "{value} MB"
+    },
+    "status": {
+      "up": "Healthy",
+      "down": "Down",
+      "unknown": "Unknown"
+    },
+    "instance": {
+      "title": "Backend instances",
+      "hint": "Requests, errors and response time cover the last 10 minutes.",
+      "requests": "Requests",
+      "errors": "Server errors",
+      "avg": "Average response time",
+      "cpu": "Use of one CPU core",
+      "memory": "Memory",
+      "websockets": "Live connections",
+      "started": "Started",
+      "lastSeen": "Last seen",
+      "version": "Code version"
+    },
+    "server": {
+      "title": "Server",
+      "cpu": "CPU",
+      "memory": "Memory",
+      "disk": "Disk",
+      "db": "Database connections",
+      "cores": "{value} {count, plural, one {core} other {cores}} · load {load}",
+      "of": "{used} of {total}"
+    },
+    "services": {
+      "title": "Background jobs and data",
+      "waiting": "{value} {count, plural, one {job} other {jobs}} waiting",
+      "dbSize": "Database size",
+      "redis": "Redis memory"
+    },
+    "queue": {
+      "celery": "Quick jobs (codes, notifications, reminders)",
+      "heavy": "Heavy jobs (pictures, settlement, statistics)"
+    },
+    "chart": {
+      "requests": "Requests per minute",
+      "avgMs": "Average response time",
+      "errors": "Server errors",
+      "cpu": "Server CPU",
+      "memory": "Server memory",
+      "queue": "Waiting jobs"
+    },
+    "routes": {
+      "title": "API routes",
+      "order": "Order",
+      "by": {
+        "slow": "Slowest",
+        "errors": "Most errors",
+        "busy": "Busiest"
+      },
+      "route": "Route",
+      "requests": "Requests",
+      "errors": "Errors",
+      "avg": "Average",
+      "max": "Longest",
+      "empty": "No requests recorded yet.",
+      "noErrors": "No server errors in this period."
+    },
+    "alert": {
+      "instance_down": "Instance {subject} is down.",
+      "worker_down": "Background jobs on the {subject} queue have stopped.",
+      "collector_down": "Scheduled jobs (celery or celery-beat) have stopped.",
+      "disk_full": "The disk is filling up: {percent}%",
+      "memory_high": "The server is almost out of memory: {percent}%",
+      "cpu_high": "The CPU is overloaded: {percent}%",
+      "db_connections_high": "Database connections are running out: {percent}%",
+      "queue_long": "{count} jobs have piled up on the {subject} queue.",
+      "errors_high": "Many server errors: {percent}% of requests ({count})"
+    }
+  },
   "categoryPicker": {
     "title": "Categories",
     "hint": "Choose all that fit. Customers can find the business by them.",
@@ -8106,6 +8207,7 @@
       "sampleBranch": "Sample branch"
     },
     "nav": {
+      "monitoring": "Server status",
       "referrals": "Referrals",
       "group": "Platform",
       "overview": "Platform overview",

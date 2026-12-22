@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { ArrowDownToLine, BookOpen, Gift, Shapes, Sparkles, Bot, Images, ImageIcon, ScanText, Library, SlidersHorizontal, CalendarClock, Landmark, Building2, ClipboardList, Coins, Gauge, HardDrive, LayoutGrid, PanelBottom, Settings2, ShieldCheck, Wallet } from 'lucide-react'
+import { Activity, ArrowDownToLine, BookOpen, Gift, Shapes, Sparkles, Bot, Images, ImageIcon, ScanText, Library, SlidersHorizontal, CalendarClock, Landmark, Building2, ClipboardList, Coins, Gauge, HardDrive, LayoutGrid, PanelBottom, Settings2, ShieldCheck, Wallet } from 'lucide-react'
 import { cn } from '@/utils'
 import { useAuthStore, useRbacStore } from '@/stores'
 import { isPlatformSuperuser } from '@/lib/platform-admin-access'
@@ -13,6 +13,7 @@ import { superadminService } from '@/services/superadmin.service'
 
 const LINKS = [
   { href: '/console/platform', key: 'overview', icon: Gauge, exact: true },
+  { href: '/console/platform/monitoring', key: 'monitoring', icon: Activity },
   { href: '/console/platform/businesses', key: 'businesses', icon: Building2 },
   { href: '/console/platform/requests', key: 'requests', icon: ClipboardList },
   { href: '/console/platform/catalog', key: 'catalog', icon: Library },

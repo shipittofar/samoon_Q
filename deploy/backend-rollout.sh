@@ -34,6 +34,9 @@ warn() { printf '\033[1;33m!!\033[0m %s\n' "$*" >&2; }
 die()  { printf '\033[1;31mxx\033[0m %s\n' "$*" >&2; exit 1; }
 
 cd "${BACKEND_DIR}"
+# Built into the images; the server status page shows it per instance.
+APP_VERSION="$(git -C "${BACKEND_DIR}" rev-parse --short HEAD 2>/dev/null || true)"
+export APP_VERSION
 compose() { docker compose --env-file "${BACKEND_ENV}" "$@"; }
 
 container_of() { echo "smartrestaurant-$1"; }
