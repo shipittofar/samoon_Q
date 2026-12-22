@@ -194,6 +194,7 @@ export default function NewBranchPage() {
               sections={BRANCH_STEP_SECTIONS[currentStep]}
               errors={error ? branchFormErrors(form, BRANCH_STEP_SECTIONS[currentStep]) : undefined}
               showCuisines={showCuisines}
+              businessTypes={tenant?.businessTypes}
               creating
             />
             {error && <p className="text-sm text-[var(--danger-text)] mt-3">{t(error)}</p>}

@@ -23,12 +23,15 @@ import type { BranchField, BranchSection } from '@/types/branch-form'
 import { useCityAreas } from '@/hooks/city-areas'
 import { BranchSectionFields } from './BranchFormFields'
 import { useBranchLabels } from './branch-labels'
+import { useAmenityName } from '@/hooks/useAmenities'
 
-export function BranchSectionCard({ section, branch, canEdit, showCuisines, wide }: {
+export function BranchSectionCard({ section, branch, canEdit, showCuisines, businessTypes, wide }: {
   section: BranchSection
   branch: Branch
   canEdit: boolean
   showCuisines: boolean
+  /** The business's types: the amenities offered when editing. */
+  businessTypes?: string[]
   /** Full width in the two-column layout even while only shown. */
   wide?: boolean
 }) {
@@ -74,7 +77,7 @@ export function BranchSectionCard({ section, branch, canEdit, showCuisines, wide
         }
       >
         {editing ? (
-          <SectionEditor section={section} branch={branch} showCuisines={showCuisines} onClose={() => setEditing(false)} />
+          <SectionEditor section={section} branch={branch} showCuisines={showCuisines} businessTypes={businessTypes} onClose={() => setEditing(false)} />
         ) : (
           <SectionSummary section={section} branch={branch} showCuisines={showCuisines} />
         )}
@@ -83,10 +86,11 @@ export function BranchSectionCard({ section, branch, canEdit, showCuisines, wide
   )
 }
 
-function SectionEditor({ section, branch, showCuisines, onClose }: {
+function SectionEditor({ section, branch, showCuisines, businessTypes, onClose }: {
   section: BranchSection
   branch: Branch
   showCuisines: boolean
+  businessTypes?: string[]
   onClose: () => void
 }) {
   const t = useTranslations('console')
@@ -113,6 +117,7 @@ function SectionEditor({ section, branch, showCuisines, onClose }: {
         onChange={edit.change}
         errors={edit.errors}
         showCuisines={showCuisines}
+        businessTypes={businessTypes}
         currency={branch.currency}
       />
       <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-[var(--border)] pt-4">
@@ -175,6 +180,7 @@ function SectionSummary({ section, branch, showCuisines }: { section: BranchSect
   const t = useTranslations('console')
   const te = useTranslations('console.branchEdit')
   const labels = useBranchLabels()
+  const amenityName = useAmenityName()
   const money = useMoney()
   const { checkout, location, contact } = branch
   const onOff = (on: boolean) => (on ? te('on') : te('off'))
@@ -289,7 +295,7 @@ function SectionSummary({ section, branch, showCuisines }: { section: BranchSect
       return (
         <div className="space-y-4">
           {showCuisines && <Tags label={te('features.cuisines')} values={branch.cuisines ?? []} />}
-          <Tags label={te('features.amenities')} values={branch.amenities ?? []} />
+          <Tags label={te('features.amenities')} values={branch.amenities ?? []} name={amenityName} />
         </div>
       )
   }
@@ -393,7 +399,7 @@ function Picture({ label, src }: { label: string; src?: string }) {
   )
 }
 
-function Tags({ label, values }: { label: string; values: string[] }) {
+function Tags({ label, values, name }: { label: string; values: string[]; name?: (value: string) => string }) {
   const t = useTranslations('console')
   const labels = useBranchLabels()
   return (
@@ -401,7 +407,7 @@ function Tags({ label, values }: { label: string; values: string[] }) {
       <p className="mb-2 text-sm text-[var(--fg-muted)]">{label}</p>
       {values.length > 0 ? (
         <div className="flex flex-wrap gap-2">
-          {values.map((value) => <Badge key={value} variant="secondary" className="text-sm text-[var(--fg)]">{labels.feature(value)}</Badge>)}
+          {values.map((value) => <Badge key={value} variant="secondary" className="text-sm text-[var(--fg)]">{name ? name(value) : labels.feature(value)}</Badge>)}
         </div>
       ) : (
         <p className="text-sm text-[var(--fg-muted)]">{t('notSetLabel')}</p>

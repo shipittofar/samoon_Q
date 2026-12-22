@@ -115,7 +115,7 @@ async function goToFinalStep(view: ReturnType<typeof renderWizard>) {
   fireEvent.click(view.getByTestId('branch-wizard-next'))
 
   await waitFor(() => expect(view.getByTestId('branch-wizard-create')).toBeTruthy())
-  await waitFor(() => expect(view.getByRole('button', { name: 'WiFi' })).toBeTruthy())
+  await waitFor(() => expect(view.getByRole('button', { name: 'Wi-Fi' })).toBeTruthy())
   await waitFor(() => expect(view.getByRole('button', { name: 'Italian' })).toBeTruthy(), {
     timeout: 4000,
   })
@@ -147,7 +147,7 @@ describe('Branch create wizard submission', () => {
     const view = renderWizard()
     await goToFinalStep(view)
     fireEvent.click(view.getByRole('button', { name: /Italian/i }))
-    fireEvent.click(view.getByRole('button', { name: /WiFi/i }))
+    fireEvent.click(view.getByRole('button', { name: /Wi-Fi/i }))
     expect(createMutate).not.toHaveBeenCalled()
   })
 
@@ -172,12 +172,13 @@ describe('Branch create wizard submission', () => {
     const view = renderWizard()
     await goToFinalStep(view)
     fireEvent.click(view.getByRole('button', { name: /Italian/i }))
-    fireEvent.click(view.getByRole('button', { name: /WiFi/i }))
+    fireEvent.click(view.getByRole('button', { name: /Wi-Fi/i }))
     fireEvent.click(view.getByTestId('branch-wizard-create'))
     await waitFor(() => expect(createMutate).toHaveBeenCalledTimes(1))
     const payload = createMutate.mock.calls[0]![0]
     expect(payload.cuisines).toContain('Italian')
-    expect(payload.amenities).toContain('WiFi')
+    // Amenities are saved by key (superuser list), named in the page language.
+    expect(payload.amenities).toContain('wifi')
   })
 
   it('does not create twice on double-click', async () => {

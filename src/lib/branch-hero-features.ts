@@ -31,14 +31,18 @@ function uniqueLabels(values: string[] | undefined): string[] {
  * Hero chips: what this Branch *has* (cuisines + amenities).
  * Checkout, payments, ordering, and reservations are never included.
  */
-export function collectBranchHeroFeatures(branch: BranchHeroSource): BranchHeroFeature[] {
+export function collectBranchHeroFeatures(
+  branch: BranchHeroSource,
+  /** Amenity values (keys) → names in the page language. */
+  amenityName: (value: string) => string = (value) => value,
+): BranchHeroFeature[] {
   const features: BranchHeroFeature[] = []
 
   for (const name of uniqueLabels(branch.cuisines)) {
     features.push({ id: `cuisine:${name}`, kind: 'cuisine', name })
   }
-  for (const name of uniqueLabels(branch.amenities)) {
-    features.push({ id: `amenity:${name}`, kind: 'amenity', name })
+  for (const value of uniqueLabels(branch.amenities)) {
+    features.push({ id: `amenity:${value}`, kind: 'amenity', name: amenityName(value) })
   }
 
   return features

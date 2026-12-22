@@ -22,7 +22,9 @@ import { Input, Textarea } from '@/components/ui/Input'
 import { COUNTRIES } from '@/data/countries'
 import { useReverseGeocode } from '@/hooks'
 import type { BranchFormChange } from '@/hooks/use-branch-edit'
-import { BRANCH_AMENITY_OPTIONS, BRANCH_CUISINE_OPTIONS, mergeCatalogOptions } from '@/lib/branch-catalog'
+import { BRANCH_CUISINE_OPTIONS, mergeCatalogOptions } from '@/lib/branch-catalog'
+import { useAmenities } from '@/hooks/useAmenities'
+import { amenityKeyOf } from '@/services/amenities.service'
 import { checkoutConfigKeyToWire } from '@/lib/checkout-options'
 import { parseMapCoordinates } from '@/lib/coordinates'
 import { MENU_LANGUAGES } from '@/lib/menu-language'
@@ -50,6 +52,8 @@ export interface BranchFieldsProps {
   onChange: (change: BranchFormChange) => void
   errors?: BranchFormErrors
   showCuisines?: boolean
+  /** The business's types: only their amenities are offered. */
+  businessTypes?: string[]
   /** A new branch may be made the default here; later that has its own button. */
   creating?: boolean
   /** The branch's price currency, once it exists. */
@@ -667,8 +671,14 @@ function ImageFields({ form, onChange }: BranchFieldsProps) {
   )
 }
 
-function FeatureFields({ form, onChange, showCuisines = true }: BranchFieldsProps) {
+function FeatureFields({ form, onChange, showCuisines = true, businessTypes }: BranchFieldsProps) {
   const te = useTranslations('console.branchEdit.features')
+  // Amenities come from the superuser list for this business's types. Old
+  // free-text values ("WiFi") count as their amenity; others stay pickable.
+  const catalog = useAmenities(businessTypes)
+  const amenities = [...new Set(form.amenities.map((v) => amenityKeyOf(catalog, v) ?? v))]
+  const amenityOptions = mergeCatalogOptions(catalog.map((a) => a.key), amenities)
+  const amenityName = (key: string) => catalog.find((a) => a.key === key)?.name ?? key
   return (
     <div className="space-y-5">
       {showCuisines && (
@@ -681,19 +691,21 @@ function FeatureFields({ form, onChange, showCuisines = true }: BranchFieldsProp
       )}
       <FeatureChips
         legend={te('amenities')}
-        options={mergeCatalogOptions(BRANCH_AMENITY_OPTIONS, form.amenities)}
-        value={form.amenities}
-        onChange={(amenities) => onChange({ amenities })}
+        options={amenityOptions}
+        value={amenities}
+        onChange={(next) => onChange({ amenities: next })}
+        label={amenityName}
       />
     </div>
   )
 }
 
-function FeatureChips({ legend, options, value, onChange }: {
+function FeatureChips({ legend, options, value, onChange, label }: {
   legend: string
   options: string[]
   value: string[]
   onChange: (value: string[]) => void
+  label?: (option: string) => string
 }) {
   const labels = useBranchLabels()
   return (
@@ -717,7 +729,7 @@ function FeatureChips({ legend, options, value, onChange }: {
               )}
             >
               {on && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
-              {labels.feature(option)}
+              {label ? label(option) : labels.feature(option)}
             </button>
           )
         })}

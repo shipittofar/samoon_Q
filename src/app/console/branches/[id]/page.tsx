@@ -114,7 +114,7 @@ function BranchDetailContent({ id }: { id: string }) {
       <div className="grid grid-flow-row-dense gap-4 lg:grid-cols-2">
         <BranchMetricsCard branch={branch} />
         {SECTIONS.map(({ section, wide }) => (
-          <BranchSectionCard key={section} section={section} wide={wide} branch={branch} canEdit={canEdit} showCuisines={showCuisines} />
+          <BranchSectionCard key={section} section={section} wide={wide} branch={branch} canEdit={canEdit} showCuisines={showCuisines} businessTypes={tenant?.businessTypes} />
         ))}
         <BranchStateCard branch={branch} tenantId={tenantId} />
       </div>

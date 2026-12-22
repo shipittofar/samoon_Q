@@ -1,9 +1,10 @@
 /**
  * Branch create/edit selectable catalogs.
  *
- * There is no dedicated cuisine/amenity API in this repo. Values are the
- * unique labels already used on mock branches and marketplace fixtures
- * (src/services/branch.service.ts, marketplace tests).
+ * There is no dedicated cuisine API in this repo. Values are the unique
+ * labels already used on mock branches and marketplace fixtures
+ * (src/services/branch.service.ts, marketplace tests). Amenities come from
+ * the superuser list instead (src/services/amenities.service.ts).
  */
 
 import type { ProvisionableBusinessType } from '@/types/provisioning'
@@ -38,15 +39,6 @@ export const BRANCH_CUISINE_OPTIONS: readonly string[] = [
   'Burgers',
   'Wraps',
   'Persian',
-]
-
-export const BRANCH_AMENITY_OPTIONS: readonly string[] = [
-  'WiFi',
-  'Parking',
-  'Outdoor Seating',
-  'Accessible',
-  'Pet Friendly',
-  'Family Area',
 ]
 
 export function tenantShowsCuisines(businessTypes: string[] | undefined): boolean {

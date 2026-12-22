@@ -21,6 +21,7 @@ import { usePublicBranch, usePublicBranches, useCategories, useMenuItems, useAct
 import { ReviewsSection } from '@/components/reviews/ReviewsSection'
 import { ClubBanner } from '@/components/loyalty/ClubBanner'
 import { BranchHeroFeatures } from '@/components/marketplace/BranchHeroFeatures'
+import { useAmenityName } from '@/hooks/useAmenities'
 import { HeroBackground } from '@/components/home/HeroBackground'
 import { resolveHeroBackgroundImages } from '@/lib/hero-background'
 import { getMarketplaceMeta, gallerySrcList, type PublicBranchInfo } from '@/types/marketplace'
@@ -251,6 +252,7 @@ function QuickActions({
 
 function BranchInfo({ branch }: { branch: PublicBranchInfo }) {
   const t = useTranslations('branch')
+  const amenityName = useAmenityName()
   const vertical = useTenantVertical()
   return (
     <section aria-labelledby="branch-info-heading"className="bg-[var(--card)] rounded-2xl border border-[var(--border)] p-5 space-y-4">
@@ -298,7 +300,7 @@ function BranchInfo({ branch }: { branch: PublicBranchInfo }) {
                   role="listitem"
                   className="text-xs px-2.5 py-1 rounded-full bg-[var(--bg-secondary)] text-[var(--fg-muted)] border border-[var(--border)]"
                 >
-                  {a}
+                  {amenityName(a)}
                 </span>
               ))}
             </div>

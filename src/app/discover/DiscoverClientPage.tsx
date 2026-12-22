@@ -9,6 +9,7 @@ import Link from 'next/link'
 import { Clock, List, Loader2, Map as MapIcon, Route, SlidersHorizontal, Star, Store, Truck, X } from 'lucide-react'
 import { DiscoverMap, type DiscoverRegion } from '@/components/location/DiscoverMap'
 import { preloadMapView } from '@/components/maps'
+import { useAmenityName } from '@/hooks/useAmenities'
 import { useUserLocation } from '@/hooks/location'
 import { useNavigationStore } from '@/stores/navigation-store'
 import { computeNearby, rankNearby, matchesMenuQuery, scopeResult, type BranchProximity, type NearbyResult } from '@/lib/nearby'
@@ -377,6 +378,7 @@ export function DiscoverClientPage() {
     return Array.from(seen).sort()
   }, [allWithMeta])
 
+  const amenityName = useAmenityName()
   const availableAmenities = useMemo(() => {
     const seen = new Set<string>()
     allWithMeta.forEach(({ branches, meta }) => {
@@ -561,9 +563,9 @@ export function DiscoverClientPage() {
       const opt = SERVICE_OPTIONS.find((o) => o.key === s)
       chips.push({ id: `service-${s}`, label: opt ? tMarket(opt.labelKey) : s })
     })
-    filters.amenities.forEach((a) => chips.push({ id: `amenity-${a}`, label: a }))
+    filters.amenities.forEach((a) => chips.push({ id: `amenity-${a}`, label: amenityName(a) }))
     return chips
-  }, [filters, tMarket])
+  }, [filters, tMarket, amenityName])
 
   function removeActiveFilter(id: string) {
     if (id.startsWith('price-')) {
@@ -1181,7 +1183,7 @@ export function DiscoverClientPage() {
                 selected={filters.amenities.includes(a)}
                 onClick={() => setFilters((f) => ({ ...f, amenities: toggle(f.amenities, a) }))}
               >
-                {a}
+                {amenityName(a)}
               </FilterChip>
             ))}
           </FilterSection>

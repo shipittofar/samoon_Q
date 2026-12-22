@@ -88,6 +88,7 @@ function EditBranchForm({ branch }: { branch: Branch }) {
           onChange={edit.change}
           errors={edit.errors}
           showCuisines={tenantShowsCuisines(tenant?.businessTypes) || edit.form.cuisines.length > 0}
+          businessTypes={tenant?.businessTypes}
           currency={branch.currency}
         />
       </SettingsTabs>
