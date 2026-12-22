@@ -77,7 +77,6 @@ export function SearchOverlay({
   const labelledGroups = useMemo(() => {
     const labels: Record<string, string> = {
       businesses: t('groupBusinesses'),
-      cuisines: t('groupCuisines'),
       cities: t('groupCities'),
       categories: t('groupCategories'),
     }

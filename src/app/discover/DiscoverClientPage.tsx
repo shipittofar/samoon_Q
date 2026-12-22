@@ -9,6 +9,8 @@ import Link from 'next/link'
 import { Clock, List, Loader2, Map as MapIcon, Route, SlidersHorizontal, Star, Store, Truck, X } from 'lucide-react'
 import { DiscoverMap, type DiscoverRegion } from '@/components/location/DiscoverMap'
 import { preloadMapView } from '@/components/maps'
+import { useBusinessTypeName, useCategoryNames } from '@/hooks/useBusinessTypes'
+import { groupCategories } from '@/services/business-types.service'
 import { useAmenityName } from '@/hooks/useAmenities'
 import { useUserLocation } from '@/hooks/location'
 import { useNavigationStore } from '@/stores/navigation-store'
@@ -31,10 +33,9 @@ import {
   countAdvancedFilters,
   DEFAULT_FILTERS,
   getMarketplaceMeta,
-  collectBranchCuisines,
+  collectBranchCategories,
   collectBranchAmenities,
   collectBranchCities,
-  BUSINESS_TYPE_LABELS,
 } from '@/types/marketplace'
 import type { FilterState, SortOption } from '@/types/marketplace'
 import type { Tenant } from '@/types'
@@ -323,7 +324,11 @@ export function DiscoverClientPage() {
   }, [placeKey, url.near, replaceDiscoverQuery])
 
   const setSelectedCategory = useCallback(
-    (category: string) => replaceDiscoverQuery({ category }),
+    (category: string) => {
+      replaceDiscoverQuery({ category })
+      // Another business type has its own categories.
+      setFilters((f) => (f.categories.length ? { ...f, categories: [] } : f))
+    },
     [replaceDiscoverQuery],
   )
 
@@ -364,13 +369,21 @@ export function DiscoverClientPage() {
     return Array.from(seen)
   }, [allWithMeta])
 
-  const availableCuisines = useMemo(() => {
-    const seen = new Set<string>()
-    allWithMeta.forEach(({ branches, meta }) => {
-      collectBranchCuisines(branches ?? meta.branches).forEach((c) => seen.add(c))
-    })
-    return Array.from(seen).sort()
-  }, [allWithMeta])
+  // The categories on offer, of the chosen business type when there is one.
+  const categoryNames = useCategoryNames()
+  const allBusinessCategories = useMemo(
+    () => categoryNames(collectBranchCategories(allWithMeta.flatMap(({ branches, meta }) => branches ?? meta.branches ?? []))),
+    [allWithMeta, categoryNames],
+  )
+  const categoryGroups = useMemo(
+    () =>
+      groupCategories(
+        allBusinessCategories
+          .filter((c) => !selectedCategory || c.businessType === selectedCategory)
+          .sort((a, b) => a.name.localeCompare(b.name)),
+      ),
+    [allBusinessCategories, selectedCategory],
+  )
 
   const availableCities = useMemo(() => {
     const seen = new Set<string>()
@@ -379,6 +392,7 @@ export function DiscoverClientPage() {
   }, [allWithMeta])
 
   const amenityName = useAmenityName()
+  const typeName = useBusinessTypeName()
   const availableAmenities = useMemo(() => {
     const seen = new Set<string>()
     allWithMeta.forEach(({ branches, meta }) => {
@@ -544,10 +558,10 @@ export function DiscoverClientPage() {
       { id: '', label: tMarket('all') },
       ...availableCategories.map((cat) => ({
         id: cat,
-        label: BUSINESS_TYPE_LABELS[cat] ? tMarket(`businessTypes.${cat}`) : cat,
+        label: typeName(cat),
       })),
     ],
-    [availableCategories, tMarket],
+    [availableCategories, tMarket, typeName],
   )
 
   const shortcutItems = scopeItems.filter((s) => s.id).slice(0, 3)
@@ -557,7 +571,9 @@ export function DiscoverClientPage() {
     filters.priceLevels.forEach((p) =>
       chips.push({ id: `price-${p}`, label: PRICE_LEVEL_SYMBOLS[p] ?? String(p) }),
     )
-    filters.cuisines.forEach((c) => chips.push({ id: `cuisine-${c}`, label: c }))
+    allBusinessCategories
+      .filter((c) => filters.categories.includes(c.id))
+      .forEach((c) => chips.push({ id: `category-${c.id}`, label: c.name }))
     filters.cities.forEach((c) => chips.push({ id: `city-${c}`, label: c }))
     filters.services.forEach((s) => {
       const opt = SERVICE_OPTIONS.find((o) => o.key === s)
@@ -565,7 +581,7 @@ export function DiscoverClientPage() {
     })
     filters.amenities.forEach((a) => chips.push({ id: `amenity-${a}`, label: amenityName(a) }))
     return chips
-  }, [filters, tMarket, amenityName])
+  }, [filters, tMarket, amenityName, allBusinessCategories])
 
   function removeActiveFilter(id: string) {
     if (id.startsWith('price-')) {
@@ -573,9 +589,9 @@ export function DiscoverClientPage() {
       setFilters((f) => ({ ...f, priceLevels: f.priceLevels.filter((p) => p !== n) }))
       return
     }
-    if (id.startsWith('cuisine-')) {
-      const v = id.slice(8)
-      setFilters((f) => ({ ...f, cuisines: f.cuisines.filter((c) => c !== v) }))
+    if (id.startsWith('category-')) {
+      const v = Number(id.slice(9))
+      setFilters((f) => ({ ...f, categories: f.categories.filter((c) => c !== v) }))
       return
     }
     if (id.startsWith('city-')) {
@@ -1138,19 +1154,19 @@ export function DiscoverClientPage() {
             </FilterChip>
           ))}
         </FilterSection>
-        {availableCuisines.length > 0 && (
-          <FilterSection title={tMarket('cuisine')}>
-            {availableCuisines.map((c) => (
+        {categoryGroups.map(([label, categories]) => (
+          <FilterSection key={label} title={label}>
+            {categories.map((c) => (
               <FilterChip
-                key={c}
-                selected={filters.cuisines.includes(c)}
-                onClick={() => setFilters((f) => ({ ...f, cuisines: toggle(f.cuisines, c) }))}
+                key={c.id}
+                selected={filters.categories.includes(c.id)}
+                onClick={() => setFilters((f) => ({ ...f, categories: toggle(f.categories, c.id) }))}
               >
-                {c}
+                {c.name}
               </FilterChip>
             ))}
           </FilterSection>
-        )}
+        ))}
         {availableCities.length > 1 && (
           <FilterSection title={tMarket('city')}>
             {availableCities.map((c) => (

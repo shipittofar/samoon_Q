@@ -1,10 +1,10 @@
 'use client'
 
-import { Clock, Store, UtensilsCrossed, MapPin, X } from 'lucide-react'
+import { Clock, Store, Tag, MapPin, X } from 'lucide-react'
 import { cn } from '@/utils'
 import { HighlightText } from './HighlightText'
 
-export type SuggestionKind = 'recent' | 'business' | 'cuisine' | 'city' | 'category'
+export type SuggestionKind = 'recent' | 'business' | 'city' | 'category'
 
 export interface SuggestionItem {
   id: string
@@ -26,9 +26,8 @@ interface SuggestionRowProps {
 const ICONS: Record<SuggestionKind, typeof Clock> = {
   recent: Clock,
   business: Store,
-  cuisine: UtensilsCrossed,
   city: MapPin,
-  category: UtensilsCrossed,
+  category: Tag,
 }
 
 export function SuggestionRow({

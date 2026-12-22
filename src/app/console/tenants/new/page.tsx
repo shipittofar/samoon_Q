@@ -7,9 +7,13 @@ import { isPlatformSuperuser } from '@/lib/platform-admin-access'
 import { useTranslations } from 'next-intl'
 import { Check } from 'lucide-react'
 import { useProvisionTenant } from '@/hooks'
+import { useBusinessTypeName, useBusinessTypeOptions, useBusinessTypes } from '@/hooks/useBusinessTypes'
+import { CategoryPicker } from '@/components/business/CategoryPicker'
+import { CategoryTags } from '@/components/business/CategoryTags'
+import type { ChosenCategory } from '@/services/business-types.service'
 import { useIdempotencyKeys, useSubmissionGuard } from '@/hooks/use-submission-guard'
 import { tenantProvisioningService } from '@/services/tenant-provisioning.service'
-import type { ProvisionableBusinessType, TenantBrandingConfig, TenantProvisionResult } from '@/types/provisioning'
+import type { TenantBrandingConfig, TenantProvisionResult } from '@/types/provisioning'
 import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
@@ -20,22 +24,6 @@ import { scrollWizardToTop } from '@/lib/wizard-scroll'
 // Reservations are each branch's own switch (lib/reservation-rule); the
 // tenant flag is not offered here because it no longer decides anything.
 const RESERVATIONS_FLAG = 'reservations.enabled'
-
-const BUSINESS_TYPES: ProvisionableBusinessType[] = [
-  'restaurant', 'cafe', 'bar', 'food_court', 'food_truck', 'mobile_cafe',
-  'beauty_salon', 'clinic',
-]
-
-const BUSINESS_TYPE_LABEL_KEYS: Record<ProvisionableBusinessType, string> = {
-  restaurant: 'businessTypeRestaurant',
-  cafe: 'businessTypeCafe',
-  bar: 'businessTypeBar',
-  food_court: 'businessTypeFoodCourt',
-  food_truck: 'businessTypeFoodTruck',
-  mobile_cafe: 'businessTypeMobileCafe',
-  beauty_salon: 'businessTypeBeautySalon',
-  clinic: 'businessTypeClinic',
-}
 
 const TOTAL_STEPS = 6
 
@@ -231,7 +219,8 @@ function NewTenantWizard() {
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   // const [slug, setSlug] = useState('')
-  const [businessType, setBusinessType] = useState<ProvisionableBusinessType>('restaurant')
+  const [businessType, setBusinessType] = useState('restaurant')
+  const [categoryIds, setCategoryIds] = useState<number[]>([])
   const [capabilityOverrides, setCapabilityOverrides] = useState<Record<string, boolean>>({})
   const [branding, setBranding] = useState<TenantBrandingConfig>({})
   const [logoFile, setLogoFile] = useState<File | null>(null)
@@ -239,6 +228,15 @@ function NewTenantWizard() {
   const [provisionResult, setProvisionResult] = useState<TenantProvisionResult | null>(null)
   const [validationErrors, setValidationErrors] = useState<string[]>([])
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
+
+  const typeName = useBusinessTypeName()
+  const typeOptions = useBusinessTypeOptions()
+  const { types: catalog } = useBusinessTypes()
+  const chosenCategories: ChosenCategory[] = (catalog ?? []).flatMap((type) =>
+    type.categories
+      .filter((c) => categoryIds.includes(c.id))
+      .map((c) => ({ id: c.id, slug: c.slug, name: c.name, businessType: type.slug, label: type.categoryLabel })),
+  )
 
   const template = tenantProvisioningService.getTemplate(businessType)
   const preset = tenantProvisioningService.getCapabilityPreset(businessType)
@@ -257,7 +255,7 @@ function NewTenantWizard() {
     const errors: FieldErrors = {}
     if (!name.trim()) errors.name = t('tenantNameRequired')
     if (!description.trim()) errors.description = t('tenantDescriptionRequired')
-    if (!BUSINESS_TYPES.includes(businessType)) errors.businessType = t('businessTypeRequired')
+    if (!typeOptions.some((type) => type.slug === businessType)) errors.businessType = t('businessTypeRequired')
     return errors
   }
 
@@ -328,6 +326,7 @@ function NewTenantWizard() {
       const req = {
         name: name.trim(),
         businessType,
+        categoryIds,
         capabilityOverrides,
         branding,
         featureFlagOverrides,
@@ -443,7 +442,7 @@ function NewTenantWizard() {
               aria-invalid={fieldErrors.businessType ? true : undefined}
               aria-describedby={fieldErrors.businessType ? 'tenant-business-type-error' : undefined}
             >
-              {BUSINESS_TYPES.map((bt) => {
+              {typeOptions.map(({ slug: bt }) => {
                 const selected = businessType === bt
                 return (
                 <button
@@ -467,7 +466,7 @@ function NewTenantWizard() {
                       {t('fontSelectedLabel')}
                     </span>
                   ) : null}
-                  <span className="block pe-16">{t(BUSINESS_TYPE_LABEL_KEYS[bt])}</span>
+                  <span className="block pe-16">{typeName(bt)}</span>
                   <span className="block text-xs text-[var(--fg-muted)] mt-1 font-normal">
                     {tenantProvisioningService.getTemplate(bt).enabledCapabilities.join(', ')}
                   </span>
@@ -480,6 +479,9 @@ function NewTenantWizard() {
                 {fieldErrors.businessType}
               </p>
             ) : null}
+          </div>
+          <div className="mt-6">
+            <CategoryPicker types={[businessType]} value={categoryIds} onChange={setCategoryIds} />
           </div>
         </section>
       )}
@@ -528,7 +530,7 @@ function NewTenantWizard() {
       {currentStep === 'branding' && (
         <section aria-label={t('stepNumberColonLabel', { number: 3, label: t('brandingDefaultsLabel') })}>
           <p className="text-sm text-[var(--fg-muted)] mb-4">
-            {t('defaultsDerivedFromTemplateHint', { type: t(BUSINESS_TYPE_LABEL_KEYS[businessType]) })}
+            {t('defaultsDerivedFromTemplateHint', { type: typeName(businessType) })}
           </p>
           <BrandingDefaultsStep
             branding={branding}
@@ -598,8 +600,9 @@ function NewTenantWizard() {
             </div> */}
             <div>
               <dt className="font-medium text-[var(--fg-muted)]">{t('businessTypeLabel')}</dt>
-              <dd>{t(BUSINESS_TYPE_LABEL_KEYS[businessType])}</dd>
+              <dd>{typeName(businessType)}</dd>
             </div>
+            <CategoryTags categories={chosenCategories} titleClassName="font-medium text-[var(--fg-muted)]" />
             <div>
               <dt className="font-medium text-[var(--fg-muted)]">{t('enabledCapabilitiesLabel')}</dt>
               <dd>{template.enabledCapabilities.join(', ')}</dd>
@@ -638,7 +641,7 @@ function NewTenantWizard() {
           {!provisionResult ? (
             <>
               <p className="text-sm text-[var(--fg-muted)] mb-6">
-                {t('readyToProvisionAsType', { name, type: t(BUSINESS_TYPE_LABEL_KEYS[businessType]) })}
+                {t('readyToProvisionAsType', { name, type: typeName(businessType) })}
               </p>
               {validationErrors.length > 0 && (
                 <ul className="mb-4 space-y-1"aria-label={t('validationErrorsAria')}>

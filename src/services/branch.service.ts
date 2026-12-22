@@ -11,6 +11,7 @@
 
 import api from './axios.instance'
 import { ENDPOINTS } from './endpoints'
+import { MOCK_TENANT_CATEGORIES, mockChosen } from './business-types.mock'
 import type {
   Branch,
   BranchStatus,
@@ -110,7 +111,6 @@ const INITIAL_MOCK_BRANCHES: Branch[] = [
     managerId: 'staff-manager-01',
     businessHours: defaultHours('10:00', '23:00'),
     ...mockCheckoutFields({ delivery: true, radius: 10, pickup: true, dineIn: true, reservationsEnabled: true, maxCapacity: 120 }),
-    cuisines: ['Mediterranean', 'Italian', 'Contemporary'],
     amenities: ['WiFi', 'Parking', 'Outdoor Seating', 'Accessible'],
     qr: { code: 'bi32b4if', url: 'https://api.example.com/qr/bi32b4if' },
     created_at: '2023-01-01T00:00:00Z',
@@ -131,7 +131,6 @@ const INITIAL_MOCK_BRANCHES: Branch[] = [
     heroImage: 'https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=800&q=80',
     businessHours: defaultHours('11:00', '22:00'),
     ...mockCheckoutFields({ delivery: true, radius: 8, pickup: true, dineIn: true, reservationsEnabled: true, maxCapacity: 80 }),
-    cuisines: ['Mediterranean', 'Italian'],
     amenities: ['WiFi', 'Parking'],
     created_at: '2023-03-01T00:00:00Z',
     updated_at: '2024-06-01T00:00:00Z',
@@ -147,7 +146,6 @@ const INITIAL_MOCK_BRANCHES: Branch[] = [
     contact: { phone_number: '+1 212 555 0300' },
     businessHours: defaultHours('06:00', '23:00'),
     ...mockCheckoutFields({ delivery: false, pickup: true, dineIn: true, reservationsEnabled: false, maxCapacity: 40 }),
-    cuisines: ['Mediterranean', 'Contemporary'],
     amenities: ['Accessible'],
     created_at: '2023-06-01T00:00:00Z',
     updated_at: '2024-05-01T00:00:00Z',
@@ -299,7 +297,6 @@ const INITIAL_MOCK_BRANCHES: Branch[] = [
     coverImage: 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=800&q=80',
     businessHours: defaultHours('07:00', '20:00'),
     ...mockCheckoutFields({ delivery: true, radius: 5, pickup: true, dineIn: false, reservationsEnabled: false, maxCapacity: 50 }),
-    cuisines: ['Coffee', 'Pastries', 'Light Bites'],
     amenities: ['WiFi', 'Outdoor Seating'],
     created_at: '2023-08-01T00:00:00Z',
     updated_at: '2024-06-01T00:00:00Z',
@@ -315,7 +312,6 @@ const INITIAL_MOCK_BRANCHES: Branch[] = [
     contact: { phone_number: '+1 718 555 0500', email: 'brooklyn@brewcafe.com' },
     businessHours: defaultHours('08:00', '19:00'),
     ...mockCheckoutFields({ delivery: false, pickup: true, dineIn: false, reservationsEnabled: false, maxCapacity: 30 }),
-    cuisines: ['Coffee', 'Pastries'],
     amenities: ['WiFi'],
     created_at: '2023-09-01T00:00:00Z',
     updated_at: '2024-06-01T00:00:00Z',
@@ -336,7 +332,6 @@ const INITIAL_MOCK_BRANCHES: Branch[] = [
     coverImage: 'https://images.unsplash.com/photo-1470337458703-46ad1756a187?w=800&q=80',
     businessHours: defaultHours('16:00', '02:00'),
     ...mockCheckoutFields({ delivery: false, pickup: false, dineIn: true, reservationsEnabled: true, maxCapacity: 100 }),
-    cuisines: ['Cocktails', 'Craft Beer', 'Bar Bites'],
     amenities: ['Parking', 'Pet Friendly'],
     created_at: '2023-07-01T00:00:00Z',
     updated_at: '2024-06-01T00:00:00Z',
@@ -357,7 +352,6 @@ const INITIAL_MOCK_BRANCHES: Branch[] = [
     coverImage: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&q=80',
     businessHours: defaultHours('10:00', '21:00'),
     ...mockCheckoutFields({ delivery: false, pickup: true, dineIn: true, reservationsEnabled: false, maxCapacity: 300 }),
-    cuisines: ['International', 'Asian', 'Middle Eastern', 'Western'],
     amenities: ['Parking', 'Accessible', 'Family Area'],
     created_at: '2022-11-01T00:00:00Z',
     updated_at: '2024-06-01T00:00:00Z',
@@ -378,7 +372,6 @@ const INITIAL_MOCK_BRANCHES: Branch[] = [
     coverImage: 'https://images.unsplash.com/photo-1567521464027-f127ff144326?w=800&q=80',
     businessHours: defaultHours('07:00', '17:00'),
     ...mockCheckoutFields({ delivery: false, pickup: true, dineIn: false, reservationsEnabled: false }),
-    cuisines: ['Coffee', 'Brunch', 'Smoothies'],
     amenities: ['Outdoor Seating', 'Pet Friendly'],
     created_at: '2023-10-01T00:00:00Z',
     updated_at: '2024-06-01T00:00:00Z',
@@ -399,7 +392,6 @@ const INITIAL_MOCK_BRANCHES: Branch[] = [
     coverImage: 'https://images.unsplash.com/photo-1565123409695-7b5ef63a2efb?w=800&q=80',
     businessHours: defaultHours('11:00', '20:00'),
     ...mockCheckoutFields({ delivery: false, pickup: true, dineIn: false, reservationsEnabled: false }),
-    cuisines: ['Street Food', 'Burgers', 'Wraps'],
     amenities: [],
     created_at: '2024-05-01T00:00:00Z',
     updated_at: '2024-06-01T00:00:00Z',
@@ -458,7 +450,6 @@ const INITIAL_MOCK_BRANCHES: Branch[] = [
     contact: { phone_number: '+98 21 8800 0100' },
     businessHours: defaultHours('11:00', '23:30'),
     ...mockCheckoutFields({ delivery: true, radius: 6, pickup: true, dineIn: true, reservationsEnabled: true, maxCapacity: 80 }),
-    cuisines: ['Italian', 'Grill'],
     locationVerifiedAt: '2026-11-01T00:00:00.000Z',
     created_at: '2026-11-01T00:00:00Z',
     updated_at: '2026-11-01T00:00:00Z',
@@ -543,7 +534,14 @@ const MOCK_METRICS: Record<string, BranchMetrics> = {
 }
 
 // Mutable in-session stores
-let MOCK_BRANCH_LIST: Branch[] = INITIAL_MOCK_BRANCHES.map((b) => ({ ...b }))
+/** A branch shows its own categories, or the business's when it has none. */
+function mockCategoriesOf(tenantId: string, ids: number[] = []): Pick<Branch, 'categories' | 'ownCategoryIds'> {
+  return { ownCategoryIds: ids, categories: ids.length ? mockChosen(ids) : (MOCK_TENANT_CATEGORIES[tenantId] ?? []) }
+}
+
+const initialMockBranches = (): Branch[] => INITIAL_MOCK_BRANCHES.map((b) => ({ ...b, ...mockCategoriesOf(b.tenantId) }))
+
+let MOCK_BRANCH_LIST: Branch[] = initialMockBranches()
 
 /** A mock branch by id (mock mode only), e.g. for its opening hours. */
 export function mockBranchById(id: string): Branch | undefined {
@@ -751,7 +749,7 @@ export const branchManagementService = {
         timeZone: payload.timeZone,
         currency: payload.currency,
         language: payload.language,
-        cuisines: payload.cuisines ?? [],
+        ...mockCategoriesOf(tenantId, payload.category_ids),
         amenities: payload.amenities ?? [],
         ...(payload.serviceArea ? { serviceArea: payload.serviceArea } : {}),
         ...(payload.locationVerifiedAt ? { locationVerifiedAt: payload.locationVerifiedAt } : {}),
@@ -798,7 +796,7 @@ export const branchManagementService = {
         coverImage: images.coverImage,
         heroImage: images.heroImage,
         isDefault: isFirstBranch || payload.isDefault,
-        cuisines: payload.cuisines ?? [],
+        ...mockCategoriesOf(tenantId, payload.category_ids),
         amenities: payload.amenities ?? [],
         ...(payload.serviceArea ? { serviceArea: payload.serviceArea } : {}),
         ...(payload.locationVerifiedAt ? { locationVerifiedAt: payload.locationVerifiedAt } : {}),
@@ -848,7 +846,7 @@ export const branchManagementService = {
       if (payload.timeZone !== undefined) branch.timeZone = payload.timeZone
       if (payload.currency !== undefined) branch.currency = payload.currency
       if (payload.language !== undefined) branch.language = payload.language
-      if (payload.cuisines !== undefined) branch.cuisines = payload.cuisines
+      if (payload.category_ids !== undefined) Object.assign(branch, mockCategoriesOf(tenantId, payload.category_ids))
       if (payload.amenities !== undefined) branch.amenities = payload.amenities
       if (payload.serviceArea !== undefined) branch.serviceArea = payload.serviceArea ?? undefined
       if (payload.locationVerifiedAt !== undefined) branch.locationVerifiedAt = payload.locationVerifiedAt
@@ -981,7 +979,7 @@ export const branchManagementService = {
   // ── Test helpers ───────────────────────────────────────────────────────────
 
   _resetMockStore(): void {
-    MOCK_BRANCH_LIST = INITIAL_MOCK_BRANCHES.map((b) => ({ ...b }))
+    MOCK_BRANCH_LIST = initialMockBranches()
     _branchCounter = 100
   },
 }

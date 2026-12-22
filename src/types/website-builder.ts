@@ -60,6 +60,9 @@ export interface HeroBackgroundImage {
   src: string
   /** Present for newly uploaded frames. Legacy records may only have `src`. */
   assetId?: string
+  /** Separate upright picture for phones; without it phones crop `src`. */
+  mobileSrc?: string
+  mobileAssetId?: string
   order: number
   altText?: string
   enabled?: boolean

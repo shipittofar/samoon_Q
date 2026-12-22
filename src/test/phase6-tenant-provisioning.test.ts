@@ -29,7 +29,7 @@ const FOOD_BUSINESS_TYPES = [
   'restaurant', 'cafe', 'bar', 'food_court', 'food_truck', 'mobile_cafe',
 ] as const
 // Phase 1 — service verticals (no cart / online ordering).
-const SERVICE_BUSINESS_TYPES = ['beauty_salon', 'clinic'] as const
+const SERVICE_BUSINESS_TYPES = ['gym', 'beauty_salon', 'clinic'] as const
 const BUSINESS_TYPES = [...FOOD_BUSINESS_TYPES, ...SERVICE_BUSINESS_TYPES] as const
 
 const VALID_TENANT_BASE = {
@@ -872,11 +872,17 @@ describe('R — business types coverage', () => {
     }
   })
 
-  it('wizard page renders all 6 business type buttons', () => {
+  it('the wizard takes its types from the managed list', () => {
     const src = fs.readFileSync(path.join(ROOT, 'src/app/console/tenants/new/page.tsx'), 'utf8')
-    for (const bt of BUSINESS_TYPES) {
-      expect(src).toContain(bt)
-    }
+    expect(src).toContain('useBusinessTypeOptions')
+    for (const bt of BUSINESS_TYPES.slice(1)) expect(src).not.toContain(`'${bt}'`)
+  })
+
+  it('a type without its own template can be provisioned', async () => {
+    const svc = await freshService()
+    const result = await svc.provisionTenant({ name: 'Spa', businessType: 'spa', ...VALID_TENANT_BASE })
+    expect(result.tenant?.businessTypes).toEqual(['spa'])
+    expect(result.tenant?.settings?.featureFlags?.['ordering.enabled']).toBe(false)
   })
 })
 

@@ -6,6 +6,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, within, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { NextIntlClientProvider } from 'next-intl'
 import React from 'react'
 import en from '@/i18n/locales/en.json'
@@ -64,7 +65,7 @@ vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() 
 
 function wrap(ui: React.ReactNode, locale: 'en' | 'fa' | 'ar' = 'en') {
   return render(
-    <NextIntlClientProvider locale={locale} messages={{ en, fa, ar }[locale]} timeZone="Asia/Tehran">{ui}</NextIntlClientProvider>,
+    <NextIntlClientProvider locale={locale} messages={{ en, fa, ar }[locale]} timeZone="Asia/Tehran"><QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider></NextIntlClientProvider>,
   )
 }
 

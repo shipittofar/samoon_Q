@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
+import { mockCategories } from '@/services/business-types.mock'
 import {
   matchesSearch,
   matchesCategory,
@@ -32,7 +33,7 @@ const mockMeta: MarketplaceMeta = {
       address: '123 Main St',
       city: 'New York',
       openNow: true,
-      cuisines: ['Mediterranean', 'Italian'],
+      categories: mockCategories('restaurant', 'mediterranean', 'italian'),
       amenities: ['WiFi'],
     },
   ],
@@ -57,7 +58,7 @@ describe('matchesSearch', () => {
     expect(matchesSearch('X', mockMeta, ['restaurant'], 'london')).toBe(false)
   })
 
-  it('matches by cuisine', () => {
+  it('matches by category', () => {
     expect(matchesSearch('X', mockMeta, ['restaurant'], 'mediterranean')).toBe(true)
     expect(matchesSearch('X', mockMeta, ['restaurant'], 'italian')).toBe(true)
     expect(matchesSearch('X', mockMeta, ['restaurant'], 'sushi')).toBe(false)
@@ -254,8 +255,8 @@ describe('countAdvancedFilters', () => {
   })
 
   it('still counts drawer filters', () => {
-    const withCuisine = { ...DEFAULT_FILTERS, cuisines: ['Persian'] }
-    expect(countAdvancedFilters(withCuisine)).toBe(1)
-    expect(countActiveFilters({ ...withCuisine, openNow: true })).toBe(2)
+    const withCategory = { ...DEFAULT_FILTERS, categories: [1] }
+    expect(countAdvancedFilters(withCategory)).toBe(1)
+    expect(countActiveFilters({ ...withCategory, openNow: true })).toBe(2)
   })
 })

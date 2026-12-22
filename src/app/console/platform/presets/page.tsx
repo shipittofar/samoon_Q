@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
+import { useBusinessTypeName, useBusinessTypeOptions } from '@/hooks/useBusinessTypes'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
@@ -16,7 +17,7 @@ import { Modal } from '@/components/ui/Modal'
 import { Badge, Card } from '@/components/ui'
 import { ErrorBox, PageHeader } from '@/components/superadmin/shared'
 import { ReservationRulesForm } from '@/components/admin/ReservationRulesForm'
-import { BUSINESS_TYPE_VALUES, apiErrorMessage, type BusinessTypeValue } from '@/services/superadmin.service'
+import { apiErrorMessage, type BusinessTypeValue } from '@/services/superadmin.service'
 import { reservationRulesService, type RuleLimits, type RuleValues } from '@/services/reservation-rules.service'
 import {
   PRESET_KINDS,
@@ -141,6 +142,8 @@ function Summary({ preset }: { preset: PlatformPreset }) {
 
 export default function PlatformPresetsPage() {
   const t = useTranslations('presets')
+  const typeName = useBusinessTypeName()
+  const typeOptions = useBusinessTypeOptions('all')
   const ts = useTranslations('superadmin')
   const [kind, setKind] = useState<PresetKind>('working_hours')
   const [presets, setPresets] = useState<PlatformPreset[] | null>(null)
@@ -265,7 +268,7 @@ export default function PlatformPresetsPage() {
             </div>
             <Summary preset={preset} />
             <p className="text-xs text-[var(--fg-muted)]">
-              {preset.business_types.length ? preset.business_types.map((v) => ts(`businessTypes.${v}`)).join('، ') : ts('catalog.allTypes')}
+              {preset.business_types.length ? preset.business_types.map((v) => typeName(v)).join('، ') : ts('catalog.allTypes')}
             </p>
             <div className="mt-auto flex justify-end gap-2 pt-2">
               <Button variant="ghost" size="sm" leftIcon={<Trash2 className="h-4 w-4" />} onClick={() => setDeleting(preset)}>
@@ -301,7 +304,7 @@ export default function PlatformPresetsPage() {
               <legend className="text-sm font-medium text-[var(--fg)]">{ts('catalog.businessTypes')}</legend>
               <p className="text-xs text-[var(--fg-muted)]">{ts('catalog.businessTypesHint')}</p>
               <div className="flex flex-wrap gap-2">
-                {BUSINESS_TYPE_VALUES.map((v) => (
+                {typeOptions.map(({ slug: v }) => (
                   <label key={v} className="inline-flex min-h-[36px] items-center gap-2 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-sm">
                     <input
                       type="checkbox"
@@ -310,7 +313,7 @@ export default function PlatformPresetsPage() {
                         setDraft({ business_types: draft.business_types.includes(v) ? draft.business_types.filter((x) => x !== v) : [...draft.business_types, v] })
                       }
                     />
-                    {ts(`businessTypes.${v}`)}
+                    {typeName(v)}
                   </label>
                 ))}
               </div>

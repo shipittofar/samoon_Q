@@ -1,5 +1,6 @@
 import api from './axios.instance'
 import { ENDPOINTS } from './endpoints'
+import { mockChosen } from './business-types.mock'
 import type {
   ProvisionableBusinessType,
   TenantBrandingConfig,
@@ -193,6 +194,24 @@ const TEMPLATES: Record<ProvisionableBusinessType, TenantTemplate> = {
     },
     brandingDefaults: { primaryColor: '#c2185b', fontBody: 'inter' },
   },
+  gym: {
+    businessType: 'gym',
+    name: 'Gym',
+    description: 'Fitness club with classes, memberships, reservations and reviews.',
+    enabledCapabilities: ['reservations', 'reviews', 'promotions'],
+    defaultFeatureFlags: {
+      'menu.enabled': true,
+      'ordering.enabled': false,
+      'qr_table.enabled': false,
+      'delivery.enabled': false,
+      'reservations.enabled': true,
+      'reviews.enabled': true,
+      'promotions.enabled': true,
+      'analytics.enabled': true,
+      'notifications.enabled': true,
+    },
+    brandingDefaults: { primaryColor: '#1d4ed8', fontBody: 'inter' },
+  },
   clinic: {
     businessType: 'clinic',
     name: 'Clinic',
@@ -219,6 +238,39 @@ const SHARED_CORE_OPTIONAL: Record<string, boolean> = {
   'ordering.enabled': true,
   'qr_table.enabled': true,
   'notifications.enabled': true,
+}
+
+/** Where a business type without its own template starts: a page, bookings and reviews; no online ordering. */
+const GENERAL_FLAGS: Record<string, boolean> = {
+  'menu.enabled': true,
+  'ordering.enabled': false,
+  'qr_table.enabled': false,
+  'delivery.enabled': false,
+  'reservations.enabled': true,
+  'reviews.enabled': true,
+  'promotions.enabled': true,
+  'analytics.enabled': true,
+  'notifications.enabled': true,
+}
+
+function isTemplated(businessType: string): businessType is ProvisionableBusinessType {
+  return Object.prototype.hasOwnProperty.call(TEMPLATES, businessType)
+}
+
+function templateOf(businessType: string): TenantTemplate {
+  if (isTemplated(businessType)) return TEMPLATES[businessType]
+  return {
+    businessType,
+    name: businessType,
+    description: '',
+    enabledCapabilities: ['reservations', 'reviews', 'promotions'],
+    defaultFeatureFlags: GENERAL_FLAGS,
+    brandingDefaults: { primaryColor: '#2563eb', fontBody: 'inter' },
+  }
+}
+
+function presetOf(businessType: string): TenantCapabilityPreset {
+  return { ...(isTemplated(businessType) ? CAPABILITY_PRESETS[businessType] : CAPABILITY_PRESETS.beauty_salon), businessType }
 }
 
 const CAPABILITY_PRESETS: Record<ProvisionableBusinessType, TenantCapabilityPreset> = {
@@ -297,6 +349,16 @@ const CAPABILITY_PRESETS: Record<ProvisionableBusinessType, TenantCapabilityPres
       'promotions.enabled': true,
     },
   },
+  gym: {
+    businessType: 'gym',
+    required: ['menu.enabled'],
+    optional: {
+      'notifications.enabled': true,
+      'reservations.enabled': true,
+      'reviews.enabled': true,
+      'promotions.enabled': true,
+    },
+  },
   clinic: {
     businessType: 'clinic',
     required: ['menu.enabled'],
@@ -308,10 +370,8 @@ const CAPABILITY_PRESETS: Record<ProvisionableBusinessType, TenantCapabilityPres
   },
 }
 
-const VALID_BUSINESS_TYPES = new Set<string>([
-  'restaurant', 'cafe', 'bar', 'food_court', 'food_truck', 'mobile_cafe',
-  'beauty_salon', 'clinic',
-])
+/** A business type is a slug from the superuser's list; the server checks it exists. */
+const BUSINESS_TYPE_RE = /^[a-z0-9]+(?:[_-][a-z0-9]+)*$/
 
 // ── Service ───────────────────────────────────────────────────────────────────
 
@@ -326,58 +386,48 @@ export const tenantProvisioningService = {
   /**
    * Returns the template for a specific business type.
    */
-  getTemplate(businessType: ProvisionableBusinessType): TenantTemplate {
-    const t = TEMPLATES[businessType]
+  getTemplate(businessType: string): TenantTemplate {
+    const t = templateOf(businessType)
     return { ...t, defaultFeatureFlags: { ...t.defaultFeatureFlags } }
   },
 
   /**
    * Returns the capability preset for a specific business type.
    */
-  getCapabilityPreset(businessType: ProvisionableBusinessType): TenantCapabilityPreset {
-    const p = CAPABILITY_PRESETS[businessType]
+  getCapabilityPreset(businessType: string): TenantCapabilityPreset {
+    const p = presetOf(businessType)
     return { ...p, optional: { ...p.optional }, required: [...p.required] }
   },
 
   /**
    * Generates branding defaults for a business type.
    */
-  generateBrandingDefaults(businessType: ProvisionableBusinessType): TenantBrandingConfig {
-    return { ...TEMPLATES[businessType].brandingDefaults }
+  generateBrandingDefaults(businessType: string): TenantBrandingConfig {
+    return { ...templateOf(businessType).brandingDefaults }
   },
 
   /**
    * Generates the merged feature flags for a business type with optional overrides.
    */
   generateFeatureFlags(
-    businessType: ProvisionableBusinessType,
+    businessType: string,
     overrides?: Record<string, boolean>,
   ): Record<string, boolean> {
-    const base = { ...TEMPLATES[businessType].defaultFeatureFlags }
+    const base = { ...templateOf(businessType).defaultFeatureFlags }
     return overrides ? { ...base, ...overrides } : base
   },
 
   /**
    * Returns module configuration (key, routes, navItems) for a business type.
    */
-  generateModuleConfiguration(businessType: ProvisionableBusinessType) {
-    const moduleKeyMap: Record<ProvisionableBusinessType, string> = {
-      restaurant: 'restaurant',
-      cafe: 'cafe',
-      bar: 'bar',
-      food_court: 'food_court',
-      food_truck: 'food_truck',
-      mobile_cafe: 'mobile_cafe',
-      beauty_salon: 'beauty_salon',
-      clinic: 'clinic',
-    }
-    return { moduleKey: moduleKeyMap[businessType] }
+  generateModuleConfiguration(businessType: string) {
+    return { moduleKey: businessType }
   },
 
   /**
    * Generates the full default configuration object for a tenant of the given type.
    */
-  generateDefaultConfiguration(businessType: ProvisionableBusinessType): {
+  generateDefaultConfiguration(businessType: string): {
     businessTypes: string[]
     featureFlags: Record<string, boolean>
     branding: TenantBrandingConfig
@@ -407,13 +457,13 @@ export const tenantProvisioningService = {
     }
 
     // Business type
-    if (!VALID_BUSINESS_TYPES.has(req.businessType)) {
+    if (!BUSINESS_TYPE_RE.test(req.businessType ?? '')) {
       errors.push(`invalid businessType "${req.businessType}"`)
     }
 
     // Missing required capability check — required flags must not be overridden to false
-    if (req.capabilityOverrides && VALID_BUSINESS_TYPES.has(req.businessType)) {
-      const preset = CAPABILITY_PRESETS[req.businessType as ProvisionableBusinessType]
+    if (req.capabilityOverrides && BUSINESS_TYPE_RE.test(req.businessType ?? '')) {
+      const preset = presetOf(req.businessType)
       for (const reqFlag of preset.required) {
         if (req.capabilityOverrides[reqFlag] === false) {
           errors.push(`required capability "${reqFlag}" cannot be disabled`)
@@ -477,6 +527,7 @@ export const tenantProvisioningService = {
         // Mock stand-in for backend assign_unique_slug() — not used by Step 6 UI logic.
         slug: `provisioned-${tenantId}`,
         businessTypes: [req.businessType],
+        categories: mockChosen(req.categoryIds),
         // Backend: 0 branches → operational INACTIVE (may still be visible or not)
         is_active: true,
         status: 'INACTIVE',
@@ -524,6 +575,7 @@ export const tenantProvisioningService = {
       const { data } = await api.post<Tenant>(ENDPOINTS.TENANTS.PROVISION, {
         name: req.name,
         businessTypes: [req.businessType],
+        ...(req.categoryIds?.length ? { category_ids: req.categoryIds } : {}),
         settings,
         ...(req.description?.trim() ? { description: req.description.trim() } : {}),
         ...(image_asset_id ? { image_asset_id } : {}),

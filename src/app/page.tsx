@@ -76,7 +76,7 @@ export default async function HomePage() {
       <Header overlay />
 
       {/* ── Hero ──────────────────────────────────────────────────────────── */}
-      <section id="main-content" className="relative min-h-screen flex items-center overflow-hidden">
+      <section id="main-content" className="relative min-h-screen flex items-center overflow-clip">
         <PlatformHeroBackground />
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-16 w-full">

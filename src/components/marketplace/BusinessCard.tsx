@@ -7,7 +7,8 @@ import { useTranslations } from 'next-intl'
 import { Star, MapPin, Calendar, Award, ChevronDown, ChevronUp } from 'lucide-react'
 import { cn } from '@/utils'
 import type { Tenant } from '@/types'
-import { type MarketplaceMeta, type PublicBranchInfo, BUSINESS_TYPE_LABELS } from '@/types/marketplace'
+import { type MarketplaceMeta, type PublicBranchInfo } from '@/types/marketplace'
+import { useBusinessTypeName } from '@/hooks/useBusinessTypes'
 import { usePublicBranches } from '@/hooks'
 import { BranchPreview } from './BranchPreview'
 import { resolveTenantBranding } from '@/lib/tenant-branding'
@@ -69,6 +70,7 @@ export function BusinessCard({
   onHoverChange,
 }: BusinessCardProps) {
   const t = useTranslations('marketplace')
+  const typeName = useBusinessTypeName()
   const [branchesOpen, setBranchesOpen] = useState(false)
   const [directionsOpen, setDirectionsOpen] = useState(false)
   const { data: resolvedBranches } = usePublicBranches(tenant.id, {
@@ -77,7 +79,7 @@ export function BusinessCard({
   const branches = branchesProp ?? resolvedBranches ?? []
   const visibleBranches = branches.filter((b) => b.marketplaceVisible !== false)
 
-  const label = tenant.businessTypes.map((bt) => (BUSINESS_TYPE_LABELS[bt] ? t(`businessTypes.${bt}`) : bt)).join(' · ')
+  const label = tenant.businessTypes.map((bt) => typeName(bt)).join(' · ')
   // Each card shows a different business, so the global --accent (the active
   // tenant's) does not apply. Derive this tenant' s own contrast-safe pair for
   // both themes and let .brand-chip pick — otherwise a dark brand colour makes

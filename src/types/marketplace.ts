@@ -3,13 +3,14 @@
  *
  * Tenant.settings.marketplace holds only tenant listing metadata
  * (`TenantMarketplaceSettings`). Branch-owned fields (city, contact,
- * cover, description, cuisines, amenities, hours) come from Branch APIs.
+ * cover, description, categories, amenities, hours) come from Branch APIs.
  * Computed fields (openNow, branchCount, primaryBranchSlug) come from
  * the Discover/public projection or a local presentation compose step.
  */
 
 import type { Branch, BranchCheckout, BranchBusinessHours, BranchServiceArea, GeoPoint } from '@/types/branch'
 import { resolveBranchHoursStatus } from '@/lib/branch-hours'
+import type { ChosenCategory } from '@/services/business-types.service'
 import { normalizeSearchText } from '@/lib/search-normalize'
 import { anyBranchTakesReservations } from '@/lib/reservation-rule'
 
@@ -49,8 +50,8 @@ export interface PublicBranchInfo {
   marketplaceVisible?: boolean
   reservationsEnabled?: boolean
   maxCapacity?: number
-  /** Cuisine / specialty labels for this location (branch-owned). */
-  cuisines?: string[]
+  /** Business categories this location shows (its own, else the business's). */
+  categories?: ChosenCategory[]
   /** Amenity labels for this location (branch-owned). */
   amenities?: string[]
   /** Phase L3 — branch map pin (WGS84). Absent when the owner never placed it. */
@@ -231,7 +232,8 @@ export type SortOption =
   | 'nearest'
 
 export interface FilterState {
-  cuisines: string[]
+  /** Business category ids; any of them matches. */
+  categories: number[]
   cities: string[]
   priceLevels: number[]
   openNow: boolean
@@ -241,7 +243,7 @@ export interface FilterState {
 }
 
 export const DEFAULT_FILTERS: FilterState = {
-  cuisines: [],
+  categories: [],
   cities: [],
   priceLevels: [],
   openNow: false,
@@ -256,7 +258,7 @@ export function countActiveFilters(f: FilterState): number {
 /** Advanced-drawer filters only — excludes standalone Open now. */
 export function countAdvancedFilters(f: FilterState): number {
   return (
-    f.cuisines.length +
+    f.categories.length +
     f.cities.length +
     f.priceLevels.length +
     f.services.length +
@@ -306,7 +308,7 @@ export function publicBranchFromDetail(branch: Branch): PublicBranchInfo {
     marketplaceVisible: branch.marketplaceVisible,
     reservationsEnabled: branch.reservationsEnabled,
     maxCapacity: branch.maxCapacity,
-    cuisines: branch.cuisines,
+    categories: branch.categories,
     amenities: branch.amenities,
     latitude: branch.location.latitude,
     longitude: branch.location.longitude,
@@ -351,13 +353,13 @@ export function composeMarketplacePresentation(input: {
   }
 }
 
-/** Union of cuisine labels across public branch summaries. */
-export function collectBranchCuisines(branches?: PublicBranchInfo[]): string[] {
-  const seen = new Set<string>()
+/** Union of business categories across public branch summaries. */
+export function collectBranchCategories(branches?: PublicBranchInfo[]): ChosenCategory[] {
+  const seen = new Map<number, ChosenCategory>()
   for (const b of branches ?? []) {
-    for (const c of b.cuisines ?? []) seen.add(c)
+    for (const c of b.categories ?? []) if (!seen.has(c.id)) seen.set(c.id, c)
   }
-  return Array.from(seen)
+  return Array.from(seen.values())
 }
 
 /** Union of amenity labels across public branch summaries. */
@@ -389,7 +391,7 @@ export function collectBranchCities(branches: readonly Pick<PublicBranchInfo, 'c
 /**
  * Client-side search: returns true if the tenant matches the query string.
  * Searches name, city, description, tagline, tags, business type labels,
- * branch names, and branch-owned cuisines/amenities (case + accent insensitive).
+ * branch names, and categories and amenities (case + accent insensitive).
  */
 export function matchesSearch(
   tenantName: string,
@@ -406,11 +408,10 @@ export function matchesSearch(
     normalize(meta.description ?? '').includes(q) ||
     (meta.tagline ? normalize(meta.tagline).includes(q) : false) ||
     (meta.tags ?? []).some((t) => normalize(t).includes(q)) ||
-    collectBranchCuisines(branches).some((c) => normalize(c).includes(q)) ||
+    collectBranchCategories(branches).some((c) => normalize(c.name).includes(q)) ||
     collectBranchAmenities(branches).some((a) => normalize(a).includes(q)) ||
     businessTypes.some((bt) => {
-      const label = BUSINESS_TYPE_LABELS[bt]
-      return label ? normalize(label).includes(q) : false
+      return normalize(BUSINESS_TYPE_LABELS[bt] ?? bt.replace(/_/g, ' ')).includes(q)
     }) ||
     branches.some((b) => normalize(b.name).includes(q))
   )
@@ -424,7 +425,7 @@ export function matchesCategory(businessTypes: string[], category: string): bool
 
 /**
  * Apply advanced filters to a tenant.
- * Cuisine/amenity filters operate on branch-owned values only.
+ * Category/amenity filters operate on branch-owned values only.
  * featureFlags is Tenant.settings.featureFlags cast to Record<string, boolean>.
  */
 export function matchesFilters(
@@ -432,10 +433,10 @@ export function matchesFilters(
   featureFlags: Record<string, boolean | undefined>,
   filters: FilterState,
 ): boolean {
-  const branchCuisines = collectBranchCuisines(meta.branches)
+  const branchCategories = collectBranchCategories(meta.branches)
   const branchAmenities = collectBranchAmenities(meta.branches)
 
-  if (filters.cuisines.length > 0 && !filters.cuisines.some((c) => branchCuisines.includes(c))) return false
+  if (filters.categories.length > 0 && !branchCategories.some((c) => filters.categories.includes(c.id))) return false
   if (filters.cities.length > 0 && !collectBranchCities(meta.branches, meta.city).some((c) => filters.cities.includes(c))) return false
   if (filters.priceLevels.length > 0 && (!meta.priceLevel || !filters.priceLevels.includes(meta.priceLevel))) return false
   if (filters.openNow && !meta.openNow) return false

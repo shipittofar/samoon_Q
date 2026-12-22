@@ -39,14 +39,14 @@ const branch = {
     payments: { cash: true, card: false, default: 'cash' },
     delivery: { sameDay: true, scheduled: false, contactless: false, radius: 5 },
   },
-  reservationsEnabled: true, maxCapacity: 40, cuisines: [], amenities: ['WiFi'], businessHours: [],
+  reservationsEnabled: true, maxCapacity: 40, amenities: ['WiFi'], businessHours: [],
 } as unknown as Branch
 
 function renderSection(section: BranchSection, canEdit = true) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   renderWithIntl(
     <QueryClientProvider client={qc}>
-      <BranchSectionCard section={section} branch={branch} canEdit={canEdit} showCuisines={false} />
+      <BranchSectionCard section={section} branch={branch} canEdit={canEdit} />
     </QueryClientProvider>,
   )
   return within(screen.getByTestId(`branch-section-${section}`))

@@ -14,7 +14,6 @@ import { Skeleton } from '@/components/ui'
 import { APP_URL } from '@/constants'
 import { useAdminBranch, useBranchAccess } from '@/hooks'
 import { useBranchEdit } from '@/hooks/use-branch-edit'
-import { tenantShowsCuisines } from '@/lib/branch-catalog'
 import { tenantService } from '@/services/tenant.service'
 import type { Branch } from '@/types/branch'
 import { sectionOfBranchField, type BranchField } from '@/types/branch-form'
@@ -87,7 +86,7 @@ function EditBranchForm({ branch }: { branch: Branch }) {
           form={edit.form}
           onChange={edit.change}
           errors={edit.errors}
-          showCuisines={tenantShowsCuisines(tenant?.businessTypes) || edit.form.cuisines.length > 0}
+          businessCategories={tenant?.categories}
           businessTypes={tenant?.businessTypes}
           currency={branch.currency}
         />

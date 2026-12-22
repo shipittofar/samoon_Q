@@ -1,4 +1,17 @@
 {
+  "categoryPicker": {
+    "title": "دسته‌ها",
+    "hint": "هر چند مورد که مناسب است انتخاب کنید. مشتری‌ها کسب‌وکار را با همین‌ها پیدا می‌کنند.",
+    "search": "جستجو",
+    "searchIn": "جستجو در {title}",
+    "selected": "{count} مورد انتخاب شده",
+    "clear": "پاک کردن",
+    "empty": "هنوز برای این نوع کسب‌وکار دسته‌ای اضافه نشده است.",
+    "noMatch": "برای «{query}» چیزی پیدا نشد.",
+    "off": "دیگر ارائه نمی‌شود",
+    "loading": "در حال بارگذاری دسته‌ها",
+    "loadFailed": "دسته‌ها بارگذاری نشدند."
+  },
   "planner": {
     "closeSheet": "بستن",
     "reserveTitle": "رزرو میز در {name}",
@@ -1668,7 +1681,10 @@
       "features": {
         "title": "امکانات",
         "hint": "به مشتری کمک می‌کند شعبه مناسب خودش را پیدا کند.",
-        "cuisines": "نوع غذا",
+        "categories": "دسته‌ها",
+        "categoriesInherited": "خالی: شعبه دسته‌های کسب‌وکار را نشان می‌دهد ({names}). فقط اگر این شعبه متفاوت است اینجا انتخاب کنید.",
+        "categoriesHint": "آنچه این شعبه ارائه می‌دهد را انتخاب کنید. خالی: دسته‌های کسب‌وکار نشان داده می‌شود.",
+        "separator": "، ",
         "amenities": "امکانات"
       },
       "metrics": {
@@ -1739,6 +1755,12 @@
       }
     },
     "businessEdit": {
+      "kind": {
+        "title": "نوع و دسته‌ها",
+        "hint": "عنوان و گزینه‌های بخش دسته‌ها را در صفحهٔ شما و در کاوش مشخص می‌کند.",
+        "types": "نوع کسب‌وکار",
+        "needType": "دست‌کم یک نوع کسب‌وکار انتخاب کنید."
+      },
       "subtitle": "اطلاعات، ظاهر و صفحه عمومی این کسب‌وکار",
       "backToBusiness": "بازگشت به کسب‌وکار",
       "viewPublicPage": "مشاهده صفحه عمومی",
@@ -3546,6 +3568,27 @@
     "heroBackgroundRemove": "حذف تصویر",
     "heroBackgroundInterval": "فاصله اسلایدشو (میلی‌ثانیه)",
     "heroBackgroundTransition": "مدت کراس‌فید (میلی‌ثانیه)",
+    "heroGuideTitle": "اندازهٔ عکس برای اینکه تار نشود و کش نیاید",
+    "heroGuideMobile": "گوشی (عکس ایستاده): عرض {width} و ارتفاع {height} پیکسل؛ حداقل عرض {minWidth} و ارتفاع {minHeight}.",
+    "heroGuideDesktop": "کامپیوتر (عکس افقی): عرض {width} و ارتفاع {height} پیکسل؛ حداقل عرض {minWidth} و ارتفاع {minHeight}.",
+    "heroGuideFile": "فایل JPG، PNG یا WebP تا {size} مگابایت.",
+    "heroGuideSafeArea": "سوژهٔ اصلی را وسط عکس بگذارید؛ لبه‌ها در بعضی صفحه‌ها بریده می‌شوند.",
+    "heroGuideServerLimit": "سرور الان عکس‌ها را به حداکثر {limit} پیکسل کوچک می‌کند. برای کیفیت کامل، در «آپلود و فضای ذخیره‌سازی» این عدد را برای رسانهٔ وب‌سایت {wanted} بگذارید و عکس را دوباره آپلود کنید.",
+    "heroPreviewMobile": "پیش‌نمایش گوشی",
+    "heroPreviewDesktop": "پیش‌نمایش کامپیوتر",
+    "heroPreviewFailed": "عکس باز نشد.",
+    "heroImageActualSize": "اندازهٔ عکس: عرض {width}، ارتفاع {height}",
+    "heroImageQuality": {
+      "good": "کیفیت خوب است.",
+      "fair": "کمی کش می‌آید؛ عکس بزرگ‌تر بهتر است.",
+      "poor": "تار می‌شود؛ عکس بزرگ‌تری بگذارید."
+    },
+    "heroImageHiddenSides": "{percent}٪ از کناره‌های عکس دیده نمی‌شود.",
+    "heroImageHiddenTopBottom": "{percent}٪ از بالا و پایین عکس دیده نمی‌شود.",
+    "heroMobileImageAdd": "افزودن عکس مخصوص گوشی",
+    "heroMobileImageChange": "تغییر عکس گوشی",
+    "heroMobileImageRemove": "حذف عکس گوشی",
+    "heroMobileImageMissing": "عکس جدا برای گوشی ندارید؛ همین عکس افقی در گوشی بریده و نشان داده می‌شود.",
     "savedLabel": "ذخیره‌شد",
     "unsavedChangesNotice": "تغییرات ذخیره‌نشده دارید. قبل از انتشار ذخیره کنید.",
     "settingsTabGeneral": "عمومی",
@@ -6954,7 +6997,6 @@
     "removeRecent": "حذف «{query}» از جستجوهای اخیر",
     "removeFilter": "حذف فیلتر {label}",
     "groupBusinesses": "مکان‌ها",
-    "groupCuisines": "نوع غذا",
     "groupCities": "شهرها",
     "groupCategories": "دسته‌ها",
     "filters": "فیلترها",
@@ -7007,7 +7049,6 @@
     "closed": "بسته",
     "ratingAria": "امتیاز: {rating} از ۵",
     "locationsCount": "{count} شعبه",
-    "cuisinesAria": "انواع غذا",
     "featuresAndAmenitiesAria": "ویژگی‌ها و امکانات",
     "reservations": "رزرو",
     "loyalty": "باشگاه مشتریان",
@@ -7048,7 +7089,6 @@
       "3": "لوکس",
       "4": "فاین‌دایینینگ"
     },
-    "cuisine": "نوع غذا",
     "city": "شهر",
     "services": "خدمات",
     "loyaltyProgram": "باشگاه مشتریان",
@@ -7135,9 +7175,7 @@
     "share": "اشتراک‌گذاری",
     "linkCopiedToClipboard": "پیوند در کلیپ‌بورد کپی شد",
     "branchInformation": "اطلاعات شعبه",
-    "cuisines": "انواع غذا",
     "amenities": "امکانات",
-    "cuisinesAria": "انواع غذا",
     "amenitiesAria": "امکانات",
     "todayHours": "امروز: {hours}",
     "locations": "شعب",
@@ -7903,6 +7941,7 @@
       "registerBusiness": "ثبت کسب‌وکار",
       "menuPictures": "تصاویر پیش‌فرض منو",
       "typePictures": "تصاویر پیش‌فرض کسب‌وکارها",
+      "businessTypes": "نوع‌های کسب‌وکار",
       "amenities": "امکانات شعب",
       "catalog": "کتابخانه‌ی منو",
       "presets": "تنظیمات آماده",
@@ -8124,6 +8163,31 @@
         "rejected": "تأییدنشده"
       },
       "areaIsCity": "محدوده‌ی خدمت شما کل شهرتان است؛ بعد از تأیید، می‌توانید در تنظیمات شعبه بخشی را اضافه یا کم کنید."
+    },
+    "businessTypesPage": {
+      "title": "نوع‌ها و دسته‌های کسب‌وکار",
+      "subtitle": "هر نوع کسب‌وکار بخش دسته‌های خودش را دارد. صاحبان کسب‌وکار از این دسته‌ها انتخاب می‌کنند و بازدیدکننده‌ها با آن‌ها فیلتر می‌کنند.",
+      "empty": "هنوز نوع کسب‌وکاری نیست.",
+      "addType": "افزودن نوع کسب‌وکار",
+      "editType": "ویرایش نوع کسب‌وکار",
+      "addCategory": "افزودن دسته",
+      "editCategory": "ویرایش دسته",
+      "name": "نام",
+      "sectionTitle": "عنوان بخش دسته‌ها",
+      "sectionTitleHint": "مثلاً «نوع آشپزی» برای رستوران یا «رشتهٔ ورزشی» برای باشگاه ورزشی.",
+      "icon": "ایموجی",
+      "businesses": "{count, plural, =0 {بدون کسب‌وکار} other {# کسب‌وکار}}",
+      "categories": "دسته‌ها ({count})",
+      "noCategories": "هنوز دسته‌ای نیست.",
+      "usage": "استفاده در {businesses} کسب‌وکار، {branches} شعبه و {requests} درخواست",
+      "unused": "هنوز استفاده نشده",
+      "needName": "دست‌کم یک نام بنویسید.",
+      "needLabel": "عنوان بخش دسته‌ها را بنویسید.",
+      "saved": "ذخیره شد.",
+      "deleteConfirm": "«{name}» حذف شود؟ این کار برگشت‌پذیر نیست. اگر فقط نمی‌خواهید دیگر ارائه شود، خاموشش کنید.",
+      "replaceHint": "به‌جای آن دستهٔ دیگری می‌گیرند.",
+      "replaceWith": "جایگزین با",
+      "pickReplacement": "یک دسته انتخاب کنید"
     },
     "amenities": {
       "title": "امکانات شعب",

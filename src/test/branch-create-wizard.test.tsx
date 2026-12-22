@@ -3,6 +3,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { mockCategories } from '@/services/business-types.mock'
 import { fireEvent, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderWithIntl } from '@/test/test-utils'
@@ -143,7 +144,7 @@ describe('Branch create wizard submission', () => {
     expect(createMutate).not.toHaveBeenCalled()
   })
 
-  it('does not call create when changing cuisines or amenities', async () => {
+  it('does not call create when changing categories or amenities', async () => {
     const view = renderWizard()
     await goToFinalStep(view)
     fireEvent.click(view.getByRole('button', { name: /Italian/i }))
@@ -176,7 +177,7 @@ describe('Branch create wizard submission', () => {
     fireEvent.click(view.getByTestId('branch-wizard-create'))
     await waitFor(() => expect(createMutate).toHaveBeenCalledTimes(1))
     const payload = createMutate.mock.calls[0]![0]
-    expect(payload.cuisines).toContain('Italian')
+    expect(payload.category_ids).toEqual(mockCategories('restaurant', 'italian').map((c) => c.id))
     // Amenities are saved by key (superuser list), named in the page language.
     expect(payload.amenities).toContain('wifi')
   })

@@ -10,6 +10,8 @@ import {
   UtensilsCrossed, Share2, Check,
   ChevronRight, Store, ArrowLeft,
 } from 'lucide-react'
+import { CategoryTags } from '@/components/business/CategoryTags'
+import { useBusinessTypeName, useCategoryNames } from '@/hooks/useBusinessTypes'
 import { TenantHeader } from '@/components/layout/TenantHeader'
 import { fullAddress } from '@/lib/full-address'
 import { pickReservationBranch } from '@/lib/reservation-rule'
@@ -24,9 +26,9 @@ import { ReviewsSection } from '@/components/reviews/ReviewsSection'
 import { HeroBackground } from '@/components/home/HeroBackground'
 import {
   getMarketplaceMeta,
+  collectBranchCategories,
   composeMarketplacePresentation,
   gallerySrcList,
-  BUSINESS_TYPE_LABELS,
   type MarketplaceMeta,
   type PublicBranchInfo,
 } from '@/types/marketplace'
@@ -96,6 +98,7 @@ function HeroSection({
 }) {
   const t = useTranslations('tenant')
   const tMarketplace = useTranslations('marketplace')
+  const typeName = useBusinessTypeName()
   // This page renders exactly one tenant, so the global --accent already holds
   // that tenant's derived, theme-corrected brand colour. Reading the raw
   // primaryColor here instead would bypass the derivation and reintroduce the
@@ -104,7 +107,7 @@ function HeroSection({
   const pageAvatar = tenant.discoverCover
   const heroBackground = tenant.heroImage
   const images = resolveHeroBackgroundImages(hero, heroBackground)
-  const label = tenant.businessTypes.map((bt) => (BUSINESS_TYPE_LABELS[bt] ? tMarketplace(`businessTypes.${bt}`) : bt)).join(' · ')
+  const label = tenant.businessTypes.map((bt) => typeName(bt)).join(' · ')
 
   return (
     <section
@@ -304,8 +307,14 @@ function QuickActions({
 
 // ── Business Info ─────────────────────────────────────────────────────────────
 
-function BusinessInfo({ meta }: { meta: MarketplaceMeta }) {
+function BusinessInfo({ meta, categories }: { meta: MarketplaceMeta; categories?: Tenant['categories'] }) {
   const t = useTranslations('tenant')
+  // The business's own categories; one that only set them per branch shows those.
+  const shown = categories?.length ? categories : collectBranchCategories(meta.branches)
+  const categoryNames = useCategoryNames()
+  const named = new Set([...shown, ...categoryNames(shown)].map((c) => c.name))
+  // The system's tags start with the categories; those have their own section.
+  const tags = meta.tags?.filter((tag) => !named.has(tag)) ?? []
   return (
     <section aria-labelledby="about-heading">
       {/* H9: Upgraded section heading */}
@@ -330,9 +339,11 @@ function BusinessInfo({ meta }: { meta: MarketplaceMeta }) {
             </div>
           )}
 
-          {(meta.tags?.length ?? 0) > 0 && (
+          <CategoryTags categories={shown} className="mb-4" titleClassName="text-sm font-semibold text-[var(--fg)]" />
+
+          {tags.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
-              {meta.tags!.map((tag) => (
+              {tags.map((tag) => (
                 <span
                   key={tag}
                   className="text-xs px-2.5 py-1 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20"
@@ -851,7 +862,7 @@ export function TenantHomepageClient({
   // The featured_menu slot always includes CategoriesSection so it moves with
   // featured content in the journey order.
   const sectionNodes: Partial<Record<string, React.ReactNode>> = {
-    about: sections.about ? <BusinessInfo meta={meta} /> : null,
+    about: sections.about ? <BusinessInfo meta={meta} categories={tenant.categories} /> : null,
     reviews: sections.reviews ? (
       <ReviewsSection
         tenantId={tenant.id}

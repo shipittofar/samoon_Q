@@ -1,4 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { mockCategories } from '@/services/business-types.mock'
+import type { ChosenCategory } from '@/services/business-types.service'
 import { readFileSync } from 'fs'
 import { join } from 'path'
 import { buildDiscoverSuggestions } from '@/components/search/buildDiscoverSuggestions'
@@ -67,8 +69,8 @@ vi.mock('@/components/marketplace/BusinessCard', () => ({
 
 const ROOT = join(__dirname, '..')
 
-function item(overrides: Partial<DiscoverItem['tenant']> & { city?: string; cuisines?: string[] }): DiscoverItem {
-  const { city, cuisines, ...tenantBits } = overrides
+function item(overrides: Partial<DiscoverItem['tenant']> & { city?: string; categories?: ChosenCategory[] }): DiscoverItem {
+  const { city, categories, ...tenantBits } = overrides
   return {
     tenant: {
       id: tenantBits.id ?? 't1',
@@ -89,21 +91,21 @@ function item(overrides: Partial<DiscoverItem['tenant']> & { city?: string; cuis
         address: '',
         city: city ?? 'Tehran',
         openNow: true,
-        cuisines: cuisines ?? ['Persian'],
+        categories: categories ?? mockCategories('restaurant', 'persian'),
       },
     ],
   } as DiscoverItem
 }
 
 describe('buildDiscoverSuggestions', () => {
-  it('groups matching businesses, cuisines, and cities from loaded rows', () => {
+  it('groups matching businesses, categories, and cities from loaded rows', () => {
     const groups = buildDiscoverSuggestions('per', [
-      item({ name: 'Persian House', id: '1', slug: 'persian-house', cuisines: ['Persian'] }),
-      item({ name: 'Cafe Noor', id: '2', slug: 'cafe-noor', city: 'Persepolis', cuisines: ['Coffee'] }),
+      item({ name: 'Persian House', id: '1', slug: 'persian-house', categories: mockCategories('restaurant', 'persian') }),
+      item({ name: 'Cafe Noor', id: '2', slug: 'cafe-noor', city: 'Persepolis', categories: mockCategories('cafe', 'specialty-coffee') }),
     ])
     const byId = Object.fromEntries(groups.map((g) => [g.id, g.items.map((i) => i.label)]))
     expect(byId.businesses).toContain('Persian House')
-    expect(byId.cuisines).toContain('Persian')
+    expect(byId.categories).toContain('Persian')
     expect(byId.cities).toContain('Persepolis')
   })
 

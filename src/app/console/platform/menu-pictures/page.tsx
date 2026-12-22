@@ -7,6 +7,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { useBusinessTypeName, useBusinessTypeOptions } from '@/hooks/useBusinessTypes'
 import { ImagePlus, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { Badge, Card } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
@@ -19,12 +20,14 @@ import { validateImageFileForPurpose } from '@/components/ImageUploader/validati
 import { acceptAttributeForPurpose } from '@/lib/upload-validation'
 import { runWithConcurrency } from '@/lib/upload-concurrency'
 import { uploadService } from '@/services/upload.service'
-import { BUSINESS_TYPE_VALUES, apiErrorMessage, type BusinessTypeValue } from '@/services/superadmin.service'
+import { apiErrorMessage, type BusinessTypeValue } from '@/services/superadmin.service'
 import { menuPicturesAdminService, nameFromFile, splitWords, type MenuPicture } from '@/services/menu-pictures.service'
 import { resolveMediaUrl } from '@/utils/media-url'
 
 export default function MenuPicturesPage() {
   const t = useTranslations('superadmin')
+  const typeName = useBusinessTypeName()
+  const typeOptions = useBusinessTypeOptions('all')
   const [pictures, setPictures] = useState<MenuPicture[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [typeFilter, setTypeFilter] = useState('')
@@ -78,8 +81,8 @@ export default function MenuPicturesPage() {
         <Input aria-label={t('common.search')} placeholder={t('common.search')} value={search} onChange={(e) => setSearch(e.target.value)} />
         <select aria-label={t('catalog.businessTypes')} className={selectClass} value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
           <option value="">{t('catalog.businessTypes')}: {t('common.all')}</option>
-          {BUSINESS_TYPE_VALUES.map((v) => (
-            <option key={v} value={v}>{t(`businessTypes.${v}`)}</option>
+          {typeOptions.map(({ slug: v }) => (
+            <option key={v} value={v}>{typeName(v)}</option>
           ))}
         </select>
       </div>
@@ -107,7 +110,7 @@ export default function MenuPicturesPage() {
                 <p className="line-clamp-2 text-xs text-[var(--fg-muted)]">{t('menuPictures.category')}: {p.category_words.join('، ')}</p>
               )}
               <p className="line-clamp-2 text-xs text-[var(--fg-muted)]">
-                {p.business_types.length ? p.business_types.map((v) => t(`businessTypes.${v}`)).join('، ') : t('catalog.allTypes')}
+                {p.business_types.length ? p.business_types.map((v) => typeName(v)).join('، ') : t('catalog.allTypes')}
               </p>
               <div className="mt-auto flex justify-end gap-1">
                 <Button variant="ghost" size="sm" aria-label={`${t('common.delete')}: ${p.name}`} onClick={() => setDeleting(p)}>
@@ -149,19 +152,21 @@ export default function MenuPicturesPage() {
 
 function BusinessTypes({ value, onChange }: { value: BusinessTypeValue[]; onChange: (v: BusinessTypeValue[]) => void }) {
   const t = useTranslations('superadmin')
+  const typeName = useBusinessTypeName()
+  const typeOptions = useBusinessTypeOptions('all')
   return (
     <fieldset className="space-y-1.5">
       <legend className="text-sm font-medium text-[var(--fg)]">{t('catalog.businessTypes')}</legend>
       <p className="text-xs text-[var(--fg-muted)]">{t('catalog.businessTypesHint')}</p>
       <div className="flex flex-wrap gap-2">
-        {BUSINESS_TYPE_VALUES.map((v) => (
+        {typeOptions.map(({ slug: v }) => (
           <label key={v} className="inline-flex min-h-[36px] items-center gap-2 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-sm">
             <input
               type="checkbox"
               checked={value.includes(v)}
               onChange={() => onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v])}
             />
-            {t(`businessTypes.${v}`)}
+            {typeName(v)}
           </label>
         ))}
       </div>

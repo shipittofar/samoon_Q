@@ -37,6 +37,8 @@ import { DirectUploadError } from '@/lib/upload-errors'
 import { uploadService } from '@/services/upload.service'
 import type { UploadPurpose } from '@/types/upload'
 import { useUpdateTenantMedia } from '@/hooks'
+import { useBusinessTypeOptions, useClassifyTenant } from '@/hooks/useBusinessTypes'
+import { CategoryPicker } from '@/components/business/CategoryPicker'
 import { useBranchHoursDraft } from '@/hooks/use-branch-hours-draft'
 import { useIdempotencyKeys, useSubmissionGuard } from '@/hooks/use-submission-guard'
 import { cn } from '@/utils'
@@ -57,6 +59,8 @@ const SOCIALS: { key: SocialKey; icon: LucideIcon; label: string }[] = [
 
 const TABS = ['basics', 'hours', 'appearance', 'public', 'modules'] as const
 type Tab = (typeof TABS)[number]
+
+const sameSet = <T,>(a: readonly T[], b: readonly T[]) => a.length === b.length && a.every((v) => b.includes(v))
 
 function isTab(value: string | null | undefined): value is Tab {
   return TABS.some((tab) => tab === value)
@@ -98,11 +102,22 @@ export function TenantCanonicalSettingsForm({
   // A business is where its main branch is.
   const mainBranch = hours.rows.find((row) => row.branch.isDefault) ?? hours.rows[0]
   const country = countryCodeOf(mainBranch?.branch.location?.country)
-  const dirty = formDirty || hours.dirty
+  // Types and categories are saved together: a category must fit one of the types.
+  const { mutateAsync: classify, isPending: classifying } = useClassifyTenant(tenant.id)
+  const savedKind = useMemo(
+    () => ({ types: tenant.businessTypes, categories: (tenant.categories ?? []).map((c) => c.id) }),
+    [tenant.businessTypes, tenant.categories],
+  )
+  const [kindDraft, setKindDraft] = useState<typeof savedKind | null>(null)
+  const kind = kindDraft ?? savedKind
+  const kindDirty = kindDraft !== null && !(sameSet(kind.types, savedKind.types) && sameSet(kind.categories, savedKind.categories))
+  const kindInvalid = kindDirty && kind.types.length === 0
+  const typeOptions = useBusinessTypeOptions(savedKind.types)
+  const dirty = formDirty || hours.dirty || kindDirty
   const errors = formDirty ? validateTenantForm(form, initial) : []
   const [showErrors, setShowErrors] = useState(false)
   const emailError = showErrors && errors.includes('email')
-  const saving = saveGuard.locked || isPending || mediaPending
+  const saving = saveGuard.locked || isPending || mediaPending || classifying
 
   const [tab, setTab] = useState<Tab>(isTab(initialTab) ? initialTab : 'basics')
   const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({})
@@ -134,6 +149,7 @@ export function TenantCanonicalSettingsForm({
 
   function discard() {
     setDraft(null)
+    setKindDraft(null)
     hours.discard()
     setShowErrors(false)
   }
@@ -201,6 +217,10 @@ export function TenantCanonicalSettingsForm({
       setFocusId('tenant-contact-email')
       return
     }
+    if (kindInvalid) {
+      setTab('basics')
+      return
+    }
     if (hours.invalidBranchId) {
       setTab('hours')
       setFocusId(`branch-hours-${hours.invalidBranchId}`)
@@ -208,6 +228,11 @@ export function TenantCanonicalSettingsForm({
     }
     void saveGuard.run(async ({ signal, isCurrent }) => {
       try {
+        if (kindDirty) {
+          await classify({ businessTypes: kind.types, categoryIds: kind.categories })
+          if (!isCurrent()) return
+          setKindDraft(null)
+        }
         if (formDirty) {
           await saveForm(signal, isCurrent)
           if (!isCurrent()) return
@@ -226,7 +251,7 @@ export function TenantCanonicalSettingsForm({
     })
   }
 
-  const tabsWithErrors: Partial<Record<Tab, boolean>> = { basics: emailError, hours: hours.invalidBranchId !== null }
+  const tabsWithErrors: Partial<Record<Tab, boolean>> = { basics: emailError || kindInvalid, hours: hours.invalidBranchId !== null }
 
   function onTabKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     const rtl = getComputedStyle(e.currentTarget).direction === 'rtl'
@@ -303,6 +328,38 @@ export function TenantCanonicalSettingsForm({
                 value={form.description}
                 onChange={(e) => patch({ description: e.target.value })}
               />
+            </SettingsCard>
+
+            <SettingsCard title={te('kind.title')} hint={te('kind.hint')}>
+              <fieldset className="mb-5">
+                <legend className="mb-2 text-sm font-medium text-[var(--fg)]">{te('kind.types')}</legend>
+                <div className="flex flex-wrap gap-2">
+                  {typeOptions.map(({ slug, name }) => {
+                    const on = kind.types.includes(slug)
+                    return (
+                      <button
+                        key={slug}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() =>
+                          setKindDraft({ ...kind, types: on ? kind.types.filter((type) => type !== slug) : [...kind.types, slug] })
+                        }
+                        className={cn(
+                          'inline-flex min-h-10 items-center rounded-xl border px-3.5 py-2 text-sm transition-colors',
+                          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]',
+                          on
+                            ? 'border-[var(--accent-border)] bg-[var(--accent-subtle)] font-medium text-[var(--accent-text)]'
+                            : 'border-[var(--border)] text-[var(--fg-secondary)] hover:bg-[var(--card-hover)]',
+                        )}
+                      >
+                        {name}
+                      </button>
+                    )
+                  })}
+                </div>
+                {kindInvalid && <p role="alert" className="mt-1.5 text-xs text-[var(--danger-text)]">{te('kind.needType')}</p>}
+              </fieldset>
+              <CategoryPicker types={kind.types} value={kind.categories} onChange={(categories) => setKindDraft({ ...kind, categories })} />
             </SettingsCard>
 
             <SettingsCard title={te('contact.title')} hint={te('contact.hint')}>

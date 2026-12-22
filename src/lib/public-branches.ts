@@ -48,7 +48,7 @@ export function publicBranchFromDiscover(branch: DiscoverBranch): PublicBranchIn
     marketplaceVisible: branch.marketplaceVisible,
     reservationsEnabled: branch.reservationsEnabled,
     maxCapacity: branch.maxCapacity,
-    cuisines: branch.cuisines,
+    categories: branch.categories,
     amenities: branch.amenities,
     latitude: branch.location?.latitude,
     longitude: branch.location?.longitude,

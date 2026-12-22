@@ -1451,7 +1451,7 @@ export function useUpdateBranch() {
           ...(payload.timeZone !== undefined && { timeZone: payload.timeZone }),
           ...(payload.currency !== undefined && { currency: payload.currency }),
           ...(payload.language !== undefined && { language: payload.language }),
-          ...(payload.cuisines !== undefined && { cuisines: payload.cuisines }),
+          ...(payload.category_ids !== undefined && { ownCategoryIds: payload.category_ids }),
           ...(payload.amenities !== undefined && { amenities: payload.amenities }),
           ...(payload.type !== undefined && { type: payload.type }),
           ...(payload.isDefault !== undefined && { isDefault: payload.isDefault }),

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { mockCategories } from '@/services/business-types.mock'
 import {
   adaptDiscoverResponse,
   mapDiscoverBranchToPublicBranchInfo,
@@ -11,6 +12,8 @@ import { readFileSync } from 'fs'
 import { join } from 'path'
 
 const ROOT = join(__dirname, '..')
+
+const MEDITERRANEAN = mockCategories('restaurant', 'mediterranean')
 
 const SAMPLE_TENANT: DiscoverTenant = {
   id: 'tenant-1',
@@ -52,7 +55,7 @@ const SAMPLE_TENANT: DiscoverTenant = {
       todayHours: '10:00–22:00',
       image: 'https://example.com/branch.jpg',
       location: { address: '123 Main St', city: 'New York', country: 'US' },
-      cuisines: ['Mediterranean'],
+      categories: MEDITERRANEAN,
       amenities: ['WiFi'],
     },
     {
@@ -62,7 +65,7 @@ const SAMPLE_TENANT: DiscoverTenant = {
       openNow: false,
       todayHours: '11:00–21:00',
       location: { address: '456 Center St', city: 'New York' },
-      cuisines: ['Mediterranean'],
+      categories: MEDITERRANEAN,
       amenities: ['Parking'],
     },
   ],
@@ -94,9 +97,9 @@ describe('discover adapter', () => {
     })
   })
 
-  it('mapDiscoverBranchToPublicBranchInfo maps branch cuisines and amenities', () => {
+  it('mapDiscoverBranchToPublicBranchInfo maps branch categories and amenities', () => {
     const info = mapDiscoverBranchToPublicBranchInfo(SAMPLE_TENANT.branches![0])
-    expect(info.cuisines).toEqual(['Mediterranean'])
+    expect(info.categories).toEqual(MEDITERRANEAN)
     expect(info.amenities).toEqual(['WiFi'])
   })
 
@@ -177,13 +180,13 @@ describe('discover adapter', () => {
     expect(
       matchesFilters(item.meta, item.tenant.settings?.featureFlags ?? {}, {
         ...DEFAULT_FILTERS,
-        cuisines: ['Mediterranean'],
+        categories: MEDITERRANEAN.map((c) => c.id),
         openNow: true,
       }),
     ).toBe(true)
-    // Cuisine/amenity filters resolve from branch payloads only.
-    expect(item.branches.some((b) => b.cuisines?.includes('Mediterranean'))).toBe(true)
-    expect(Object.prototype.hasOwnProperty.call(item.meta, 'cuisines')).toBe(false)
+    // Category/amenity filters resolve from branch payloads only.
+    expect(item.branches.some((b) => b.categories?.some((c) => c.name === 'Mediterranean'))).toBe(true)
+    expect(Object.prototype.hasOwnProperty.call(item.meta, 'categories')).toBe(false)
     expect(Object.prototype.hasOwnProperty.call(item.meta, 'amenities')).toBe(false)
     const sorted = sortItems([row], 'highest_rated')
     expect(sorted[0].meta.rating).toBe(4.8)

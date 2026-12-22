@@ -22,12 +22,15 @@ import { Input, Textarea } from '@/components/ui/Input'
 import { COUNTRIES } from '@/data/countries'
 import { useReverseGeocode } from '@/hooks'
 import type { BranchFormChange } from '@/hooks/use-branch-edit'
-import { BRANCH_CUISINE_OPTIONS, mergeCatalogOptions } from '@/lib/branch-catalog'
+import { mergeCatalogOptions } from '@/lib/branch-catalog'
 import { useAmenities } from '@/hooks/useAmenities'
 import { amenityKeyOf } from '@/services/amenities.service'
 import { checkoutConfigKeyToWire } from '@/lib/checkout-options'
 import { parseMapCoordinates } from '@/lib/coordinates'
 import { MENU_LANGUAGES } from '@/lib/menu-language'
+import { CategoryPicker } from '@/components/business/CategoryPicker'
+import { useCategoryNames } from '@/hooks/useBusinessTypes'
+import type { ChosenCategory } from '@/services/business-types.service'
 import { cn } from '@/utils'
 import { roundCoordinate, type BranchFormErrors, type BranchFormState, type BranchSection } from '@/types/branch-form'
 import { useBranchLabels } from './branch-labels'
@@ -51,9 +54,10 @@ export interface BranchFieldsProps {
   form: BranchFormState
   onChange: (change: BranchFormChange) => void
   errors?: BranchFormErrors
-  showCuisines?: boolean
-  /** The business's types: only their amenities are offered. */
+  /** The business's types: only their categories and amenities are offered. */
   businessTypes?: string[]
+  /** What the branch shows while it has no categories of its own. */
+  businessCategories?: ChosenCategory[]
   /** A new branch may be made the default here; later that has its own button. */
   creating?: boolean
   /** The branch's price currency, once it exists. */
@@ -671,8 +675,9 @@ function ImageFields({ form, onChange }: BranchFieldsProps) {
   )
 }
 
-function FeatureFields({ form, onChange, showCuisines = true, businessTypes }: BranchFieldsProps) {
+function FeatureFields({ form, onChange, businessTypes, businessCategories }: BranchFieldsProps) {
   const te = useTranslations('console.branchEdit.features')
+  const inherited = useCategoryNames()(businessCategories).map((c) => c.name).join(te('separator'))
   // Amenities come from the superuser list for this business's types. Old
   // free-text values ("WiFi") count as their amenity; others stay pickable.
   const catalog = useAmenities(businessTypes)
@@ -681,14 +686,12 @@ function FeatureFields({ form, onChange, showCuisines = true, businessTypes }: B
   const amenityName = (key: string) => catalog.find((a) => a.key === key)?.name ?? key
   return (
     <div className="space-y-5">
-      {showCuisines && (
-        <FeatureChips
-          legend={te('cuisines')}
-          options={mergeCatalogOptions(BRANCH_CUISINE_OPTIONS, form.cuisines)}
-          value={form.cuisines}
-          onChange={(cuisines) => onChange({ cuisines })}
-        />
-      )}
+      <CategoryPicker
+        types={businessTypes ?? []}
+        value={form.categoryIds}
+        onChange={(categoryIds) => onChange({ categoryIds })}
+        hint={inherited ? te('categoriesInherited', { names: inherited }) : te('categoriesHint')}
+      />
       <FeatureChips
         legend={te('amenities')}
         options={amenityOptions}

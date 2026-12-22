@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import Image from 'next/image'
+import Image, { getImageProps } from 'next/image'
 import { cn } from '@/utils'
 import { isUnoptimizedMediaUrl } from '@/utils/media-url'
 import type { HeroBackgroundImage } from '@/types/website-builder'
@@ -18,10 +18,12 @@ function usePrefersReducedMotion(): boolean {
   return reduced
 }
 
+const MOBILE_QUERY = '(max-width: 767px)'
+
 function useIsMobilePosition(): boolean {
   const [mobile, setMobile] = useState(false)
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 767px)')
+    const mq = window.matchMedia(MOBILE_QUERY)
     const sync = () => setMobile(mq.matches)
     sync()
     mq.addEventListener('change', sync)
@@ -35,18 +37,34 @@ function HeroSlide({
   isActive,
   isPriority,
   transitionMs,
+  sizes,
+  mobileSizes,
   onError,
 }: {
   image: HeroBackgroundImage
   isActive: boolean
   isPriority: boolean
   transitionMs: number
+  sizes: string
+  mobileSizes: string
   onError: () => void
 }) {
   const isMobile = useIsMobilePosition()
   const objectPosition =
     (isMobile && image.objectPositionMobile ? image.objectPositionMobile : image.objectPosition) ?? 'center'
   const decorative = !image.altText?.trim()
+  const [mobileFailed, setMobileFailed] = useState(false)
+  const mobileSrc = mobileFailed ? undefined : image.mobileSrc
+  const mobileSource = mobileSrc
+    ? getImageProps({
+        src: mobileSrc,
+        alt: '',
+        fill: true,
+        sizes: mobileSizes,
+        quality: 80,
+        unoptimized: isUnoptimizedMediaUrl(mobileSrc),
+      }).props
+    : null
 
   return (
     <div
@@ -58,19 +76,34 @@ function HeroSlide({
       }}
       aria-hidden={decorative ? true : !isActive}
     >
-      <Image
-        src={image.src}
-        alt={decorative ? '' : image.altText!}
-        fill
-        priority={isPriority}
-        loading={isPriority ? undefined : 'lazy'}
-        sizes="100vw"
-        quality={80}
-        className="object-cover"
-        style={{ objectPosition }}
-        unoptimized={isUnoptimizedMediaUrl(image.src)}
-        onError={onError}
-      />
+      <picture>
+        {mobileSource && (
+          <source
+            media={MOBILE_QUERY}
+            srcSet={mobileSource.srcSet ?? mobileSource.src}
+            sizes={mobileSource.sizes}
+          />
+        )}
+        <Image
+          src={image.src}
+          alt={decorative ? '' : image.altText!}
+          fill
+          // `priority` preloads this file even on phones that will show the
+          // phone picture instead, so with one it is only marked urgent.
+          priority={isPriority && !mobileSource}
+          loading={isPriority ? (mobileSource ? 'eager' : undefined) : 'lazy'}
+          fetchPriority={isPriority ? 'high' : undefined}
+          sizes={sizes}
+          quality={80}
+          className="object-cover"
+          style={{ objectPosition }}
+          unoptimized={isUnoptimizedMediaUrl(image.src)}
+          onError={() => {
+            if (mobileSource && isMobile) setMobileFailed(true)
+            else onError()
+          }}
+        />
+      </picture>
     </div>
   )
 }
@@ -82,6 +115,14 @@ export interface HeroBackgroundProps {
   className?: string
   overlay?: React.ReactNode
   fallback?: React.ReactNode
+  /**
+   * Width the picture is drawn at. A landscape picture filling a tall phone
+   * frame is drawn far wider than the screen, so plain 100vw fetches a file
+   * that is then stretched and looks blurry.
+   */
+  sizes?: string
+  /** Same, for the separate phone picture. */
+  mobileSizes?: string
 }
 
 export function HeroBackground({
@@ -91,6 +132,8 @@ export function HeroBackground({
   className,
   overlay,
   fallback,
+  sizes = 'max(100vw, 100vh)',
+  mobileSizes = '100vw',
 }: HeroBackgroundProps) {
   const reducedMotion = usePrefersReducedMotion()
   const [failed, setFailed] = useState<Set<string>>(() => new Set())
@@ -135,6 +178,8 @@ export function HeroBackground({
               isActive={!slideshow ? i === 0 : i === safeIndex}
               isPriority={i === 0}
               transitionMs={slideshow ? transitionMs : 0}
+              sizes={sizes}
+              mobileSizes={mobileSizes}
               onError={() => markFailed(image.id)}
             />
           ))}

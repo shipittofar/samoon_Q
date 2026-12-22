@@ -1,5 +1,6 @@
 import api from './axios.instance'
 import { ENDPOINTS } from './endpoints'
+import { MOCK_TENANT_CATEGORIES, mockChosen } from './business-types.mock'
 import { DEFAULT_TENANT } from '@/constants'
 import { MOCK_TENANT_OWNER_MAP } from './owner.service'
 import {
@@ -332,6 +333,7 @@ const MOCK_TENANTS: Record<string, Tenant> = {
 for (const tenant of Object.values(MOCK_TENANTS)) {
   const ownerId = MOCK_TENANT_OWNER_MAP[tenant.id]
   if (ownerId) tenant.ownerId = ownerId
+  tenant.categories = MOCK_TENANT_CATEGORIES[tenant.id] ?? []
 }
 
 const MOCK_TENANT_LIST: Tenant[] = Object.values(MOCK_TENANTS).map((t) => ({ ...t }))
@@ -657,6 +659,24 @@ export const tenantService = {
       return { ...tenant }
     }
     const { data } = await api.post<Tenant>(ENDPOINTS.TENANTS.TRANSFER_OWNERSHIP(tenantId), { newOwnerId })
+    return normalizeTenant(data)
+  },
+
+  /** The business's types and their categories, saved together so they always fit. */
+  async classifyTenant(tenantId: string, input: { businessTypes: string[]; categoryIds: number[] }): Promise<Tenant> {
+    if (USE_MOCK) {
+      await delay(150)
+      const tenant = findMockById(tenantId)
+      if (!tenant) throw new Error(`Tenant not found: ${tenantId}`)
+      const categories = mockChosen(input.categoryIds).filter((c) => input.businessTypes.includes(c.businessType))
+      MOCK_TENANT_CATEGORIES[tenantId] = categories
+      Object.assign(tenant, { businessTypes: input.businessTypes, categories })
+      return { ...tenant }
+    }
+    const { data } = await api.patch<Tenant>(ENDPOINTS.TENANTS.CLASSIFICATION(tenantId), {
+      business_types: input.businessTypes,
+      category_ids: input.categoryIds,
+    })
     return normalizeTenant(data)
   },
 

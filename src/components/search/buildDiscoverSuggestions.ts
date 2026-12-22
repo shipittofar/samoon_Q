@@ -1,5 +1,5 @@
 import type { DiscoverItem } from '@/lib/discover-adapter'
-import { collectBranchCuisines, collectBranchCities } from '@/types/marketplace'
+import { collectBranchCategories, collectBranchCities } from '@/types/marketplace'
 import type { SuggestionGroup, SuggestionItem } from './SuggestionList'
 
 const MAX_PER_GROUP = 4
@@ -15,7 +15,7 @@ export function buildDiscoverSuggestions(query: string, items: DiscoverItem[]): 
   if (q.length < 1) return []
 
   const businesses: SuggestionItem[] = []
-  const cuisineSet = new Map<string, SuggestionItem>()
+  const categorySet = new Map<string, SuggestionItem>()
   const citySet = new Map<string, SuggestionItem>()
 
   for (const { tenant, meta, branches } of items) {
@@ -28,13 +28,13 @@ export function buildDiscoverSuggestions(query: string, items: DiscoverItem[]): 
         query: tenant.name,
       })
     }
-    for (const cuisine of collectBranchCuisines(branches ?? meta.branches)) {
-      if (!cuisineSet.has(cuisine) && matches(cuisine, q)) {
-        cuisineSet.set(cuisine, {
-          id: `cuisine-${cuisine}`,
-          kind: 'cuisine',
-          label: cuisine,
-          query: cuisine,
+    for (const { name } of collectBranchCategories(branches ?? meta.branches)) {
+      if (!categorySet.has(name) && matches(name, q)) {
+        categorySet.set(name, {
+          id: `category-${name}`,
+          kind: 'category',
+          label: name,
+          query: name,
         })
       }
     }
@@ -52,7 +52,7 @@ export function buildDiscoverSuggestions(query: string, items: DiscoverItem[]): 
 
   const groups: SuggestionGroup[] = [
     { id: 'businesses', label: 'businesses', items: businesses },
-    { id: 'cuisines', label: 'cuisines', items: Array.from(cuisineSet.values()).slice(0, 3) },
+    { id: 'categories', label: 'categories', items: Array.from(categorySet.values()).slice(0, 3) },
     { id: 'cities', label: 'cities', items: Array.from(citySet.values()).slice(0, 3) },
   ]
 

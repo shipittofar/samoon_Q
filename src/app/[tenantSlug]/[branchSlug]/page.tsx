@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { resolvePublicBranchPageForPage } from '@/lib/public-tenant-resolution'
 import { buildBranchMetadata, buildBranchJsonLd } from '@/utils'
+import { isFoodBusiness } from '@/verticals'
 import BranchHomepageClient from './BranchHomepageClient'
 
 export async function generateMetadata({
@@ -62,7 +63,8 @@ export default async function BranchPage({
     branchCity: branch.city,
     branchPhone: branch.phone_number,
     branchHeroImage: branch.heroImage,
-    cuisines: branch.cuisines,
+    // schema.org knows cuisines of food places only.
+    cuisines: isFoodBusiness(tenant.businessTypes) ? branch.categories?.map((c) => c.name) : undefined,
     meta,
   })
 

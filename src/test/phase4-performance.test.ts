@@ -94,9 +94,9 @@ describe('P4.7.1 — Image optimization: all Image usages have sizes prop', () =
     expect(content).toContain('50vw')
   })
 
-  it('homepage hero Image has sizes="100vw"', () => {
+  it('homepage hero Image sizes follow the drawn width, not just 100vw', () => {
     const content = src('components/home/HeroBackground.tsx')
-    expect(content).toContain('sizes="100vw"')
+    expect(content).toContain('sizes={sizes}')
   })
 
   it('homepage featured dish Images have responsive sizes', () => {

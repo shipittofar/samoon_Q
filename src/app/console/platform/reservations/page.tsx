@@ -4,16 +4,19 @@
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
+import { useBusinessTypeName, useBusinessTypeOptions } from '@/hooks/useBusinessTypes'
 import { Card, Skeleton } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
 import { ReservationRulesForm, rulesValid } from '@/components/admin/ReservationRulesForm'
 import { PageHeader } from '@/components/superadmin/shared'
 import { RequestPresetsEditor } from '@/components/superadmin/RequestPresetsEditor'
-import { apiErrorMessage, BUSINESS_TYPE_VALUES } from '@/services/superadmin.service'
+import { apiErrorMessage } from '@/services/superadmin.service'
 import { reservationRulesService, type PlatformRules, type RuleValues } from '@/services/reservation-rules.service'
 
 export default function PlatformReservationRulesPage() {
   const t = useTranslations('console.reservationRules')
+  const typeName = useBusinessTypeName()
+  const typeOptions = useBusinessTypeOptions('all')
   const ts = useTranslations('superadmin')
   const [data, setData] = useState<PlatformRules | null>(null)
   const [failed, setFailed] = useState(false)
@@ -66,11 +69,11 @@ export default function PlatformReservationRulesPage() {
               onChange={(v) => setData({ ...data, default: v })}
             />
           </Card>
-          {BUSINESS_TYPE_VALUES.filter((type) => data.inherited.by_type[type]).map((type) => (
+          {typeOptions.map((o) => o.slug).filter((type) => data.inherited.by_type[type]).map((type) => (
             <Card key={type} padding="md">
               <details>
                 <summary className="cursor-pointer text-sm font-semibold text-[var(--fg)]">
-                  {ts(`businessTypes.${type}`)}
+                  {typeName(type)}
                   {Object.values(data.by_type[type] ?? {}).some((v) => v !== null && v !== undefined) ? ` · ${t('custom')}` : ''}
                 </summary>
                 <div className="mt-4">

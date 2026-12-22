@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { X, SlidersHorizontal } from 'lucide-react'
 import { cn } from '@/utils'
+import { groupCategories, type ChosenCategory } from '@/services/business-types.service'
 import { type FilterState } from '@/types/marketplace'
 
 const PRICE_LEVEL_SYMBOLS: Record<number, string> = {
@@ -18,7 +19,7 @@ const SERVICE_OPTIONS = [
 ]
 
 interface AdvancedFiltersProps {
-  availableCuisines: string[]
+  availableCategories: ChosenCategory[]
   availableCities: string[]
   availableAmenities: string[]
   filters: FilterState
@@ -61,7 +62,7 @@ function FilterSection({ title, children }: { title: string; children: React.Rea
 }
 
 export function AdvancedFilters({
-  availableCuisines,
+  availableCategories,
   availableCities,
   availableAmenities,
   filters,
@@ -158,19 +159,19 @@ export function AdvancedFilters({
             ))}
           </FilterSection>
 
-          {/* Cuisines */}
-          {availableCuisines.length > 0 && (
-            <FilterSection title={t('cuisine')}>
-              {availableCuisines.map((c) => (
+          {/* Business categories, under each type's own section title */}
+          {groupCategories(availableCategories).map(([label, categories]) => (
+            <FilterSection key={label} title={label}>
+              {categories.map((c) => (
                 <Chip
-                  key={c}
-                  label={c}
-                  active={filters.cuisines.includes(c)}
-                  onClick={() => onChange({ ...filters, cuisines: toggle(filters.cuisines, c) })}
+                  key={c.id}
+                  label={c.name}
+                  active={filters.categories.includes(c.id)}
+                  onClick={() => onChange({ ...filters, categories: toggle(filters.categories, c.id) })}
                 />
               ))}
             </FilterSection>
-          )}
+          ))}
 
           {/* Cities */}
           {availableCities.length > 1 && (

@@ -9,6 +9,7 @@ import {
   usePlatformHomepageHero,
   useSavePlatformHomepageHero,
 } from '@/hooks'
+import { useUploadPolicies } from '@/services/upload-policies.service'
 import type { PlatformHomepageHero } from '@/types/website-builder'
 import {
   DEFAULT_HERO_SLIDESHOW_INTERVAL_MS,
@@ -18,6 +19,7 @@ import {
 export function PlatformHomepageHeroEditor() {
   const t = useTranslations('console')
   const { data, isLoading, error } = usePlatformHomepageHero()
+  const { data: policies } = useUploadPolicies()
   const saveHero = useSavePlatformHomepageHero()
   const [draft, setDraft] = useState<PlatformHomepageHero | null>(null)
   const [saved, setSaved] = useState(false)
@@ -91,6 +93,8 @@ export function PlatformHomepageHeroEditor() {
           images={current.backgroundImages}
           onChange={(backgroundImages) => update({ backgroundImages })}
           purpose="website_media"
+          homepagePreview
+          serverMaxDimension={policies?.purposes?.website_media?.maxDimension}
           entityType="platform"
           entityId="homepage"
           intervalMs={current.slideshowIntervalMs}

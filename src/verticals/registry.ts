@@ -87,6 +87,11 @@ export function resolveVertical(businessTypes: readonly string[] | null | undefi
   return DEFAULT_VERTICAL
 }
 
+/** Serves food or drinks. A type this registry does not know does not count. */
+export function isFoodBusiness(businessTypes: readonly string[] | null | undefined): boolean {
+  return (businessTypes ?? []).some((type) => isKnownVertical(type) && VERTICALS[type].family === 'food')
+}
+
 /** Attribute definitions that apply to `kind` within `vertical`. */
 export function attributesForKind(
   vertical: VerticalDefinition,

@@ -181,7 +181,7 @@ export const DEFAULT_PLATFORM_JSON_LD = buildWebSiteJsonLd({
  * Legacy Restaurant JSON-LD sample for tests / platform demos.
  * Do NOT use on platform-level pages — use DEFAULT_PLATFORM_JSON_LD instead.
  * Do NOT inject servesCuisine here — cuisine data is Branch-owned and must
- * come from branch.cuisines via buildBranchJsonLd (omit when absent).
+ * come from the branch categories via buildBranchJsonLd (omit when absent).
  */
 export const DEFAULT_RESTAURANT_JSON_LD = buildRestaurantJsonLd({
   name: 'Samoon',

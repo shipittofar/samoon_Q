@@ -11,10 +11,11 @@ import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
 import { Card, ContactPhoneInput } from '@/components/ui'
 import { MapViewLazy } from '@/components/maps'
+import { CategoryPicker } from '@/components/business/CategoryPicker'
+import { useBusinessTypeOptions } from '@/hooks/useBusinessTypes'
 import { CitySelect } from '@/components/address/CitySelect'
 import { ErrorBox, StatusBadge, selectClass } from '@/components/superadmin/shared'
 import {
-  BUSINESS_TYPE_VALUES,
   apiErrorMessage,
   businessRequestService,
   type BusinessRequest,
@@ -30,6 +31,7 @@ const DEFAULT_CENTER: GeoPoint = { lat: 35.6892, lng: 51.389 }
 interface FormState {
   name: string
   business_type: BusinessTypeValue
+  category_ids: number[]
   description: string
   phone: string
   city: string
@@ -42,6 +44,7 @@ interface FormState {
 const EMPTY_FORM: FormState = {
   name: '',
   business_type: 'restaurant',
+  category_ids: [],
   description: '',
   phone: '',
   city: '',
@@ -113,6 +116,7 @@ function RequestStatusCard({ item }: { item: BusinessRequest }) {
 
 function RegisterBusinessContent() {
   const t = useTranslations('superadmin')
+  const typeOptions = useBusinessTypeOptions()
   const [requests, setRequests] = useState<BusinessRequest[] | null>(null)
   const [loadError, setLoadError] = useState(false)
   const [form, setForm] = useState<FormState>(EMPTY_FORM)
@@ -160,6 +164,7 @@ function RegisterBusinessContent() {
       await businessRequestService.create({
         name: form.name.trim(),
         business_type: form.business_type,
+        category_ids: form.category_ids,
         description: form.description.trim(),
         phone: form.phone.trim(),
         city: form.city.trim(),
@@ -226,14 +231,15 @@ function RegisterBusinessContent() {
                   value={form.business_type}
                   onChange={(e) => set('business_type', e.target.value as BusinessTypeValue)}
                 >
-                  {BUSINESS_TYPE_VALUES.map((v) => (
-                    <option key={v} value={v}>
-                      {t(`businessTypes.${v}`)}
+                  {typeOptions.map(({ slug, name }) => (
+                    <option key={slug} value={slug}>
+                      {name}
                     </option>
                   ))}
                 </select>
               </div>
             </div>
+            <CategoryPicker types={[form.business_type]} value={form.category_ids} onChange={(ids) => set('category_ids', ids)} />
             <Textarea
               label={t('register.description')}
               value={form.description}

@@ -46,7 +46,8 @@ export interface BranchFormState {
   orderWarnMinutes?: number
   /** Minutes until such an order is cancelled and refunded (0 = off). */
   orderAutoCancelMinutes?: number
-  cuisines: string[]
+  /** The branch's own categories; empty = it shows the business's. */
+  categoryIds: number[]
   amenities: string[]
   /**
    * The owner's edit of the service area; null/undefined → the whole city.
@@ -99,7 +100,7 @@ export const EMPTY_BRANCH_FORM: BranchFormState = {
   },
   marketplaceVisible: true,
   reservationsEnabled: false,
-  cuisines: [],
+  categoryIds: [],
   amenities: [],
 }
 
@@ -176,7 +177,7 @@ const SECTION_PARTS: Record<BranchSection, (f: BranchFormState) => unknown> = {
   reservations: (f) => [f.reservationsEnabled, f.maxCapacity],
   // A picked file has no readable content here; picking one is always a change.
   images: (f) => [f.image, f.coverImage, f.heroImage].map((i) => [Boolean(i.file), i.cleared, i.existingUrl]),
-  features: (f) => [f.cuisines, f.amenities],
+  features: (f) => [f.categoryIds, f.amenities],
 }
 
 export function changedBranchSections(form: BranchFormState, initial: BranchFormState): BranchSection[] {
@@ -313,7 +314,7 @@ export interface BranchWriteRequest {
   timeZone?: string
   currency?: string
   language?: string
-  cuisines?: string[]
+  category_ids?: number[]
   amenities?: string[]
   /** Phase L1 — null clears a custom area (back to defaults). */
   serviceArea?: import('./branch').BranchServiceArea | null
@@ -353,7 +354,7 @@ export interface BranchCreateRequest {
   orderWarnMinutes?: number
   /** Minutes until such an order is cancelled and refunded (0 = off). */
   orderAutoCancelMinutes?: number
-  cuisines?: string[]
+  category_ids?: number[]
   amenities?: string[]
   /** Phase L1 — custom service area (omitted → backend default). */
   serviceArea?: import('./branch').BranchServiceArea
@@ -475,7 +476,7 @@ export function branchFormToWriteRequest(form: BranchFormState): BranchWriteRequ
     timeZone: form.timeZone.trim() || undefined,
     currency: form.currency.trim() || undefined,
     language: form.language.trim() || undefined,
-    cuisines: form.cuisines,
+    category_ids: form.categoryIds,
     amenities: form.amenities,
   }
   if (form.serviceArea !== undefined) request.serviceArea = form.serviceArea
@@ -501,7 +502,7 @@ export function branchFormToCreateRequest(form: BranchFormState): BranchCreateRe
     maxCapacity: form.maxCapacity,
     orderWarnMinutes: form.orderWarnMinutes,
     orderAutoCancelMinutes: form.orderAutoCancelMinutes,
-    cuisines: form.cuisines,
+    category_ids: form.categoryIds,
     amenities: form.amenities,
   }
   if (form.timeZone.trim()) request.timeZone = form.timeZone.trim()
@@ -624,7 +625,7 @@ export function branchToFormInput(branch: Branch): BranchFormState {
     maxCapacity: branch.maxCapacity,
     orderWarnMinutes: branch.orderWarnMinutes,
     orderAutoCancelMinutes: branch.orderAutoCancelMinutes,
-    cuisines: branch.cuisines ?? [],
+    categoryIds: branch.ownCategoryIds ?? [],
     amenities: branch.amenities ?? [],
     serviceArea: branch.serviceArea ?? null,
     locationVerifiedAt: branch.locationVerifiedAt ?? null,

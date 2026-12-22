@@ -76,12 +76,12 @@ describe('Phase Z.6.2 — marketplace helpers do not crash on a partial Marketpl
     expect(matchesSearch('Samoon Restaurant', bareMeta, [], 'samoon')).toBe(true)
   })
 
-  it('matchesFilters() does not throw when branch cuisines/city/priceLevel/amenities are absent', () => {
+  it('matchesFilters() does not throw when branch categories/city/priceLevel/amenities are absent', () => {
     expect(() => matchesFilters(bareMeta, {}, DEFAULT_FILTERS)).not.toThrow()
   })
 
-  it('matchesFilters() correctly rejects a cuisine filter against empty branch cuisines', () => {
-    expect(matchesFilters(bareMeta, {}, { ...DEFAULT_FILTERS, cuisines: ['Italian'] })).toBe(false)
+  it('matchesFilters() correctly rejects a category filter against empty branch categories', () => {
+    expect(matchesFilters(bareMeta, {}, { ...DEFAULT_FILTERS, categories: [1] })).toBe(false)
   })
 
   it('sortItems() does not throw sorting by rating/reviewCount when both are absent', () => {

@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { Badge } from '@/components/ui'
+import { useBusinessTypeName } from '@/hooks/useBusinessTypes'
 import { authService } from '@/services/auth.service'
 
 export const selectClass =
@@ -33,8 +34,7 @@ export function StatusBadge({ status }: { status: string }) {
 }
 
 export function BusinessTypeLabel({ value }: { value: string }) {
-  const t = useTranslations('superadmin')
-  return <>{t.has(`businessTypes.${value}`) ? t(`businessTypes.${value}`) : value}</>
+  return <>{useBusinessTypeName()(value)}</>
 }
 
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {

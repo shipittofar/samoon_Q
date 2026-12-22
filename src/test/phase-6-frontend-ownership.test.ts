@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { mockCategories } from '@/services/business-types.mock'
 import { tenantService } from '@/services/tenant.service'
 import { branchManagementService } from '@/services/branch.service'
 import {
@@ -106,7 +107,7 @@ describe('Phase 6 — marketplace compose from Branch', () => {
     expect(meta.primaryBranchSlug).toBeTruthy()
     expect(typeof meta.openNow).toBe('boolean')
     expect(meta.phone_number).toBeTruthy()
-    expect(meta.branches?.every((b) => Array.isArray(b.cuisines) || b.cuisines === undefined)).toBe(true)
+    expect(meta.branches?.every((b) => Array.isArray(b.categories) || b.categories === undefined)).toBe(true)
   })
 })
 
@@ -135,7 +136,7 @@ describe('Phase 6 — Discover adapter ownership', () => {
           phone_number: '+1 branch',
           email: 'branch@x.com',
           location: { address: '1 Main', city: 'Brooklyn' },
-          cuisines: ['Italian'],
+          categories: mockCategories('restaurant', 'italian'),
           amenities: ['WiFi'],
           marketplaceVisible: true,
         },
@@ -149,7 +150,7 @@ describe('Phase 6 — Discover adapter ownership', () => {
     expect(item.meta.description).toBe('Branch desc')
     expect(item.meta.phone_number).toBe('+1 branch')
     expect(item.meta.openNow).toBe(true)
-    expect(item.branches[0].cuisines).toEqual(['Italian'])
+    expect(item.branches[0].categories?.map((c) => c.name)).toEqual(['Italian'])
     expect(item.tenant.settings?.featureFlags?.['menu.enabled']).toBe(true)
   })
 

@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
+import { useBusinessTypeName } from '@/hooks/useBusinessTypes'
 import { useQueryClient } from '@tanstack/react-query'
 import { ImagePlus, Loader2, Trash2 } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -23,6 +24,7 @@ import { TYPE_PICTURES_KEY } from '@/hooks/useTypePictures'
 
 export default function TypePicturesPage() {
   const t = useTranslations('superadmin')
+  const typeName = useBusinessTypeName()
   const queryClient = useQueryClient()
   const [rows, setRows] = useState<TypePictureRow[] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -114,7 +116,7 @@ export default function TypePicturesPage() {
                 </div>
                 <div className="flex items-center justify-between gap-2 p-3">
                   <div className="min-w-0">
-                    <p className="font-medium text-[var(--fg)]">{t(`businessTypes.${row.business_type}`)}</p>
+                    <p className="font-medium text-[var(--fg)]">{typeName(row.business_type)}</p>
                     <p className="text-xs text-[var(--fg-muted)]">
                       {row.image_url ? t('typePictures.custom') : t('typePictures.builtIn')}
                     </p>

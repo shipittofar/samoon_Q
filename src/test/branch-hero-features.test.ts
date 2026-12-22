@@ -19,9 +19,11 @@ function branch(overrides: Partial<PublicBranchInfo> = {}): PublicBranchInfo {
   }
 }
 
+const named = (name: string) => ({ id: 1, slug: 'x', name, businessType: 'restaurant', label: 'Cuisine' })
+
 describe('collectBranchHeroFeatures', () => {
-  it('returns nothing when cuisines and amenities are empty', () => {
-    expect(collectBranchHeroFeatures(branch({ cuisines: [], amenities: [] }))).toEqual([])
+  it('returns nothing when categories and amenities are empty', () => {
+    expect(collectBranchHeroFeatures(branch({ categories: [], amenities: [] }))).toEqual([])
     expect(collectBranchHeroFeatures(branch({}))).toEqual([])
   })
 
@@ -40,35 +42,35 @@ describe('collectBranchHeroFeatures', () => {
         }),
         reservationsEnabled: true,
         marketplaceVisible: true,
-        cuisines: ['Italian'],
+        categories: [named('Italian')],
         amenities: ['WiFi', 'Parking'],
       }),
     )
     expect(features.map((f) => f.name)).toEqual(['Italian', 'WiFi', 'Parking'])
-    expect(features.every((f) => f.kind === 'cuisine' || f.kind === 'amenity')).toBe(true)
+    expect(features.every((f) => f.kind === 'category' || f.kind === 'amenity')).toBe(true)
     expect(features.some((f) => /order|deliver|pickup|pay|reserv|marketplace/i.test(f.id))).toBe(false)
   })
 
-  it('lists cuisines then amenities, skips blanks, and dedupes case-insensitively', () => {
+  it('lists categories then amenities, skips blanks, and dedupes case-insensitively', () => {
     expect(
       collectBranchHeroFeatures(
         branch({
-          cuisines: [' Italian ', '', 'Persian', 'italian'],
+          categories: [named(' Italian '), named(''), named('Persian'), named('italian')],
           amenities: ['Outdoor Seating', '  ', 'WiFi', 'wifi'],
         }),
       ).map((f) => f.name),
     ).toEqual(['Italian', 'Persian', 'Outdoor Seating', 'WiFi'])
   })
 
-  it('includes every amenity and cuisine; overflow is handled by partition', () => {
+  it('includes every amenity and category; overflow is handled by partition', () => {
     const features = collectBranchHeroFeatures(
       branch({
-        cuisines: ['Italian', 'Persian', 'Japanese'],
+        categories: [named('Italian'), named('Persian'), named('Japanese')],
         amenities: ['WiFi', 'Parking', 'Outdoor Seating', 'Wheelchair Accessible', 'Pet Friendly', 'Smoking Area'],
       }),
     )
     expect(features).toHaveLength(9)
-    expect(features.filter((f) => f.kind === 'cuisine')).toHaveLength(3)
+    expect(features.filter((f) => f.kind === 'category')).toHaveLength(3)
     expect(features.filter((f) => f.kind === 'amenity')).toHaveLength(6)
   })
 })
@@ -77,7 +79,7 @@ describe('partitionHeroFeatures', () => {
   it('shows at most 8 chips and parks the rest for More features', () => {
     const features = collectBranchHeroFeatures(
       branch({
-        cuisines: ['Italian', 'Persian'],
+        categories: [named('Italian'), named('Persian')],
         amenities: ['WiFi', 'Parking', 'Outdoor Seating', 'Wheelchair Accessible', 'Pet Friendly', 'Smoking Area', 'Live Music'],
       }),
     )

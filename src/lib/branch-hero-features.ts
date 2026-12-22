@@ -1,9 +1,9 @@
 import type { PublicBranchInfo } from '@/types/marketplace'
 
-/** How many amenity/cuisine chips to show in the hero before “More features”. */
+/** How many category/amenity chips to show in the hero before “More features”. */
 export const BRANCH_HERO_FEATURE_VISIBLE_LIMIT = 8
 
-export type BranchHeroFeatureKind = 'cuisine' | 'amenity'
+export type BranchHeroFeatureKind = 'category' | 'amenity'
 
 export interface BranchHeroFeature {
   id: string
@@ -11,7 +11,7 @@ export interface BranchHeroFeature {
   name: string
 }
 
-type BranchHeroSource = Pick<PublicBranchInfo, 'cuisines' | 'amenities'>
+type BranchHeroSource = Pick<PublicBranchInfo, 'categories' | 'amenities'>
 
 function uniqueLabels(values: string[] | undefined): string[] {
   const seen = new Set<string>()
@@ -28,7 +28,7 @@ function uniqueLabels(values: string[] | undefined): string[] {
 }
 
 /**
- * Hero chips: what this Branch *has* (cuisines + amenities).
+ * Hero chips: what this Branch *has* (categories + amenities).
  * Checkout, payments, ordering, and reservations are never included.
  */
 export function collectBranchHeroFeatures(
@@ -38,8 +38,8 @@ export function collectBranchHeroFeatures(
 ): BranchHeroFeature[] {
   const features: BranchHeroFeature[] = []
 
-  for (const name of uniqueLabels(branch.cuisines)) {
-    features.push({ id: `cuisine:${name}`, kind: 'cuisine', name })
+  for (const name of uniqueLabels(branch.categories?.map((c) => c.name))) {
+    features.push({ id: `category:${name}`, kind: 'category', name })
   }
   for (const value of uniqueLabels(branch.amenities)) {
     features.push({ id: `amenity:${value}`, kind: 'amenity', name: amenityName(value) })

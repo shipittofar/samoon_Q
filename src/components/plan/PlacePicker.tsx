@@ -12,7 +12,7 @@ import type { GeoPoint } from '@/types/branch'
 import type { DiscoverItem } from '@/lib/discover-adapter'
 import { distanceKm, isValidGeoPoint } from '@/lib/geo'
 import { normalizeSearchText } from '@/lib/search-normalize'
-import { BUSINESS_TYPE_LABELS } from '@/types/marketplace'
+import { useBusinessTypeName } from '@/hooks/useBusinessTypes'
 import { resolveVertical } from '@/verticals'
 import { useDayPlanStore } from '@/stores/day-plan-store'
 import { MAX_TASKS } from '@/lib/planner/plan'
@@ -61,7 +61,6 @@ export function placeOptions(
 
 export function PlacePicker({ items, start, isLoading }: { items: readonly DiscoverItem[]; start: GeoPoint; isLoading: boolean }) {
   const t = useTranslations('planner')
-  const tMarket = useTranslations('marketplace')
   const addPlace = useDayPlanStore((s) => s.addPlace)
   const tasks = useDayPlanStore((s) => s.tasks)
   const full = tasks.length >= MAX_TASKS
@@ -73,7 +72,7 @@ export function PlacePicker({ items, start, isLoading }: { items: readonly Disco
     items.forEach((i) => i.tenant.businessTypes.forEach((b) => seen.add(b)))
     return [...seen]
   }, [items])
-  const label = (bt: string) => (BUSINESS_TYPE_LABELS[bt] ? tMarket(`businessTypes.${bt}`) : bt)
+  const label = useBusinessTypeName()
 
   const searching = normalizeSearchText(query).length >= 2
   const results = useMemo(

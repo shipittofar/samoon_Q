@@ -23,15 +23,17 @@ import type { BranchField, BranchSection } from '@/types/branch-form'
 import { useCityAreas } from '@/hooks/city-areas'
 import { BranchSectionFields } from './BranchFormFields'
 import { useBranchLabels } from './branch-labels'
+import { CategoryTags } from '@/components/business/CategoryTags'
+import type { ChosenCategory } from '@/services/business-types.service'
 import { useAmenityName } from '@/hooks/useAmenities'
 
-export function BranchSectionCard({ section, branch, canEdit, showCuisines, businessTypes, wide }: {
+export function BranchSectionCard({ section, branch, canEdit, businessTypes, businessCategories, wide }: {
   section: BranchSection
   branch: Branch
   canEdit: boolean
-  showCuisines: boolean
-  /** The business's types: the amenities offered when editing. */
+  /** The business's types: the categories and amenities offered when editing. */
   businessTypes?: string[]
+  businessCategories?: ChosenCategory[]
   /** Full width in the two-column layout even while only shown. */
   wide?: boolean
 }) {
@@ -77,20 +79,20 @@ export function BranchSectionCard({ section, branch, canEdit, showCuisines, busi
         }
       >
         {editing ? (
-          <SectionEditor section={section} branch={branch} showCuisines={showCuisines} businessTypes={businessTypes} onClose={() => setEditing(false)} />
+          <SectionEditor section={section} branch={branch} businessTypes={businessTypes} businessCategories={businessCategories} onClose={() => setEditing(false)} />
         ) : (
-          <SectionSummary section={section} branch={branch} showCuisines={showCuisines} />
+          <SectionSummary section={section} branch={branch} />
         )}
       </SettingsCard>
     </div>
   )
 }
 
-function SectionEditor({ section, branch, showCuisines, businessTypes, onClose }: {
+function SectionEditor({ section, branch, businessTypes, businessCategories, onClose }: {
   section: BranchSection
   branch: Branch
-  showCuisines: boolean
   businessTypes?: string[]
+  businessCategories?: ChosenCategory[]
   onClose: () => void
 }) {
   const t = useTranslations('console')
@@ -116,8 +118,8 @@ function SectionEditor({ section, branch, showCuisines, businessTypes, onClose }
         form={edit.form}
         onChange={edit.change}
         errors={edit.errors}
-        showCuisines={showCuisines}
         businessTypes={businessTypes}
+        businessCategories={businessCategories}
         currency={branch.currency}
       />
       <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-[var(--border)] pt-4">
@@ -176,7 +178,7 @@ function flagKeys(flags: Record<string, unknown>): string[] {
   return Object.keys(flags).filter((key) => typeof flags[key] === 'boolean')
 }
 
-function SectionSummary({ section, branch, showCuisines }: { section: BranchSection; branch: Branch; showCuisines: boolean }) {
+function SectionSummary({ section, branch }: { section: BranchSection; branch: Branch }) {
   const t = useTranslations('console')
   const te = useTranslations('console.branchEdit')
   const labels = useBranchLabels()
@@ -294,7 +296,8 @@ function SectionSummary({ section, branch, showCuisines }: { section: BranchSect
     case 'features':
       return (
         <div className="space-y-4">
-          {showCuisines && <Tags label={te('features.cuisines')} values={branch.cuisines ?? []} />}
+          <CategoryTags categories={branch.categories} titleClassName="text-sm text-[var(--fg-muted)]" />
+          {!branch.categories?.length && <Tags label={te('features.categories')} values={[]} />}
           <Tags label={te('features.amenities')} values={branch.amenities ?? []} name={amenityName} />
         </div>
       )

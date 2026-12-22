@@ -95,7 +95,7 @@ describe('Phase 7 — Add/Edit Branch payload', () => {
       timeZone: 'America/New_York',
       currency: 'USD',
       language: 'en',
-      cuisines: ['Italian', 'Mediterranean'],
+      categoryIds: [1, 2],
       amenities: ['WiFi', 'Parking'],
       reservationsEnabled: true,
     })
@@ -106,7 +106,7 @@ describe('Phase 7 — Add/Edit Branch payload', () => {
     expect(payload.timeZone).toBe('America/New_York')
     expect(payload.currency).toBe('USD')
     expect(payload.language).toBe('en')
-    expect(payload.cuisines).toEqual(['Italian', 'Mediterranean'])
+    expect(payload.category_ids).toEqual([1, 2])
     expect(payload.amenities).toEqual(['WiFi', 'Parking'])
     expect(payload.reservationsEnabled).toBe(true)
     expect(payload.checkout).toBeTruthy()

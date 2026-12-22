@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
+import { useBusinessTypeName, useBusinessTypeOptions } from '@/hooks/useBusinessTypes'
 import { Library, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
@@ -15,7 +16,6 @@ import { Modal } from '@/components/ui/Modal'
 import { Badge, Card } from '@/components/ui'
 import { BusinessTypeLabel, ErrorBox, PageHeader, selectClass } from '@/components/superadmin/shared'
 import {
-  BUSINESS_TYPE_VALUES,
   apiErrorMessage,
   superadminService,
   type BusinessTypeValue,
@@ -141,6 +141,8 @@ function ItemPicker({
 
 export default function PlatformMenuTemplatesPage() {
   const t = useTranslations('superadmin')
+  const typeName = useBusinessTypeName()
+  const typeOptions = useBusinessTypeOptions('all')
   const [filter, setFilter] = useState('')
   const [templates, setTemplates] = useState<MenuTemplate[] | null>(null)
   const [library, setLibrary] = useState<LibraryData | null>(null)
@@ -235,9 +237,9 @@ export default function PlatformMenuTemplatesPage() {
           <option value="">
             {t('templates.businessType')}: {t('common.all')}
           </option>
-          {BUSINESS_TYPE_VALUES.map((v) => (
+          {typeOptions.map(({ slug: v }) => (
             <option key={v} value={v}>
-              {t(`businessTypes.${v}`)}
+              {typeName(v)}
             </option>
           ))}
         </select>
@@ -312,9 +314,9 @@ export default function PlatformMenuTemplatesPage() {
                   value={editing.draft.business_type}
                   onChange={(e) => setEditing({ ...editing, draft: { ...editing.draft, business_type: e.target.value as BusinessTypeValue } })}
                 >
-                  {BUSINESS_TYPE_VALUES.map((v) => (
+                  {typeOptions.map(({ slug: v }) => (
                     <option key={v} value={v}>
-                      {t(`businessTypes.${v}`)}
+                      {typeName(v)}
                     </option>
                   ))}
                 </select>

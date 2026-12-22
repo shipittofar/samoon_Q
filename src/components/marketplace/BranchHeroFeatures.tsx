@@ -11,6 +11,7 @@ import {
 } from '@/lib/branch-hero-features'
 import type { PublicBranchInfo } from '@/types/marketplace'
 import { useAmenityName } from '@/hooks/useAmenities'
+import { useCategoryNames } from '@/hooks/useBusinessTypes'
 
 function FeatureChip({ feature }: { feature: BranchHeroFeature }) {
   return (
@@ -31,7 +32,8 @@ export function BranchHeroFeatures({ branch }: { branch: PublicBranchInfo }) {
   const t = useTranslations('branch.features')
   const [expanded, setExpanded] = useState(false)
   const amenityName = useAmenityName()
-  const features = collectBranchHeroFeatures(branch, amenityName)
+  const categoryNames = useCategoryNames()
+  const features = collectBranchHeroFeatures({ ...branch, categories: categoryNames(branch.categories) }, amenityName)
   const { visible, extra } = partitionHeroFeatures(features)
 
   if (features.length === 0) return null

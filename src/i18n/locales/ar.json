@@ -1,4 +1,17 @@
 {
+  "categoryPicker": {
+    "title": "الفئات",
+    "hint": "اختر كل ما يناسب. يجد العملاء النشاط من خلالها.",
+    "search": "بحث",
+    "searchIn": "البحث في {title}",
+    "selected": "تم اختيار {count}",
+    "clear": "مسح",
+    "empty": "لم تتم إضافة فئات لهذا النوع من الأعمال بعد.",
+    "noMatch": "لا نتائج لـ «{query}».",
+    "off": "لم تعد متاحة",
+    "loading": "جارٍ تحميل الفئات",
+    "loadFailed": "تعذر تحميل الفئات."
+  },
   "planner": {
     "closeSheet": "إغلاق",
     "reserveTitle": "احجز في {name}",
@@ -1668,7 +1681,10 @@
       "features": {
         "title": "المزايا",
         "hint": "تساعد العملاء على إيجاد الفرع المناسب لهم.",
-        "cuisines": "نوع المطبخ",
+        "categories": "الفئات",
+        "categoriesInherited": "فارغ: يعرض الفرع فئات النشاط ({names}). اختر هنا فقط إذا كان هذا الفرع مختلفًا.",
+        "categoriesHint": "اختر ما يقدمه هذا الفرع. فارغ: تُعرض فئات النشاط.",
+        "separator": "، ",
         "amenities": "المرافق"
       },
       "metrics": {
@@ -1739,6 +1755,12 @@
       }
     },
     "businessEdit": {
+      "kind": {
+        "title": "النوع والفئات",
+        "hint": "يحدد عنوان قسم الفئات وخياراته في صفحتك وفي الاستكشاف.",
+        "types": "نوع النشاط",
+        "needType": "اختر نوع نشاط واحدًا على الأقل."
+      },
       "subtitle": "بيانات هذا النشاط ومظهره وصفحته العامة",
       "backToBusiness": "العودة إلى النشاط",
       "viewPublicPage": "عرض الصفحة العامة",
@@ -3546,6 +3568,27 @@
     "heroBackgroundRemove": "إزالة الصورة",
     "heroBackgroundInterval": "مدة عرض الشريحة (مللي ثانية)",
     "heroBackgroundTransition": "مدة التلاشي (مللي ثانية)",
+    "heroGuideTitle": "مقاسات الصور حتى تبقى واضحة",
+    "heroGuideMobile": "الجوال (صورة طولية): العرض {width} والارتفاع {height} بكسل، والحد الأدنى العرض {minWidth} والارتفاع {minHeight}.",
+    "heroGuideDesktop": "الكمبيوتر (صورة عرضية): العرض {width} والارتفاع {height} بكسل، والحد الأدنى العرض {minWidth} والارتفاع {minHeight}.",
+    "heroGuideFile": "ملف JPG أو PNG أو WebP حتى {size} ميغابايت.",
+    "heroGuideSafeArea": "ضع العنصر الرئيسي في وسط الصورة؛ فالحواف تُقص على بعض الشاشات.",
+    "heroGuideServerLimit": "يصغّر الخادم الصور حاليًا إلى {limit} بكسل كحد أقصى. للحصول على الجودة الكاملة، اضبط وسائط الموقع على {wanted} في «الرفع والتخزين» ثم ارفع الصورة من جديد.",
+    "heroPreviewMobile": "معاينة الجوال",
+    "heroPreviewDesktop": "معاينة الكمبيوتر",
+    "heroPreviewFailed": "تعذر فتح الصورة.",
+    "heroImageActualSize": "مقاس الصورة: العرض {width}، الارتفاع {height}",
+    "heroImageQuality": {
+      "good": "الجودة جيدة.",
+      "fair": "تتمدد الصورة قليلًا؛ الأفضل صورة أكبر.",
+      "poor": "ستظهر الصورة ضبابية؛ استخدم صورة أكبر."
+    },
+    "heroImageHiddenSides": "{percent}٪ من جانبي الصورة لا يظهر.",
+    "heroImageHiddenTopBottom": "{percent}٪ من أعلى الصورة وأسفلها لا يظهر.",
+    "heroMobileImageAdd": "إضافة صورة للجوال",
+    "heroMobileImageChange": "تغيير صورة الجوال",
+    "heroMobileImageRemove": "حذف صورة الجوال",
+    "heroMobileImageMissing": "لا توجد صورة منفصلة للجوال؛ يعرض الجوال جزءًا مقصوصًا من هذه الصورة.",
     "savedLabel": "تم الحفظ",
     "unsavedChangesNotice": "لديك تغييرات غير محفوظة. احفظ قبل النشر.",
     "settingsTabGeneral": "عام",
@@ -6954,7 +6997,6 @@
     "removeRecent": "إزالة {query} من عمليات البحث الأخيرة",
     "removeFilter": "إزالة فلتر {label}",
     "groupBusinesses": "أماكن",
-    "groupCuisines": "مطابخ",
     "groupCities": "مدن",
     "groupCategories": "فئات",
     "filters": "الفلاتر",
@@ -7007,7 +7049,6 @@
     "closed": "مغلق",
     "ratingAria": "التقييم: {rating} من 5",
     "locationsCount": "{count} فرع",
-    "cuisinesAria": "أنواع المطابخ",
     "featuresAndAmenitiesAria": "الميزات والمرافق",
     "reservations": "الحجوزات",
     "loyalty": "برنامج الولاء",
@@ -7048,7 +7089,6 @@
       "3": "راقٍ",
       "4": "مطعم فاخر"
     },
-    "cuisine": "المطبخ",
     "city": "المدينة",
     "services": "الخدمات",
     "loyaltyProgram": "برنامج الولاء",
@@ -7135,9 +7175,7 @@
     "share": "مشاركة",
     "linkCopiedToClipboard": "تم نسخ الرابط إلى الحافظة",
     "branchInformation": "معلومات الفرع",
-    "cuisines": "المطابخ",
     "amenities": "المرافق",
-    "cuisinesAria": "المطابخ",
     "amenitiesAria": "المرافق",
     "todayHours": "اليوم: {hours}",
     "locations": "المواقع",
@@ -7903,6 +7941,7 @@
       "registerBusiness": "تسجيل نشاط تجاري",
       "menuPictures": "صور القوائم الافتراضية",
       "typePictures": "الصور الافتراضية للأنشطة",
+      "businessTypes": "أنواع الأعمال",
       "amenities": "مرافق الفروع",
       "catalog": "مكتبة القوائم",
       "presets": "إعدادات جاهزة",
@@ -8124,6 +8163,31 @@
         "rejected": "غير مقبول"
       },
       "areaIsCity": "نطاق خدمتك هو مدينتك كلها؛ بعد الموافقة يمكنك إضافة أجزاء أو استبعادها من إعدادات الفرع."
+    },
+    "businessTypesPage": {
+      "title": "أنواع الأعمال وفئاتها",
+      "subtitle": "لكل نوع أعمال قسم فئات خاص به. يختار المالكون من هذه الفئات ويراها الزوار ويصفّون بها.",
+      "empty": "لا توجد أنواع أعمال بعد.",
+      "addType": "إضافة نوع أعمال",
+      "editType": "تعديل نوع الأعمال",
+      "addCategory": "إضافة فئة",
+      "editCategory": "تعديل الفئة",
+      "name": "الاسم",
+      "sectionTitle": "عنوان قسم الفئات",
+      "sectionTitleHint": "مثل «نوع المطبخ» لمطعم أو «نوع التمرين» لصالة رياضية.",
+      "icon": "رمز تعبيري",
+      "businesses": "{count, plural, =0 {لا أعمال} one {نشاط واحد} two {نشاطان} few {# أنشطة} other {# نشاطًا}}",
+      "categories": "الفئات ({count})",
+      "noCategories": "لا توجد فئات بعد.",
+      "usage": "مستخدمة في {businesses} من الأعمال و{branches} من الفروع و{requests} من الطلبات",
+      "unused": "غير مستخدمة بعد",
+      "needName": "اكتب اسمًا واحدًا على الأقل.",
+      "needLabel": "اكتب عنوان قسم الفئات.",
+      "saved": "تم الحفظ.",
+      "deleteConfirm": "حذف «{name}»؟ لا يمكن التراجع. لإيقاف عرضها فقط، أوقف تفعيلها.",
+      "replaceHint": "ستحصل على فئة أخرى بدلًا منها.",
+      "replaceWith": "استبدال بـ",
+      "pickReplacement": "اختر فئة"
     },
     "amenities": {
       "title": "مرافق الفروع",

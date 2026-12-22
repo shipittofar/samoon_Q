@@ -3,6 +3,8 @@
 import { use } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
+import { CategoryTags } from '@/components/business/CategoryTags'
+import { useBusinessTypeName } from '@/hooks/useBusinessTypes'
 import { Pencil } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { useActivateTenant, useSuspendTenant, useArchiveTenant, usePermission } from '@/hooks'
@@ -75,16 +77,18 @@ function TenantQrButton({ tenant }: { tenant: Tenant }) {
 
 function BusinessTypeSection({ tenant }: { tenant: Tenant }) {
   const t = useTranslations('console')
+  const typeName = useBusinessTypeName()
   return (
     <section aria-label={t('businessTypeLabel')} className="border rounded-lg p-6 mb-4">
       <h2 className="text-lg font-semibold mb-4">{t('businessTypeAndModuleConfigLabel')}</h2>
       <div className="flex flex-wrap gap-2">
         {tenant.businessTypes?.map((bt) => (
           <span key={bt} className="px-3 py-1 bg-accent/10 text-accent rounded-full text-sm font-medium">
-            {bt.replace(/_/g, ' ')}
+            {typeName(bt)}
           </span>
         ))}
       </div>
+      <CategoryTags categories={tenant.categories} className="mt-4" titleClassName="text-sm text-[var(--fg-muted)]" />
     </section>
   )
 }

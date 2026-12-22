@@ -668,6 +668,8 @@ export interface Tenant {
    * value.
    */
   businessTypes: string[]
+  /** Chosen categories of those types ("Italian" under "Cuisine"). */
+  categories?: import('@/services/business-types.service').ChosenCategory[]
   /** Phase Z.6 — added; the raw `business_types` array exactly as the backend sent it, before any normalization. Prefer `businessTypes` (above) for module-routing/feature-flag decisions — this is for display/debugging parity with the wire contract. */
   business_types?: string[]
   /**

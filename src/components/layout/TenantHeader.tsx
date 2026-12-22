@@ -39,6 +39,7 @@ import { CurrencySwitcher } from '@/components/layout/CurrencySwitcher'
 import { cn, buildPublicCTAs, buildCustomerJourney } from '@/utils'
 import { buildTenantNavigation, getBusinessTypeBadge } from '@/utils/navigation'
 import { resolveTenantImage } from '@/lib/tenant-branding'
+import { useBusinessTypeName } from '@/hooks/useBusinessTypes'
 import { getMarketplaceMeta } from '@/types/marketplace'
 import { Avatar, Ltr } from '@/components/ui'
 import { Button } from '@/components/ui/Button'
@@ -68,7 +69,7 @@ interface TenantHeaderProps {
 export function TenantHeader({ tucked = false }: TenantHeaderProps = {}) {
   const t = useTranslations('header')
   const tVerticals = useTranslations('verticals')
-  const tMarketplace = useTranslations('marketplace')
+  const typeName = useBusinessTypeName()
   const tenantNavLabel = useTenantNavLabel()
   const pathname = usePathname()
   const { isAuthenticated, user } = useAuthStore()
@@ -169,9 +170,7 @@ export function TenantHeader({ tucked = false }: TenantHeaderProps = {}) {
   const primaryType = tenant.businessTypes?.[0]
   const businessBadge = primaryType && isKnownVertical(primaryType)
     ? `${VERTICALS[primaryType].emoji} ${tVerticals(`labels.${primaryType}`)}`
-    : getBusinessTypeBadge(tenant.businessTypes ?? [], (type) =>
-        tMarketplace.has(`businessTypes.${type}`) ? tMarketplace(`businessTypes.${type}`) : undefined,
-      )
+    : getBusinessTypeBadge(tenant.businessTypes ?? [], typeName)
 
   // Labels the owner customized in Website Builder are kept verbatim.
   const navLabel = (link: TenantNavLink): string =>

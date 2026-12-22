@@ -18,6 +18,7 @@ function normalizeFrame(img: HeroBackgroundImage, order: number): HeroBackground
     ...img,
     src: resolveMediaUrl(img.src),
     assetId: img.assetId,
+    ...(img.mobileSrc?.trim() ? { mobileSrc: resolveMediaUrl(img.mobileSrc) } : {}),
     order,
     enabled: img.enabled !== false,
   }

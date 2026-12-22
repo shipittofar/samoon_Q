@@ -42,7 +42,7 @@ export interface DiscoverBranch {
   marketplaceVisible?: boolean
   reservationsEnabled?: boolean
   maxCapacity?: number
-  cuisines?: string[]
+  categories?: import('@/services/business-types.service').ChosenCategory[]
   amenities?: string[]
   /** Phase L3 — menu item names (normalized server-side optional) for item search. */
   menuItemNames?: string[]
@@ -73,6 +73,7 @@ export interface DiscoverTenant {
   status: TenantStatus
   created_at: string
   businessTypes: string[]
+  categories?: import('@/services/business-types.service').ChosenCategory[]
   /** Tenant logo. Not Discover avatar or cover. */
   image?: string
   discoverAvatar?: string

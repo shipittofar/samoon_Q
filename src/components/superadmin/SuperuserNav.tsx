@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { ArrowDownToLine, BookOpen, Gift, Sparkles, Bot, Images, ImageIcon, ScanText, Library, SlidersHorizontal, CalendarClock, Landmark, Building2, ClipboardList, Coins, Gauge, HardDrive, LayoutGrid, PanelBottom, Settings2, ShieldCheck, Wallet } from 'lucide-react'
+import { ArrowDownToLine, BookOpen, Gift, Shapes, Sparkles, Bot, Images, ImageIcon, ScanText, Library, SlidersHorizontal, CalendarClock, Landmark, Building2, ClipboardList, Coins, Gauge, HardDrive, LayoutGrid, PanelBottom, Settings2, ShieldCheck, Wallet } from 'lucide-react'
 import { cn } from '@/utils'
 import { useAuthStore, useRbacStore } from '@/stores'
 import { isPlatformSuperuser } from '@/lib/platform-admin-access'
@@ -18,6 +18,7 @@ const LINKS = [
   { href: '/console/platform/catalog', key: 'catalog', icon: Library },
   { href: '/console/platform/menu-pictures', key: 'menuPictures', icon: Images },
   { href: '/console/platform/type-pictures', key: 'typePictures', icon: ImageIcon },
+  { href: '/console/platform/business-types', key: 'businessTypes', icon: Shapes },
   { href: '/console/platform/amenities', key: 'amenities', icon: Sparkles },
   { href: '/console/platform/menu-templates', key: 'menuTemplates', icon: BookOpen },
   { href: '/console/platform/menu-scans', key: 'menuScans', icon: ScanText },

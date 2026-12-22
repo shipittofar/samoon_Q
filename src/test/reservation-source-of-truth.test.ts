@@ -140,7 +140,7 @@ describe('public CTAs, footer and header menu follow the branch switch', () => {
 
 describe('discover "Reservations" filter', () => {
   const filters = {
-    cuisines: [],
+    categories: [],
     cities: [],
     priceLevels: [],
     openNow: false,

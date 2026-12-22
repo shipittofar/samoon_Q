@@ -31,7 +31,6 @@ import { Skeleton } from '@/components/ui'
 import { Button, buttonVariants } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { APP_URL } from '@/constants'
-import { tenantShowsCuisines } from '@/lib/branch-catalog'
 import { tenantService } from '@/services/tenant.service'
 import type { Branch } from '@/types/branch'
 import type { BranchSection } from '@/types/branch-form'
@@ -78,7 +77,6 @@ function BranchDetailContent({ id }: { id: string }) {
   }
   if (!branch) return <p className="p-6 text-[var(--danger-text)]">{t('branchNotFoundPeriod')}</p>
 
-  const showCuisines = tenantShowsCuisines(tenant?.businessTypes) || Boolean(branch.cuisines?.length)
   const publicPath = tenant?.slug ? `/${tenant.slug}/${branch.slug}` : undefined
 
   return (
@@ -114,7 +112,7 @@ function BranchDetailContent({ id }: { id: string }) {
       <div className="grid grid-flow-row-dense gap-4 lg:grid-cols-2">
         <BranchMetricsCard branch={branch} />
         {SECTIONS.map(({ section, wide }) => (
-          <BranchSectionCard key={section} section={section} wide={wide} branch={branch} canEdit={canEdit} showCuisines={showCuisines} businessTypes={tenant?.businessTypes} />
+          <BranchSectionCard key={section} section={section} wide={wide} branch={branch} canEdit={canEdit} businessTypes={tenant?.businessTypes} businessCategories={tenant?.categories} />
         ))}
         <BranchStateCard branch={branch} tenantId={tenantId} />
       </div>

@@ -50,7 +50,7 @@ function branchEntityToDiscoverBranch(branch: Branch): DiscoverBranch {
     marketplaceVisible: branch.marketplaceVisible,
     reservationsEnabled: branch.reservationsEnabled,
     maxCapacity: branch.maxCapacity,
-    cuisines: branch.cuisines,
+    categories: branch.categories,
     amenities: branch.amenities,
   }
 }

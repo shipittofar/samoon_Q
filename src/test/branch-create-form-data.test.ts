@@ -1,10 +1,11 @@
 /**
  * JSON contract for Branch create/update list fields.
  *
- * Cuisines/amenities must remain string arrays, never JSON-stringified scalars.
+ * Category ids and amenities must remain arrays, never JSON-stringified scalars.
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { mockCategories } from '@/services/business-types.mock'
 import * as fs from 'fs'
 import * as path from 'path'
 import {
@@ -32,21 +33,22 @@ function createPayload(
   })
 }
 
-describe('branch create JSON — cuisines / amenities', () => {
-  it('keeps cuisines as a string array', () => {
-    const payload = createPayload({ cuisines: ['Italian', 'Mediterranean'], amenities: [] })
-    expect(payload.cuisines).toEqual(['Italian', 'Mediterranean'])
-    expect(typeof payload.cuisines).not.toBe('string')
+const ITALIAN_AND_MEDITERRANEAN = mockCategories('restaurant', 'italian', 'mediterranean').map((c) => c.id)
+
+describe('branch create JSON — categories / amenities', () => {
+  it('sends the chosen category ids as an array', () => {
+    const payload = createPayload({ categoryIds: ITALIAN_AND_MEDITERRANEAN, amenities: [] })
+    expect(payload.category_ids).toEqual(ITALIAN_AND_MEDITERRANEAN)
   })
 
   it('keeps amenities as a string array', () => {
-    const payload = createPayload({ cuisines: [], amenities: ['WiFi', 'Parking'] })
+    const payload = createPayload({ categoryIds: [], amenities: ['WiFi', 'Parking'] })
     expect(payload.amenities).toEqual(['WiFi', 'Parking'])
   })
 
-  it('does not JSON.stringify cuisines or amenities in the form mapper', () => {
-    expect(branchFormSrc).not.toMatch(/JSON\.stringify\(\s*payload\.cuisines/)
-    expect(branchFormSrc).not.toMatch(/JSON\.stringify\(\s*form\.cuisines/)
+  it('does not JSON.stringify categories or amenities in the form mapper', () => {
+    expect(branchFormSrc).not.toMatch(/JSON\.stringify\(\s*payload\.category_ids/)
+    expect(branchFormSrc).not.toMatch(/JSON\.stringify\(\s*form\.categoryIds/)
   })
 })
 
@@ -87,22 +89,22 @@ describe('consoleCreateBranch mock persistence of list fields', () => {
     vi.resetModules()
   })
 
-  it('persists a cuisines list on the created branch', async () => {
+  it('persists the categories a branch chose itself on the created branch', async () => {
     const { branchManagementService } = await import('@/services/branch.service')
     const created = await branchManagementService.consoleCreateBranch(
       'tenant-samoon-01',
-      createPayload({ name: 'Cuisine Branch', cuisines: ['Italian'], amenities: [] }),
+      createPayload({ name: 'Category Branch', categoryIds: ITALIAN_AND_MEDITERRANEAN.slice(0, 1), amenities: [] }),
     )
-    expect(created.cuisines).toEqual(['Italian'])
+    expect(created.categories?.map((c) => c.name)).toEqual(['Italian'])
     const stored = await branchManagementService.getBranch(created.id, 'tenant-samoon-01')
-    expect(stored.cuisines).toEqual(['Italian'])
+    expect(stored.ownCategoryIds).toEqual(ITALIAN_AND_MEDITERRANEAN.slice(0, 1))
   })
 
   it('persists an amenities list on the created branch', async () => {
     const { branchManagementService } = await import('@/services/branch.service')
     const created = await branchManagementService.consoleCreateBranch(
       'tenant-samoon-01',
-      createPayload({ name: 'Amenity Branch', cuisines: [], amenities: ['WiFi'] }),
+      createPayload({ name: 'Amenity Branch', categoryIds: [], amenities: ['WiFi'] }),
     )
     expect(created.amenities).toEqual(['WiFi'])
   })
@@ -113,11 +115,11 @@ describe('consoleCreateBranch mock persistence of list fields', () => {
       'tenant-samoon-01',
       createPayload({
         name: 'Catalog Branch',
-        cuisines: ['Italian', 'Mediterranean'],
+        categoryIds: ITALIAN_AND_MEDITERRANEAN,
         amenities: ['WiFi', 'Parking'],
       }),
     )
-    expect(created.cuisines).toEqual(['Italian', 'Mediterranean'])
+    expect(created.ownCategoryIds).toEqual(ITALIAN_AND_MEDITERRANEAN)
     expect(created.amenities).toEqual(['WiFi', 'Parking'])
   })
 
@@ -125,9 +127,11 @@ describe('consoleCreateBranch mock persistence of list fields', () => {
     const { branchManagementService } = await import('@/services/branch.service')
     const created = await branchManagementService.consoleCreateBranch(
       'tenant-samoon-01',
-      createPayload({ name: 'Empty Catalog Branch', cuisines: [], amenities: [] }),
+      createPayload({ name: 'Empty Catalog Branch', categoryIds: [], amenities: [] }),
     )
-    expect(created.cuisines).toEqual([])
+    expect(created.ownCategoryIds).toEqual([])
+    // With none of its own it shows the business's.
+    expect(created.categories?.length).toBeGreaterThan(0)
     expect(created.amenities).toEqual([])
   })
 })

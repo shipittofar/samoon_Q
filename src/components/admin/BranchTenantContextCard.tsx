@@ -1,19 +1,9 @@
 'use client'
 
+import { useBusinessTypeName } from '@/hooks/useBusinessTypes'
 import { useTranslations } from 'next-intl'
 import { resolveTenantImage } from '@/lib/tenant-branding'
 import type { Tenant } from '@/types'
-
-const BUSINESS_TYPE_LABEL_KEYS: Record<string, string> = {
-  restaurant: 'businessTypeRestaurant',
-  cafe: 'businessTypeCafe',
-  bar: 'businessTypeBar',
-  food_court: 'businessTypeFoodCourt',
-  food_truck: 'businessTypeFoodTruck',
-  mobile_cafe: 'businessTypeMobileCafe',
-  beauty_salon: 'businessTypeBeautySalon',
-  clinic: 'businessTypeClinic',
-}
 
 export function BranchTenantContextCard({
   tenant,
@@ -23,9 +13,10 @@ export function BranchTenantContextCard({
   mode: 'create' | 'edit'
 }) {
   const t = useTranslations('console')
+  const typeName = useBusinessTypeName()
   const logo = resolveTenantImage(tenant)
   const types = (tenant.businessTypes ?? [])
-    .map((bt) => t(BUSINESS_TYPE_LABEL_KEYS[bt] ?? 'businessTypeLabel'))
+    .map((bt) => typeName(bt))
     .join(', ')
 
   return (

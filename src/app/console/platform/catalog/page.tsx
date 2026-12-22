@@ -7,6 +7,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { useBusinessTypeName, useBusinessTypeOptions } from '@/hooks/useBusinessTypes'
 import { Pencil, Plus, Trash2, Download, FileUp } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
@@ -19,7 +20,7 @@ import { uploadService } from '@/services/upload.service'
 import { CatalogCsvDialog } from '@/components/superadmin/CatalogCsvDialog'
 import { catalogCsvService, type CsvKind } from '@/services/catalog.service'
 import { resolveMediaUrl } from '@/utils/media-url'
-import { BUSINESS_TYPE_VALUES, apiErrorMessage, type BusinessTypeValue } from '@/services/superadmin.service'
+import { apiErrorMessage, type BusinessTypeValue } from '@/services/superadmin.service'
 import {
   CATALOG_KINDS,
   CATALOG_TRANSLATION_LANGUAGES,
@@ -201,6 +202,8 @@ function CheckList({ options, value, onChange, label }: { options: { id: string;
 
 function EntryForm({ kind, draft, onChange, lists }: { kind: CatalogKind; draft: Draft; onChange: (d: Draft) => void; lists: Lists }) {
   const t = useTranslations('superadmin')
+  const typeName = useBusinessTypeName()
+  const typeOptions = useBusinessTypeOptions('all')
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => onChange({ ...draft, [key]: value })
   const setExtra = (i: number, patch: Partial<OptionDraft>) => set('extras', draft.extras.map((x, j) => (j === i ? { ...x, ...patch } : x)))
 
@@ -304,10 +307,10 @@ function EntryForm({ kind, draft, onChange, lists }: { kind: CatalogKind; draft:
         <legend className="text-sm font-medium text-[var(--fg)]">{t('catalog.businessTypes')}</legend>
         <p className="text-xs text-[var(--fg-muted)]">{t('catalog.businessTypesHint')}</p>
         <div className="flex flex-wrap gap-2">
-          {BUSINESS_TYPE_VALUES.map((v) => (
+          {typeOptions.map(({ slug: v }) => (
             <label key={v} className="inline-flex min-h-[36px] items-center gap-2 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-sm">
               <input type="checkbox" checked={draft.business_types.includes(v)} onChange={() => set('business_types', toggle(draft.business_types, v))} />
-              {t(`businessTypes.${v}`)}
+              {typeName(v)}
             </label>
           ))}
         </div>
@@ -356,6 +359,8 @@ function EntryDetails({ kind, entry, lists }: { kind: CatalogKind; entry: AnyEnt
 
 export default function PlatformCatalogPage() {
   const t = useTranslations('superadmin')
+  const typeName = useBusinessTypeName()
+  const typeOptions = useBusinessTypeOptions('all')
   const [kind, setKind] = useState<CatalogKind>('items')
   const [lists, setLists] = useState<Lists | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -491,8 +496,8 @@ export default function PlatformCatalogPage() {
         <Input aria-label={t('common.search')} placeholder={t('common.search')} value={search} onChange={(e) => setSearch(e.target.value)} />
         <select aria-label={t('catalog.businessTypes')} className={selectClass} value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
           <option value="">{t('catalog.businessTypes')}: {t('common.all')}</option>
-          {BUSINESS_TYPE_VALUES.map((v) => (
-            <option key={v} value={v}>{t(`businessTypes.${v}`)}</option>
+          {typeOptions.map(({ slug: v }) => (
+            <option key={v} value={v}>{typeName(v)}</option>
           ))}
         </select>
       </div>
@@ -529,7 +534,7 @@ export default function PlatformCatalogPage() {
               </div>
               <EntryDetails kind={kind} entry={entry} lists={lists} />
               <p className="text-xs text-[var(--fg-muted)]">
-                {entry.business_types.length ? entry.business_types.map((v) => t(`businessTypes.${v}`)).join('، ') : t('catalog.allTypes')}
+                {entry.business_types.length ? entry.business_types.map((v) => typeName(v)).join('، ') : t('catalog.allTypes')}
               </p>
               <div className="mt-auto flex justify-end gap-2 pt-2">
                 <Button variant="ghost" size="sm" leftIcon={<Trash2 className="h-4 w-4" />} onClick={() => setDeleting(entry)}>

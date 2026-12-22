@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { Clock, ExternalLink } from 'lucide-react'
+import { useCategoryNames } from '@/hooks/useBusinessTypes'
 import { cn } from '@/utils'
 import type { PublicBranchInfo } from '@/types/marketplace'
 
@@ -13,6 +14,7 @@ interface BranchPreviewProps {
 
 export function BranchPreview({ branches, tenantSlug }: BranchPreviewProps) {
   const t = useTranslations('marketplace')
+  const categoryNames = useCategoryNames()
   return (
     <div
       className="border-t border-[var(--border)] mt-3 pt-3"
@@ -45,9 +47,9 @@ export function BranchPreview({ branches, tenantSlug }: BranchPreviewProps) {
                 </Link>
               </div>
               <p className="text-xs text-[var(--fg-muted)] truncate">{b.address}, {b.city}</p>
-              {(b.cuisines?.length ?? 0) > 0 && (
+              {(b.categories?.length ?? 0) > 0 && (
                 <p className="text-xs text-[var(--fg-subtle)] mt-0.5 truncate">
-                  {b.cuisines!.slice(0, 2).join(' · ')}
+                  {categoryNames(b.categories).slice(0, 2).map((c) => c.name).join(' · ')}
                 </p>
               )}
               {b.todayHours && (

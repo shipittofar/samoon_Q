@@ -24,7 +24,6 @@ import { uploadImageFields, type AssetWriteValue } from '@/lib/image-asset-write
 import { useIdempotencyKeys, useSubmissionGuard } from '@/hooks/use-submission-guard'
 import { toUploadError } from '@/lib/upload-errors'
 import { tenantService } from '@/services/tenant.service'
-import { tenantShowsCuisines } from '@/lib/branch-catalog'
 import { scrollWizardToTop } from '@/lib/wizard-scroll'
 import toast from 'react-hot-toast'
 
@@ -87,7 +86,6 @@ export default function NewBranchPage() {
   const [error, setError] = useState<string | null>(null)
   const [stepIndex, setStepIndex] = useState(0)
   const currentStep = STEP_ORDER[stepIndex]!
-  const showCuisines = tenantShowsCuisines(tenant?.businessTypes)
 
   function go(index: number) {
     setStepIndex(index)
@@ -128,7 +126,6 @@ export default function NewBranchPage() {
       }
       setError(null)
       const payload = branchFormToCreateRequest(form)
-      if (!showCuisines) payload.cuisines = []
       try {
         const sig = [
           form.image.file?.name,
@@ -193,7 +190,7 @@ export default function NewBranchPage() {
               onChange={(change) => setForm((current) => applyBranchChange(current, change))}
               sections={BRANCH_STEP_SECTIONS[currentStep]}
               errors={error ? branchFormErrors(form, BRANCH_STEP_SECTIONS[currentStep]) : undefined}
-              showCuisines={showCuisines}
+              businessCategories={tenant?.categories}
               businessTypes={tenant?.businessTypes}
               creating
             />

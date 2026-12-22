@@ -5,11 +5,13 @@ import Image from 'next/image'
 import { ChevronDown, ChevronUp, ImagePlus, Loader2, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/Button'
+import { HeroImagePreview, useSizeNumber } from '@/components/admin/HeroImagePreview'
+import { HERO_FRAMES, HERO_LONGEST_SIDE } from '@/lib/hero-image-guide'
 import { cn } from '@/utils'
 import { isUnoptimizedMediaUrl } from '@/utils/media-url'
 import { createHeroBackgroundId } from '@/lib/hero-background'
 import { createUploadIdempotencyKey, isTransientMediaUrl, type UploadPurpose, type UploadSession } from '@/types/upload'
-import { validateUploadFile, acceptAttributeForPurpose } from '@/lib/upload-validation'
+import { validateUploadFile, acceptAttributeForPurpose, getUploadPolicy } from '@/lib/upload-validation'
 import { DirectUploadError, toUploadError } from '@/lib/upload-errors'
 import { persistableMediaUrl } from '@/lib/image-asset-write'
 import { uploadService } from '@/services/upload.service'
@@ -31,6 +33,10 @@ export interface HeroBackgroundGalleryProps {
   transitionMs: number
   onIntervalChange: (ms: number) => void
   onTransitionChange: (ms: number) => void
+  /** Platform homepage: size guide, phone/desktop previews and a separate phone picture. */
+  homepagePreview?: boolean
+  /** Longest side the server keeps, when known. */
+  serverMaxDimension?: number
 }
 
 interface PendingSlot {
@@ -59,9 +65,12 @@ export function HeroBackgroundGallery({
   transitionMs,
   onIntervalChange,
   onTransitionChange,
+  homepagePreview = false,
+  serverMaxDimension,
 }: HeroBackgroundGalleryProps) {
   const t = useTranslations('console')
   useUploadPoliciesLoaded()
+  const num = useSizeNumber()
   const inputRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<string | null>(null)
   const [urlValue, setUrlValue] = useState('')
@@ -325,6 +334,12 @@ export function HeroBackgroundGallery({
     onChange(reindex(sorted.map((img) => (img.id === id ? { ...img, ...patch } : img))))
   }
 
+  // For uploads that finish later: patch the list as it is then, not as it was.
+  const patchLatest = (id: string, patch: Partial<HeroBackgroundImage>) => {
+    const latest = [...imagesRef.current].sort((a, b) => a.order - b.order)
+    onChange(reindex(latest.map((img) => (img.id === id ? { ...img, ...patch } : img))))
+  }
+
   const move = (index: number, dir: -1 | 1) => {
     const target = index + dir
     if (target < 0 || target >= sorted.length) return
@@ -361,6 +376,34 @@ export function HeroBackgroundGallery({
           onChange={(e) => void handleFiles(e.target.files)}
         />
       </div>
+
+      {homepagePreview && (
+        <div className="space-y-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] p-3 text-xs text-[var(--fg)]">
+          <p className="font-medium">{t('heroGuideTitle')}</p>
+          <ul className="list-disc space-y-1 ps-4 text-[var(--fg-muted)]">
+            {(['mobile', 'desktop'] as const).map((frame) => {
+              const { recommended, needed } = HERO_FRAMES[frame]
+              return (
+                <li key={frame}>
+                  {t(frame === 'mobile' ? 'heroGuideMobile' : 'heroGuideDesktop', {
+                    width: num(recommended.width),
+                    height: num(recommended.height),
+                    minWidth: num(needed.width),
+                    minHeight: num(needed.height),
+                  })}
+                </li>
+              )
+            })}
+            <li>{t('heroGuideFile', { size: num(Math.floor(getUploadPolicy(purpose).maxBytes / (1024 * 1024))) })}</li>
+            <li>{t('heroGuideSafeArea')}</li>
+          </ul>
+          {serverMaxDimension !== undefined && serverMaxDimension < HERO_LONGEST_SIDE && (
+            <p className="text-[var(--warning-text)]">
+              {t('heroGuideServerLimit', { limit: num(serverMaxDimension), wanted: num(HERO_LONGEST_SIDE) })}
+            </p>
+          )}
+        </div>
+      )}
 
       <div className="flex gap-2">
         <input
@@ -521,6 +564,17 @@ export function HeroBackgroundGallery({
                     <X className="h-4 w-4" />
                   </button>
                 </div>
+                {homepagePreview && (
+                  <div className="col-span-3 min-w-0">
+                    <HeroImagePreview
+                      image={img}
+                      purpose={purpose}
+                      entityType={entityType}
+                      entityId={entityId}
+                      onChange={(patch) => patchLatest(img.id, patch)}
+                    />
+                  </div>
+                )}
               </li>
             )
           })}

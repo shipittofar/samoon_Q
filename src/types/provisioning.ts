@@ -1,5 +1,6 @@
 import type { Tenant, TenantBranding } from '@/types'
 
+/** Types with a starting template of their own; any other type starts from the general one. */
 export type ProvisionableBusinessType =
   | 'restaurant'
   | 'cafe'
@@ -7,6 +8,7 @@ export type ProvisionableBusinessType =
   | 'food_court'
   | 'food_truck'
   | 'mobile_cafe'
+  | 'gym'
   | 'beauty_salon'
   | 'clinic'
 
@@ -18,7 +20,10 @@ export interface TenantProvisionRequest {
   name: string
   /** URL-safe slug — must be unique and match /^[a-z0-9-]{2,63}$/. */
   // slug: string
-  businessType: ProvisionableBusinessType
+  /** Any business type a superuser keeps. */
+  businessType: string
+  /** Chosen categories of that type. */
+  categoryIds?: number[]
   /** Optional per-flag overrides applied on top of the template defaults. */
   capabilityOverrides?: Record<string, boolean>
   branding?: TenantBrandingConfig
@@ -46,7 +51,7 @@ export interface TenantProvisionResult {
 }
 
 export interface TenantTemplate {
-  businessType: ProvisionableBusinessType
+  businessType: string
   name: string
   description: string
   /** Human-readable list of what this template enables. */
@@ -57,7 +62,7 @@ export interface TenantTemplate {
 }
 
 export interface TenantCapabilityPreset {
-  businessType: ProvisionableBusinessType
+  businessType: string
   /** Flag keys that are always true and cannot be disabled. */
   required: string[]
   /** Optional flag keys and their default enabled state. */

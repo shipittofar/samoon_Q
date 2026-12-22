@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
+import { CategoryTags } from '@/components/business/CategoryTags'
 import { Check, MapPin, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Textarea } from '@/components/ui/Input'
@@ -142,6 +143,7 @@ export default function PlatformRequestsPage() {
                   </span>
                   <StatusBadge status={item.status} />
                 </div>
+                <CategoryTags categories={item.categories} />
                 {item.description && <p className="text-sm text-[var(--fg-muted)] whitespace-pre-line">{item.description}</p>}
                 <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--fg-muted)]">
                   <span>

@@ -164,8 +164,10 @@ export interface Branch {
   currency?: string
   /** BCP 47 language tag, e.g. "en". */
   language?: string
-  /** Cuisine / specialty labels for this location (branch-owned). */
-  cuisines?: string[]
+  /** Business categories it shows: its own, else the business's. */
+  categories?: import('@/services/business-types.service').ChosenCategory[]
+  /** Its own choice; empty = it follows the business. */
+  ownCategoryIds?: number[]
   /** Amenity labels for this location (branch-owned). */
   amenities?: string[]
   created_at: string
@@ -237,7 +239,7 @@ export interface CreateBranchPayload {
   image?: File
   coverImage?: File
   heroImage?: File
-  cuisines?: string[]
+  category_ids?: number[]
   amenities?: string[]
 }
 
@@ -264,7 +266,7 @@ export interface UpdateBranchPayload {
   timeZone?: string
   currency?: string
   language?: string
-  cuisines?: string[]
+  category_ids?: number[]
   amenities?: string[]
 }
 

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useParams } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
+import { CategoryTags } from '@/components/business/CategoryTags'
 import { ArrowLeft, ExternalLink, MapPin } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Badge, Card, PhoneLink, EmailLink } from '@/components/ui'
@@ -109,6 +110,7 @@ export default function PlatformBusinessDetailPage() {
         }
       />
 
+      <CategoryTags categories={data.categories} className="mb-4" />
       <div className="flex flex-wrap items-center gap-2 mb-6">
         <StatusBadge status={data.status} />
         {data.business_types.map((bt) => (

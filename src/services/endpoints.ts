@@ -266,6 +266,7 @@ export const ENDPOINTS = {
     SUSPEND: (tenantId: string) => `/tenants/${tenantId}/suspend/`,
     ARCHIVE: (tenantId: string) => `/tenants/${tenantId}/archive/`,
     SETTINGS: (tenantId: string) => `/tenants/${tenantId}/settings/`,
+    CLASSIFICATION: (tenantId: string) => `/tenants/${tenantId}/classification/`,
     MEDIA: (tenantId: string) => `/tenants/${tenantId}/`,
     TRANSFER_OWNERSHIP: (tenantId: string) => `/tenants/${tenantId}/transfer-ownership/`,
     QR: (tenantId: string) => `/tenants/${tenantId}/qr/`,

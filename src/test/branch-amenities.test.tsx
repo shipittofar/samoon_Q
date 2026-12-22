@@ -58,7 +58,7 @@ describe('amenity catalog helpers', () => {
 
   it('hero chips use the amenity names', () => {
     const catalog = mockAmenities(undefined, 'fa')
-    const features = collectBranchHeroFeatures({ cuisines: [], amenities: ['wifi', 'Rooftop'] }, (v) => amenityName(catalog, v))
+    const features = collectBranchHeroFeatures({ categories: [], amenities: ['wifi', 'Rooftop'] }, (v) => amenityName(catalog, v))
     expect(features.map((f) => f.name)).toEqual(['وای‌فای', 'Rooftop'])
   })
 })
@@ -74,7 +74,7 @@ const branch = {
     payments: { cash: true, card: false, default: 'cash' },
     delivery: { sameDay: true, scheduled: false, contactless: false, radius: 5 },
   },
-  reservationsEnabled: true, maxCapacity: 40, cuisines: [], amenities: ['WiFi', 'Rooftop'], businessHours: [],
+  reservationsEnabled: true, maxCapacity: 40, amenities: ['WiFi', 'Rooftop'], businessHours: [],
 } as unknown as Branch
 
 describe('branch features section', () => {
@@ -83,7 +83,7 @@ describe('branch features section', () => {
   it('shows names in the page language and offers only the business type’s amenities', async () => {
     render(
       <NextIntlClientProvider locale="fa" messages={fa}>
-        {withQuery(<BranchSectionCard section="features" branch={branch} canEdit showCuisines={false} businessTypes={['gym']} />)}
+        {withQuery(<BranchSectionCard section="features" branch={branch} canEdit businessTypes={['gym']} />)}
       </NextIntlClientProvider>,
     )
     const card = within(screen.getByTestId('branch-section-features'))

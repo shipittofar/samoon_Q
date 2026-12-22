@@ -1,4 +1,5 @@
 import api from './axios.instance'
+import type { ChosenCategory } from './business-types.service'
 import type { CatalogImportResult, CatalogSuggestion } from './catalog.service'
 
 /**
@@ -7,17 +8,10 @@ import type { CatalogImportResult, CatalogSuggestion } from './catalog.service'
  * requests and ready-made menu templates.
  */
 
-export type BusinessTypeValue =
-  | 'restaurant'
-  | 'cafe'
-  | 'bar'
-  | 'food_truck'
-  | 'food_court'
-  | 'mobile_cafe'
-  | 'gym'
-  | 'beauty_salon'
-  | 'clinic'
+/** Slug of a business type. Superusers can add types, so any slug is possible. */
+export type BusinessTypeValue = string
 
+/** The types built into the app: names and icons to show until the list has loaded (useBusinessTypes). */
 export const BUSINESS_TYPE_VALUES: BusinessTypeValue[] = [
   'restaurant',
   'cafe',
@@ -115,6 +109,7 @@ export interface PlatformTenantDetail {
   status: string
   is_active: boolean
   business_types: string[]
+  categories?: ChosenCategory[]
   tax_percentage: string
   service_charge_percentage: string
   settings: Record<string, unknown>
@@ -146,6 +141,7 @@ export type BusinessRequestStatus = 'pending' | 'approved' | 'rejected'
 export interface BusinessRequestInput {
   name: string
   business_type: BusinessTypeValue
+  category_ids?: number[]
   description?: string
   phone?: string
   city?: string
@@ -157,7 +153,8 @@ export interface BusinessRequestInput {
   service_radius_km?: number | null
 }
 
-export interface BusinessRequest extends Required<Omit<BusinessRequestInput, 'latitude' | 'longitude' | 'service_radius_km' | 'city_id'>> {
+export interface BusinessRequest extends Required<Omit<BusinessRequestInput, 'latitude' | 'longitude' | 'service_radius_km' | 'city_id' | 'category_ids'>> {
+  categories?: ChosenCategory[]
   city_id?: number | null
   id: string
   status: BusinessRequestStatus

@@ -8,6 +8,7 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { useBusinessTypeName, useBusinessTypeOptions } from '@/hooks/useBusinessTypes'
 import { useQueryClient } from '@tanstack/react-query'
 import { ArrowDown, ArrowUp, Languages, Pencil, Plus, Trash2 } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -17,7 +18,7 @@ import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
 import { ErrorBox, PageHeader } from '@/components/superadmin/shared'
 import { AMENITIES_KEY } from '@/hooks/useAmenities'
-import { apiErrorMessage, BUSINESS_TYPE_VALUES, type BusinessTypeValue } from '@/services/superadmin.service'
+import { apiErrorMessage, type BusinessTypeValue } from '@/services/superadmin.service'
 import {
   AMENITY_LANGUAGES,
   amenitiesAdminService,
@@ -48,6 +49,8 @@ const draftFrom = (row: AmenityRow): Draft => ({
 
 export default function AmenitiesPage() {
   const t = useTranslations('superadmin')
+  const typeName = useBusinessTypeName()
+  const typeOptions = useBusinessTypeOptions('all')
   const queryClient = useQueryClient()
   const [rows, setRows] = useState<AmenityRow[] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -228,7 +231,7 @@ export default function AmenitiesPage() {
                     </dl>
                     <div className="flex flex-wrap gap-1.5">
                       {row.business_types.map((type) => (
-                        <Badge key={type} variant="outline">{t(`businessTypes.${type}`)}</Badge>
+                        <Badge key={type} variant="outline">{typeName(type)}</Badge>
                       ))}
                     </div>
                   </div>
@@ -328,7 +331,7 @@ export default function AmenitiesPage() {
             <fieldset>
               <legend className="mb-2 text-sm font-medium text-[var(--fg)]">{t('amenities.types')}</legend>
               <div className="flex flex-wrap gap-2">
-                {BUSINESS_TYPE_VALUES.map((type) => {
+                {typeOptions.map(({ slug: type }) => {
                   const on = editing.draft.business_types.includes(type)
                   return (
                     <button
@@ -349,7 +352,7 @@ export default function AmenitiesPage() {
                           : 'border-[var(--border)] text-[var(--fg-secondary)] hover:bg-[var(--card-hover)]',
                       )}
                     >
-                      {t(`businessTypes.${type}`)}
+                      {typeName(type)}
                     </button>
                   )
                 })}

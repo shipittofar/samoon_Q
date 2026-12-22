@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { useBusinessTypeName, useBusinessTypeOptions } from '@/hooks/useBusinessTypes'
 import { ExternalLink, Search } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
@@ -17,7 +18,6 @@ import {
   selectClass,
 } from '@/components/superadmin/shared'
 import {
-  BUSINESS_TYPE_VALUES,
   superadminService,
   type Paginated,
   type PlatformTenantRow,
@@ -29,6 +29,8 @@ const PAGE_SIZE = 20
 function BusinessesList() {
   const dt = useDateTime()
   const t = useTranslations('superadmin')
+  const typeName = useBusinessTypeName()
+  const typeOptions = useBusinessTypeOptions('all')
   const params = useSearchParams()
   const [search, setSearch] = useState('')
   const [query, setQuery] = useState('')
@@ -99,9 +101,9 @@ function BusinessesList() {
           <option value="">
             {t('businesses.type')}: {t('common.all')}
           </option>
-          {BUSINESS_TYPE_VALUES.map((v) => (
+          {typeOptions.map(({ slug: v }) => (
             <option key={v} value={v}>
-              {t(`businessTypes.${v}`)}
+              {typeName(v)}
             </option>
           ))}
         </select>

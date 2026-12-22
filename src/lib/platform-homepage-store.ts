@@ -42,6 +42,9 @@ function normalizeImage(raw: unknown, order: number): HeroBackgroundImage | null
   // Kept so the backend can mark the upload as in use (otherwise the
   // orphan-upload cleanup deletes the image a day later).
   const assetId = typeof rec.assetId === 'string' && rec.assetId.trim() ? rec.assetId.trim() : undefined
+  const mobileSrc = typeof rec.mobileSrc === 'string' ? rec.mobileSrc.trim() : ''
+  const mobileAssetId =
+    mobileSrc && typeof rec.mobileAssetId === 'string' && rec.mobileAssetId.trim() ? rec.mobileAssetId.trim() : undefined
   const POSITIONS = new Set<HeroObjectPosition>(['center', 'top', 'bottom', 'left', 'right'])
   const objectPosition =
     typeof rec.objectPosition === 'string' && POSITIONS.has(rec.objectPosition as HeroObjectPosition)
@@ -57,6 +60,8 @@ function normalizeImage(raw: unknown, order: number): HeroBackgroundImage | null
     order,
     enabled: rec.enabled !== false,
     ...(assetId ? { assetId } : {}),
+    ...(mobileSrc ? { mobileSrc } : {}),
+    ...(mobileAssetId ? { mobileAssetId } : {}),
     ...(altText ? { altText } : {}),
     ...(objectPosition ? { objectPosition } : {}),
     ...(objectPositionMobile ? { objectPositionMobile } : {}),
