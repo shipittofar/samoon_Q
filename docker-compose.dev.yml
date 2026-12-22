@@ -27,7 +27,7 @@ services:
       - shared-net
 
   nginx:
-    image: nginx:alpine
+    image: nginx:1.28-alpine
     container_name: samoon-nginx-dev
     ports:
       - "80:80"

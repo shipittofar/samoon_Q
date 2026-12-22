@@ -2,8 +2,9 @@
 # Samoon day-to-day commands (installed as /usr/local/bin/samoon by install.sh).
 #
 #   samoon status                      containers, health, deployed commits (frontend + backend)
-#   samoon update [backend|frontend]   pull from GitHub and redeploy (default: backend, then frontend)
-#   samoon logs [service]              follow logs (default: app; backend: samoon logs web)
+#   samoon update [backend|frontend]   pull from GitHub and redeploy (default: backend, then frontend);
+#                                      the two backend instances are replaced one at a time
+#   samoon logs [service]              follow logs (default: app; both backend instances: samoon logs api)
 #   samoon restart                     restart the frontend stack without rebuilding
 #   samoon admin-add [mobile]          add a platform superuser: the first one directly; later ones
 #                                      need "Allow superuser requests" on and approval in /admin/
@@ -111,7 +112,11 @@ cmd_status() {
     backend_compose ps
   fi
   echo
-  echo "Health   : frontend $(health_of samoon-app), backend $(health_of "$(backend_name)")"
+  echo "Health   : frontend $(health_of samoon-app), backend web $(health_of smartrestaurant-web), web2 $(health_of smartrestaurant-web2)"
+}
+
+backend_rollout() {
+  BACKEND_DIR="${BACKEND_DIR}" bash "${INSTALL_DIR}/deploy/backend-rollout.sh" "$@"
 }
 
 update_backend() {
@@ -120,19 +125,26 @@ update_backend() {
     return 0
   fi
   pull_checkout "${BACKEND_DIR}" "Backend"
-  # Same services backend-up.sh starts. celery-heavy processes uploaded images, so it
-  # is started here too on servers installed before it was part of the install.
-  local services=(web postgres redis celery celery-heavy celery-beat)
-  say "Backend: rebuilding and restarting ${services[*]} (database migrations run when web starts)"
-  backend_compose up -d --build "${services[@]}"
-  say "Backend: waiting for it to be healthy"
-  wait_healthy smartrestaurant-web 100 \
-    || die "Backend is not healthy after the update — the frontend was NOT touched. Check: samoon logs web"
-  say "Backend: healthy."
+  # Builds, migrates once, then replaces the two web instances one at a time.
+  backend_rollout || die "The backend update did not go live and the frontend was NOT touched. Check the messages above, and: samoon logs api"
+}
+
+# The new nginx.conf reaches Django as samoon-api; without a backend that
+# answers to it the whole API would be down.
+require_api_name() {
+  grep -q 'server samoon-api:' "${INSTALL_DIR}/nginx.conf" || return 0
+  has_backend || return 0
+  local networks  # inspect exits non-zero when one of the two is missing
+  networks="$(docker inspect -f '{{json .NetworkSettings.Networks}}' smartrestaurant-web smartrestaurant-web2 2>/dev/null || true)"
+  [[ "${networks}" == *'"samoon-api"'* ]] \
+    || die "Frontend: the running backend is older than this version. Run first: samoon update backend"
 }
 
 update_frontend() {
   pull_checkout "${INSTALL_DIR}" "Frontend" "${BRANCH}"
+  require_api_name
+  # Installs from before the second web instance: use the name both share.
+  sed -i 's|^INTERNAL_API_BASE_URL=http://smartrestaurant-web:8000/api\r\?$|INTERNAL_API_BASE_URL=http://samoon-api:8000/api|' "${ENV_FILE}"
   say "Frontend: rebuilding and restarting (NEXT_PUBLIC_* values are compiled in, so a rebuild is required)"
   # Test the new nginx.conf in a throw-away container with the same mounts and
   # networks before restarting the live one: a bad config must not take the
@@ -163,7 +175,10 @@ cmd_verify() {
 cmd_logs() {
   local service="${1:-app}"
   case "${service}" in
-    web|postgres|redis|celery|celery-heavy|celery-beat|nginx-backend)
+    api)
+      has_backend || die "Backend is not installed in ${BACKEND_DIR}."
+      backend_compose logs -f --tail=200 web web2 ;;
+    web|web2|postgres|redis|celery|celery-heavy|celery-beat|nginx-backend)
       has_backend || die "Backend is not installed in ${BACKEND_DIR}."
       backend_compose logs -f --tail=200 "${service}" ;;
     *) compose logs -f --tail=200 "${service}" ;;
@@ -332,21 +347,20 @@ cmd_restore() {
   local safety="${LAST_BACKUP}"
 
   say "Stopping the backend (web, celery) so nothing writes during the restore"
-  backend_compose stop web celery celery-heavy celery-beat
+  backend_compose stop web web2 celery celery-heavy celery-beat
 
   say "Restoring ${file}"
   if ! load_dump "${source}"; then
     say "Restore failed — putting the previous database back from ${safety}"
     if load_dump "${safety}"; then
-      backend_compose up -d web celery celery-heavy celery-beat
+      backend_compose up -d --no-deps web web2 celery celery-heavy celery-beat
       die "Restore of ${file} failed; the database is back as it was before. Check the messages above."
     fi
     die "Restore failed AND the safety backup could not be loaded. The backend is stopped. Safety backup: ${safety}"
   fi
 
   say "Starting the backend (migrations bring an older backup up to date)"
-  backend_compose up -d web celery celery-heavy celery-beat
-  wait_healthy smartrestaurant-web 100 || die "Backend is not healthy after the restore. Check: samoon logs web"
+  backend_rollout --no-build || die "Backend is not healthy after the restore. Check: samoon logs api"
   say "Restore complete. The database as it was before is kept in ${safety}"
 }
 
@@ -405,6 +419,6 @@ case "${1:-status}" in
   admin-add)  shift || true; cmd_admin_add "$@" ;;
   set-address) shift || true; cmd_set_address "${1:-}" ;;
   -h|--help|help)
-    sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//' ;;
+    sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//' ;;
   *) die "Unknown command: $1 (try: samoon help)" ;;
 esac

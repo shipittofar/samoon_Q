@@ -13,6 +13,7 @@ set -uo pipefail
 INSTALL_DIR="${INSTALL_DIR:-/opt/samoon}"
 ENV_FILE="${INSTALL_DIR}/.env"
 WEB="${WEB_CONTAINER:-smartrestaurant-web}"
+WEB2="${WEB2_CONTAINER:-smartrestaurant-web2}"
 NGINX="${NGINX_CONTAINER:-samoon-nginx}"
 
 ADDR="${1:-}"
@@ -44,8 +45,20 @@ if docker ps --format '{{.Names}}' | grep -qx "$WEB"; then
     printf '%s\n' "$out" | sed 's/^/    /'
     fail "Django security checks (see FAIL lines above)"
   fi
-  count="$(docker ps --format '{{.Names}}' | grep -cE '^smartrestaurant-web' || true)"
-  [ "$count" = 1 ] && pass "exactly one Django web container" || fail "expected one Django web container, found ${count}"
+  # Two instances share the work (backend-rollout.sh). An unknown extra one,
+  # e.g. left over from an old install, would answer with old code.
+  extra="$(docker ps --format '{{.Names}}' | grep -E '^smartrestaurant-web' | grep -vxE "${WEB}|${WEB2}" | tr '\n' ' ' || true)"
+  [ -z "$extra" ] && pass "no unknown Django web container" || fail "unexpected Django web container: ${extra}"
+  for c in "$WEB" "$WEB2"; do
+    h="$(docker inspect -f '{{.State.Health.Status}}' "$c" 2>/dev/null || echo missing)"
+    case "$h" in
+      healthy) pass "${c} is healthy" ;;
+      # Works on one instance, only without spare: happens once, on the update
+      # that brings the second instance (it still runs the old samoon command).
+      missing) printf '  \033[33mNOTE\033[0m  %s is not running: run "samoon update backend" once more to start it\n' "$c" ;;
+      *) fail "${c} is ${h}" ;;
+    esac
+  done
 else
   fail "container ${WEB} is not running"
 fi
@@ -54,6 +67,7 @@ section "nginx (${NGINX})"
 if docker ps --format '{{.Names}}' | grep -qx "$NGINX"; then
   if docker exec "$NGINX" nginx -t >/dev/null 2>&1; then pass "nginx configuration is valid"; else fail "nginx -t failed"; fi
   conf="$(docker exec "$NGINX" nginx -T 2>/dev/null)"
+  if docker exec "$NGINX" getent hosts samoon-api >/dev/null 2>&1; then pass "nginx finds the backend (samoon-api)"; else fail "nginx cannot resolve samoon-api (backend not on shared-net?)"; fi
   for loc in "location /api/" "location = /admin/login/" "location /admin/" "location /ws/"; do
     block="$(printf '%s\n' "$conf" | awk -v l="$loc" 'index($0, l" {") {f=1} f {print} f && /^[[:space:]]*}/ {exit}')"
     if printf '%s\n' "$block" | grep -q 'proxy_set_header X-Forwarded-Proto \$scheme'; then
@@ -96,8 +110,8 @@ if [ -n "$token" ]; then
     --data-urlencode "next=/admin/" \
     "https://${ADDR}/admin/login/?next=/admin/" || echo 000)"
   if [ "$pstatus" = 403 ] || grep -qE 'CSRF verification failed|CSRF, 403' "$WORK/post" 2>/dev/null; then
-    reason="$(docker logs --since 2m "$WEB" 2>&1 | grep -oE 'Forbidden \(CSRF[^)]*\)' | tail -1)"
-    fail "CSRF rejected the POST (${pstatus}): ${reason:-see samoon logs web}"
+    reason="$({ docker logs --since 2m "$WEB"; docker logs --since 2m "$WEB2"; } 2>&1 | grep -oE 'Forbidden \(CSRF[^)]*\)' | tail -1)"
+    fail "CSRF rejected the POST (${pstatus}): ${reason:-see samoon logs api}"
   elif [ "$pstatus" = 200 ]; then
     pass "CSRF accepted the POST; sign-in refused as expected (200, invalid credentials)"
   elif [ "$pstatus" = 503 ]; then

@@ -102,7 +102,7 @@ systemctl enable --now docker >/dev/null 2>&1 || true
 # Images used by both stacks come from Docker Hub (node, python, nginx,
 # postgres, redis). Where Docker Hub is blocked, pulls fail with 403 or time
 # out; dockerd's registry-mirrors setting sends those pulls to a mirror.
-probe_pull() { timeout 90 docker pull -q nginx:alpine >/dev/null 2>&1; }
+probe_pull() { timeout 90 docker pull -q nginx:1.28-alpine >/dev/null 2>&1; }
 if probe_pull; then
   say "Docker Hub is reachable"
 else
@@ -227,6 +227,8 @@ fi
 
 # ── 9. build and start ──────────────────────────────────────────────────────
 cd "${INSTALL_DIR}"
+# Installs from before the second web instance: use the name both share.
+sed -i 's|^INTERNAL_API_BASE_URL=http://smartrestaurant-web:8000/api\r\?$|INTERNAL_API_BASE_URL=http://samoon-api:8000/api|' "${ENV_FILE}"
 say "Building and starting (the first build takes several minutes)"
 docker compose --env-file "${ENV_FILE}" up -d --build
 # nginx reads the certificate only at start; pick up a renewed one.

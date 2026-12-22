@@ -6,7 +6,7 @@ export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://loca
  * API base for calls made on the server (route handlers, server components,
  * the server copy of the axios client). In Docker the app talks to Django
  * directly over the shared network (INTERNAL_API_BASE_URL, e.g.
- * http://smartrestaurant-web:8000/api): the public https://<ip>/api would go
+ * http://samoon-api:8000/api): the public https://<ip>/api would go
  * out through nginx and its self-signed certificate, which Node rejects.
  * Read at runtime (not a NEXT_PUBLIC_ value), so it never reaches the browser.
  */

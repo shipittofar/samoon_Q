@@ -70,3 +70,33 @@ describe('install and update apply and verify the security settings', () => {
     expect(v).toContain('length ${#token}')
   })
 })
+
+describe('two backend instances behind nginx', () => {
+  it('nginx finds both by their shared name and follows address changes', () => {
+    const conf = read('nginx.conf')
+    const upstream = conf.slice(conf.indexOf('upstream django {'), conf.indexOf('}', conf.indexOf('upstream django {')))
+    expect(upstream).toContain('server samoon-api:8000 resolve')
+    // "resolve" needs shared memory and a resolver; keepalive must follow the balancing method.
+    expect(upstream).toContain('zone django ')
+    expect(conf).toContain('resolver 127.0.0.11')
+    expect(upstream.indexOf('least_conn;')).toBeLessThan(upstream.indexOf('keepalive '))
+    // Re-sending a POST could place an order twice.
+    expect(conf).not.toMatch(/proxy_next_upstream[^;]*non_idempotent/)
+    // Older nginx images refuse "resolve" and would not start.
+    expect(read('docker-compose.yml')).toContain('image: nginx:1.28-alpine')
+  })
+
+  it('install, update and restore all go through the one-at-a-time rollout', () => {
+    expect(read('deploy/backend-up.sh')).toContain('/backend-rollout.sh"')
+    const samoon = read('deploy/samoon.sh')
+    expect(samoon).toContain('backend_rollout || die')
+    expect(samoon).toContain('backend_rollout --no-build || die')
+    expect(samoon).toContain('backend_compose stop web web2 celery')
+  })
+
+  it('migrates before replacing any instance', () => {
+    const s = read('deploy/backend-rollout.sh')
+    expect(s.indexOf('run --rm --no-deps -T migrate')).toBeLessThan(s.indexOf('for svc in "${WEBS[@]}"; do\n  say "Backend: replacing'))
+    expect(s).toContain('WEBS=(web2 web)')
+  })
+})

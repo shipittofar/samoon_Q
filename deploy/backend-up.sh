@@ -10,8 +10,8 @@
 #     on later runs keeps the secrets (the database password must not change)
 #     and only refreshes the address settings (allowed hosts, CORS/CSRF
 #     origins, public URLs), so moving to a new IP or a domain just works;
-#   - builds and starts web, postgres, redis, celery, celery-heavy and celery-beat (celery
-#     runs quick jobs, celery-heavy processes uploaded images) and waits for web to be healthy.
+#   - hands over to backend-rollout.sh: builds, migrates, then replaces the two web
+#     instances one at a time and restarts celery, celery-heavy and celery-beat.
 # Ports are published on 127.0.0.1 only (set in the backend's docker-compose.yml).
 set -euo pipefail
 
@@ -89,7 +89,7 @@ ENVFILE
 fi
 
 # Address settings follow the current address on every run (secrets untouched).
-# smartrestaurant-web: the Next.js server calls Django by its container name.
+# samoon-api: the name both web instances share; the Next.js server uses it.
 set_env() {
   local key="$1" value="$2"
   if grep -q "^${key}=" "${ENV_FILE}"; then
@@ -99,7 +99,7 @@ set_env() {
   fi
 }
 say "Backend address: ${ADDR}"
-set_env DJANGO_ALLOWED_HOSTS "${ADDR},localhost,127.0.0.1,web,smartrestaurant-web"
+set_env DJANGO_ALLOWED_HOSTS "${ADDR},localhost,127.0.0.1,web,smartrestaurant-web,samoon-api"
 set_env CSRF_TRUSTED_ORIGINS "${ORIGIN}"
 set_env CORS_ALLOWED_ORIGINS "${ORIGIN}"
 set_env PUBLIC_API_URL "${ORIGIN}/api"
@@ -160,18 +160,6 @@ if [ "${SKIP_GEOIP:-0}" != "1" ] && { [ ! -s "${GEOIP_FILE}" ] || [ -n "$(find "
   fi
 fi
 
-cd "${BACKEND_DIR}"
 say "Building and starting the backend (first build takes several minutes)"
-# celery, celery-heavy + celery-beat: uploaded images are processed (and orphan uploads are
-# cleaned up) by Celery; without them uploads never leave "uploaded".
-docker compose --env-file "${ENV_FILE}" up -d --build web postgres redis celery celery-heavy celery-beat
-
-say "Waiting for the backend to be healthy"
-state=starting
-for _ in $(seq 1 90); do
-  state="$(docker inspect -f '{{.State.Health.Status}}' smartrestaurant-web 2>/dev/null || echo starting)"
-  [ "${state}" = "healthy" ] && break
-  sleep 3
-done
-[ "${state}" = "healthy" ] || die "Backend did not become healthy. Check: cd ${BACKEND_DIR} && docker compose logs web"
+BACKEND_DIR="${BACKEND_DIR}" bash "$(dirname "${BASH_SOURCE[0]}")/backend-rollout.sh"
 say "Backend is up."
