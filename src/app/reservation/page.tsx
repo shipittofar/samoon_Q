@@ -76,8 +76,9 @@ export default function ReservationPage() {
   const [confirmed, setConfirmed] = useState<Reservation | null>(null)
   const [selectedDate, setSelectedDate] = useState('')
   const [selectedBranch, setSelectedBranch] = useState(() => activeBranchId ?? '')
-  // A table chosen from the free ones; null: the server seats the party at the best one.
-  const [tableId, setTableId] = useState<string | null>(null)
+  // A table chosen from the free ones; null: the guest chose "any free table" and the server
+  // seats them at the best one; undefined: nothing chosen yet (never chosen for them).
+  const [tableId, setTableId] = useState<string | null | undefined>(undefined)
   const { mutate: createReservation, isPending: isSubmitting } = useCreateReservation()
   const {
     data: branches,
@@ -136,9 +137,10 @@ export default function ReservationPage() {
     if (freeTimes && watchedTime && !freeTimes.includes(watchedTime)) setValue('time', '')
   }, [freeTimes, watchedTime, setValue])
 
-  // The chosen table is no longer free (or no longer suits the party) at the chosen time.
+  // The time went away, or the chosen table is no longer free (or no longer suits the party): choose again.
   useEffect(() => {
-    if (tableId && (!watchedTime || (freeTables && !freeTables.some((table) => table.id === tableId)))) setTableId(null)
+    if (tableId === undefined) return
+    if (!watchedTime || (tableId && freeTables && !freeTables.some((table) => table.id === tableId))) setTableId(undefined)
   }, [freeTables, tableId, watchedTime])
 
   // One step open at a time; null: everything chosen, all steps folded.
@@ -146,17 +148,20 @@ export default function ReservationPage() {
   const [guestsConfirmed, setGuestsConfirmed] = useState(false)
   const [editContact, setEditContact] = useState(false)
   const showSpace = !!watchedTime && (tablesLoading || !!freeTables?.length)
+  // A branch with free tables to choose from needs a choice, even if it is "any free table".
+  const spaceMissing = showSpace && tableId === undefined
   const missingStep = (): Step => (!selectedDate ? 'date' : !guestsConfirmed ? 'guests' : 'time')
   const stateOf = (s: Step): StepState => {
     if (step === s) return 'open'
-    const done = { date: !!selectedDate, guests: guestsConfirmed, time: !!watchedTime, space: true }[s]
+    const done = { date: !!selectedDate, guests: guestsConfirmed, time: !!watchedTime, space: !spaceMissing }[s]
     return done ? 'done' : 'waiting'
   }
 
   // The chosen time went away (another day, party size or branch): open the step that needs an answer.
   useEffect(() => {
     if (step === null && (!selectedDate || !watchedTime)) setStep(!selectedDate ? 'date' : !guestsConfirmed ? 'guests' : 'time')
-  }, [step, selectedDate, watchedTime, guestsConfirmed])
+    else if (step === null && spaceMissing) setStep('space')
+  }, [step, selectedDate, watchedTime, guestsConfirmed, spaceMissing])
 
   const pickDate = (day: string) => {
     setSelectedDate(day)
@@ -176,6 +181,7 @@ export default function ReservationPage() {
     if (id === selectedBranch) return
     setSelectedBranch(id)
     setValue('branch_id', id)
+    setTableId(undefined)
     setStep(missingStep())
   }
 
@@ -368,7 +374,7 @@ export default function ReservationPage() {
     return t(close < open ? 'hoursOvernight' : 'hours', { open: dt.clock(open), close: dt.clock(close) })
   })()
   const chosenTable = freeTables?.find((tb) => tb.id === tableId)
-  const tableSummary = chosenTable ? tTable('label', { code: chosenTable.code }) : tTable('any')
+  const tableSummary = chosenTable ? tTable('label', { code: chosenTable.code }) : tTable(tableId === undefined ? 'choose' : 'any')
   const summaryParts = [
     selectedDate ? dt.day(selectedDate, 'weekdayDay') : null,
     watchedTime ? dt.clock(watchedTime) : null,
@@ -381,7 +387,7 @@ export default function ReservationPage() {
   const contactPhone = watch('phone_number')
   const contactOpen = editContact || !!errors.name || !!errors.phone_number || !contactName || !contactPhone
   // The button stays off until everything the booking needs is filled in.
-  const complete = ready && isAuthenticated && reservationSchema.shape.name.safeParse(contactName ?? '').success
+  const complete = ready && !tablesLoading && !spaceMissing && isAuthenticated && reservationSchema.shape.name.safeParse(contactName ?? '').success
     && reservationSchema.shape.phone_number.safeParse(contactPhone ?? '').success
 
   const submitButton = (className?: string) => (

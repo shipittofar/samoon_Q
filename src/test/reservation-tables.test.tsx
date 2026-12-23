@@ -102,22 +102,27 @@ describe('what the customer changed', () => {
 })
 
 describe('choosing a table', () => {
-  it('shows nothing at a branch without tables, and any free table first', async () => {
+  it('shows nothing at a branch without tables, and chooses nothing for the guest', async () => {
     const { TableChoice } = await import('@/components/reservation/TableChoice')
     const onChange = vi.fn()
-    const { rerender } = render(withIntl(<TableChoice tables={[]} loading={false} value={null} onChange={onChange} />))
+    const { rerender } = render(withIntl(<TableChoice tables={[]} loading={false} value={undefined} onChange={onChange} />))
     expect(screen.queryByRole('radiogroup')).toBeNull()
 
     rerender(withIntl(
-      <TableChoice tables={[free('A-1', { seats: 2, tags: ['window'], area_name: 'Terrace' }), free('A-2')]} loading={false} value={null} onChange={onChange} />,
+      <TableChoice tables={[free('A-1', { seats: 2, tags: ['window'], area_name: 'Terrace' }), free('A-2')]} loading={false} value={undefined} onChange={onChange} />,
     ))
     const radios = screen.getAllByRole('radio')
-    expect(radios.map((r) => r.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false'])
+    expect(radios.map((r) => r.getAttribute('aria-checked'))).toEqual(['false', 'false', 'false'])
     expect(within(radios[1]).getByText('2 seats')).toBeInTheDocument()
     expect(within(radios[1]).getByText('By the window')).toBeInTheDocument()
     expect(within(radios[1]).getByText('Terrace · Ground')).toBeInTheDocument()
     await userEvent.click(radios[2])
     expect(onChange).toHaveBeenCalledWith('id-A-2')
+    // "Any free table" is a choice of its own.
+    await userEvent.click(radios[0])
+    expect(onChange).toHaveBeenLastCalledWith(null)
+    rerender(withIntl(<TableChoice tables={[free('A-1')]} loading={false} value={null} onChange={onChange} />))
+    expect(screen.getByTestId('table-choice-any')).toHaveAttribute('aria-checked', 'true')
   })
 
   it('labels a reservation’s tables', async () => {

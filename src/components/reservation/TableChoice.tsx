@@ -2,8 +2,8 @@
 
 /**
  * Choosing a table once a time is chosen, at a branch booked by floor plan
- * table. "Any free table" is the default: the server seats the party at the
- * table that suits it best. Nothing shows at a branch without a floor plan.
+ * table. Nothing is chosen for the guest: they pick a table, or "any free
+ * table", where the server seats the party at the table that suits it best. Nothing shows at a branch without a floor plan.
  * With the branch's plan at hand the free tables are picked on the map; a
  * list shows the same choices.
  */
@@ -37,8 +37,8 @@ export function TableChoice({
 }: {
   tables: FreeTable[] | undefined
   loading: boolean
-  /** The chosen table's id; null: any free table. */
-  value: string | null
+  /** The chosen table's id; null: any free table; undefined: nothing chosen yet. */
+  value: string | null | undefined
   onChange: (tableId: string | null) => void
   /** Whose floor plan to show the free tables on. */
   branchId?: string
@@ -154,9 +154,9 @@ export function TableChoice({
         {header}
         <p className="text-xs text-[var(--fg-muted)]">{t('mapHint')}</p>
         <div role="radiogroup" aria-label={t('groupAria')}>{option(null, anyBody, 'table-choice-any')}</div>
-        <TableMap floors={plan.data!.floors} free={tables} value={value} onChange={onChange} describe={describe} />
+        <TableMap floors={plan.data!.floors} free={tables} value={value ?? null} onChange={onChange} describe={describe} />
         <div aria-live="polite" className="rounded-xl border border-[var(--border)] px-3 py-2" data-testid="table-choice-chosen">
-          {chosen ? tableBody(chosen) : <span className="text-sm text-[var(--fg-muted)]">{t('noneChosen')}</span>}
+          {chosen ? tableBody(chosen) : <span className="text-sm text-[var(--fg-muted)]">{t(value === undefined ? 'choose' : 'noneChosen')}</span>}
         </div>
       </div>
     )
