@@ -16,7 +16,10 @@ export type BranchOrderTypeDefault = 'delivery' | 'pickup' | 'dine_in' | null
 export type BranchResolutionState = 'idle' | 'loading' | 'ready' | 'empty' | 'error'
 
 export interface BranchLocation {
+  /** The owner's own text, in the language they wrote it. */
   address: string
+  /** For showing: street and city in the page's language and order. Forms edit `address`. */
+  displayAddress?: string
   /** In the page's language (the backend names it from `cityId`). */
   city: string
   /** The city picked from the list (geo id). */

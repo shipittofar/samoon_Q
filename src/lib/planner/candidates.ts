@@ -7,6 +7,7 @@
  *   - business: one specific business (any of its branches).
  * Candidates are the business branches nearest to the start point.
  */
+import { fullAddress } from '@/lib/full-address'
 import type { GeoPoint } from '@/types/branch'
 import type { PublicBranchInfo, MarketplaceMeta } from '@/types/marketplace'
 import { matchesSearch } from '@/types/marketplace'
@@ -97,7 +98,7 @@ export function candidatesForTask(
         branchName: b.name,
         point,
         emoji,
-        address: [b.address, b.city].filter(Boolean).join(', '),
+        address: fullAddress(b.address, b.city),
         businessHours: b.businessHours,
         km: distanceKm(start, point),
       })

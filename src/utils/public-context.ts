@@ -22,6 +22,8 @@ import { resolveVertical } from '@/verticals'
 import type { SectionConfig, SectionKey } from '@/types/website-builder'
 import type { MarketplaceMeta } from '@/types/marketplace'
 import { buildRestaurantJsonLd, serializeJsonLd } from '@/lib/json-ld'
+import { fullAddress } from '@/lib/full-address'
+import { stripBidi } from '@/utils/bidi'
 import { canOrderFromTenant } from '@/lib/tenant-state'
 import { branchTakesReservations } from '@/lib/reservation-rule'
 
@@ -289,7 +291,7 @@ export function buildBranchMetadata(opts: {
     meta,
   } = opts
   const locationStr =
-    branchAddress && branchCity ? ` at ${branchAddress}, ${branchCity}.` : '.'
+    branchAddress && branchCity ? ` at ${stripBidi(fullAddress(branchAddress, branchCity))}.` : '.'
   return {
     title: `${branchName} — ${opts.tenantName}`,
     description: `Visit ${branchName}${locationStr} ${meta?.description ?? ''}`.trim(),
@@ -388,7 +390,7 @@ export function buildBranchJsonLd(opts: {
     servesCuisine: cuisines?.length ? cuisines : undefined,
     address:
       branchAddress && branchCity
-        ? { streetAddress: branchAddress, addressLocality: branchCity }
+        ? { streetAddress: stripBidi(branchAddress), addressLocality: branchCity }
         : undefined,
   })
 

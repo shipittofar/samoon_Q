@@ -45,7 +45,7 @@ export function BranchMapPreview({
         className="h-48 w-full overflow-hidden rounded-xl border border-[var(--border)]"
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        {address && <p className="min-w-0 text-xs text-[var(--fg-subtle)]">{address}</p>}
+        {address && <p className="min-w-0 text-xs text-[var(--fg-subtle)]"><bdi>{address}</bdi></p>}
         <DirectionsButton latitude={point.lat} longitude={point.lng} name={name} address={address} emoji={emoji} />
       </div>
     </div>

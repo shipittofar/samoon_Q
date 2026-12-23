@@ -31,7 +31,7 @@ export function BranchPicker({ branches, value, onChange }: {
     const q = query.trim().toLowerCase()
     if (!q) return branches
     return branches.filter((b) =>
-      [b.name, b.location?.city, b.location?.address].some((s) => s?.toLowerCase().includes(q)))
+      [b.name, b.location?.city, b.location?.address, b.location?.displayAddress].some((s) => s?.toLowerCase().includes(q)))
   }, [branches, query])
   const visible = matches.slice(0, shown)
 
@@ -50,7 +50,8 @@ export function BranchPicker({ branches, value, onChange }: {
     onChange(id)
     setPhoneOpen(false)
   }
-  const where = (b: Branch) => [b.location?.city, b.location?.address].filter(Boolean).join(' · ')
+  const where = (b: Branch) =>
+    b.location?.displayAddress || [b.location?.city, b.location?.address].filter(Boolean).join(' · ')
   const listOpenOnPhone = phoneOpen || !chosen
 
   return (
@@ -71,7 +72,7 @@ export function BranchPicker({ branches, value, onChange }: {
         >
           <span className="min-w-0">
             <span className="block truncate text-sm font-semibold text-[var(--accent-text)]">{chosen.name}</span>
-            {where(chosen) && <span className="block truncate text-xs text-[var(--fg-muted)]">{where(chosen)}</span>}
+            {where(chosen) && <span className="block truncate text-xs text-[var(--fg-muted)]"><bdi>{where(chosen)}</bdi></span>}
           </span>
           <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--accent-text)]">
             {t('change')}
@@ -111,7 +112,7 @@ export function BranchPicker({ branches, value, onChange }: {
                 >
                   <span className="min-w-0">
                     <span className={cn('block truncate text-sm font-medium', on ? 'text-[var(--accent-text)]' : 'text-[var(--fg)]')}>{b.name}</span>
-                    {where(b) && <span className="block truncate text-xs text-[var(--fg-muted)]">{where(b)}</span>}
+                    {where(b) && <span className="block truncate text-xs text-[var(--fg-muted)]"><bdi>{where(b)}</bdi></span>}
                   </span>
                   {on && <Check className="h-4 w-4 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />}
                 </button>

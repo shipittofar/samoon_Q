@@ -80,7 +80,7 @@ export function BranchSelector({ className }: { className?: string }) {
                           </p>
                           {isActive && <Check className="h-3.5 w-3.5 text-[var(--accent-text)] shrink-0"/>}
                         </div>
-                        <p className="text-xs text-[var(--fg-muted)] truncate mt-0.5">{branch.address}</p>
+                        <p className="text-xs text-[var(--fg-muted)] truncate mt-0.5"><bdi>{branch.address}</bdi></p>
                         <div className="flex items-center gap-1 mt-1">
                           <Clock className="h-3 w-3 text-[var(--fg-subtle)]"/>
                           <span className={cn('text-xs', openNow ? 'text-[var(--success-text)]' : 'text-[var(--danger-text)]')}>

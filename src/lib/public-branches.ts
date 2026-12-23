@@ -32,7 +32,7 @@ export function publicBranchFromDiscover(branch: DiscoverBranch): PublicBranchIn
     id: branch.id,
     slug: branch.slug,
     name: branch.name,
-    address: branch.location?.address ?? '',
+    address: branch.location?.displayAddress || branch.location?.address || '',
     city: branch.location?.city ?? '',
     phone_number: branch.phone_number,
     email: branch.email,

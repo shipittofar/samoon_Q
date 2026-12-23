@@ -48,7 +48,7 @@ export function AddressCard({
               <Badge variant="secondary"className="text-xs">{t('deletedLabel')}</Badge>
             )}
           </div>
-          <p className="text-sm text-[var(--fg)] leading-relaxed">{address.formatted_address}</p>
+          <p className="text-sm text-[var(--fg)] leading-relaxed"><bdi>{address.formatted_address}</bdi></p>
           {address.delivery_notes && (
             <p className="text-xs text-[var(--fg-muted)] mt-1 line-clamp-1">{address.delivery_notes}</p>
           )}

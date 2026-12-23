@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { getLocale } from 'next-intl/server'
 import { resolvePublicBranchPageForPage } from '@/lib/public-tenant-resolution'
 import { buildBranchMetadata, buildBranchJsonLd } from '@/utils'
 import { isFoodBusiness } from '@/verticals'
@@ -10,7 +11,7 @@ export async function generateMetadata({
   params: Promise<{ tenantSlug: string; branchSlug: string }>
 }): Promise<Metadata> {
   const { tenantSlug, branchSlug } = await params
-  const { tenant, meta, branch } = await resolvePublicBranchPageForPage(tenantSlug, branchSlug)
+  const { tenant, meta, branch } = await resolvePublicBranchPageForPage(tenantSlug, branchSlug, await getLocale())
 
   const { title, description, url, image } = buildBranchMetadata({
     branchName: branch.name,
@@ -53,6 +54,7 @@ export default async function BranchPage({
   const { tenant, meta, marketplaceBranch, branch } = await resolvePublicBranchPageForPage(
     tenantSlug,
     branchSlug,
+    await getLocale(),
   )
 
   const jsonLd = buildBranchJsonLd({

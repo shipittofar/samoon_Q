@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { fullAddress } from '@/lib/full-address'
 import Image from 'next/image'
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
@@ -125,7 +126,7 @@ function HeroSection({
 
             <p className="flex items-center gap-1.5 text-sm text-white/80 mt-1.5">
               <MapPin className="w-3.5 h-3.5 shrink-0"aria-hidden="true"/>
-              {branch.address}, {branch.city}
+              <bdi>{fullAddress(branch.address, branch.city)}</bdi>
             </p>
 
             <div className="flex items-center gap-3 mt-2">
@@ -229,7 +230,7 @@ function QuickActions({
           latitude={branch.latitude}
           longitude={branch.longitude}
           name={branch.name}
-          address={[branch.address, branch.city].filter(Boolean).join(', ')}
+          address={fullAddress(branch.address, branch.city)}
           className="min-h-[40px] rounded-xl px-4 py-2 text-[var(--fg)]"
         />
         {branch.latitude != null && branch.longitude != null && (
@@ -262,8 +263,7 @@ function BranchInfo({ branch }: { branch: PublicBranchInfo }) {
         <div className="flex items-start gap-3 text-[var(--fg-muted)]">
           <MapPin className="w-4 h-4 mt-0.5 shrink-0 text-[var(--accent)]"aria-hidden="true"/>
           <div className="min-w-0 flex-1">
-            <p>{branch.address}</p>
-            <p>{branch.city}</p>
+            <p><bdi>{fullAddress(branch.address, branch.city)}</bdi></p>
           </div>
         </div>
         {branch.phone_number && (
@@ -297,7 +297,7 @@ function BranchInfo({ branch }: { branch: PublicBranchInfo }) {
         latitude={branch.latitude}
         longitude={branch.longitude}
         name={branch.name}
-        address={[branch.address, branch.city].filter(Boolean).join(', ')}
+        address={fullAddress(branch.address, branch.city)}
         emoji={vertical.emoji}
       />
     </section>
@@ -348,7 +348,7 @@ function BranchSwitcher({
           >
             <div className="min-w-0">
               <p className="text-sm font-medium text-[var(--fg)] truncate">{b.name}</p>
-              <p className="text-xs text-[var(--fg-muted)] truncate">{b.address}, {b.city}</p>
+              <p className="text-xs text-[var(--fg-muted)] truncate"><bdi>{fullAddress(b.address, b.city)}</bdi></p>
               {/* H8: today's hours in switcher */}
               {b.todayHours && (
                 <p className="text-xs text-[var(--fg-subtle)] truncate mt-0.5">{b.todayHours}</p>

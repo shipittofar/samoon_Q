@@ -19,7 +19,7 @@ export function branchEntityToLocation(branch: BranchEntity): Location {
     tenant_id: branch.tenantId,
     name: branch.name,
     slug: branch.slug,
-    address: branch.location.address,
+    address: branch.location.displayAddress || branch.location.address,
     city: branch.location.city,
     phone_number: branch.contact.phone_number ?? '',
     email: branch.contact.email,

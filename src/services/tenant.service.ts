@@ -396,8 +396,10 @@ async function fetchTenantFromApi(path: string, identifier: string): Promise<Ten
 }
 
 const DISCOVER_CACHE_MS = 30_000
-let discoverCache: { at: number; data: DiscoverResponse } | null = null
-let discoverInflight: Promise<DiscoverResponse> | null = null
+// Per language: city names and addresses come back in the asked language, and
+// one server process answers visitors of every language.
+const discoverCache = new Map<string, { at: number; data: DiscoverResponse }>()
+const discoverInflight = new Map<string, Promise<DiscoverResponse>>()
 
 function isAbortedAxios(err: unknown): boolean {
   if (!err || typeof err !== 'object') return false
@@ -418,13 +420,21 @@ function isAbortedAxios(err: unknown): boolean {
  * before the body is read. One retry uses a new connection. A short cache
  * keeps a click from waiting on that socket again.
  */
-async function getDiscoverCatalog(): Promise<DiscoverResponse> {
-  if (discoverCache && Date.now() - discoverCache.at < DISCOVER_CACHE_MS) {
-    return discoverCache.data
+async function getDiscoverCatalog(language?: string): Promise<DiscoverResponse> {
+  // In the browser the page's language; on the server the caller says it.
+  const lang = language || (typeof document !== 'undefined' ? document.documentElement.lang : '')
+  const cached = discoverCache.get(lang)
+  if (cached && Date.now() - cached.at < DISCOVER_CACHE_MS) {
+    return cached.data
   }
-  if (!discoverInflight) {
-    discoverInflight = (async () => {
-      const load = () => api.get<DiscoverResponse>(ENDPOINTS.PUBLIC.DISCOVER).then((res) => res.data)
+  let inflight = discoverInflight.get(lang)
+  if (!inflight) {
+    inflight = (async () => {
+      const load = () =>
+        (lang
+          ? api.get<DiscoverResponse>(ENDPOINTS.PUBLIC.DISCOVER, { headers: { 'Accept-Language': lang } })
+          : api.get<DiscoverResponse>(ENDPOINTS.PUBLIC.DISCOVER)
+        ).then((res) => res.data)
       let data: DiscoverResponse
       try {
         data = await load()
@@ -435,13 +445,14 @@ async function getDiscoverCatalog(): Promise<DiscoverResponse> {
       if (!Array.isArray(data?.results)) {
         throw new Error('Discover response missing results')
       }
-      discoverCache = { at: Date.now(), data }
+      discoverCache.set(lang, { at: Date.now(), data })
       return data
     })().finally(() => {
-      discoverInflight = null
+      discoverInflight.delete(lang)
     })
+    discoverInflight.set(lang, inflight)
   }
-  return discoverInflight
+  return inflight
 }
 
 /**
@@ -449,7 +460,7 @@ async function getDiscoverCatalog(): Promise<DiscoverResponse> {
  * second. GET /tenants/{id}/ for the same tenant can take minutes, which aborts
  * the Next.js flight stream ("Error in input stream") if a page waits on it.
  */
-async function fetchDiscoverTenantBySlug(slug: string): Promise<Tenant> {
+async function fetchDiscoverTenantBySlug(slug: string, language?: string): Promise<Tenant> {
   if (!isUsableTenantSlug(slug)) {
     throw new TenantNotFoundError(slug)
   }
@@ -460,7 +471,7 @@ async function fetchDiscoverTenantBySlug(slug: string): Promise<Tenant> {
     return { ...found }
   }
   try {
-    const data = await getDiscoverCatalog()
+    const data = await getDiscoverCatalog(language)
     const match = (data.results ?? []).find((t) => t.slug === slug)
     if (!match?.id) throw new TenantNotFoundError(slug)
     const tenant = normalizeTenant(match as Tenant)
@@ -494,8 +505,8 @@ export const tenantService = {
    * Public tenant for a URL slug, from GET /public/discover/ only.
    * Does not call GET /tenants/{id}/ — that detail request is too slow to block a page.
    */
-  async getTenantBySlug(slug: string): Promise<Tenant> {
-    return fetchDiscoverTenantBySlug(slug)
+  async getTenantBySlug(slug: string, language?: string): Promise<Tenant> {
+    return fetchDiscoverTenantBySlug(slug, language)
   },
 
   /**

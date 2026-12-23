@@ -31,7 +31,7 @@ export function mapDiscoverBranchToPublicBranchInfo(branch: DiscoverBranch): Pub
     slug: branch.slug,
     name: branch.name,
     description: branch.description,
-    address: branch.location.address,
+    address: branch.location.displayAddress || branch.location.address,
     city: branch.location.city,
     phone_number: branch.phone_number,
     email: branch.email,

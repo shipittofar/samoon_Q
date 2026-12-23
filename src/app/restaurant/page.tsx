@@ -6,6 +6,7 @@ import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { Badge, Ltr, PhoneLink } from '@/components/ui'
 import { BranchMapPreview } from '@/components/location/BranchMapPreview'
+import { fullAddress } from '@/lib/full-address'
 import { fetchPublicTenantBySlug } from '@/lib/public-tenant-resolution'
 import { resolvePublicBranchList } from '@/lib/public-branches'
 import { composeMarketplacePresentation, getMarketplaceMeta, gallerySrcList } from '@/types/marketplace'
@@ -22,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RestaurantPage() {
   const t = await getTranslations('restaurant')
   // Load the samoon tenant data so all public content is driven by admin settings.
-  const tenant = await fetchPublicTenantBySlug('samoon').catch(() => null)
+  const tenant = await fetchPublicTenantBySlug('samoon', { language: await getLocale() }).catch(() => null)
   const publicBranches = tenant ? await resolvePublicBranchList(tenant.id) : []
   const meta = tenant
     ? composeMarketplacePresentation({
@@ -143,7 +144,7 @@ export default async function RestaurantPage() {
                 <div className="space-y-3 text-sm text-[var(--fg-muted)]">
                   <div className="flex items-start gap-2">
                     <MapPin className="h-4 w-4 text-[var(--accent-text)] shrink-0 mt-0.5"/>
-                    <span>{branch.address}<br />{branch.city}</span>
+                    <span><bdi>{fullAddress(branch.address, branch.city)}</bdi></span>
                   </div>
                   {branch.phone_number && (
                     <div><PhoneLink value={branch.phone_number} iconClassName="h-4 w-4 text-[var(--accent-text)]" className="gap-2 hover:text-[var(--accent-text)] transition-colors" /></div>
@@ -160,7 +161,7 @@ export default async function RestaurantPage() {
                   latitude={branch.latitude}
                   longitude={branch.longitude}
                   name={branch.name}
-                  address={[branch.address, branch.city].filter(Boolean).join(', ')}
+                  address={fullAddress(branch.address, branch.city)}
                 />
               </div>
             ))}

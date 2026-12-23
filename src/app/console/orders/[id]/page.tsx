@@ -251,10 +251,10 @@ function OrderDetailContent({ id }: { id: string }) {
               <MapPin className="w-5 h-5 text-[var(--fg-subtle)] mt-0.5 shrink-0"/>
               <div className="text-sm">
                 {order.delivery_address.formatted_address ? (
-                  <div>{order.delivery_address.formatted_address}</div>
+                  <div><bdi>{order.delivery_address.formatted_address}</bdi></div>
                 ) : (
                   <>
-                    <div>{order.delivery_address.street}</div>
+                    <div><bdi>{order.delivery_address.street}</bdi></div>
                     <div className="text-[var(--fg-muted)]">
                       {order.delivery_address.city}
                       {order.delivery_address.state ? `, ${order.delivery_address.state}` : ''}

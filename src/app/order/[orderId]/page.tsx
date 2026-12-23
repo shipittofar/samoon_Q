@@ -1,5 +1,6 @@
 'use client'
 
+import { fullAddress } from '@/lib/full-address'
 import { use } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -156,8 +157,8 @@ export default function OrderPage({ params }: { params: Promise<{ orderId: strin
                     <div className="flex items-start gap-2 text-[var(--fg-muted)]">
                       <MapPin className="h-4 w-4 mt-0.5 shrink-0 text-[var(--accent-text)]"/>
                       <span>
-                        {order.delivery_address.formatted_address
-                          ?? `${order.delivery_address.street}, ${order.delivery_address.city}`}
+                        <bdi>{order.delivery_address.formatted_address
+                          ?? fullAddress(order.delivery_address.street, order.delivery_address.city)}</bdi>
                       </span>
                     </div>
                   )}

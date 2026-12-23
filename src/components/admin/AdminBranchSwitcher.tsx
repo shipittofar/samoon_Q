@@ -197,7 +197,7 @@ export function AdminBranchSwitcher() {
                   <div className="min-w-0">
                     <p className="font-medium truncate">{branch.name}</p>
                     <p className="text-xs text-[var(--fg-muted)] truncate">
-                      {branch.location.address || <Ltr>{branch.slug}</Ltr>}
+                      <bdi>{branch.location.displayAddress || branch.location.address || <Ltr>{branch.slug}</Ltr>}</bdi>
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">

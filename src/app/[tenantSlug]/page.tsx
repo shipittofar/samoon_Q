@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { getLocale } from 'next-intl/server'
 import { resolvePublicTenantForPage } from '@/lib/public-tenant-resolution'
 import { getMarketplaceMeta } from '@/types/marketplace'
 import { buildTenantMetadata, buildTenantJsonLd } from '@/utils'
@@ -10,7 +11,7 @@ export async function generateMetadata({
   params: Promise<{ tenantSlug: string }>
 }): Promise<Metadata> {
   const { tenantSlug } = await params
-  const tenant = await resolvePublicTenantForPage(tenantSlug)
+  const tenant = await resolvePublicTenantForPage(tenantSlug, await getLocale())
 
   const meta = getMarketplaceMeta(tenant.settings)
   const { title, description, url, image } = buildTenantMetadata({
@@ -47,7 +48,7 @@ export default async function TenantPage({
   params: Promise<{ tenantSlug: string }>
 }) {
   const { tenantSlug } = await params
-  const tenant = await resolvePublicTenantForPage(tenantSlug)
+  const tenant = await resolvePublicTenantForPage(tenantSlug, await getLocale())
 
   const meta = getMarketplaceMeta(tenant.settings)
   const jsonLd = buildTenantJsonLd({

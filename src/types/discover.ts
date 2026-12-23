@@ -22,6 +22,8 @@ export interface DiscoverBranch {
   email?: string
   location: {
     address: string
+    /** For showing: street and city in the page's language and order. Forms edit `address`. */
+    displayAddress?: string
     city: string
     country?: string
     /** Phase L3 — needed for distance / map pins. */

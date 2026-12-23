@@ -292,7 +292,7 @@ export function publicBranchFromDetail(branch: Branch): PublicBranchInfo {
     id: branch.id,
     slug: branch.slug,
     name: branch.name,
-    address: branch.location.address,
+    address: branch.location.displayAddress || branch.location.address,
     city: branch.location.city,
     phone_number: branch.contact.phone_number,
     email: branch.contact.email,

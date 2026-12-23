@@ -203,13 +203,20 @@ function RTLProvider({ children }: { children: ReactNode }) {
   // default) is the truth. The persisted store can hold a stale value (its
   // default is 'en'), which used to flip a Persian page back to LTR after load.
   const locale = useLocale()
+  const queryClient = useQueryClient()
+  const shownLocale = useRef(locale)
   useEffect(() => {
     if (useLangStore.getState().locale !== locale) useLangStore.setState({ locale })
     // P9.5.1A: config-driven RTL detection (Localization Runtime Service)
     // instead of a hardcoded ['fa', 'ar'] literal.
     document.documentElement.dir = getDirection(locale)
     document.documentElement.lang = locale
-  }, [locale])
+    // City names, addresses and menu texts were loaded in the old language.
+    if (shownLocale.current !== locale) {
+      shownLocale.current = locale
+      void queryClient.invalidateQueries()
+    }
+  }, [locale, queryClient])
   return <>{children}</>
 }
 

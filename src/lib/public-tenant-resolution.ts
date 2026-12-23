@@ -69,6 +69,8 @@ export type ResolvePublicTenantOptions = {
   cachedTenants?: Tenant[]
   /** Bypass the same-slug skip so a public page can reload after a Console mutation. */
   force?: boolean
+  /** Server renders: the page's language (the browser sends its own). */
+  language?: string
 }
 
 export type PublicBranchPageData = {
@@ -107,18 +109,18 @@ export async function fetchPublicTenantBySlug(
   slug: string,
   options: ResolvePublicTenantOptions = {},
 ): Promise<Tenant> {
-  const { cachedTenants } = options
+  const { cachedTenants, language } = options
   if (cachedTenants?.length) {
     const cached = cachedTenants.find((tenant) => tenant.slug === slug && tenant.id)
     if (cached) return cached
   }
   // Discover catalog only. Never GET /tenants/{slug}/ or the slow /tenants/{id}/ detail.
-  return tenantService.getTenantBySlug(slug)
+  return language ? tenantService.getTenantBySlug(slug, language) : tenantService.getTenantBySlug(slug)
 }
 
-export const resolvePublicTenantForPage = cache(async (slug: string): Promise<Tenant> => {
+export const resolvePublicTenantForPage = cache(async (slug: string, language?: string): Promise<Tenant> => {
   try {
-    return await fetchPublicTenantBySlug(slug)
+    return await fetchPublicTenantBySlug(slug, { language })
   } catch (err) {
     if (err instanceof TenantNotFoundError || err instanceof TenantForbiddenError) {
       notFound()
@@ -140,8 +142,9 @@ function plainRequestError(err: unknown): Error {
 export const resolvePublicBranchPageForPage = cache(async (
   tenantSlug: string,
   branchSlug: string,
+  language?: string,
 ): Promise<PublicBranchPageData> => {
-  const tenant = await resolvePublicTenantForPage(tenantSlug)
+  const tenant = await resolvePublicTenantForPage(tenantSlug, language)
   const catalogBranches = publicBranchesFromCatalog(tenant)
   let branchList: PublicBranchInfo[]
   if (catalogBranches) {

@@ -75,7 +75,7 @@ export default function AddressDetailPage() {
             <VerificationBadge status={address.verification_status} />
           </div>
           <h1 className="font-[var(--font-display)] text-xl font-bold text-[var(--fg)] truncate">
-            {address.formatted_address}
+            <bdi>{address.formatted_address}</bdi>
           </h1>
         </div>
       </div>
@@ -85,7 +85,7 @@ export default function AddressDetailPage() {
           <h2 className="text-sm font-semibold text-[var(--fg-muted)] uppercase tracking-wide mb-2">
             {t('formattedAddress')}
           </h2>
-          <p className="text-[var(--fg)] leading-relaxed">{address.formatted_address}</p>
+          <p className="text-[var(--fg)] leading-relaxed"><bdi>{address.formatted_address}</bdi></p>
         </section>
 
         {(address.latitude != null && address.longitude != null) && (
