@@ -100,6 +100,8 @@ export const ENDPOINTS = {
     CONSOLE_DETAIL: (orderId: string) => `/orders/console-orders/${orderId}/`,
     STAFF_ADD_ITEMS: (orderId: string) => `/orders/console-orders/${orderId}/items/`,
     STAFF_PAID: (orderId: string) => `/orders/console-orders/${orderId}/paid/`,
+    STAFF_PAYMENTS: (orderId: string) => `/orders/console-orders/${orderId}/payments/`,
+    STAFF_REFUNDS: (orderId: string) => `/orders/console-orders/${orderId}/refunds/`,
     CREATE: '/orders/',
     DETAIL: (id: string) => `/orders/${id}/`,
     CANCEL: (id: string) => `/orders/${id}/cancel/`,

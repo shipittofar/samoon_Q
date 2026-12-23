@@ -568,8 +568,11 @@ function ComparisonSection() {
 
 export default function AdminAnalyticsPage() {
   const t = useTranslations('console')
+  const tMoney = useTranslations('orderMoney')
   const [months, setMonths] = useState<AnalyticsMonths>(1)
   const { data: summary, isLoading: summaryLoading } = useAnalyticsSummary(months)
+  // Only wallet refunds are carried out by the system; cash and card ones are records.
+  const refundedWallet = summary?.money?.byMethod.find((m) => m.method === 'wallet')?.refunded ?? 0
   const amount = useAmount()
   // Phase 3.2 — this page previously read `activeBranch` (the unrelated,
   // unvalidated customer-storefront branch) for its branch-context
@@ -627,6 +630,23 @@ export default function AdminAnalyticsPage() {
           {!isFeatureLocked('vendors') && <KpiCard label={t('activeVendorsLabel')} value={summary.activeVendors.toString()} />}
           {!isFeatureLocked('promotions') && <KpiCard label={t('activePromotions')} value={summary.activePromotions.toString()} />}
         </div>
+      )}
+
+      {summary?.money && (
+        <section aria-labelledby="money-received" className="mb-8 -mt-4" data-testid="analytics-money">
+          <h2 id="money-received" className="text-sm font-semibold text-[var(--fg)] mb-1">{tMoney('moneyTitle')}</h2>
+          <p className="text-xs text-[var(--fg-muted)] mb-3">
+            {tMoney('moneyHint')}{summary.money.refunded > 0 && ` ${tMoney('refundSplit', {
+              wallet: amount(refundedWallet, summary.currency),
+              manual: amount(summary.money.refunded - refundedWallet, summary.currency),
+            })}`}{summary.money.hasEstimated && ` ${tMoney('moneyEstimated')}`}
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <KpiCard label={tMoney('collected')} value={amount(summary.money.collected, summary.currency)} />
+            <KpiCard label={tMoney('refundedInPeriod')} value={amount(summary.money.refunded, summary.currency)} />
+            <KpiCard label={tMoney('outstanding')} value={amount(summary.money.outstanding, summary.currency)} />
+          </div>
+        </section>
       )}
 
       <SectionHeader title={t('periodComparison')} />

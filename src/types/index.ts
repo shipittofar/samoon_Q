@@ -176,6 +176,8 @@ export interface Extra {
   image?: string
   order?: number
   created_at?: string
+  /** On an order line: how many of this extra per unit (1 when absent). */
+  quantity?: number
 }
 
 /**
@@ -347,8 +349,42 @@ export type PaymentMethod = 'card' | 'cash' | 'online' | 'wallet'
 
 export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded'
 
+export type RefundReason = 'cancelled' | 'customer_request' | 'wrong_item' | 'quality' | 'price_correction' | 'entry_mistake' | 'other'
+
+/** Money received for an order. Never edited: a correction is a refund. */
+export interface OrderPayment {
+  id: string
+  method: PaymentMethod
+  amount: string | number
+  refunded_amount: string | number
+  paid_at: string
+  /** The real moment is not known (taken before payments were recorded). */
+  estimated: boolean
+  reference: string
+  recorded_by_name: string | null
+}
+
+export interface OrderRefund {
+  id: string
+  amount: string | number
+  reason: RefundReason
+  note: string
+  refunded_at: string
+  estimated: boolean
+  refunded_by_name: string | null
+  lines: { item_id: number; name: string; quantity: number; amount: string | number }[]
+  /** `moved`: the system returned this money itself (to the Samoon wallet); otherwise it is a record only. */
+  parts: { method: PaymentMethod; amount: string | number; moved?: boolean }[]
+}
+
 export interface OrderItem {
   id: string
+  /** The line's id on the server (refunds name it); absent from older answers. */
+  line_id?: number
+  /** Price before the item's discount; null on orders placed before it was kept. */
+  list_unit_price?: number | null
+  /** How many of this line were refunded (console order page). */
+  refunded_quantity?: number
   menu_item: MenuItem
   quantity: number
   unit_price: number
@@ -405,6 +441,7 @@ export interface Order {
   branch?: Branch
   /** The branch's time zone (IANA): the order's times are shown there. */
   time_zone?: string
+  tenant_id?: string
   /** Public tenant slug from GET /orders/{id}/ — preferred for branch menu URLs. */
   tenant_slug?: string
   /** Public branch slug from GET /orders/{id}/ — preferred for branch menu URLs. */
@@ -414,6 +451,14 @@ export interface Order {
   status: OrderStatus
   payment_method: PaymentMethod
   payment_status: PaymentStatus
+  /** Received so far, given back, still to be paid, and still to be given back (cancelled order). */
+  paid_amount?: string | number
+  refunded_amount?: string | number
+  due_amount?: string | number
+  refund_due_amount?: string | number
+  /** Console order page only. */
+  payments?: OrderPayment[]
+  refunds?: OrderRefund[]
   delivery_address?: DeliveryAddress
   table_number?: number
   /** The table's code ("A-01") when the order was for a floor plan table, or the typed number. */

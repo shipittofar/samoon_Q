@@ -21,7 +21,7 @@ export function OrderItemsList({ order }: { order: Order }) {
               <span className="text-[var(--fg)]">{item.name || item.menu_item?.name || t('item')}</span>
               {item.extras.length > 0 && (
                 <div className="text-xs text-[var(--fg-muted)] mt-0.5">
-                  {t('orderItemExtras', { extras: item.extras.map((e) => e.name).join(' · ') })}
+                  {t('orderItemExtras', { extras: item.extras.map((e) => ((e.quantity ?? 1) > 1 ? `${e.name} ×${e.quantity}` : e.name)).join(' · ') })}
                 </div>
               )}
               {item.notes && <div className="text-xs text-[var(--warning-text)] mt-0.5">{item.notes}</div>}

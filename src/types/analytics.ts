@@ -17,6 +17,17 @@ export interface AnalyticsSummary {
   reservationsChangePct: number
   newCustomers: number
   customersChangePct: number
+  /** Money by when it was received or given back; absent on older servers. */
+  money?: {
+    collected: number
+    refunded: number
+    byMethod: { method: string; collected: number; refunded: number }[]
+    /** Handed over but not paid in full. */
+    outstanding: number
+    outstandingOrders: number
+    /** Some payments are from before payment times were recorded. */
+    hasEstimated: boolean
+  }
   activeVendors: number
   loyaltyMembersActive: number
   activePromotions: number

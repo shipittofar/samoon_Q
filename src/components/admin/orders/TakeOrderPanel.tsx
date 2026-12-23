@@ -6,10 +6,11 @@ import { useTranslations } from 'next-intl'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Minus, Plus, Search, Trash2, Loader2, CheckCircle2, AlertCircle, UserSearch, X } from 'lucide-react'
 import { cn, formatCurrency } from '@/utils'
-import { useCategories } from '@/hooks'
+import { useCategories, useExtraGroups } from '@/hooks'
 import { matchesNameOrIngredient } from '@/lib/ingredients'
+import { getAssignedExtraGroups, getExtrasForGroup, validateExtraSelections } from '@/lib/product-detail-utils'
 import { staffOrderService, type FoundCustomer, type StaffOrderLine } from '@/services/staff-order.service'
-import type { Extra, MenuItem, Order } from '@/types'
+import type { Extra, ExtraGroup, MenuItem, Order } from '@/types'
 import { ltr } from '@/utils/bidi'
 
 interface CartLine {
@@ -55,6 +56,8 @@ export function TakeOrderPanel({ tenantId, branchId, addTo, canTakePayment }: Ta
     staleTime: 60_000,
   })
   const { data: categories = [] } = useCategories(branchId)
+  const { data: extraGroups = [] } = useExtraGroups(branchId)
+  const tMoney = useTranslations('orderMoney')
 
   const [category, setCategory] = useState<string>('all')
   const [search, setSearch] = useState('')
@@ -88,6 +91,49 @@ export function TakeOrderPanel({ tenantId, branchId, addTo, canTakePayment }: Ta
   const lineTotal = (l: CartLine) => (priceOf(l.item) + l.extras.reduce((s, e) => s + Number(e.price || 0), 0)) * l.quantity
   const subtotal = lines.reduce((s, l) => s + lineTotal(l), 0)
   const count = lines.reduce((s, l) => s + l.quantity, 0)
+
+  // The picked item's options: its groups (with their rules), then loose extras.
+  const pickOptions = (picking?.extras ?? []).filter((e) => e.available !== false)
+  const pickGroups = getAssignedExtraGroups(extraGroups, picking?.extra_group_ids)
+    .map((group) => ({ group, options: getExtrasForGroup(pickOptions, group.id) }))
+    .filter((g) => g.options.length > 0)
+  const looseExtras = pickOptions.filter((e) => !pickGroups.some((g) => g.group.id === e.group_id))
+  const pickCheck = validateExtraSelections(
+    pickGroups.map((g) => ({ ...g.group, min_selection: Math.min(g.group.min_selection, g.options.length) })),
+    pickOptions.filter((e) => pickedExtras.includes(e.id)),
+  )
+
+  function togglePick(extra: Extra, group?: ExtraGroup) {
+    setPickedExtras((prev) => {
+      if (prev.includes(extra.id)) return prev.filter((id) => id !== extra.id)
+      if (!group) return [...prev, extra.id]
+      const inGroup = pickOptions.filter((e) => e.group_id === group.id && prev.includes(e.id)).map((e) => e.id)
+      if (group.selection_type === 'single') return [...prev.filter((id) => !inGroup.includes(id)), extra.id]
+      if (group.max_selection > 0 && inGroup.length >= group.max_selection) return prev
+      return [...prev, extra.id]
+    })
+  }
+
+  function groupRule(group: ExtraGroup): string {
+    if (group.selection_type === 'single') return tMoney('chooseOne')
+    if (group.min_selection > 0) return tMoney('chooseRange', { min: group.min_selection, max: group.max_selection })
+    return tMoney('chooseUpTo', { max: group.max_selection })
+  }
+
+  function pickRow(e: Extra, group?: ExtraGroup) {
+    return (
+      <label key={e.id} className="flex items-center gap-2 text-sm text-[var(--fg)]">
+        <input
+          type="checkbox"
+          checked={pickedExtras.includes(e.id)}
+          onChange={() => togglePick(e, group)}
+          className={cn('w-4 h-4 accent-[var(--accent)]', group?.selection_type === 'single' && 'rounded-full')}
+        />
+        <span className="flex-1">{e.name}</span>
+        <span className="text-[var(--fg-muted)]">+{money(Number(e.price || 0))}</span>
+      </label>
+    )
+  }
 
   function addLine(item: MenuItem, extras: Extra[] = []) {
     setError(null)
@@ -395,29 +441,31 @@ export function TakeOrderPanel({ tenantId, branchId, addTo, canTakePayment }: Ta
             <h3 id="take-order-extras-title" className="text-base font-semibold text-[var(--fg)]">{picking.name}</h3>
             <p className="text-xs text-[var(--fg-muted)]">{t('extrasHint')}</p>
             <div className="space-y-2 max-h-72 overflow-y-auto">
-              {(picking.extras ?? []).filter((e) => e.available !== false).map((e) => (
-                <label key={e.id} className="flex items-center gap-2 text-sm text-[var(--fg)]">
-                  <input
-                    type="checkbox"
-                    checked={pickedExtras.includes(e.id)}
-                    onChange={(ev) => setPickedExtras((prev) => (ev.target.checked ? [...prev, e.id] : prev.filter((x) => x !== e.id)))}
-                    className="w-4 h-4 accent-[var(--accent)]"
-                  />
-                  <span className="flex-1">{e.name}</span>
-                  <span className="text-[var(--fg-muted)]">+{money(Number(e.price || 0))}</span>
-                </label>
+              {pickGroups.map(({ group, options }) => (
+                <fieldset key={group.id} className="space-y-2">
+                  <legend className="text-sm font-medium text-[var(--fg)]">
+                    {group.name}{' '}
+                    <span className="text-xs font-normal text-[var(--fg-muted)]">
+                      {groupRule(group)}{(group.required || group.min_selection > 0) && ` · ${tMoney('requiredGroup')}`}
+                    </span>
+                  </legend>
+                  {options.map((e) => pickRow(e, group))}
+                </fieldset>
               ))}
+              {looseExtras.map((e) => pickRow(e))}
             </div>
+            {!pickCheck.valid && <p className="text-xs text-[var(--warning-text)]" role="status">{tMoney('chooseFrom', { name: pickCheck.message ?? '' })}</p>}
             <div className="flex gap-2 justify-end">
               <button type="button" onClick={() => setPicking(null)} className="px-4 py-2 rounded-xl border border-[var(--border)] text-sm">{t('cancel')}</button>
               <button
                 type="button"
                 autoFocus
+                disabled={!pickCheck.valid}
                 onClick={() => {
                   addLine(picking, (picking.extras ?? []).filter((e) => pickedExtras.includes(e.id)))
                   setPicking(null)
                 }}
-                className="px-4 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-medium"
+                className="px-4 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-medium disabled:opacity-50"
               >
                 {t('addWithExtras')}
               </button>

@@ -9,6 +9,7 @@ import type { Order, OrderType, PaymentMethod, PaginatedResponse } from '@/types
 import type { CartItem } from '@/types'
 import { normalizeOrder, normalizeOrderItems, normalizeOrderList } from '@/lib/order-normalizers'
 import { withoutEmpty } from '@/lib/delivery-address'
+import { forgetIdempotencyKey, idempotencyKeyFor } from '@/lib/idempotency'
 import { branchBelongsToMockTenant } from '@/lib/mock-tenant-scope'
 import { MOCK_MENU_ITEMS, MOCK_BRANCH_ITEMS } from '@/lib/mock-data'
 
@@ -108,7 +109,13 @@ export const orderService = {
       }
       return normalizeOrder(order) as Order
     }
-    const { data } = await api.post<Order>(ENDPOINTS.ORDERS.CREATE, toOrderRequest(payload))
+    const body = toOrderRequest(payload)
+    const { data } = await api.post<Order>(ENDPOINTS.ORDERS.CREATE, {
+      ...body,
+      // The ready time moves with the clock; it does not make it another order.
+      idempotency_key: idempotencyKeyFor('order', { ...body, ready_at: undefined }),
+    })
+    forgetIdempotencyKey('order')
     return normalizeOrder(data) as Order
   },
 

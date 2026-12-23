@@ -53,19 +53,25 @@ describe('delivery check', () => {
 
 describe('order request', () => {
   const base = { branch_id: 'b1', items: [], order_type: 'delivery' as const, payment_method: 'cash' as const }
+  /** What was sent, without the (optional) once-only key: the rest is the contract as it always was. */
+  const sent = (call: number) => {
+    const [url, { idempotency_key, ...body }] = post.mock.calls[call]
+    expect(idempotency_key).toEqual(expect.stringMatching(/.{8,}/))
+    return [url, body]
+  }
 
   it('puts a saved address and its changes inside delivery_address', async () => {
     post.mockResolvedValue({ data: { id: 'o1', items: [] } })
     await orderService.createOrder({ ...base, address_id: 'a1', delivery_address_override: { unit: '7', floor: null } })
-    expect(post.mock.calls[0]).toEqual(['/orders/', { ...base, delivery_address: { address_id: 'a1', unit: '7' } }])
+    expect(sent(0)).toEqual(['/orders/', { ...base, delivery_address: { address_id: 'a1', unit: '7' } }])
   })
 
   it('drops empty fields of a one-off address and leaves other orders alone', async () => {
     post.mockResolvedValue({ data: { id: 'o1', items: [] } })
     await orderService.createOrder({ ...base, delivery_address: { street: 'S', city: 'C', phone: null } })
-    expect(post.mock.calls[0][1]).toEqual({ ...base, delivery_address: { street: 'S', city: 'C' } })
+    expect(sent(0)[1]).toEqual({ ...base, delivery_address: { street: 'S', city: 'C' } })
     await orderService.createOrder({ ...base, order_type: 'pickup' })
-    expect(post.mock.calls[1][1]).toEqual({ ...base, order_type: 'pickup' })
+    expect(sent(1)[1]).toEqual({ ...base, order_type: 'pickup' })
   })
 })
 

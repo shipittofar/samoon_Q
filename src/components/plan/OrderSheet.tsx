@@ -10,7 +10,8 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
 import { Clock, Minus, Plus, Search } from 'lucide-react'
-import { useCreateOrder, useMenuItems, usePublicBranch } from '@/hooks'
+import { useCreateOrder, useExtraGroups, useMenuItems, usePublicBranch } from '@/hooks'
+import { getAssignedExtraGroups } from '@/lib/product-detail-utils'
 import { useMoney } from '@/hooks/use-money'
 import { useAuthStore } from '@/stores'
 import { useDayPlanStore } from '@/stores/day-plan-store'
@@ -19,7 +20,7 @@ import { orderCharges } from '@/lib/order-charges'
 import { localDay, readyAtFor } from '@/lib/planner/stop-booking'
 import { formatClock } from '@/lib/planner/plan'
 import { normalizeSearchText } from '@/lib/search-normalize'
-import type { PaymentMethod } from '@/types'
+import type { ExtraGroup, MenuItem, PaymentMethod } from '@/types'
 import { RouteSheet } from './RouteSheet'
 import type { SheetStop } from './ReserveSheet'
 import { cn } from '@/utils'
@@ -28,6 +29,10 @@ import { cn } from '@/utils'
 const IN_PLACE_PAYMENTS = ['cash', 'wallet'] as const
 const SEARCH_FROM = 10
 
+/** The size or another choice is a must: this short sheet has no room for it, the menu page does. */
+const needsChoice = (item: MenuItem, groups: ExtraGroup[]) =>
+  getAssignedExtraGroups(groups, item.extra_group_ids).some((g) => g.required || g.min_selection > 0)
+
 export function OrderSheet({ stop, menuHref, onClose }: { stop: SheetStop; menuHref: string; onClose: () => void }) {
   const t = useTranslations('planner')
   const money = useMoney()
@@ -35,6 +40,8 @@ export function OrderSheet({ stop, menuHref, onClose }: { stop: SheetStop; menuH
   const addBooking = useDayPlanStore((s) => s.addBooking)
   const { data: branch, isLoading: branchLoading } = usePublicBranch(stop.tenantId, stop.branchId)
   const { data: menu, isLoading: menuLoading } = useMenuItems(stop.branchId)
+  const { data: groups = [] } = useExtraGroups(stop.branchId)
+  const tMoney = useTranslations('orderMoney')
   const { mutate, isPending } = useCreateOrder()
   const [qty, setQty] = useState<Record<string, number>>({})
   const [query, setQuery] = useState('')
@@ -127,6 +134,11 @@ export function OrderSheet({ stop, menuHref, onClose }: { stop: SheetStop; menuH
                     <p className="truncate text-sm font-medium text-[var(--fg)]">{i.name}</p>
                     <p className="text-xs text-[var(--fg-muted)]">{money.formatIn(i.discounted_price ?? i.price, i.currency || currency)}</p>
                   </div>
+                  {needsChoice(i, groups) ? (
+                    <Link href={menuHref} className="whitespace-nowrap text-xs font-medium text-[var(--info-text)] hover:underline">
+                      {tMoney('chooseInMenu')}
+                    </Link>
+                  ) : (
                   <div className="flex items-center gap-2">
                     {(qty[i.id] ?? 0) > 0 && (
                       <>
@@ -140,6 +152,7 @@ export function OrderSheet({ stop, menuHref, onClose }: { stop: SheetStop; menuH
                       <Plus className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
+                  )}
                 </li>
               ))}
             </ul>

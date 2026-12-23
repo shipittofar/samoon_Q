@@ -59,6 +59,9 @@ export function normalizeOrderItem(raw: unknown): OrderItem | null {
 
   return {
     id: readString(raw, 'id') ?? `${menu_item.id}-${quantity}`,
+    ...(typeof raw.line_id === 'number' ? { line_id: raw.line_id } : {}),
+    ...(raw.list_unit_price != null ? { list_unit_price: readNumber(raw, 'list_unit_price') ?? null } : {}),
+    ...(typeof raw.refunded_quantity === 'number' ? { refunded_quantity: raw.refunded_quantity } : {}),
     menu_item,
     quantity,
     unit_price,

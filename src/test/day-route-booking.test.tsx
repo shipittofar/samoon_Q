@@ -47,6 +47,7 @@ vi.mock('@/hooks', () => ({
     ],
     isLoading: false,
   }),
+  useExtraGroups: () => ({ data: [] }),
   useAvailableSlots: () => ({ data: h.slots, isLoading: false }),
   useCreateReservation: () => ({ mutate: h.reserve, isPending: false }),
   useCreateOrder: () => ({ mutate: h.order, isPending: false }),

@@ -13,6 +13,9 @@ import fa from '@/i18n/locales/fa.json'
 import ar from '@/i18n/locales/ar.json'
 import type { MenuItem } from '@/types'
 
+const GROUPS = [
+  { id: 'size', branch_id: 'b1', name: 'Size', selection_type: 'single', required: true, min_selection: 0, max_selection: 1, order: 0, is_active: true },
+]
 const getBranchMenu = vi.fn()
 const takeOrder = vi.fn()
 const findCustomer = vi.fn()
@@ -27,6 +30,7 @@ vi.mock('@/services/staff-order.service', () => ({
 }))
 vi.mock('@/hooks', () => ({
   useCategories: () => ({ data: [{ id: 'c1', name: 'Mains' }, { id: 'c2', name: 'Drinks' }] }),
+  useExtraGroups: () => ({ data: GROUPS }),
 }))
 
 import { TakeOrderPanel } from '@/components/admin/orders/TakeOrderPanel'
@@ -57,6 +61,26 @@ describe('TakeOrderPanel', () => {
     takeOrder.mockReset()
     findCustomer.mockReset()
     addItems.mockReset()
+  })
+
+  it('does not add a dish before its size is chosen, and keeps one size', async () => {
+    getBranchMenu.mockResolvedValue([item({
+      id: 'pizza', name: 'Pizza', extra_group_ids: ['size'],
+      extras: [
+        { id: 's', name: 'Small', price: 0, available: true, group_id: 'size' },
+        { id: 'l', name: 'Large', price: 50, available: true, group_id: 'size' },
+      ],
+    })])
+    takeOrder.mockResolvedValue({ id: 'o1', order_number: 'ORD-1', total: 150 })
+    wrap(<TakeOrderPanel tenantId="t1" branchId="b1" canTakePayment />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Add Pizza' }))
+    const dialog = screen.getByRole('dialog')
+    const add = within(dialog).getByRole('button', { name: 'Add' })
+    expect(add).toBeDisabled()
+    await userEvent.click(within(dialog).getByLabelText(/Small/))
+    await userEvent.click(within(dialog).getByLabelText(/Large/))
+    expect(within(dialog).getByLabelText(/Small/)).not.toBeChecked()
+    expect(add).toBeEnabled()
   })
 
   it('takes a table order with extras, a line note and a customer found by phone', async () => {
