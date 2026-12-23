@@ -6,7 +6,7 @@
 # Run by install.sh and `samoon update` after deploying, and by `samoon verify`.
 # Read-only and safe to repeat: it reads the running configuration and makes
 # one GET and one POST to /admin/login/ with INVALID credentials (no real
-# sign-in). It never prints CSRF tokens, cookie values or secrets.
+# sign-in), and one GET of a QR code that does not exist. It never prints CSRF tokens, cookie values or secrets.
 # Exit code: 0 = all checks passed, 1 = something failed (details above).
 set -uo pipefail
 
@@ -68,7 +68,7 @@ if docker ps --format '{{.Names}}' | grep -qx "$NGINX"; then
   if docker exec "$NGINX" nginx -t >/dev/null 2>&1; then pass "nginx configuration is valid"; else fail "nginx -t failed"; fi
   conf="$(docker exec "$NGINX" nginx -T 2>/dev/null)"
   if docker exec "$NGINX" getent hosts samoon-api >/dev/null 2>&1; then pass "nginx finds the backend (samoon-api)"; else fail "nginx cannot resolve samoon-api (backend not on shared-net?)"; fi
-  for loc in "location /api/" "location = /admin/login/" "location /admin/" "location /ws/"; do
+  for loc in "location /api/" "location = /admin/login/" "location /admin/" "location /qr/" "location /ws/"; do
     block="$(printf '%s\n' "$conf" | awk -v l="$loc" 'index($0, l" {") {f=1} f {print} f && /^[[:space:]]*}/ {exit}')"
     if printf '%s\n' "$block" | grep -q 'proxy_set_header X-Forwarded-Proto \$scheme'; then
       pass "${loc} forwards X-Forwarded-Proto \$scheme"
@@ -122,6 +122,15 @@ if [ -n "$token" ]; then
 else
   fail "skipped: no CSRF form token to post"
 fi
+
+section "Printed QR codes (https://${ADDR}/qr/<code>)"
+# An unknown code: Django answers 404 in JSON. An HTML 404 is the Next.js page,
+# which means nginx does not send /qr/ to Django and every scan is broken.
+qr="$("${CURL[@]}" -o /dev/null -w '%{http_code} %{content_type}' "https://${ADDR}/qr/samoon-verify" || echo 000)"
+case "$qr" in
+  "404 application/json"*) pass "QR codes are answered by Django" ;;
+  *) fail "QR codes do not reach Django (${qr}; expected 404 application/json)" ;;
+esac
 
 section "Service worker (https://${ADDR}/sw.js)"
 sw="$("${CURL[@]}" "https://${ADDR}/sw.js" 2>/dev/null || true)"

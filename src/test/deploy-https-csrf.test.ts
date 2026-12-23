@@ -19,7 +19,7 @@ function locationBlock(conf: string, location: string): string {
 describe('nginx forwards the real scheme to Django', () => {
   const conf = read('nginx.conf')
 
-  for (const loc of ['location /api/', 'location = /admin/login/', 'location /admin/', 'location /ws/']) {
+  for (const loc of ['location /api/', 'location = /admin/login/', 'location /admin/', 'location /qr/', 'location /ws/']) {
     it(`${loc} sets X-Forwarded-Proto $scheme exactly once and passes Host`, () => {
       const block = locationBlock(conf, loc)
       expect(block.match(/proxy_set_header X-Forwarded-Proto \$scheme;/g)).toHaveLength(1)
@@ -31,6 +31,11 @@ describe('nginx forwards the real scheme to Django', () => {
       expect(block).not.toContain('proxy_cache ')
     })
   }
+
+  it('printed QR codes go to Django with the trailing slash its route needs', () => {
+    expect(locationBlock(conf, 'location /qr/')).toContain('rewrite ^(/qr/[^/]+)$ $1/ break;')
+    expect(read('deploy/verify.sh')).toContain('/qr/samoon-verify')
+  })
 
   it('plain HTTP only answers ACME challenges and redirects everything else', () => {
     const http = conf.slice(conf.indexOf('listen 80;'), conf.indexOf('listen 443 ssl;'))
