@@ -27,7 +27,7 @@ describe('branch-checkout behavioral helpers', () => {
         ...DEFAULT_BRANCH_CHECKOUT.payments,
         card: false,
         online: false,
-        cash: false,
+        cash: true,
         cashOnDelivery: true,
         default: 'cashOnDelivery',
       },

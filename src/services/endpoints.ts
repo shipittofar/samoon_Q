@@ -221,8 +221,7 @@ export const ENDPOINTS = {
 
   // Serviceability (delivery zone / branch assignment)
   SERVICEABILITY: {
-    GET: '/serviceability/',
-    CHECK: '/serviceability/check/',
+    CHECK: '/users/addresses/check-serviceability/',
   },
 
   // Users

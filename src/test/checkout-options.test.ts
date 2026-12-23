@@ -198,88 +198,43 @@ describe('order type default resolution', () => {
 })
 
 describe('payment default resolution', () => {
-  it('default="card" + card=true → card', () => {
-    const checkout = checkoutWith({
+  const payments = (over: object) =>
+    checkoutWith({
       orderingEnabled: true,
-      payments: {
-        cash: true,
-        cashOnDelivery: true,
-        card: true,
-        online: false,
-        wallet: false,
-        default: 'card',
-      },
+      payments: { cash: true, cashOnDelivery: true, card: true, online: true, wallet: true, default: null, ...over },
     })
-    expect(resolveCheckoutPaymentWireMethod(checkout, 'pickup')).toBe('card')
+  const wires = (over: object, type = 'pickup') =>
+    getCheckoutPaymentOptions(payments(over), type).map((o) => o.wireMethod)
+
+  it('card and online are never offered while no gateway is connected', () => {
+    expect(wires({})).toEqual(['cash', 'wallet'])
+    expect(wires({ cash: false, wallet: false })).toEqual([])
+    expect(resolveCheckoutPaymentWireMethod(payments({ default: 'card', wallet: false }), 'pickup')).toBe('cash')
+    expect(resolveCheckoutPaymentWireMethod(payments({ default: 'online', cash: false }), 'pickup')).toBe('wallet')
+    expect(resolveCheckoutPaymentWireMethod(payments({ cash: false, wallet: false }), 'pickup')).toBe('')
   })
 
-  it('default=null + cash/card enabled → random among enabled wire methods', () => {
-    const checkout = checkoutWith({
-      orderingEnabled: true,
-      payments: {
-        cash: true,
-        cashOnDelivery: false,
-        card: true,
-        online: false,
-        wallet: false,
-        default: null,
-      },
-    })
-    expect(resolveCheckoutPaymentWireMethod(checkout, 'pickup', () => 0)).toBe('cash')
-    expect(resolveCheckoutPaymentWireMethod(checkout, 'pickup', () => 0.99)).toBe('card')
+  it('an offered default is used', () => {
+    expect(resolveCheckoutPaymentWireMethod(payments({ default: 'wallet' }), 'pickup')).toBe('wallet')
   })
 
-  it('default="online" but online=false + card=true → card', () => {
-    const checkout = checkoutWith({
-      orderingEnabled: true,
-      payments: {
-        cash: false,
-        cashOnDelivery: false,
-        card: true,
-        online: false,
-        wallet: false,
-        default: 'online',
-      },
-    })
-    expect(resolveCheckoutPaymentWireMethod(checkout, 'pickup', () => 0)).toBe('card')
+  it('default=null → random among the offered methods', () => {
+    expect(resolveCheckoutPaymentWireMethod(payments({}), 'pickup', () => 0)).toBe('cash')
+    expect(resolveCheckoutPaymentWireMethod(payments({}), 'pickup', () => 0.99)).toBe('wallet')
   })
 
-  it('never selects disabled payment methods (online/wallet)', () => {
-    const checkout = checkoutWith({
-      orderingEnabled: true,
-      payments: {
-        cash: true,
-        cashOnDelivery: true,
-        card: true,
-        online: false,
-        wallet: false,
-        default: null,
-      },
-    })
-    const options = getCheckoutPaymentOptions(checkout, 'pickup').map((o) => o.wireMethod)
-    expect(options).not.toContain('online')
-    expect(options).not.toContain('wallet')
-    for (let i = 0; i < 10; i++) {
-      const picked = resolveCheckoutPaymentWireMethod(checkout, 'pickup', () => i / 10)
-      expect(['cash', 'card']).toContain(picked)
-    }
+  it('never offers disabled methods', () => {
+    expect(wires({ wallet: false })).toEqual(['cash'])
+  })
+
+  it('cash for a delivery needs cash on delivery too', () => {
+    expect(wires({}, 'delivery')).toEqual(['cash', 'wallet'])
+    expect(wires({ cashOnDelivery: false }, 'delivery')).toEqual(['wallet'])
+    expect(wires({ cash: false }, 'delivery')).toEqual(['wallet'])
   })
 
   it('discovers payment methods dynamically including new keys', () => {
-    const checkout = checkoutWith({
-      orderingEnabled: true,
-      payments: {
-        cash: false,
-        cashOnDelivery: false,
-        card: true,
-        online: false,
-        wallet: false,
-        applePay: true,
-        default: 'apple_pay',
-      },
-    })
-    const options = getCheckoutPaymentOptions(checkout, 'pickup')
-    expect(options.map((o) => o.wireMethod)).toEqual(['card', 'apple_pay'])
+    expect(wires({ cash: false, wallet: false, applePay: true })).toEqual(['apple_pay'])
   })
 })
 

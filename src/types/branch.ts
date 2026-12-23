@@ -80,6 +80,8 @@ export interface BranchCheckout {
   orderTypes: BranchCheckoutOrderTypes
   payments: BranchCheckoutPayments
   delivery: BranchCheckoutDelivery
+  /** The business's percentages, added to an order's subtotal (read only). */
+  charges?: { taxPercentage: string | number; serviceChargePercentage: string | number }
 }
 
 // ── Service area (Phase L1 — docs/BUSINESS_SERVICES_ROADMAP.md) ──────────────

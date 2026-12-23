@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Trash2, Tag, ShoppingBag, ArrowRight } from 'lucide-react'
 import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
-import { useCartStore, useCartItemCount } from '@/stores'
+import { useCartStore, useCartItemCount, useDineInStore } from '@/stores'
 import { useValidateDiscount } from '@/hooks'
 import { useCheckoutAuthGate } from '@/hooks/use-checkout-auth-gate'
 import { AuthModal } from '@/components/auth/AuthModal'
@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/Input'
 import { QuantityStepper } from '@/components/ui/QuantityStepper'
 import { Divider } from '@/components/ui'
 import { useMoney } from '@/hooks/use-money'
+import { useCartBranchRefresh } from '@/hooks/useCartBranchRefresh'
 import { getActiveCartContext, isActiveCartCheckoutEnabled, resolveCartMenuUrl } from '@/lib/active-cart'
 import toast from 'react-hot-toast'
 import { useTranslations } from 'next-intl'
@@ -80,6 +81,7 @@ export function CartDrawer() {
   const tCommon = useTranslations('common')
   const tNotifications = useTranslations('notifications')
   const { items, isOpen, setOpen, discountCode, discountAmount, setDiscount, clearCart, getSubtotal, getTax, getServiceCharge, getTotal, ownership } = useCartStore()
+  useCartBranchRefresh()
   const { mutate: validateDiscount, isPending: validating } = useValidateDiscount()
   const [codeInput, setCodeInput] = useState(discountCode || '')
   const router = useRouter()
@@ -110,8 +112,11 @@ export function CartDrawer() {
 
   const subtotal = getSubtotal()
   const tax = getTax()
-  const serviceCharge = getServiceCharge()
-  const total = getTotal()
+  // A table scanned at this branch makes it a dine-in order; else the type is chosen at checkout.
+  const scannedTableBranchId = useDineInStore((s) => s.tableBranchId)
+  const orderType = scannedTableBranchId && scannedTableBranchId === cartOwnership?.branchId ? 'dine_in' : undefined
+  const serviceCharge = getServiceCharge(orderType)
+  const total = getTotal(orderType)
   const money = useMoney()
   const tCurrency = useTranslations('currencyDisplay')
   // Lines, subtotal, tax… in the visitor's currency; `charged` is the real amount.
@@ -211,14 +216,18 @@ export function CartDrawer() {
                     <span>−{summary.discount}</span>
                   </div>
                 )}
-                <div className="flex justify-between text-[var(--fg-muted)]">
-                  <span>{t('tax')}</span>
-                  <span>{summary.tax}</span>
-                </div>
-                <div className="flex justify-between text-[var(--fg-muted)]">
-                  <span>{t('serviceCharge')}</span>
-                  <span>{summary.serviceCharge}</span>
-                </div>
+                {tax > 0 && (
+                  <div className="flex justify-between text-[var(--fg-muted)]">
+                    <span>{t('tax')}</span>
+                    <span>{summary.tax}</span>
+                  </div>
+                )}
+                {serviceCharge > 0 && (
+                  <div className="flex justify-between text-[var(--fg-muted)]">
+                    <span>{t('serviceCharge')}</span>
+                    <span>{summary.serviceCharge}</span>
+                  </div>
+                )}
                 <Divider />
                 <div className="flex justify-between font-bold text-[var(--fg)] text-base">
                   <span>{t('total')}</span>

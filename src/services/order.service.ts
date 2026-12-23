@@ -8,6 +8,7 @@ import type {
 import type { Order, OrderType, PaymentMethod, PaginatedResponse } from '@/types'
 import type { CartItem } from '@/types'
 import { normalizeOrder, normalizeOrderItems, normalizeOrderList } from '@/lib/order-normalizers'
+import { withoutEmpty } from '@/lib/delivery-address'
 import { branchBelongsToMockTenant } from '@/lib/mock-tenant-scope'
 import { MOCK_MENU_ITEMS, MOCK_BRANCH_ITEMS } from '@/lib/mock-data'
 
@@ -33,6 +34,18 @@ export interface CreateOrderPayload {
   payment_intent_id?: string
   /** Pickup only: when the customer wants it ready (ISO time); omitted = as soon as possible. */
   ready_at?: string | null
+}
+
+/**
+ * The order as the backend takes it: a saved address goes inside
+ * `delivery_address`, together with this order's own changes to it.
+ */
+export function toOrderRequest(payload: CreateOrderPayload) {
+  const { address_id, delivery_address, delivery_address_override, ...order } = payload
+  if (address_id) {
+    return { ...order, delivery_address: { ...withoutEmpty(delivery_address_override ?? {}), address_id } }
+  }
+  return delivery_address ? { ...order, delivery_address: withoutEmpty(delivery_address) } : order
 }
 
 let mockOrderCounter = 3902
@@ -95,7 +108,7 @@ export const orderService = {
       }
       return normalizeOrder(order) as Order
     }
-    const { data } = await api.post<Order>(ENDPOINTS.ORDERS.CREATE, payload)
+    const { data } = await api.post<Order>(ENDPOINTS.ORDERS.CREATE, toOrderRequest(payload))
     return normalizeOrder(data) as Order
   },
 

@@ -180,11 +180,11 @@ describe('screen 5: order ready on arrival', () => {
     expect(within(box).getByRole('link').getAttribute('href')).toBe('/aria/north/menu')
   })
 
-  it('online-only payment → points to the menu instead', async () => {
+  it('no payment method we can take → points to the menu instead', async () => {
     h.checkout.payments = { cash: false, wallet: false, card: true, online: true, cashOnDelivery: false, default: 'card' }
     const { OrderSheet } = await import('@/components/plan/OrderSheet')
     wrap(<OrderSheet stop={STOP} menuHref="/aria/north/menu" onClose={vi.fn()} />)
-    expect(screen.getByTestId('order-elsewhere').textContent).toMatch(/online only/)
+    expect(screen.getByTestId('order-elsewhere').textContent).toMatch(/no way to pay/)
   })
 })
 

@@ -543,11 +543,10 @@ describe('P3.10 — Cart store tests', async () => {
     expect(subtotal).toBe(20)
   })
 
-  it('getTotal includes tax and service charge', () => {
+  it('getTotal adds nothing until the business sets a tax', () => {
     useCartStore.getState().addItem(mockItem, 1)
-    const total = useCartStore.getState().getTotal()
-    // price=10, tax=9%, service=5%, total=11.40
-    expect(total).toBeCloseTo(11.4, 1)
+    expect(useCartStore.getState().getTotal()).toBe(10)
+    expect(useCartStore.getState().getTotal('dine_in')).toBe(10)
   })
 
   it('clearCart empties all items', () => {

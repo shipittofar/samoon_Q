@@ -19,6 +19,7 @@ import { useCartStore, useCartHasHydrated, useBranchStore, useAuthStore, useDine
 import { useCreateOrder, useCreatePaymentIntent, useCheckServiceability } from '@/hooks'
 import { cn } from '@/utils'
 import { useMoney } from '@/hooks/use-money'
+import { useCartBranchRefresh } from '@/hooks/useCartBranchRefresh'
 import { useQuery } from '@tanstack/react-query'
 import { balanceIn, walletService } from '@/services/wallet.service'
 import { orderService } from '@/services/order.service'
@@ -74,6 +75,7 @@ function CheckoutContent() {
 
   const { items, getSubtotal, getTax, getServiceCharge, getTotal, discountAmount, discountCode, clearCart, ownership } = useCartStore()
   const cartHasHydrated = useCartHasHydrated()
+  useCartBranchRefresh()
   const { activeBranch } = useBranchStore()
   const cartContext = getActiveCartContext(items, ownership)
   const cartBranchId = resolveCheckoutBranchId(items, ownership)
@@ -206,8 +208,8 @@ function CheckoutContent() {
 
   const subtotal = getSubtotal()
   const tax = getTax()
-  const serviceCharge = getServiceCharge()
-  const total = getTotal()
+  const serviceCharge = getServiceCharge(orderType)
+  const total = getTotal(orderType)
 
   const branchCurrency = resolveBranchCurrencyCode(
     cartContext?.currency ?? (activeBranch?.id === cartBranchId ? activeBranch.currency : undefined),
@@ -255,7 +257,7 @@ function CheckoutContent() {
     !deliveryBlocked &&
     !belowMinimum
 
-  const canPlaceOrder = canContinueToPayment
+  const canPlaceOrder = canContinueToPayment && !!paymentMethod
 
   useEffect(() => {
     if (!cartHasHydrated || isAuthenticated) return
@@ -626,6 +628,9 @@ function CheckoutContent() {
                     {!showStripeForm && (
                       <div className="bg-[var(--card)] rounded-2xl border border-[var(--border)] p-6">
                         <h2 className="font-semibold text-[var(--fg)] mb-4">{t('paymentMethod')}</h2>
+                        {checkoutConfig && paymentMethodOptions.length === 0 && (
+                          <p className="text-sm text-[var(--warning-text)]" role="alert">{t('noPaymentMethods')}</p>
+                        )}
                         <div className="space-y-3">
                           {paymentMethodOptions.map((method) => (
                             <button
@@ -759,8 +764,8 @@ function CheckoutContent() {
                     </p>
                   )}
                   {discountAmount > 0 && <div className="flex justify-between text-[var(--success-text)]"><span>{tCart('discount')}</span><span>−{summary.discount}</span></div>}
-                  <div className="flex justify-between text-[var(--fg-muted)]"><span>{tCart('tax')}</span><span>{summary.tax}</span></div>
-                  <div className="flex justify-between text-[var(--fg-muted)]"><span>{tCart('serviceCharge')}</span><span>{summary.serviceCharge}</span></div>
+                  {tax > 0 && <div className="flex justify-between text-[var(--fg-muted)]"><span>{tCart('tax')}</span><span>{summary.tax}</span></div>}
+                  {serviceCharge > 0 && <div className="flex justify-between text-[var(--fg-muted)]"><span>{tCart('serviceCharge')}</span><span>{summary.serviceCharge}</span></div>}
                   <Divider />
                   <div className="flex justify-between font-bold text-[var(--fg)] text-base">
                     <span>{tCart('total')}</span><span>{summary.total}</span>

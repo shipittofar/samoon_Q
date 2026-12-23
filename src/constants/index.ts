@@ -90,7 +90,4 @@ export const CATEGORY_ICONS: Record<string, string> = {
   seafood: '🦞',
 }
 
-export const TAX_RATE = 0.09
-export const SERVICE_CHARGE_RATE = 0.05
-
 export const MOCK_DELAY = 800

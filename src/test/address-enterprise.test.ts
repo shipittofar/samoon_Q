@@ -215,7 +215,7 @@ describe('endpoints coverage', () => {
     expect(src).toContain('ADDRESS_SET_DEFAULT')
     expect(src).toContain('ADDRESS_SUGGESTIONS')
     expect(src).toContain('ADDRESS_REVERSE_GEOCODE')
-    expect(src).toContain("CHECK: '/serviceability/check/'")
+    expect(src).toContain("CHECK: '/users/addresses/check-serviceability/'")
   })
 })
 

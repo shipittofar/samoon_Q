@@ -83,7 +83,9 @@ export function TakeOrderPanel({ tenantId, branchId, addTo, canTakePayment }: Ta
     return menu.filter((i) => (category === 'all' || i.category_id === category) && matchesNameOrIngredient(i, search))
   }, [menu, category, search])
 
-  const lineTotal = (l: CartLine) => (l.item.price + l.extras.reduce((s, e) => s + Number(e.price || 0), 0)) * l.quantity
+  // What the backend charges: the item's discount applies to staff orders too.
+  const priceOf = (item: MenuItem) => item.discounted_price ?? item.price
+  const lineTotal = (l: CartLine) => (priceOf(l.item) + l.extras.reduce((s, e) => s + Number(e.price || 0), 0)) * l.quantity
   const subtotal = lines.reduce((s, l) => s + lineTotal(l), 0)
   const count = lines.reduce((s, l) => s + l.quantity, 0)
 
@@ -245,7 +247,7 @@ export function TakeOrderPanel({ tenantId, branchId, addTo, canTakePayment }: Ta
                   )}
                   <div className="p-2.5">
                     <div className="text-sm font-medium text-[var(--fg)] line-clamp-2">{item.name}</div>
-                    <div className="text-xs text-[var(--fg-muted)] mt-0.5">{item.available ? money(item.price) : t('unavailable')}</div>
+                    <div className="text-xs text-[var(--fg-muted)] mt-0.5">{item.available ? money(priceOf(item)) : t('unavailable')}</div>
                   </div>
                   {inCart > 0 && (
                     <span className="absolute top-2 end-2 min-w-6 h-6 px-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-bold flex items-center justify-center" aria-hidden="true">{inCart}</span>

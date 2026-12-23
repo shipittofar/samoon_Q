@@ -3,8 +3,7 @@
 /**
  * Screen 5 — order ahead from a route stop, ready when the customer arrives.
  * A pickup order with a ready time (Order.ready_at), paid at the counter or
- * from the wallet, without leaving the route. Card and online payment still
- * go through the business's menu and checkout.
+ * from the wallet, without leaving the route.
  */
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
@@ -16,6 +15,7 @@ import { useMoney } from '@/hooks/use-money'
 import { useAuthStore } from '@/stores'
 import { useDayPlanStore } from '@/stores/day-plan-store'
 import { getCheckoutOrderTypeOptions, getCheckoutPaymentOptions } from '@/lib/checkout-options'
+import { orderCharges } from '@/lib/order-charges'
 import { localDay, readyAtFor } from '@/lib/planner/stop-booking'
 import { formatClock } from '@/lib/planner/plan'
 import { normalizeSearchText } from '@/lib/search-normalize'
@@ -55,7 +55,8 @@ export function OrderSheet({ stop, menuHref, onClose }: { stop: SheetStop; menuH
   // Prices are in the menu items' own currency; the total must use the same one.
   const currency = items[0]?.currency || branch?.currency
   const lines = items.filter((i) => (qty[i.id] ?? 0) > 0)
-  const total = lines.reduce((sum, i) => sum + (i.discounted_price ?? i.price) * (qty[i.id] ?? 0), 0)
+  const subtotal = lines.reduce((sum, i) => sum + (i.discounted_price ?? i.price) * (qty[i.id] ?? 0), 0)
+  const total = subtotal + orderCharges(subtotal, checkout, 'pickup').tax
   const readyAt = readyAtFor(stop.arriveMin)
   const change = (id: string, by: number) => setQty((q) => ({ ...q, [id]: Math.max(0, Math.min(20, (q[id] ?? 0) + by)) }))
 
@@ -102,7 +103,7 @@ export function OrderSheet({ stop, menuHref, onClose }: { stop: SheetStop; menuH
         <p className="py-6 text-center text-sm text-[var(--fg-muted)]">…</p>
       ) : !pickupOn || payments.length === 0 ? (
         <div className="space-y-3 pb-2" data-testid="order-elsewhere">
-          <p className="text-sm text-[var(--fg)]">{!pickupOn ? t('noPickupHere') : t('payOnlineOnly')}</p>
+          <p className="text-sm text-[var(--fg)]">{!pickupOn ? t('noPickupHere') : t('noPaymentHere')}</p>
           <Link href={menuHref} className="inline-flex min-h-[44px] items-center rounded-xl border border-[var(--border)] px-4 text-sm font-medium text-[var(--fg)]">
             {t('openMenu')}
           </Link>
@@ -181,7 +182,7 @@ export function OrderSheet({ stop, menuHref, onClose }: { stop: SheetStop; menuH
             {isPending ? '…' : lines.length ? t('placeOrder', { total: money.formatIn(total, currency) }) : t('pickItems')}
           </button>
           <Link href={menuHref} className="block text-center text-xs text-[var(--fg-muted)] underline-offset-4 hover:underline">
-            {t('otherPayments')}
+            {t('openMenu')}
           </Link>
           </div>
         </div>

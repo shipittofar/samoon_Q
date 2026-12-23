@@ -24,6 +24,13 @@ import type { AddressCapabilities } from '@/types/address'
 const RESERVED_ORDER_TYPE_KEYS = new Set(['default'])
 const RESERVED_PAYMENT_KEYS = new Set(['default'])
 
+/**
+ * Paid through a payment provider. None is connected yet, so customers are not
+ * offered these even where a branch has them on; the backend refuses them too
+ * (orders_bll.METHODS_WITHOUT_GATEWAY). Staff still take cards in person.
+ */
+const METHODS_WITHOUT_GATEWAY = new Set(['card', 'online'])
+
 /** camelCase config key → snake_case wire value sent to order API. */
 export function checkoutConfigKeyToWire(configKey: string): string {
   return configKey.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)
@@ -128,7 +135,9 @@ export function getCheckoutPaymentOptions(
   for (const [configKey, value] of Object.entries(checkout.payments)) {
     if (RESERVED_PAYMENT_KEYS.has(configKey) || !isEnabledFlag(value)) continue
     const wireMethod = resolvePaymentWireMethod(configKey, orderWireType)
-    if (!wireMethod || seenWire.has(wireMethod)) continue
+    // Cash for a delivery needs both switches, as in the backend.
+    if (wireMethod === 'cash' && orderWireType === 'delivery' && !(checkout.payments.cash && checkout.payments.cashOnDelivery)) continue
+    if (!wireMethod || METHODS_WITHOUT_GATEWAY.has(wireMethod) || seenWire.has(wireMethod)) continue
     seenWire.add(wireMethod)
     options.push({ configKey, wireMethod })
   }

@@ -34,7 +34,7 @@ import type { Branch as AdminBranch, BranchResolutionState } from '@/types/branc
 import type { Role, Permission, CurrentTenantSession, BranchAccess } from '@/types/rbac'
 import type { TenantRoleAssignment, UserPermissionOverride, CustomRoleTemplate, RbacAuditEvent } from '@/types/rbac'
 import { resolveBranchAccess } from '@/services/permission.service'
-import { BRANCH_KEY, CART_KEY, DINE_IN_KEY, LANG_KEY, TAX_RATE, SERVICE_CHARGE_RATE, TENANT_KEY, THEME_KEY } from '@/constants'
+import { BRANCH_KEY, CART_KEY, DINE_IN_KEY, LANG_KEY, TENANT_KEY, THEME_KEY } from '@/constants'
 import {
   tenantService,
   TenantNotFoundError,
@@ -47,6 +47,7 @@ import { getDirection } from '@/i18n/runtime'
 import { resolveConsoleActiveBranch, membershipBranchesToBranches } from '@/lib/console-workspace'
 import { filterBranchesForTenant } from '@/lib/console-workspace-consistency'
 import { branchEntityToLocation } from '@/lib/branch-adapters'
+import { orderCharges } from '@/lib/order-charges'
 import { normalizeCartItems } from '@/lib/cart-normalizers'
 import {
   type AddToCartResult,
@@ -129,12 +130,15 @@ interface CartState {
   clearCart: () => void
   dismissConflict: () => void
   getActiveOwnership: () => CartOwnership | null
+  /** The cart's branch as it is now: a saved cart may carry old settings. */
+  refreshBranch: (branchId: string, branch: Pick<CartOwnership, 'checkout' | 'currency'>) => void
   setDiscount: (code: string, amount: number) => void
   setOpen: (v: boolean) => void
   getSubtotal: () => number
   getTax: () => number
-  getServiceCharge: () => number
-  getTotal: () => number
+  /** Dine-in orders only, so it needs the order type once one is chosen. */
+  getServiceCharge: (orderType?: string) => number
+  getTotal: (orderType?: string) => number
   getItemCount: () => number
   /** Re-normalizes persisted/API-shaped lines into the canonical cart model. */
   reconcileItems: () => void
@@ -253,17 +257,27 @@ export const useCartStore = create<CartState>()(
 
       getActiveOwnership: () => getActiveCartContext(get().items, get().ownership),
 
+      refreshBranch: (branchId, branch) =>
+        set((s) => {
+          if (s.ownership?.branchId !== branchId) return s
+          const next = {
+            ...s.ownership,
+            checkout: branch.checkout ?? s.ownership.checkout,
+            currency: branch.currency ?? s.ownership.currency,
+          }
+          return JSON.stringify(next) === JSON.stringify(s.ownership) ? s : { ownership: next }
+        }),
+
       setDiscount: (discountCode, discountAmount) => set({ discountCode, discountAmount }),
 
       setOpen: (isOpen) => set({ isOpen }),
 
       getSubtotal: () => get().items.reduce((sum, i) => sum + i.total_price, 0),
-      getTax: () => get().getSubtotal() * TAX_RATE,
-      getServiceCharge: () => get().getSubtotal() * SERVICE_CHARGE_RATE,
-      getTotal: () => {
-        const sub = get().getSubtotal()
-        return sub - get().discountAmount + get().getTax() + get().getServiceCharge()
-      },
+      getTax: () => orderCharges(get().getSubtotal(), get().ownership?.checkout).tax,
+      getServiceCharge: (orderType) =>
+        orderCharges(get().getSubtotal(), get().ownership?.checkout, orderType).serviceCharge,
+      getTotal: (orderType) =>
+        get().getSubtotal() - get().discountAmount + get().getTax() + get().getServiceCharge(orderType),
       getItemCount: () => get().items.reduce((sum, i) => sum + i.quantity, 0),
 
       reconcileItems: () =>
