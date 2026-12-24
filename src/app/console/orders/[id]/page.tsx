@@ -92,7 +92,9 @@ function OrderDetailContent({ id }: { id: string }) {
   const qc = useQueryClient()
   const canEdit = usePermission('orders.edit')
   const canTakePayment = usePermission('payments.process')
-  const canRefund = usePermission('payments.refund')
+  const mayRefundSomewhere = usePermission('payments.refund')
+  // The server knows it for this order's branch; older ones do not say.
+  const canRefund = order?.can_refund ?? mayRefundSomewhere
   const canCancel = usePermission('orders.cancel')
   const tMoney = useTranslations('orderMoney')
   const [cancelOpen, setCancelOpen] = useState(false)
@@ -324,7 +326,7 @@ function OrderDetailContent({ id }: { id: string }) {
 
         <Modal open={cancelOpen} onClose={() => setCancelOpen(false)} title={tMoney('cancelConfirmTitle')} size="sm">
           <div className="space-y-4">
-            {Number(order.paid_amount ?? 0) > 0 && <p className="text-sm text-[var(--fg-muted)]">{tMoney(inPerson ? 'cancelRefundNote' : 'walletMovesNow')}</p>}
+            {Number(order.paid_amount ?? 0) > 0 && <p className="text-sm text-[var(--fg-muted)]">{tMoney(!canRefund ? 'cancelRefundWaits' : inPerson ? 'cancelRefundNote' : 'walletMovesNow')}</p>}
             {cancel.isError && <p role="alert" className="text-sm text-[var(--danger-text)]">{tMoney('cancelFailed')}</p>}
             <div className="flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setCancelOpen(false)}>{tMoney('keepOrder')}</Button>

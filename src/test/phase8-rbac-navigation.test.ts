@@ -139,9 +139,10 @@ describe('P8 — Cashier tightened permissions', () => {
     const { hasPermission } = await import('@/services/permission.service')
     expect(hasPermission('cashier', 'notifications.preferences')).toBe(false)
   })
-  it('cashier has exactly 11 permissions', async () => {
+  it('cashier has exactly 11 permissions, refunds not among them', async () => {
     const { ROLE_PERMISSION_MAP } = await import('@/services/permission.service')
-    expect(ROLE_PERMISSION_MAP.cashier).toHaveLength(12)
+    expect(ROLE_PERMISSION_MAP.cashier).toHaveLength(11)
+    expect(ROLE_PERMISSION_MAP.cashier).not.toContain('payments.refund')
   })
 })
 
@@ -299,9 +300,9 @@ describe('P8 — Owner and admin unchanged', () => {
   // loses tenant.view, per docs/P10.1_OWNERSHIP_RBAC_ARCHITECTURE.md
   // §4.2/§7.2 — both are now owner-exclusive. Intentional architecture
   // change, not a regression.
-  it('admin still has all permissions except tenant.manage and tenant.view', async () => {
+  it('admin still has all permissions except tenant.manage, tenant.view and payments.refund', async () => {
     const { ROLE_PERMISSION_MAP, ALL_PERMISSIONS } = await import('@/services/permission.service')
-    expect(ROLE_PERMISSION_MAP.admin).toHaveLength(ALL_PERMISSIONS.length - 2)
+    expect(ROLE_PERMISSION_MAP.admin).toHaveLength(ALL_PERMISSIONS.length - 3)
   })
   it('admin does NOT have tenant.manage', async () => {
     const { hasPermission } = await import('@/services/permission.service')

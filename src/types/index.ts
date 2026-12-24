@@ -456,6 +456,10 @@ export interface Order {
   refunded_amount?: string | number
   due_amount?: string | number
   refund_due_amount?: string | number
+  /** A cancelled order's money: still to go back ('due', 'partly_due'), gone back ('done'), or ''. */
+  refund_state?: '' | 'due' | 'partly_due' | 'done'
+  /** Console order page only: whether you may give refunds at this order's branch. */
+  can_refund?: boolean
   /** Console order page only. */
   payments?: OrderPayment[]
   refunds?: OrderRefund[]
@@ -1249,8 +1253,18 @@ export interface AdminOrderFilters {
   order_type?: OrderType
   branch_id?: string
   search?: string
+  /** 1 = only cancelled orders whose money still has to go back. */
+  refund_due?: 1
   page?: number
   page_size?: number
+}
+
+/** GET …/refunds-due/ */
+export interface RefundsDue {
+  orders: number
+  totals: { currency: string; amount: string }[]
+  oldest: string | null
+  branches: { branch_id: string; branch_name: string; orders: number; currency: string; amount: string; oldest: string | null; can_refund: boolean }[]
 }
 
 /** Console orders list scope — branch-scoped vs tenant-wide admin list. */

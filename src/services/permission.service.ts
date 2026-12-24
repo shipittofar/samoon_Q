@@ -130,8 +130,9 @@ const BASE_ROLE_PERMISSION_MAP: Record<Role, readonly P7Permission[]> = {
    * `tenant.view`). Per docs/P10.1_OWNERSHIP_RBAC_ARCHITECTURE.md §4.2/§4.3
    * (closing P10.0 finding J1): tenant-level ownership actions are
    * Owner-exclusive, never delegable to any Staff role including `admin`.
+   * Refunds are given by name, per branch, not by any role.
    */
-  admin: ALL_PERMISSIONS.filter((p) => p !== 'tenant.manage' && p !== 'tenant.view'),
+  admin: ALL_PERMISSIONS.filter((p) => p !== 'tenant.manage' && p !== 'tenant.view' && p !== 'payments.refund'),
 
   /**
    * Full access catalog entry for fixtures / ROLE_TEMPLATES / mock role→perm
@@ -188,7 +189,7 @@ const BASE_ROLE_PERMISSION_MAP: Record<Role, readonly P7Permission[]> = {
     'reviews.manage',
   ],
 
-  /** Orders, payments, and POS operations. */
+  /** Orders, payments, and POS operations. Refunds are given by name, not by this role. */
   cashier: [
     'orders.view',
     'orders.manage',
@@ -196,7 +197,6 @@ const BASE_ROLE_PERMISSION_MAP: Record<Role, readonly P7Permission[]> = {
     'orders.cancel',
     'customers.view',
     'payments.process',
-    'payments.refund',
     'tables.view',
     'tables.assign',
     'notifications.view',

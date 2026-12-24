@@ -42,10 +42,10 @@ describe('A — Multi-role permission union', () => {
     const combined = getPermissionsForRole(['cashier', 'kitchen'])
     expect(combined).toHaveLength(union.size)
   })
-  it('manager + cashier → union includes both payments.refund and staff.manage', async () => {
+  it('manager + cashier → union includes staff.manage, and no refunds', async () => {
     const { getPermissionsForRole } = await import('@/services/permission.service')
     const combined = getPermissionsForRole(['manager', 'cashier'])
-    expect(combined).toContain('payments.refund')
+    expect(combined).not.toContain('payments.refund')
     expect(combined).toContain('staff.manage')
   })
   it('all 8 roles combined → equals ALL_PERMISSIONS', async () => {

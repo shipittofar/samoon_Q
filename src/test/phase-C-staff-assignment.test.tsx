@@ -121,7 +121,8 @@ describe('Phase C — multiple roles union permissions via mock getPermissionsFo
 
   it('["cashier","waiter"] together grant the union of both role sets', () => {
     const union = getPermissionsForRole(['cashier', 'waiter'])
-    expect(union).toContain('payments.refund')
+    expect(union).toContain('orders.cancel')
+    expect(union).not.toContain('payments.refund')
     expect(union).toContain('menu.view')
     expect(union).toContain('orders.view')
   })

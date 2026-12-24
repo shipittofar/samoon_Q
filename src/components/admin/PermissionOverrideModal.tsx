@@ -35,10 +35,13 @@ export function PermissionOverrideModal({
 }: PermissionOverrideModalProps) {
   const t = useTranslations('console')
   const { data: catalog = [], isLoading } = usePermissionCatalog()
-  const selectableCatalog = catalog.filter((p) => typeof p.id === 'string' && p.id.length > 0)
   const [permissionId, setPermissionId] = useState('')
   const [effect, setEffect] = useState<PermissionOverrideEffect>('allow')
   const [error, setError] = useState<string | undefined>()
+  // Refunds are given per branch (StaffRefundBranchesSection); here they can only be refused.
+  const selectableCatalog = catalog.filter(
+    (p) => typeof p.id === 'string' && p.id.length > 0 && (effect === 'deny' || p.key !== 'payments.refund'),
+  )
 
   useEffect(() => {
     if (open) {
@@ -99,7 +102,11 @@ export function PermissionOverrideModal({
           <label className="block text-sm font-medium mb-1">{t('effectColumnLabel')}</label>
           <select
             value={effect}
-            onChange={(e) => setEffect(e.target.value as PermissionOverrideEffect)}
+            onChange={(e) => {
+              const next = e.target.value as PermissionOverrideEffect
+              setEffect(next)
+              if (next === 'allow' && catalog.find((p) => p.id === permissionId)?.key === 'payments.refund') setPermissionId('')
+            }}
             className="w-full rounded-md border px-3 py-2 text-sm"
           >
             <option value="allow">{t('allowEffectLabel')}</option>

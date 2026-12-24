@@ -19,6 +19,7 @@ import { PermissionGuard } from '@/components/auth/PermissionGuard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { BulkActionBar } from '@/components/admin/BulkActionBar'
 import { PreviewButton } from '@/components/admin/PreviewButton'
+import { RefundsDueNotice } from '@/components/admin/orders/RefundsDueNotice'
 import { OrderItemsList } from '@/components/admin/orders/OrderItemsList'
 import { CodeCheckButton } from '@/components/loyalty/CodeCheck'
 import { useDateTime } from '@/i18n/hooks'
@@ -47,6 +48,8 @@ export default function AdminOrdersPage() {
   const tOrder = useTranslations('order')
   const tCheckout = useTranslations('checkout')
   const tCommon = useTranslations('common')
+  const tMoney = useTranslations('orderMoney')
+  const [refundDueOnly, setRefundDueOnly] = useState(false)
   const [statusFilter, setStatusFilter] = useState<OrderStatus | 'all'>('all')
   const [search, setSearch] = useState('')
   const [branchFilter, setBranchFilter] = useState<string>('all')
@@ -69,7 +72,7 @@ export default function AdminOrdersPage() {
     setPage(1)
     setSelectedIds(new Set())
     setExpandedId(null)
-  }, [ordersScope, activeTenantId, selectedBranchId, statusFilter, branchFilter, search])
+  }, [ordersScope, activeTenantId, selectedBranchId, statusFilter, branchFilter, search, refundDueOnly])
 
   const filters = useMemo<Parameters<typeof useAdminOrders>[0]>(() => ({
     page,
@@ -77,7 +80,8 @@ export default function AdminOrdersPage() {
     ...(statusFilter !== 'all' ? { status: statusFilter } : {}),
     ...(allOrdersMode && branchFilter !== 'all' ? { branch_id: branchFilter } : {}),
     ...(search ? { search } : {}),
-  }), [page, statusFilter, branchFilter, search, allOrdersMode])
+    ...(refundDueOnly ? { refund_due: 1 as const } : {}),
+  }), [page, statusFilter, branchFilter, search, allOrdersMode, refundDueOnly])
 
   const { data, isLoading, isError, refetch } = useAdminOrders(filters, { scope: ordersScope })
   const awaitingScope = !allOrdersMode && (!activeTenantId || !selectedBranchId)
@@ -191,6 +195,13 @@ export default function AdminOrdersPage() {
               </Button>
             </div>
           </div>
+
+          <RefundsDueNotice
+            tenantId={tenantId}
+            branchId={allOrdersMode ? (branchFilter !== 'all' ? branchFilter : undefined) : selectedBranchId ?? undefined}
+            active={refundDueOnly}
+            onToggle={() => { setRefundDueOnly((on) => !on); setStatusFilter('all') }}
+          />
 
           {/* Status Summary — counts are page-local; backend does not expose aggregates */}
           <p className="text-xs text-[var(--fg-muted)] mb-2">{t('ordersStatusOnPage')}</p>
@@ -345,6 +356,11 @@ export default function AdminOrdersPage() {
                               <cfg.icon className="h-3 w-3 me-1"/>
                               {translateOrderStatusLabel(tOrder, cfg.labelKey)}
                             </Badge>
+                            {(order.refund_state === 'due' || order.refund_state === 'partly_due') && (
+                              <Badge variant="warning" className="mt-1 whitespace-nowrap" data-testid="order-refund-due">
+                                {tMoney('refundWaiting', { amount: formatCurrency(Number(order.refund_due_amount ?? 0), order.currency) })}
+                              </Badge>
+                            )}
                           </td>
                           <td data-label={t(`tableHeaders.time`)} className="px-4 py-3.5 text-[var(--fg-muted)] whitespace-nowrap">
                             {dt.relative(order.created_at)}

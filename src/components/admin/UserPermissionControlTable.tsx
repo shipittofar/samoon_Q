@@ -108,7 +108,7 @@ export function UserPermissionControlTable({
                     <div className="flex justify-end gap-2">
                       {existingOverride ? (
                         <>
-                          {existingOverride.effect !== 'allow' && onAllow && (
+                          {existingOverride.effect !== 'allow' && onAllow && row.permission !== 'payments.refund' && (
                             <button
                               type="button"
                               disabled={pending}
@@ -141,7 +141,7 @@ export function UserPermissionControlTable({
                         </>
                       ) : (
                         <>
-                          {onAllow && (
+                          {onAllow && row.permission !== 'payments.refund' && (
                             <button
                               type="button"
                               disabled={pending}

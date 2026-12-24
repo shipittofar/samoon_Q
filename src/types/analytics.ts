@@ -25,6 +25,9 @@ export interface AnalyticsSummary {
     /** Handed over but not paid in full. */
     outstanding: number
     outstandingOrders: number
+    /** Received for orders since cancelled, still to go back; absent on older servers. */
+    refundDue?: number
+    refundDueOrders?: number
     /** Some payments are from before payment times were recorded. */
     hasEstimated: boolean
   }

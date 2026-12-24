@@ -8,6 +8,7 @@ import { AccessDenied } from '@/components/admin/AccessDenied'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { StaffAssignedRolesSection } from '@/components/admin/StaffAssignedRolesSection'
 import { StaffPermissionOverridesSection } from '@/components/admin/StaffPermissionOverridesSection'
+import { StaffRefundBranchesSection } from '@/components/admin/StaffRefundBranchesSection'
 import { StaffEffectivePermissionsSection } from '@/components/admin/StaffEffectivePermissionsSection'
 import { StaffPermissionAuditSection } from '@/components/admin/StaffPermissionAuditSection'
 import Link from 'next/link'
@@ -77,6 +78,8 @@ function StaffDetailContent({ id }: { id: string }) {
         membershipId={membershipId}
         userId={member.userId}
       />
+
+      <StaffRefundBranchesSection tenantId={member.tenantId} membershipId={membershipId} />
 
       <StaffEffectivePermissionsSection membershipId={membershipId} userId={member.userId} />
 

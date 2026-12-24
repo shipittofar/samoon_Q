@@ -73,6 +73,8 @@ export const ENDPOINTS = {
       `/orders/console-orders/tenants/${tenantId}/branches/`,
     CONSOLE_PENDING_COUNT: (tenantId: string, branchId: string) =>
       `/orders/console-orders/tenants/${tenantId}/branches/${branchId}/pending-count/`,
+    CONSOLE_REFUNDS_DUE: (tenantId: string) =>
+      `/orders/console-orders/tenants/${tenantId}/refunds-due/`,
     CONSOLE_CUSTOMERS: (tenantId: string) =>
       `/orders/console-orders/tenants/${tenantId}/customers/`,
     CONSOLE_CUSTOMER: (tenantId: string, userId: string) =>
@@ -445,6 +447,8 @@ export const ENDPOINTS = {
       overrideId: string,
     ) =>
       `/authorization/tenants/${tenantId}/memberships/${membershipId}/permission-overrides/${overrideId}/`,
+    MEMBERSHIP_BRANCH_PERMISSIONS: (tenantId: string, membershipId: string) =>
+      `/authorization/tenants/${tenantId}/memberships/${membershipId}/branch-permissions/`,
     PERMISSION_OVERRIDE: (tenantId: string, overrideId: string) =>
       `/authorization/tenants/${tenantId}/permission-overrides/${overrideId}/`,
     PERMISSION_AUDIT: (tenantId: string) =>

@@ -641,9 +641,10 @@ export default function AdminAnalyticsPage() {
               manual: amount(summary.money.refunded - refundedWallet, summary.currency),
             })}`}{summary.money.hasEstimated && ` ${tMoney('moneyEstimated')}`}
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className={`grid grid-cols-1 gap-3 ${summary.money.refundDue ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'}`}>
             <KpiCard label={tMoney('collected')} value={amount(summary.money.collected, summary.currency)} />
             <KpiCard label={tMoney('refundedInPeriod')} value={amount(summary.money.refunded, summary.currency)} />
+            {!!summary.money.refundDue && <KpiCard label={tMoney('refundDueInPeriod')} value={amount(summary.money.refundDue, summary.currency)} />}
             <KpiCard label={tMoney('outstanding')} value={amount(summary.money.outstanding, summary.currency)} />
           </div>
         </section>

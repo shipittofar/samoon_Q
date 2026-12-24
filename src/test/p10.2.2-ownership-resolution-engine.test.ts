@@ -164,7 +164,7 @@ describe('P10.2.2 — resolveStaffAssignmentPermissions (§4.4 step 3)', () => {
     const identity = resolveOwnershipIdentity('cashier@samoon.com')
     const result = resolveStaffAssignmentPermissions(identity, { id: 'tenant-samoon-01', status: 'active' })
     expect(result).toContain('payments.process')
-    expect(result).toContain('payments.refund')
+    expect(result).not.toContain('payments.refund') // given by name
   })
 
   it('returns [] for a tenant this staff member has no assignment to', () => {
@@ -310,7 +310,7 @@ describe('P10.2.2 — ROLE_PERMISSION_MAP.admin (Phase E fix, closes P10.0 J1)',
 
   it('admin retains every other ALL_PERMISSIONS entry', () => {
     const missing = ALL_PERMISSIONS.filter((p) => !ROLE_PERMISSION_MAP.admin.includes(p))
-    expect(missing.sort()).toEqual(['tenant.manage', 'tenant.view'])
+    expect(missing.sort()).toEqual(['payments.refund', 'tenant.manage', 'tenant.view']) // refunds are given by name
   })
 
   it('no other role was touched by this phase — none of them granted tenant.manage/tenant.view before, and none does now', () => {

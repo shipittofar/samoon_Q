@@ -196,9 +196,9 @@ describe('E — Admin permissions', () => {
     const { hasPermission } = await import('@/services/permission.service')
     expect(hasPermission('admin', 'tenant.view')).toBe(false)
   })
-  it('admin has all permissions except tenant.manage and tenant.view', async () => {
+  it('admin has all permissions except tenant.manage, tenant.view and payments.refund', async () => {
     const { ROLE_PERMISSION_MAP, ALL_PERMISSIONS } = await import('@/services/permission.service')
-    expect(ROLE_PERMISSION_MAP.admin).toHaveLength(ALL_PERMISSIONS.length - 2)
+    expect(ROLE_PERMISSION_MAP.admin).toHaveLength(ALL_PERMISSIONS.length - 3)
   })
   it('admin has staff.manage', async () => {
     const { hasPermission } = await import('@/services/permission.service')

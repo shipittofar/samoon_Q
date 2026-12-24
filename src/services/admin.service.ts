@@ -54,6 +54,7 @@ import type {
   Reservation,
   Review,
   AccountType,
+  RefundsDue,
 } from '@/types'
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true'
@@ -388,6 +389,15 @@ export const adminService = {
     }
     const { data } = await api.get<PaginatedResponse<Order>>(resolveAdminOrdersUrl(request), {
       params: buildAdminOrdersParams(request),
+    })
+    return data
+  },
+
+  /** Cancelled orders whose money still has to go back. */
+  async getRefundsDue(tenantId: string, branchId?: string): Promise<RefundsDue> {
+    if (USE_MOCK) return { orders: 0, totals: [], oldest: null, branches: [] }
+    const { data } = await api.get<RefundsDue>(ENDPOINTS.ORDERS.CONSOLE_REFUNDS_DUE(tenantId), {
+      params: branchId ? { branch_id: branchId } : undefined,
     })
     return data
   },

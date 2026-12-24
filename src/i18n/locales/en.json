@@ -62,6 +62,7 @@
     "chooseOne": "Choose one",
     "requiredGroup": "Required",
     "chooseInMenu": "Choose in the menu",
+    "cancelRefundWaits": "You may not give refunds. The order is cancelled, but the customer’s money stays here until someone who may gives it back.",
     "cancelRefundNote": "If you may give refunds, cancelling also records a full refund. Samoon does not move cash or card money; give the amount back to the customer yourself.",
     "cancelOrder": "Cancel order",
     "cancelConfirmTitle": "Cancel this order?",
@@ -73,7 +74,26 @@
     "outstanding": "Handed over, not paid",
     "moneyTitle": "Money received",
     "moneyHint": "By the time money was really received or given back. “Revenue” adds up orders, even those not paid yet.",
-    "moneyEstimated": "Part of these numbers comes from older payments whose time is estimated."
+    "moneyEstimated": "Part of these numbers comes from older payments whose time is estimated.",
+    "refundWaiting": "Refund due: {amount}",
+    "refundsDueTitle": "{count, plural, one {The money of one cancelled order has} other {The money of # cancelled orders has}} not gone back to the customer yet: {amount}",
+    "refundsDueOldest": "Oldest: {when}.",
+    "refundsDueHow": "Open the order and choose Refund.",
+    "refundsDueAsk": "You cannot give refunds; tell the owner or a colleague who can.",
+    "refundsDueShow": "Show these orders",
+    "refundsDueShowAll": "Show all orders",
+    "refundsDueNone": "No order is waiting for a refund.",
+    "refundDueInPeriod": "Cancelled, refund due"
+  },
+  "refundAccess": {
+    "title": "Refunds",
+    "hint": "Given for each branch separately; no role includes it, not even admin. It ends at a branch when this person stops working there, and does not come back by itself if they return.",
+    "noBranch": "This person has no active role at any branch now.",
+    "refused": "Refunds are refused for this person. Remove the refusal in the permissions above first.",
+    "givenBy": "Given by {name}, {date}",
+    "ownerOnly": "Only the business owner or a platform superuser can give or take this away.",
+    "saved": "Saved",
+    "failed": "Not saved. Please try again."
   },
   "monitoring": {
     "title": "Server status",

@@ -94,6 +94,33 @@ export async function deletePermissionOverride(
   )
 }
 
+export interface BranchPermissionRow {
+  permission: string
+  branch_id: string
+  branch_name: string
+  allowed: boolean
+  /** Refused for this person everywhere; the refusal goes first. */
+  refused: boolean
+  given_by_name: string | null
+  given_at: string | null
+  can_change: boolean
+}
+
+export async function listBranchPermissions(tenantId: string, membershipId: string): Promise<BranchPermissionRow[]> {
+  const { data } = await api.get<BranchPermissionRow[]>(ENDPOINTS.RBAC.MEMBERSHIP_BRANCH_PERMISSIONS(tenantId, membershipId))
+  return data
+}
+
+export async function setBranchPermission(
+  tenantId: string,
+  membershipId: string,
+  payload: { permission: string; branch_id: string; allowed: boolean },
+): Promise<BranchPermissionRow[]> {
+  const { data } = await api.put<BranchPermissionRow[]>(
+    ENDPOINTS.RBAC.MEMBERSHIP_BRANCH_PERMISSIONS(tenantId, membershipId), payload)
+  return data
+}
+
 export async function fetchEffectivePermissions(
   params?: EffectivePermissionsParams,
 ): Promise<EffectivePermissionsResponse> {
